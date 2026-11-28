@@ -348,4 +348,7 @@ so it no longer stops the build. `cargo deny` also found two
 advisories in `hickory-proto` 0.25 (RUSTSEC-2026-0118 and 0119): the first needs DNSSEC validation, which is not
 built in, and the second only slows the encoding of the app's own queries. It was moved to 0.26.3 regardless. `url`
 2.5.8 overflowed the stack in `Url::origin()` on a `blob:` URL nested thousands of times (RUSTSEC-2026-0592), which
-ends the process; the app's own code never asks a URL for its origin, and it was moved to 2.5.9.
+ends the process; the app's own code never asks a URL for its origin, and it was moved to 2.5.9. `cookie` 0.18.2
+could seal two private cookies with the same nonce in processes that fork (RUSTSEC-2026-0594). Only wry brings it, for
+the cookies of WebView2, without its `private` feature, so the sealing code is not even built; it was moved to 0.18.3
+regardless.
