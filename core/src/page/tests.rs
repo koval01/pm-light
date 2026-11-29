@@ -109,10 +109,14 @@ fn carries_its_own_pictures_and_nothing_else() {
 
 #[test]
 fn refuses_a_page_nested_too_deep() {
-    let html = format!("{}x", "<div>".repeat(DEEPEST + 1));
-    assert_eq!(Page::open(&html, &fonts(), PANE).err(), Some(Refused::TooDeep));
-    let html = format!("{}x", "<div>".repeat(DEEPEST - 2));
-    assert!(Page::open(&html, &fonts(), PANE).is_ok());
+    // On the stack the app lays a page out on: a test's own 2 MB overflowed at this depth under AddressSanitizer.
+    let worker = std::thread::Builder::new().stack_size(STACK).spawn(|| {
+        let html = format!("{}x", "<div>".repeat(DEEPEST + 1));
+        assert_eq!(Page::open(&html, &fonts(), PANE).err(), Some(Refused::TooDeep));
+        let html = format!("{}x", "<div>".repeat(DEEPEST - 2));
+        assert!(Page::open(&html, &fonts(), PANE).is_ok());
+    });
+    worker.expect("a thread").join().expect("no panic");
 }
 
 #[test]
