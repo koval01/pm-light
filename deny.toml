@@ -111,7 +111,7 @@ allow = [
 ]
 
 [[bans.build.bypass]]
-crate = "curve25519-dalek@5.0.0"
+crate = "curve25519-dalek@5.1.0"
 allow = [
     { path = "tests/build_tests.sh", checksum = "7adcf715a27bb24482a9828be3a44f93a944756f7b80042d032a34fb10565f51" },
 ]
