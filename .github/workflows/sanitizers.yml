@@ -47,7 +47,7 @@ jobs:
       # The standard library is built with the sanitizer too, or what it allocates would go unseen.
       - name: Tests
         env:
-          RUSTFLAGS: -Zsanitizer=address --cfg checked_memory
+          RUSTFLAGS: -Zsanitizer=address --cfg checked_memory -Dfuture-incompatible
           RUSTDOCFLAGS: -Zsanitizer=address --cfg checked_memory
           # Two definitions of one global are a violation when their sizes differ (level 1); the strict level also
           # stops on identical ones, which SQLite's C, built in by arti, has.
@@ -93,7 +93,7 @@ jobs:
       # "initializer pointer has no target". In those two crates alone the sanitizer leaves globals as they are.
       - name: Tests
         env:
-          RUSTFLAGS: -Zsanitizer=address --cfg checked_memory
+          RUSTFLAGS: -Zsanitizer=address --cfg checked_memory -Dfuture-incompatible
           ASAN_OPTIONS: detect_leaks=0:abort_on_error=1:detect_stack_use_after_return=1:detect_odr_violation=1
           TARGET: ${{ matrix.target }}
         run: |

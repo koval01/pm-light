@@ -1,6 +1,10 @@
 //! The window. Everything below it is `proton-core`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+// Proving that a future may move between threads walks its whole nesting, and the deepest of ours (a printout of mail,
+// reading a list again after a change) go past the default of 128: nightly warns that this will not compile one day
+// (rust-lang/rust#159228). 144 was enough; the nightly jobs in sanitizers.yml refuse any such warning.
+#![recursion_limit = "256"]
 
 mod account_check;
 mod account_panel;
