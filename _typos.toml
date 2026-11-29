@@ -9,6 +9,8 @@ extend-exclude = ["app/lang/", "app/components/", "vendor/", "*.asc", "*.pem", "
 extend-ignore-re = ["[A-Za-z0-9+/_-]{40,}={0,2}"]
 
 [default.extend-words]
+# "PNGs": typos reads the plural as the word "PN".
+pn = "pn"
 # Slips on purpose, in tests: a verification code one letter off, and a misspelt search the app corrects.
 abd = "abd"
 fron = "fron"

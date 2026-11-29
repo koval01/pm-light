@@ -81,3 +81,7 @@ fontique = { version = "0.11", default-features = false, features = ["fontconfig
 
 [lints]
 workspace = true
+
+# fontique is named only to set a feature, which no `use` shows: cargo-shear cannot see why it is here.
+[package.metadata.cargo-shear]
+ignored = ["fontique"]
