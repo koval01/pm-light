@@ -46,6 +46,20 @@ fn the_busiest_minute_is_found_wherever_it_falls() {
 }
 
 #[test]
+fn the_pictures_of_mail_have_a_busiest_minute_of_their_own() {
+    let picture = |n: u32, dry: u32| format!("/core/v4/images?Url=https%3A%2F%2Fexample.com%2F{n}&DryRun={dry}");
+    let mut requests: Vec<Asked> = (0..40).map(|n| asked(f64::from(n), "GET", &picture(n, n % 2))).collect();
+    requests.extend((0..7).map(|n| asked(40.0 + f64::from(n), "GET", "/mail/v4/conversations")));
+    // A company's logo, a path that only begins alike, and a change of it are the app's own requests.
+    requests.push(asked(50.0, "GET", "/core/v4/images/logo?Domain=example.com"));
+    requests.push(asked(51.0, "GET", "/core/v4/imagesets"));
+    requests.push(asked(52.0, "PUT", "/core/v4/images"));
+    let summary = summarize(&requests);
+    assert_eq!((summary.most_in_a_minute, summary.most_pictures_in_a_minute), (10, 40));
+    assert_eq!(summary.total, 50, "every request stays in the total");
+}
+
+#[test]
 fn nothing_asked_is_an_empty_summary() {
     assert_eq!(summarize(&[]), RequestSummary::default());
 }

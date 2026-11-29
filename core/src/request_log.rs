@@ -9,13 +9,15 @@
 use crate::journal::clean_path;
 use parking_lot::Mutex;
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, VecDeque},
     time::{Duration, Instant},
 };
 
 /// Asked again this soon, with no change asked between, the same request is a repeat.
 pub const REPEAT_WITHIN: Duration = Duration::from_secs(1);
 const READ: &str = "GET";
+/// Proton's proxy for the pictures of mail, asked once for each picture: a newsletter has dozens.
+const PICTURES: &str = "/core/v4/images";
 const MINUTE: Duration = Duration::from_secs(60);
 /// The first status that is an error, the client's or the server's.
 const ERROR: u16 = 400;
@@ -54,7 +56,9 @@ pub struct RequestSummary {
     pub refused: usize,
     /// Each kind of request, `METHOD /path/{id}`, with how often it was asked.
     pub by_kind: Vec<(String, usize)>,
+    /// The busiest minute, the pictures of mail aside: their number is the mail's, and would bury a flood of the app's.
     pub most_in_a_minute: usize,
+    pub most_pictures_in_a_minute: usize,
     /// Each kind asked again within `REPEAT_WITHIN`, with how often.
     pub repeats: Vec<(String, usize)>,
     /// Each request Proton answered with an error, `STATUS METHOD /path/{id}`, with how often.
@@ -117,6 +121,24 @@ fn kind(asked: &Asked) -> String {
     format!("{} {}", asked.method, clean_path(&asked.path))
 }
 
+fn is_picture(asked: &Asked) -> bool {
+    asked.method == READ && asked.path.split('?').next() == Some(PICTURES)
+}
+
+/// The most requests in any minute, by a window that slides from each request to the next sixty seconds.
+fn busiest_minute<'a>(asked: impl Iterator<Item = &'a Asked>) -> usize {
+    let mut window: VecDeque<Duration> = VecDeque::new();
+    let mut most = 0;
+    for request in asked {
+        while window.front().is_some_and(|earliest| request.at.saturating_sub(*earliest) >= MINUTE) {
+            window.pop_front();
+        }
+        window.push_back(request.at);
+        most = most.max(window.len());
+    }
+    most
+}
+
 fn summarize(asked: &[Asked]) -> RequestSummary {
     let mut by_kind: BTreeMap<String, usize> = BTreeMap::new();
     let mut repeats: BTreeMap<String, usize> = BTreeMap::new();
@@ -138,20 +160,12 @@ fn summarize(asked: &[Asked]) -> RequestSummary {
         }
         last_seen.insert(key, request.at);
     }
-    // The busiest minute, by a window that slides from each request to the next sixty seconds.
-    let mut most_in_a_minute = 0;
-    let mut first = 0;
-    for (last, request) in asked.iter().enumerate() {
-        while asked.get(first).is_some_and(|earliest| request.at.saturating_sub(earliest.at) >= MINUTE) {
-            first += 1;
-        }
-        most_in_a_minute = most_in_a_minute.max(last + 1 - first);
-    }
     RequestSummary {
         total: asked.len(),
         refused: asked.iter().filter(|request| request.refused).count(),
         by_kind: sorted(by_kind),
-        most_in_a_minute,
+        most_in_a_minute: busiest_minute(asked.iter().filter(|request| !is_picture(request))),
+        most_pictures_in_a_minute: busiest_minute(asked.iter().filter(|request| is_picture(request))),
         repeats: sorted(repeats),
         turned_down: Vec::new(),
     }

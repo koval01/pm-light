@@ -344,10 +344,11 @@ fn report(soak: &Soak) -> String {
     let summary = soak.requests.summary();
     let _ = writeln!(
         text,
-        "requests={}\nrefused={}\nmost in a minute={}\nturned away at the door to nowhere={}",
+        "requests={}\nrefused={}\nmost in a minute={}\nmost pictures in a minute={}\nturned away at the door to nowhere={}",
         summary.total,
         summary.refused,
         summary.most_in_a_minute,
+        summary.most_pictures_in_a_minute,
         crate::nowhere::turned_away()
     );
     for (kind, count) in &summary.by_kind {

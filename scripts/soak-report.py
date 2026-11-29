@@ -21,6 +21,9 @@ PROCESSES_WARNING = 2
 # Requests in the busiest minute: sync asks every 30 seconds, and a person's clicks a few more.
 MINUTE_WARNING = 100
 MINUTE_FAILURE = 300
+# The pictures of mail are counted apart: the app asks Proton's proxy once for each, and the run opens newsletters with
+# dozens, one after another. The busiest minute measured had 657 of them.
+PICTURES_FAILURE = 1000
 # The same request again within a second, in the whole run.
 REPEATS_FAILURE = 100
 # Proton refused to give one mail, a message or a conversation: the app asked for one that is not there, as it did
@@ -100,6 +103,9 @@ def main():
         problems.append(f"{busiest} requests in one minute")
     elif busiest > MINUTE_WARNING:
         warnings.append(f"{busiest} requests in one minute")
+    pictures = int(values.get("most pictures in a minute", ["0"])[0])
+    if pictures > PICTURES_FAILURE:
+        problems.append(f"{pictures} pictures of mail asked for in one minute")
     repeats = sum(int(v) for k, vs in values.items() if k.startswith("repeated ") for v in vs)
     if repeats > REPEATS_FAILURE:
         problems.append(f"{repeats} requests asked again within a second")
