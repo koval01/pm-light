@@ -1,0 +1,5 @@
+# Stylo, the CSS engine under Blitz, keeps two caches for each thread that styles a page, and leaks them on purpose so
+# that they may be borrowed for as long as the thread lives (Box::leak in its bloom.rs and sharing/mod.rs). The app
+# styles pages on one thread that lasts (page_view.rs); each test has a thread of its own, and leaves its two behind.
+leak:style::bloom::BLOOM_KEY
+leak:style::sharing::SHARING_CACHE_KEY

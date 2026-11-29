@@ -52,6 +52,8 @@ jobs:
           # Two definitions of one global are a violation when their sizes differ (level 1); the strict level also
           # stops on identical ones, which SQLite's C, built in by arti, has.
           ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:detect_stack_use_after_return=1:detect_odr_violation=1:fast_unwind_on_malloc=0
+          # What Stylo leaks on purpose, and nothing else: each file says why.
+          LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan.supp
         run: cargo +nightly test --locked -Zbuild-std -p proton-core --lib --target x86_64-unknown-linux-gnu
 
   app:
