@@ -214,3 +214,33 @@ fn emptying_a_folder_forgets_every_conversation() {
     assert_eq!(asked(&server, "/mail/v4/conversations/c0"), 2, "{:?}", server.seen.lock());
     assert_eq!(asked(&server, "/mail/v4/conversations/c1"), 2, "{:?}", server.seen.lock());
 }
+
+/// A check refuses the mark, and the app goes on as after one that went through: it asks for the counts, not the list
+/// again. A real failure still reads the list again, to show what Proton holds.
+#[test]
+fn a_change_a_check_refuses_reads_no_list_again_and_a_failed_one_does() {
+    for (check, lists_after) in [(true, 0), (false, 1)] {
+        let server = serve(|path, _| {
+            Some(if path.starts_with("/mail/v4/messages/read") {
+                (500, r#"{"Code":2000,"Error":"down"}"#.to_string())
+            } else {
+                (200, counted_page(0, 3, 3))
+            })
+        });
+        let (service, _) = mailbox_at(&server.base);
+        if check {
+            service.forbid_changes();
+        }
+        let working = service.clone();
+        finishes(async move { working.view_open("inbox").await });
+        let lists = |seen: &[String]| seen.iter().filter(|path| path.starts_with("/mail/v4/messages?")).count();
+        let before = lists(&server.seen.lock());
+        let working = service;
+        let unread = MessageChanges { unread: Some(false), ..Default::default() };
+        let marked = finishes(async move { working.view_mark(Some(vec!["1".into()]), unread).await });
+        assert!(marked.is_err(), "check {check}: the mark went through");
+        // One guard at a time: a second lock in the message would freeze the failure it reports.
+        let seen = server.seen.lock().clone();
+        assert_eq!(lists(&seen) - before, lists_after, "check {check}: {seen:?}");
+    }
+}

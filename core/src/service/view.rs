@@ -320,7 +320,9 @@ impl Service {
     async fn settle(&self, touched: Option<&[String]>, result: Result<()>) -> Result<()> {
         self.forget_threads(touched);
         match &result {
-            Ok(()) => match self.counts().await {
+            // A check refuses every change, and the list Proton holds is the one shown before it: reading it again
+            // after each refused mark asked for hundreds of lists that a person, whose mark goes through, never would.
+            Ok(()) | Err(Error::RefusedInCheck) => match self.counts().await {
                 Ok(counts) => {
                     let mut update = self.view.lock().update(false, Vec::new(), Vec::new());
                     update.counts = Some(counts);
