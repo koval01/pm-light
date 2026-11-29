@@ -4,7 +4,7 @@ use crate::{
     dns::Quad9,
     error::{Error, HumanVerification, Result},
     journal::clean_path,
-    request_log::RequestLog,
+    request_log::{self, RequestLog},
 };
 use parking_lot::Mutex;
 use reqwest::{Method, Response, header::HeaderMap, multipart::Form};
@@ -352,6 +352,7 @@ impl Client {
         path: &str,
         accept: &str,
         no_auth: bool,
+        body: Option<u64>,
         attach: &(dyn Fn(reqwest::RequestBuilder) -> reqwest::RequestBuilder + Send + Sync),
     ) -> Result<Response> {
         // A read already out may have been answered before this change: the next read goes on its own.
@@ -360,7 +361,7 @@ impl Client {
         }
         let refused = self.changes_forbidden() && method != Method::GET;
         if let Some(requests) = self.requests.get() {
-            requests.record(method.as_str(), path, refused);
+            requests.record(method.as_str(), path, body, refused);
         }
         if refused {
             log::info!("{method} {}: refused, a check changes nothing", clean_path(path));
@@ -416,12 +417,12 @@ impl Client {
         if method != Method::GET && kept::changes_settings(path) {
             self.kept.lock().clear();
         }
-        let body = options.body;
-        let attach = move |request: reqwest::RequestBuilder| match &body {
+        let fingerprint = self.requests.get().and(options.body.as_ref()).map(request_log::fingerprint);
+        let attach = move |request: reqwest::RequestBuilder| match &options.body {
             Some(value) => request.json(value),
             None => request,
         };
-        let response = self.send_with(method, path, API_ACCEPT, options.no_auth, &attach).await?;
+        let response = self.send_with(method, path, API_ACCEPT, options.no_auth, fingerprint, &attach).await?;
         self.finish(response, options.batch).await
     }
 
@@ -493,7 +494,7 @@ impl Client {
 
     async fn fetch_alone(&self, path: &str) -> Result<(Vec<u8>, HeaderMap)> {
         let attach = |request: reqwest::RequestBuilder| request;
-        let response = self.send_with(Method::GET, path, "*/*", false, &attach).await?;
+        let response = self.send_with(Method::GET, path, "*/*", false, None, &attach).await?;
         let status = response.status();
         if !status.is_success() {
             return Err(Error::Api { status: status.as_u16(), code: 0, message: format!("HTTP {}", status.as_u16()) });
@@ -504,7 +505,7 @@ impl Client {
 
     pub async fn upload<T: DeserializeOwned>(&self, path: &str, form: &(dyn Fn() -> Form + Send + Sync)) -> Result<T> {
         let attach = |request: reqwest::RequestBuilder| request.multipart(form());
-        let response = self.send_with(Method::POST, path, API_ACCEPT, false, &attach).await?;
+        let response = self.send_with(Method::POST, path, API_ACCEPT, false, None, &attach).await?;
         Self::parse(self.finish(response, false).await?)
     }
 
@@ -515,7 +516,7 @@ impl Client {
         form: &(dyn Fn() -> Form + Send + Sync),
     ) -> Result<T> {
         let attach = |request: reqwest::RequestBuilder| request.multipart(form());
-        let response = self.send_with(Method::POST, path, API_ACCEPT, false, &attach).await?;
+        let response = self.send_with(Method::POST, path, API_ACCEPT, false, None, &attach).await?;
         Self::parse(self.finish(response, true).await?)
     }
 

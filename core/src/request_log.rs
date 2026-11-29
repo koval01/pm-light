@@ -24,7 +24,19 @@ struct Asked {
     at: Duration,
     method: String,
     path: String,
+    /// A fingerprint of what a change sends: marking two conversations read is one path and two requests.
+    body: Option<u64>,
     refused: bool,
+}
+
+/// A fingerprint of a request's body, to tell two changes of one path apart. Nothing of the body is kept. It is taken
+/// only while a check counts the requests: a person's use pays nothing for it.
+#[must_use]
+pub fn fingerprint<T: std::fmt::Display + ?Sized>(body: &T) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hasher = DefaultHasher::new();
+    body.to_string().hash(&mut hasher);
+    hasher.finish()
 }
 
 /// The requests of one run, from its start.
@@ -63,14 +75,14 @@ impl RequestLog {
 
     /// Records a request. One asked again within `REPEAT_WITHIN` says so in the journal at once, so that what the app
     /// did just then shows beside it.
-    pub fn record(&self, method: &str, path: &str, refused: bool) {
-        if let Some(gap) = self.note(self.started.elapsed(), method, path, refused) {
+    pub fn record(&self, method: &str, path: &str, body: Option<u64>, refused: bool) {
+        if let Some(gap) = self.note(self.started.elapsed(), method, path, body, refused) {
             log::debug!("{method} {}: asked again after {} ms", clean_path(path), gap.as_millis());
         }
     }
 
     /// How long ago the same request was asked, when that was within `REPEAT_WITHIN`.
-    fn note(&self, at: Duration, method: &str, path: &str, refused: bool) -> Option<Duration> {
+    fn note(&self, at: Duration, method: &str, path: &str, body: Option<u64>, refused: bool) -> Option<Duration> {
         let mut asked = self.asked.lock();
         let read = method == READ;
         let gap = asked
@@ -79,9 +91,9 @@ impl RequestLog {
             .take_while(|earlier| at.saturating_sub(earlier.at) < REPEAT_WITHIN)
             // A read after a change asks what the change made: the one before it is no answer to that.
             .take_while(|earlier| !read || earlier.method == READ)
-            .find(|earlier| earlier.method == method && earlier.path == path)
+            .find(|earlier| earlier.method == method && earlier.path == path && earlier.body == body)
             .map(|earlier| at.saturating_sub(earlier.at));
-        asked.push(Asked { at, method: method.to_string(), path: path.to_string(), refused });
+        asked.push(Asked { at, method: method.to_string(), path: path.to_string(), body, refused });
         drop(asked);
         gap
     }
@@ -108,11 +120,11 @@ fn kind(asked: &Asked) -> String {
 fn summarize(asked: &[Asked]) -> RequestSummary {
     let mut by_kind: BTreeMap<String, usize> = BTreeMap::new();
     let mut repeats: BTreeMap<String, usize> = BTreeMap::new();
-    let mut last_seen: HashMap<(&str, &str), Duration> = HashMap::new();
+    let mut last_seen: HashMap<(&str, &str, Option<u64>), Duration> = HashMap::new();
     let mut last_change: Option<Duration> = None;
     for request in asked {
         *by_kind.entry(kind(request)).or_default() += 1;
-        let key = (request.method.as_str(), request.path.as_str());
+        let key = (request.method.as_str(), request.path.as_str(), request.body);
         let read = request.method == READ;
         // A read after a change asks what the change made: the one before it is no answer to that.
         let repeated = last_seen.get(&key).is_some_and(|before| {

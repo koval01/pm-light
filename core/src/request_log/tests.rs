@@ -1,7 +1,13 @@
 use super::*;
 
 fn asked(seconds: f64, method: &str, path: &str) -> Asked {
-    Asked { at: Duration::from_secs_f64(seconds), method: method.into(), path: path.into(), refused: method != "GET" }
+    Asked {
+        at: Duration::from_secs_f64(seconds),
+        method: method.into(),
+        path: path.into(),
+        body: None,
+        refused: method != "GET",
+    }
 }
 
 #[test]
@@ -47,8 +53,8 @@ fn nothing_asked_is_an_empty_summary() {
 #[test]
 fn a_log_records_what_it_is_told() {
     let log = RequestLog::new();
-    log.record("GET", "/core/v4/users", false);
-    log.record("DELETE", "/auth/v4", true);
+    log.record("GET", "/core/v4/users", None, false);
+    log.record("DELETE", "/auth/v4", None, true);
     let summary = log.summary();
     assert_eq!((summary.total, summary.refused), (2, 1));
 }
@@ -58,12 +64,12 @@ fn a_repeat_is_named_when_it_is_asked() {
     let (log, ms) = (RequestLog::new(), Duration::from_millis);
     let (one, other) =
         ("/mail/v4/conversations/AbCdEfGhIjKlMnOpQrStUv==", "/mail/v4/conversations/ZyXwVuTsRqPoNmLkJiHgFe==");
-    assert_eq!(log.note(ms(0), "GET", one, false), None);
-    assert_eq!(log.note(ms(300), "GET", other, false), None, "another conversation is no repeat");
-    assert_eq!(log.note(ms(700), "GET", one, false), Some(ms(700)));
-    assert_eq!(log.note(ms(900), "GET", one, false), Some(ms(200)), "the nearest earlier one counts");
-    assert_eq!(log.note(ms(950), "PUT", one, false), None, "another method is no repeat");
-    assert_eq!(log.note(ms(1900), "GET", one, false), None, "a second later is no repeat");
+    assert_eq!(log.note(ms(0), "GET", one, None, false), None);
+    assert_eq!(log.note(ms(300), "GET", other, None, false), None, "another conversation is no repeat");
+    assert_eq!(log.note(ms(700), "GET", one, None, false), Some(ms(700)));
+    assert_eq!(log.note(ms(900), "GET", one, None, false), Some(ms(200)), "the nearest earlier one counts");
+    assert_eq!(log.note(ms(950), "PUT", one, None, false), None, "another method is no repeat");
+    assert_eq!(log.note(ms(1900), "GET", one, None, false), None, "a second later is no repeat");
     // The summary counts what the journal was told.
     assert_eq!(log.summary().repeats, [("GET /mail/v4/conversations/{id}".to_string(), 2)]);
 }
@@ -85,12 +91,12 @@ fn a_read_after_a_change_is_no_repeat_and_a_change_twice_is() {
         vec![("GET /mail/v4/conversations".to_string(), 1), ("PUT /mail/v4/conversations/read".to_string(), 1)]
     );
     let (log, ms) = (RequestLog::new(), Duration::from_millis);
-    assert_eq!(log.note(ms(0), "GET", list, false), None);
-    assert_eq!(log.note(ms(200), "PUT", "/mail/v4/conversations/read", true), None);
-    assert_eq!(log.note(ms(400), "GET", list, false), None, "a read after a change was named a repeat");
-    assert_eq!(log.note(ms(500), "GET", list, false), Some(ms(100)));
-    assert_eq!(log.note(ms(2000), "PUT", "/mail/v4/conversations/read", true), None);
-    assert_eq!(log.note(ms(2300), "PUT", "/mail/v4/conversations/read", true), Some(ms(300)), "a change twice");
+    assert_eq!(log.note(ms(0), "GET", list, None, false), None);
+    assert_eq!(log.note(ms(200), "PUT", "/mail/v4/conversations/read", None, true), None);
+    assert_eq!(log.note(ms(400), "GET", list, None, false), None, "a read after a change was named a repeat");
+    assert_eq!(log.note(ms(500), "GET", list, None, false), Some(ms(100)));
+    assert_eq!(log.note(ms(2000), "PUT", "/mail/v4/conversations/read", None, true), None);
+    assert_eq!(log.note(ms(2300), "PUT", "/mail/v4/conversations/read", None, true), Some(ms(300)), "a change twice");
 }
 
 #[test]
@@ -122,4 +128,17 @@ fn an_answer_is_no_request() {
     log.answered("GET", "/core/v4/users", 401);
     let summary = log.summary();
     assert_eq!((summary.total, summary.by_kind.len(), summary.turned_down.len()), (0, 0, 1));
+}
+
+/// Marking two conversations read is one path with two bodies: two requests, not one asked twice.
+#[test]
+fn changes_of_one_path_with_other_bodies_are_no_repeat() {
+    let (log, ms, read) = (RequestLog::new(), Duration::from_millis, "/mail/v4/conversations/read");
+    let (one, other) = (Some(fingerprint(r#"{"IDs":["a"]}"#)), Some(fingerprint(r#"{"IDs":["b"]}"#)));
+    assert_ne!(one, other);
+    assert_eq!(log.note(ms(0), "PUT", read, one, true), None);
+    assert_eq!(log.note(ms(300), "PUT", read, other, true), None, "another conversation was named a repeat");
+    assert_eq!(log.note(ms(500), "PUT", read, one, true), Some(ms(500)), "the same change twice");
+    assert_eq!(log.summary().repeats, [("PUT /mail/v4/conversations/read".to_string(), 1)]);
+    assert_eq!(fingerprint("same"), fingerprint("same"));
 }
