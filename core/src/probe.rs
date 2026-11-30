@@ -101,8 +101,9 @@ fn handshake(stream: &mut TcpStream, tls: &ClientConfig, host: &str, step: Durat
     let _ = stream.set_write_timeout(Some(step));
     while session.is_handshaking() {
         // A server that answers a byte at a time would otherwise be waited for without end.
+        // No time left is refused by the socket as a wait of nothing.
         let left = until.saturating_duration_since(Instant::now());
-        if left.is_zero() || stream.set_read_timeout(Some(left)).is_err() {
+        if stream.set_read_timeout(Some(left)).is_err() {
             return Err("TLS took too long".to_string());
         }
         while session.wants_write() {

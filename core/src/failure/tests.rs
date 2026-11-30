@@ -83,3 +83,10 @@ async fn a_closed_port_is_told_as_one() {
     assert!(words.starts_with("connecting, I/O ConnectionRefused (system code"), "{words}");
     assert!(!words.contains(SECRET));
 }
+
+#[test]
+fn a_cause_wrapped_twice_is_said_once() {
+    let inner = io::Error::from(io::ErrorKind::ConnectionReset);
+    let outer = io::Error::new(io::ErrorKind::ConnectionReset, Wrapped(Box::new(inner)));
+    assert_eq!(failure(&outer), "I/O ConnectionReset");
+}
