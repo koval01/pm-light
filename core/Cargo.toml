@@ -36,7 +36,7 @@ blitz-traits = { version = "=0.3.0-beta.4", default-features = false }
 anyrender = "0.14"
 anyrender_vello_cpu = { version = "0.18", default-features = false }
 # Apple's colour emoji are PNG glyphs, which the CPU renderer draws only with `png`; anyrender_vello_cpu leaves it out.
-vello_cpu = { version = "0.3", default-features = false, features = ["std", "text", "u8_pipeline", "png"] }
+vello_cpu = { version = "0.4", default-features = false, features = ["std", "text", "u8_pipeline", "png"] }
 peniko = "0.6"
 parley = { version = "0.12", default-features = false, features = ["system"] }
 # On Linux, fontconfig is opened at run time: a build needs no headers, and a system without it has no fonts, not a
