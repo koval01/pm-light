@@ -820,10 +820,6 @@ msgid "This connection failed its security check, so nothing was sent. Someone o
 msgstr "Соединение не прошло проверку безопасности, поэтому ничего не отправлено. Возможно, кто-то вмешивается в сеть, на компьютере неверное время или приложение нужно обновить."
 
 msgctxt "AuthScreen"
-msgid "Cannot reach Proton. If this client is open on a public domain, Proton refuses direct requests from it."
-msgstr "Нет связи с Proton. Если клиент открыт с публичного домена, Proton не принимает с него прямые запросы."
-
-msgctxt "AuthScreen"
 msgid "Wrong password"
 msgstr "Неверный пароль"
 
@@ -980,10 +976,6 @@ msgstr "Внутри приложения что-то сломалось. Под
 msgctxt "Auth"
 msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
 msgstr "Соединение не прошло проверку безопасности, поэтому ничего не отправлено. Возможно, кто-то вмешивается в сеть, на компьютере неверное время или приложение нужно обновить."
-
-msgctxt "Auth"
-msgid "Cannot reach Proton. If this client is open on a public domain, Proton refuses direct requests from it."
-msgstr "Нет связи с Proton. Если клиент открыт с публичного домена, Proton не принимает с него прямые запросы."
 
 msgctxt "Auth"
 msgid "Wrong password"
@@ -2201,10 +2193,6 @@ msgstr "Подключено"
 msgctxt "Say"
 msgid "Proton server"
 msgstr "Сервер Proton"
-
-msgctxt "Say"
-msgid "Quad9 (DNS)"
-msgstr "Quad9 (DNS)"
 
 msgctxt "Say"
 msgid "State"
@@ -4958,3 +4946,103 @@ msgstr "Blitz рисует письма внутри приложения, бе�
 msgctxt "Say"
 msgid "The system's web view"
 msgstr "Веб-просмотр системы"
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
+msgstr "Proton не отвечает. Остальная сеть отвечает, поэтому Proton может блокировать файрвол, VPN или защитная программа, либо он недоступен."
+
+msgctxt "AuthScreen"
+msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app."
+msgstr "Не отвечает {} (DNS), у которого приложение узнаёт адрес Proton. Возможно, компьютер не в сети либо файрвол, VPN или защитная программа блокирует этот сервер или приложение."
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
+msgstr "Proton не отвечает через Tor. Возможно, Tor заблокирован в этой сети или ему нужна ещё минута на подключение."
+
+msgctxt "Say"
+msgid "Copy the journal"
+msgstr "Скопировать журнал"
+
+msgctxt "Say"
+msgid "Open the journal"
+msgstr "Открыть журнал"
+
+msgctxt "Say"
+msgid "What the app did, newest last. It holds no passwords, addresses or mail, but please read it before you give it to anyone."
+msgstr "Что делало приложение, новое внизу. Паролей, адресов и писем здесь нет, но прочитайте журнал, прежде чем кому-то его передать."
+
+msgctxt "Say"
+msgid "Open in a window"
+msgstr "Открыть в окне"
+
+msgctxt "Say"
+msgid "Journal copied"
+msgstr "Журнал скопирован"
+
+msgctxt "Say"
+msgid "The app asks this server for the address of Proton. Whichever you choose, Proton's own keys are checked, so a false answer can only break the connection. Your choice is used until you change it: the app never moves to another server by itself."
+msgstr "У этого сервера приложение узнаёт адрес Proton. При любом выборе проверяются собственные ключи Proton, поэтому ложный ответ может только сорвать соединение. Выбор действует, пока вы его не измените: сама программа на другой сервер не переходит."
+
+msgctxt "Say"
+msgid "Use and restart"
+msgstr "Применить и перезапустить"
+
+msgctxt "Say"
+msgid "Enter an IP address, or a link that begins with https://."
+msgstr "Введите IP-адрес или ссылку, которая начинается с https://."
+
+msgctxt "Say"
+msgid "Enter the address of your server."
+msgstr "Введите адрес своего сервера."
+
+msgctxt "Say"
+msgid "This link cannot be used. It must begin with https:// and hold no user name or password."
+msgstr "Эту ссылку использовать нельзя. Она должна начинаться с https:// и не содержать имени пользователя и пароля."
+
+msgctxt "Say"
+msgid "Encrypted. A company in the United States sees the names looked up."
+msgstr "Шифруется. Запрошенные имена видит компания из США."
+
+msgctxt "Say"
+msgid "Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."
+msgstr "Шифруется, но уважением к приватности не славится: Google видит запрошенные имена и адрес этого компьютера."
+
+msgctxt "Say"
+msgid "DNS server…"
+msgstr "DNS-сервер…"
+
+msgctxt "Say"
+msgid "Encrypted, but not known for respecting privacy: Cisco sees the names looked up and the address of this computer."
+msgstr "Шифруется, но уважением к приватности не славится: Cisco видит запрошенные имена и адрес этого компьютера."
+
+msgctxt "Say"
+msgid "Your own server"
+msgstr "Свой сервер"
+
+msgctxt "Say"
+msgid "A link to DNS over HTTPS, encrypted. Or an IP address for plain DNS, which the network can read and change."
+msgstr "Ссылка на DNS over HTTPS, шифруется. Либо IP-адрес обычного DNS, который сеть может читать и подменять."
+
+msgctxt "Say"
+msgid "Encrypted. A non-profit foundation in Switzerland. The app's own choice."
+msgstr "Шифруется. Некоммерческий фонд в Швейцарии. Выбор приложения по умолчанию."
+
+msgctxt "Say"
+msgid "The system's DNS"
+msgstr "Системный DNS"
+
+msgctxt "Say"
+msgid "Whatever this computer or its network is set to. The network can usually read and change it, and checks of domain records do not work."
+msgstr "Тот, что задан на компьютере или в сети. Сеть обычно может читать и подменять ответы, а проверки записей доменов не работают."
+
+msgctxt "Say"
+msgid "DNS server"
+msgstr "DNS-сервер"
+
+msgctxt "Say"
+msgid "Names are looked up by"
+msgstr "Имена ищет"
+
+msgctxt "Say"
+msgid "DNS answer"
+msgstr "Ответ DNS"

@@ -6,7 +6,7 @@
 //! new band is asked for before the shown one runs out. Panels drawn over the mail are the toolkit's own, as the page
 //! is, and need nothing done.
 
-use crate::{App, actions, look, preferences};
+use crate::{App, actions, look, numbers, preferences};
 use proton_core::page::{Cursor, Fonts, Page, STACK, Sight, TALLEST_BAND};
 use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer, Weak};
 use std::{
@@ -87,6 +87,19 @@ fn device(length: f32, scale: f32) -> u32 {
 /// A length of the toolkit's from a count of the screen's pixels.
 fn logical(pixels: u32, scale: f32) -> f32 {
     crate::numbers::float(pixels.min(u32::from(u16::MAX))) / scale.max(f32::EPSILON)
+}
+
+/// Where the band starts, from the top of the pane. The difference first: a long mail at two pixels to a point is past
+/// what either count alone may be, and the band then stood still at its own top.
+fn band_top(top: u32, scrolled: u32, scale: f32) -> f32 {
+    if top >= scrolled { logical(top - scrolled, scale) } else { -logical(scrolled - top, scale) }
+}
+
+/// How far the page is scrolled when the bar stands at `share` of its way, which a drag past an end may leave.
+fn scrolled_at(share: f32, length: u32, pane: u32) -> u32 {
+    let part = u64::from(numbers::pixels(share * f32::from(u16::MAX)));
+    let room = u64::from(length.saturating_sub(pane));
+    u32::try_from((room * part + u64::from(u16::MAX / 2)) / u64::from(u16::MAX)).unwrap_or(u32::MAX)
 }
 
 fn sight_of(app: &App) -> Sight {
@@ -322,11 +335,10 @@ fn moved(app: &App) {
     let ask = SHOWN.with_borrow_mut(|shown| {
         let pane = shown.sight.map_or(1, |sight| sight.height);
         shown.scrolled = shown.scrolled.min(shown.length.saturating_sub(pane));
-        let top = logical(shown.band.top, scale) - logical(shown.scrolled, scale);
-        app.set_page_band_top(top);
+        app.set_page_band_top(band_top(shown.band.top, shown.scrolled, scale));
         app.set_page_band_height(logical(shown.band.rows, scale));
         app.set_page_length(logical(shown.length, scale));
-        app.set_page_scrolled(logical(shown.scrolled, scale));
+        app.set_page_share(numbers::share(u64::from(shown.scrolled), u64::from(shown.length.saturating_sub(pane))));
         if shown.waiting || !runs_out(shown.band, shown.scrolled, pane, shown.length) {
             return None;
         }
@@ -441,6 +453,13 @@ pub fn wire(app: &App) {
         if let Some(app) = weak.upgrade() {
             pointer(&app, what, main_button, x, y);
         }
+    });
+    let weak = app.as_weak();
+    app.on_page_scroll_to(move |share| {
+        let Some(app) = weak.upgrade() else { return };
+        let to =
+            SHOWN.with_borrow(|shown| scrolled_at(share, shown.length, shown.sight.map_or(0, |sight| sight.height)));
+        scroll_to(&app, to);
     });
     app.on_page_copy_asked(|| send(Ask::Copy));
 }

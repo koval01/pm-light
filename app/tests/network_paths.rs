@@ -14,19 +14,32 @@ const WAYS_OUT: &[(&str, &[&str], &str)] = &[
     (
         "reqwest::Client::builder",
         &["core/src/client/connection.rs", "core/src/dns.rs"],
-        "Proton's API and Quad9: through Tor when it is chosen",
+        "Proton's API and the DNS server: through Tor when it is chosen",
     ),
     ("reqwest::get", &[], "a request with no chosen way"),
     ("reqwest::blocking", &[], "a request with no chosen way"),
-    ("TcpStream::connect", &[], "a connection that bypasses the HTTP clients"),
+    (
+        "TcpStream::connect",
+        &["core/src/dns/plain.rs", "core/src/probe.rs"],
+        "a long answer of the plain DNS server the person named, and a look at each step towards a server that did not \
+         answer: only when the way is direct",
+    ),
     (
         "TcpListener::bind",
         &["core/src/tor/socks.rs", "app/src/nowhere.rs"],
         "the door to Tor, and the door to nowhere that closes every connection of the app's pages: loopback only",
     ),
-    ("UdpSocket", &[], "anything over UDP, which Tor does not carry"),
+    (
+        "UdpSocket",
+        &["core/src/dns/plain.rs"],
+        "the plain DNS server the person named: only when the way is direct, since Tor carries no UDP",
+    ),
     ("ToSocketAddrs", &[], "the system's resolver"),
-    ("lookup_host", &[], "the system's resolver"),
+    (
+        "lookup_host",
+        &["core/src/dns/plain.rs"],
+        "the system's resolver, when the person chose it and the way is direct",
+    ),
     ("getaddrinfo", &[], "the system's resolver"),
     ("open::that", &["app/src/outside.rs"], "a link to the browser, which asks first under Tor"),
     (
@@ -151,7 +164,7 @@ fn code_after_a_test_module_is_read_too() {
 #[test]
 fn the_list_itself_is_checked() {
     let code = "fn leak() { let s = std::net::TcpStream::connect(\"x:1\"); }";
-    assert!(WAYS_OUT.iter().any(|(way, allowed, _)| code.contains(way) && allowed.is_empty()));
+    assert!(WAYS_OUT.iter().any(|(way, allowed, _)| code.contains(way) && !allowed.contains(&"app/src/mail_view.rs")));
 }
 
 /// WebKit and Chromium look up the names of links on a page before anyone clicks them, by the system's own resolver,

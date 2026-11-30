@@ -497,11 +497,7 @@ pub fn set_from(service: &Service, email: &str) {
         draft.state.from = Some(email.to_string());
         draft.state.body.clone_from(&body);
     }
-    OPEN.with_borrow(|open| {
-        if let Some(open) = open {
-            open.window.set_from(email.into());
-        }
-    });
+    OPEN.with_borrow(|open| open.iter().for_each(|open| open.window.set_from(email.into())));
     run_in_page(&format!("window.replaceBody({})", script_text(&body)));
     touched();
 }
@@ -540,6 +536,7 @@ fn show(service: &Arc<Service>, state: ComposeState) {
 /// The address fields, which the window draws and Rust keeps.
 fn connect_fields(window: &ComposeWindow) {
     let weak = window.as_weak();
+    window.on_journal_asked(crate::journal_window::open);
     window.on_body_moved(move || {
         if let Some(window) = weak.upgrade() {
             OPEN.with_borrow(|open| {

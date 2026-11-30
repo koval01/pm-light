@@ -88,6 +88,7 @@ fn ask(service: &Arc<Service>, app: &App, naming: Naming, heading: &str, action:
     window.set_text(name.into());
     window.set_own_close(cfg!(target_os = "macos"));
     window.on_dismissed(close);
+    window.on_journal_asked(crate::journal_window::open);
     let (naming_service, weak) = (service.clone(), app.as_weak());
     window.on_confirmed(move || confirmed(&naming_service, &weak));
     window.window().on_close_requested(|| {

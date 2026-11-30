@@ -4,6 +4,9 @@
 import { ListView, ScrollView } from "std-widgets.slint";
 import { FileIcons, Theme, Icon, IconButton, Logo } from "base.slint";
 import { Auth, AuthScreen } from "auth.slint";
+import { JournalWindow } from "journal.slint";
+import { DnsWindow } from "dns.slint";
+import { JournalLink } from "journal_link.slint";
 import { ContactRow, CommandRow, ContactsWindow, PaletteWindow, Words } from "panels.slint";
 import { Say } from "say.slint";
 import { CodeLine, CodePiece, Field, Segmented, Settings, SettingsMode, SettingsRow, SettingsSection, SmallButton, Switch, TabRow } from "settings.slint";
@@ -130,7 +133,7 @@ export struct ContactHint {
     email: string,
 }
 
-export { Auth, Categories, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
+export { Auth, Categories, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
 
 // What the menu bar says. The menu is the system's, so its words travel through Rust.
 export global Menus {
@@ -570,7 +573,9 @@ export component App inherits Window {
     in property <length> page-band-top;
     in property <length> page-band-height;
     in property <length> page-length;
-    in property <length> page-scrolled;
+    // How far the page is scrolled, from 0 at its top to 1 at its end, and the bar asking for such a place.
+    in property <float> page-share;
+    callback page-scroll-to(float);
     // 0 the arrow, 1 a hand over a link, 2 a caret over text.
     in property <int> page-cursor;
     callback page-wheel(length, length);
@@ -775,6 +780,9 @@ export component App inherits Window {
     in property <bool> can-spam: true;
     in property <bool> has-labels;
     in-out property <int> toast;
+    // Something failed, and the journal says what: the toast offers it, except on the lock.
+    property <bool> toast-failed: Auth.step != 4 && (root.toast == 1 || root.toast == 9 || root.toast == 10 || root.toast == 12);
+    callback journal-asked();
     public pure function block-title(email: string) -> string { return @tr("Block {}?", email); }
     public pure function risky-text(kind: int, name: string) -> string {
         return kind == 1 ? @tr("{} is a program. Save it only if you trust the sender.", name)
@@ -1177,6 +1185,7 @@ export component App inherits Window {
                         working: root.loading;
                         size: 11px;
                     }
+                    if root.failed && !root.loading: JournalLink { size: 11px; clicked => { root.journal-asked(); } }
                 }
                 HorizontalLayout {
                     alignment: start;
@@ -1276,6 +1285,7 @@ export component App inherits Window {
                         background: root.link == 3 ? #e0545e2e : Theme.field;
                         VerticalLayout {
                             padding: 8px;
+                            spacing: 4px;
                             Text {
                                 text: root.link == 1 ? @tr("No connection to Proton. New mail will appear once it is back.")
                                     : root.link == 2 ? @tr("Proton is having trouble. You are still signed in, and new mail will appear once it passes.")
@@ -1284,6 +1294,7 @@ export component App inherits Window {
                                 font-size: 12px;
                                 wrap: word-wrap;
                             }
+                            HorizontalLayout { alignment: start; JournalLink { clicked => { root.journal-asked(); } } }
                         }
                     }
                     if root.checked-count > 0: HorizontalLayout {
@@ -1895,14 +1906,39 @@ export component App inherits Window {
                                     self.mouse-y);
                             }
                         }
-                        // Thin, as the web view's own was, and only where there is more page than pane.
-                        if root.page-length > parent.height: Rectangle {
-                            x: parent.width - 9px;
-                            width: 6px;
-                            height: max(24px, parent.height * parent.height / root.page-length);
-                            y: (parent.height - self.height) * root.page-scrolled / max(1px, root.page-length - parent.height);
-                            border-radius: 3px;
-                            background: #00000033;
+                        // Thin, as the web view's own was, and only where there is more page than pane. It is taken by
+                        // a wider strip: six pixels are hard to hit. Beside the thumb, the strip brings it there.
+                        if root.page-length > parent.height: bar := TouchArea {
+                            property <length> thumb: max(24px, self.height * self.height / root.page-length);
+                            property <length> room: max(1px, self.height - self.thumb);
+                            property <length> top: self.room * root.page-share;
+                            property <length> grabbed;
+                            x: parent.width - self.width;
+                            width: 14px;
+                            height: parent.height;
+                            mouse-cursor: default;
+                            pointer-event(event) => {
+                                if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                                    self.grabbed = self.mouse-y >= self.top && self.mouse-y < self.top + self.thumb ? self.mouse-y - self.top : self.thumb / 2;
+                                    root.page-scroll-to((self.mouse-y - self.grabbed) / self.room);
+                                }
+                            }
+                            moved => {
+                                root.page-scroll-to((self.mouse-y - self.grabbed) / self.room);
+                            }
+                            scroll-event(event) => {
+                                root.page-wheel(event.delta-x, event.delta-y);
+                                return accept;
+                            }
+                            Rectangle {
+                                property <bool> wide: bar.has-hover || bar.pressed;
+                                x: parent.width - self.width - 3px;
+                                width: self.wide ? 8px : 6px;
+                                height: bar.thumb;
+                                y: bar.top;
+                                border-radius: self.width / 2;
+                                background: bar.pressed ? #00000080 : self.wide ? #00000059 : #00000033;
+                            }
                         }
                     }
                     // The mail's page as a picture, while something is drawn over it: the page itself sits above
@@ -1925,6 +1961,13 @@ export component App inherits Window {
                         font-size: 13px;
                         wrap: word-wrap;
                         horizontal-alignment: center;
+                    }
+                    if !root.opening && root.has-mail && root.page-failed: JournalLink {
+                        x: (parent.width - self.width) / 2;
+                        y: parent.height / 2 + 34px;
+                        width: self.min-width;
+                        height: self.min-height;
+                        clicked => { root.journal-asked(); }
                     }
                     if !root.opening && root.has-mail && root.plain && !root.empty-body: ScrollView {
                         content-width: body-area.width;
@@ -1977,21 +2020,35 @@ export component App inherits Window {
         property <float> shown: root.toast > 0 ? 1 : 0;
         animate shown { duration: 180ms; }
         x: (parent.width - self.width) / 2;
-        y: parent.height - 56px + (1 - self.shown) * 10px;
-        width: note.preferred-width + 28px;
-        height: 34px;
+        y: parent.height - 22px - self.height + (1 - self.shown) * 10px;
+        property <length> offer: root.toast-failed ? toast-journal.min-width + 14px : 0px;
+        // One line where it fits, and two in the smallest window: the way to the journal stays inside it.
+        property <bool> tall: note.preferred-width + 28px + self.offer > parent.width - 48px;
+        width: self.tall ? parent.width - 48px : note.preferred-width + 28px + self.offer;
+        height: self.tall ? 50px : 34px;
         border-radius: 10px;
         background: Theme.strong;
         opacity: self.shown;
         note := Text {
+            x: 14px;
+            width: parent.width - 28px - parent.offer;
+            wrap: word-wrap;
             text: root.toast == 11 ? Say.text("compose.scheduled") : root.toast == 1 ? @tr("That did not work. Try again.") : root.toast == 2 ? @tr("Sender blocked") : root.toast == 3 ? @tr("Saved") : root.toast == 4 ? @tr("Message sent") : root.toast == 5 ? @tr("Draft saved") : root.toast == 6 ? @tr("Address copied") : root.toast == 7 ? @tr("Unsubscribe request sent") : root.toast == 8 ? @tr("Confirmation sent") : root.toast == 9 ? @tr("Something failed inside the app. The details are in the journal.") : root.toast == 10 ? @tr("The app restarted after an internal error.") : root.toast == 12 ? @tr("The system's web engine did not start, so this cannot be shown. On Windows it is the WebView2 Runtime.") : root.toast == 13 ? @tr("Picture of the mail copied") : root.toast == 14 ? @tr("The mail is long: the picture holds its beginning") : "";
             color: Theme.on-strong;
             font-size: 12px;
             font-weight: 500;
         }
+        toast-journal := JournalLink {
+            visible: root.toast-failed;
+            x: parent.width - self.width - 14px;
+            width: self.min-width;
+            height: parent.height;
+            tint: Theme.on-strong;
+            clicked => { root.journal-asked(); }
+        }
     }
     Timer {
-        interval: 3000ms;
+        interval: root.toast-failed ? 8s : 3s;
         running: root.toast > 0;
         triggered => { root.toast = 0; }
     }
@@ -2690,6 +2747,7 @@ export component ComposeWindow inherits Window {
     in property <int> failed;
     // The system's web engine ended each time the editor was made, so it was given up. The letter is kept.
     in property <bool> editor-lost;
+    callback journal-asked();
     in property <bool> own-close;
     in-out property <bool> confirming;
     in property <[FileRow]> files;
@@ -2935,6 +2993,13 @@ export component ComposeWindow inherits Window {
                     wrap: word-wrap;
                     horizontal-alignment: center;
                 }
+                if root.editor-lost: JournalLink {
+                    x: (parent.width - self.width) / 2;
+                    y: parent.height / 2 + 34px;
+                    width: self.min-width;
+                    height: self.min-height;
+                    clicked => { root.journal-asked(); }
+                }
             }
             if root.files.length > 0: Rectangle {
                 // As many as fit in a row, and the rest below, so that each can still be taken off.
@@ -3111,6 +3176,8 @@ export component ComposeWindow inherits Window {
                     horizontal-alignment: right;
                     horizontal-stretch: 1;
                 }
+                // The other failures are the letter's own, such as an address: the journal knows nothing of them.
+                if !root.confirming && root.failed == 1: JournalLink { clicked => { root.journal-asked(); } }
                 if !root.confirming: Rectangle { width: 10px; }
                 if !root.confirming: Rectangle {
                     width: send-label.preferred-width + 32px;

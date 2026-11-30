@@ -2,6 +2,8 @@
 // never shows these. The words a server answers with come from Rust as they are.
 
 import { Theme, Logo } from "base.slint";
+import { JournalLink } from "journal_link.slint";
+import { Say } from "say.slint";
 
 export global Auth {
     // 0 nothing, 1 credentials, 2 code, 3 mailbox password, 4 locked, 5 waiting, 6 verification.
@@ -21,6 +23,8 @@ export global Auth {
     in property <int> waiting-for;
     // This start goes through Tor: a person waiting long enough may leave it, after a warning.
     in property <bool> through-tor;
+    // Whom names are asked of, in the words of the choice.
+    in property <string> dns-name;
     in-out property <int> frozen;
     in property <bool> touch-id;
     in property <string> verify-address;
@@ -55,6 +59,8 @@ export global Auth {
     callback verify-done();
     callback verify-moved();
     callback repository-requested();
+    callback journal-requested();
+    callback dns-requested();
 }
 
 component LoginField {
@@ -230,9 +236,11 @@ export component AuthScreen {
     pure function error-text() -> string {
         if Auth.error == 1 { return @tr("Something failed inside the app. The details are in the journal."); }
         if Auth.error == 2 { return @tr("This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."); }
-        if Auth.error == 3 { return @tr("Cannot reach Proton. If this client is open on a public domain, Proton refuses direct requests from it."); }
+        if Auth.error == 3 { return @tr("No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."); }
         if Auth.error == 4 { return @tr("Wrong password"); }
         if Auth.error == 5 { return @tr("Proton is not available right now. Try again in a minute."); }
+        if Auth.error == 7 { return @tr("No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app.", Auth.dns-name); }
+        if Auth.error == 8 { return @tr("No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."); }
         return Auth.error-text;
     }
 
@@ -245,6 +253,10 @@ export component AuthScreen {
         if Auth.waiting-for == 2 { return @tr("This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."); }
         return @tr("No connection to Proton yet. You are still signed in.");
     }
+
+    // Where a blocked DNS server stops a person: at the start of a sign-in, and while waiting for the network.
+    property <bool> dns-offered: !Auth.through-tor && (Auth.step == 1 || Auth.step == 5);
+    property <bool> journal-offered: Auth.step == 1 || Auth.step == 2 || Auth.step == 3 || Auth.step == 5;
 
     // How long the waiting screen has been up, for offering a way out of Tor only after a while.
     property <int> waited;
@@ -291,7 +303,8 @@ export component AuthScreen {
                         font-size: 13px;
                         horizontal-alignment: center;
                     }
-                    if Auth.session-ended: Rectangle {
+                    // An error since says more, and at the smallest window the two leave no room for the way to the journal.
+                    if Auth.session-ended && root.error-text() == "": Rectangle {
                         border-radius: 10px;
                         background: Theme.field;
                         VerticalLayout {
@@ -454,6 +467,19 @@ export component AuthScreen {
                     horizontal-alignment: center;
                     wrap: word-wrap;
                 }
+                if root.error-text() != "" && root.journal-offered: HorizontalLayout {
+                    alignment: center;
+                    spacing: 24px;
+                    JournalLink {
+                        size: 13px;
+                        clicked => { Auth.journal-requested(); }
+                    }
+                    if root.dns-offered: JournalLink {
+                        size: 13px;
+                        text: Say.text("dns.open");
+                        clicked => { Auth.dns-requested(); }
+                    }
+                }
             }
         }
     }
@@ -468,6 +494,25 @@ export component AuthScreen {
         repository-touch := TouchArea {
             mouse-cursor: pointer;
             clicked => { Auth.repository-requested(); }
+        }
+    }
+
+    // Not on the lock, and not over Proton's page: `offers_journal` in auth.rs.
+    if root.journal-offered && root.error-text() == "": HorizontalLayout {
+        x: 0;
+        y: parent.height - 58px;
+        width: parent.width;
+        height: self.min-height;
+        alignment: center;
+        spacing: 24px;
+        JournalLink {
+            tint: Theme.faint;
+            clicked => { Auth.journal-requested(); }
+        }
+        if root.dns-offered: JournalLink {
+            tint: Theme.faint;
+            text: Say.text("dns.open");
+            clicked => { Auth.dns-requested(); }
         }
     }
 

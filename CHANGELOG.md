@@ -6,6 +6,25 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- The journal in a window of its own, with a button that copies it, offered beside every error and before signing in,
+  but not on the lock.
+- Another DNS server than Quad9 can be chosen, in the settings and before signing in, for networks that block it:
+  Cloudflare, Google, OpenDNS, one's own (DNS over HTTPS or plain) or the system's. Quad9 stays the default, the app
+  never changes it by itself, and Proton's keys are checked whichever is used.
+
+### Changed
+
+- A sign-in that gets no answer says whether the DNS server, Proton or Tor was silent.
+- The journal names the cause of a failed connection and, without Tor, takes each step towards a silent server again:
+  the address, TCP and TLS.
+
+### Fixed
+
+- The bar beside a mail can be dragged with the mouse.
+- A mail longer than 65,535 pixels no longer stands still while it scrolls.
+
 ### Security
 
 - `url` 2.5.9: a `blob:` URL nested thousands of times no longer overflows the stack in `Url::origin()`

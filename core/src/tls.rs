@@ -36,14 +36,19 @@ const ONLY_TLS13: &[&rustls::SupportedProtocolVersion] = &[&rustls::version::TLS
 
 const UNTRUSTED_KEY: &str = "the server's key is not one of Proton's";
 
+/// Whether a key was refused for not being Proton's.
+#[must_use]
+pub fn is_wrong_key(error: &Error) -> bool {
+    matches!(error, Error::General(text) if text == UNTRUSTED_KEY)
+}
+
 /// Whether a failed connection was refused by these checks, and not merely lost. A wrong key means
 /// someone may be in the way, and calling that "no connection" would hide it.
 pub fn is_refused_certificate(error: &(dyn std::error::Error + 'static)) -> bool {
     let mut current = Some(error);
     while let Some(error) = current {
         if let Some(refused) = error.downcast_ref::<Error>() {
-            return matches!(refused, Error::InvalidCertificate(_))
-                || matches!(refused, Error::General(text) if text == UNTRUSTED_KEY);
+            return matches!(refused, Error::InvalidCertificate(_)) || is_wrong_key(refused);
         }
         let inner = error.downcast_ref::<std::io::Error>().and_then(std::io::Error::get_ref);
         current = inner.map_or_else(|| error.source(), |inner| Some(inner as &(dyn std::error::Error + 'static)));
@@ -103,32 +108,62 @@ impl ServerCertVerifier for Pinned {
     }
 }
 
-/// What Quad9's certificate may chain to. Quad9 publishes no pins and its certificates are renewed
+/// What Quad9's certificate may chain to.
+///
+/// Quad9 publishes no pins and its certificates are renewed
 /// yearly, so the trust is narrowed to one company's roots, the current one and its successors,
 /// instead of every authority there is. The chain itself is checked as usual.
-const QUAD9_ROOTS: &[&str] = &[
+pub const QUAD9_ROOTS: &[&str] = &[
     "DigiCert Global Root G2",
     "DigiCert Global Root G3",
     "DigiCert TLS ECC P384 Root G5",
     "DigiCert TLS RSA4096 Root G5",
 ];
 
-fn quad9_roots() -> RootCertStore {
+/// The same for the other services a person may choose: the authority each uses now, and those it has used.
+pub const CLOUDFLARE_ROOTS: &[&str] = &[
+    "SSL.com Root Certification Authority ECC",
+    "SSL.com Root Certification Authority RSA",
+    "SSL.com TLS ECC Root CA 2022",
+    "SSL.com TLS RSA Root CA 2022",
+    "DigiCert Global Root G2",
+    "DigiCert Global Root G3",
+];
+
+pub const GOOGLE_ROOTS: &[&str] = &["GTS Root R1", "GTS Root R3", "GTS Root R4"];
+
+pub const OPENDNS_ROOTS: &[&str] =
+    &["IdenTrust Commercial Root CA 1", "DigiCert Global Root G2", "DigiCert Global Root G3"];
+
+fn named_roots(wanted: &[&str]) -> RootCertStore {
     let names =
-        |subject: &[u8]| QUAD9_ROOTS.iter().any(|name| subject.windows(name.len()).any(|part| part == name.as_bytes()));
+        |subject: &[u8]| wanted.iter().any(|name| subject.windows(name.len()).any(|part| part == name.as_bytes()));
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().filter(|root| names(root.subject.as_ref())).cloned());
     roots
 }
 
-/// Quad9 answers DNS over HTTP/2 only.
-pub fn quad9_config() -> Result<ClientConfig, Error> {
+/// For a public DNS service: the named roots alone, and HTTP/2 only, which is all Quad9 speaks.
+pub fn dns_config(roots: &[&str]) -> Result<ClientConfig, Error> {
     let provider = Arc::new(ring::default_provider());
     let mut config = ClientConfig::builder_with_provider(provider)
         .with_protocol_versions(ONLY_TLS13)?
-        .with_root_certificates(quad9_roots())
+        .with_root_certificates(named_roots(roots))
         .with_no_client_auth();
     config.alpn_protocols = vec![b"h2".to_vec()];
+    Ok(config)
+}
+
+/// For a DNS server the person named, under whatever authority its owner chose and in an older TLS too. Only names
+/// are asked over it: Proton's own connection never uses this.
+pub fn own_dns_config() -> Result<ClientConfig, Error> {
+    let mut roots = RootCertStore::empty();
+    roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    let mut config = ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+        .with_safe_default_protocol_versions()?
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+    config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
     Ok(config)
 }
 

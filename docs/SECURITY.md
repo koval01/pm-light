@@ -44,11 +44,26 @@ What this client defends against, how, and what it does not. It records the find
   it cannot parse goes as it is, so a broken picture may keep its metadata. HEIC is not handled, as in Proton's client.
 - **Search patterns** run in the `regex` crate, which is linear in time, and are limited to 256 characters and 256 KiB
   compiled. A pattern is checked only against the rows of a page, and one step reads 1000 messages at most.
-- **Recipient domains** are looked up the same way while a letter is written, to mark a domain that takes no mail. Quad9
-  sees that domain, and only that. A failed lookup marks nothing.
-- **Names** are resolved only by Quad9 over DNS-over-HTTPS, whose certificate must chain to DigiCert's roots. Its
-  addresses are built in and the system's resolver is never asked. A false answer gains nothing against Proton's API:
-  the key check above still has to pass.
+- **Recipient domains** are looked up the same way while a letter is written, to mark a domain that takes no mail. The DNS
+  server in use sees that domain, and only that. A failed lookup marks nothing.
+- **Names** are resolved by one server: Quad9 over DNS-over-HTTPS, unless the person chose another. The public ones,
+  Quad9, Cloudflare, Google and OpenDNS, have their addresses built in, and each must chain to the roots of the
+  authorities it uses. A false answer gains nothing against Proton's API: the key check above still has to pass.
+  - The choice is the person's alone, made in a window that says what each server sees, and the app restarts for it.
+    Nothing moves the app from one server to another: whoever attacks a connection could bring that about. A kept choice
+    that does not read is Quad9.
+  - **Their own server** is DNS over HTTPS, under any authority of Mozilla's and TLS 1.2 too, or plain DNS at an IP
+    address. A server given by name is found by the system's resolver. Plain answers must match the question's random
+    number, its name and its kind, on a socket connected to that server alone; a long one is asked for over TCP. The
+    network can still read and change them.
+  - **The system's resolver** gives addresses alone, so checks of domain records and of recipients' domains fail, and a
+    failed lookup is never taken for an answer.
+  - The journal says which kind of server is in use, and never the address of the person's own.
+  - After a failure each step towards the server, and towards Proton, is taken again for the journal (`probe.rs`): TCP
+    and a TLS handshake, under the same trust, with no request sent. It goes only where the app was going, once in five
+    minutes, and never when the way is Tor. The journal gets fixed words, numbers and public addresses, and of an
+    error only its kind and the system's code (`failure.rs`).
+  - Through Tor the choice does not apply: nothing is looked up on this computer.
 - **A mail in the webview** has scripts off, the policy above, a navigation filter, and a data store that is never
   written to disk. The few lines that fit its height and scroll it are run by the program, not by the page. Canvas, WebGPU, the page cache and the GPU process are off too, which also leaves less
   of WebKit to attack. The switches for those are private, so each is checked for and a system without them only
@@ -170,8 +185,10 @@ What this client defends against, how, and what it does not. It records the find
 | A local CA added by a company or malware               | The system's trust store is never read             | Roots are built into the app |
 | Forcing TLS 1.2                                        | TLS 1.3 only                                       | A TLS 1.2 server test        |
 | A proxy variable on the machine                        | Proxies are ignored                                | A proxy test                 |
-| A false DNS answer for Proton                          | Quad9 over TLS, and the key check above regardless | False server test            |
-| Someone posing as Quad9                                | Only DigiCert's roots are trusted for it           | False server test, and live  |
+| A false DNS answer for Proton                          | DNS over TLS, and the key check above regardless   | False server test            |
+| Someone posing as a public DNS service                 | Only its own authorities' roots are trusted for it | False server test, and live  |
+| A made-up answer of plain DNS, when chosen             | Number, name and kind must match; then the key     | Made-up answers test         |
+| Moving the app to a DNS server the network controls    | Only the person chooses; there is no fallback      | By design                    |
 | A redirect to take the session's headers elsewhere     | Redirects are refused                              | A redirect test              |
 | A false server at sign-in                              | SRP: the server must prove itself                  | Compared before any session  |
 
@@ -291,8 +308,8 @@ with no sanitizer in front of them.
 - **The journal's reach.** Whoever can read the Keychain entry can read the journal. A file erased from an SSD can
   linger in free blocks, though only as ciphertext. A crash leaves the journal on disk until the next quit or a day, as
   does an app killed by force, because that record is what explains the failure.
-- **Quad9 can go stale too.** If it moves to another certificate authority, or is blocked on a network, the client
-  stays offline until an update or another network. That is the price of having no fallback.
+- **A DNS service can go stale too.** If one moves to another certificate authority, or is blocked on a network, the
+  client stays offline until the person chooses another server. That is the price of having no fallback.
 - **The verification page** runs in the system's webview, which resolves names the system's way. Only that page does.
 - **A seal cannot see paper.** It proves what the signer's address sealed, and shows it to compare. Text changed on the
   sheet leaves the codes intact, and only that comparison finds it. A sheet can be copied whole, seal included. The key

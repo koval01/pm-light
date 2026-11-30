@@ -88,3 +88,31 @@ fn presses_clicks_and_copies_keep_their_order() {
     ];
     assert_eq!(kinds(&latest(batch)), ["press", "drag", "copy", "click"]);
 }
+
+#[test]
+fn the_bar_reaches_both_ends_of_a_page_and_no_further() {
+    for length in [1500, 20_000, 400_000] {
+        assert_eq!(scrolled_at(0.0, length, 1000), 0);
+        assert_eq!(scrolled_at(1.0, length, 1000), length - 1000);
+        assert_eq!(scrolled_at(-3.0, length, 1000), 0, "a drag past the top");
+        assert_eq!(scrolled_at(7.0, length, 1000), length - 1000, "a drag past the end");
+        assert_eq!(scrolled_at(f32::NAN, length, 1000), 0);
+    }
+    assert_eq!(scrolled_at(0.5, 600, 1000), 0, "a page shorter than its pane");
+}
+
+#[test]
+fn the_bar_s_place_and_the_scroll_agree() {
+    for scrolled in [0, 1, 4711, 9000, 19_000] {
+        let share = numbers::share(u64::from(scrolled), 19_000);
+        assert!(scrolled_at(share, 20_000, 1000).abs_diff(scrolled) <= 1, "{scrolled}");
+    }
+}
+
+#[test]
+fn a_band_far_down_a_long_page_stands_where_the_scroll_says() {
+    assert!((band_top(4000, 5000, 1.0) + 1000.0).abs() < f32::EPSILON);
+    assert!((band_top(5000, 4000, 2.0) - 500.0).abs() < f32::EPSILON);
+    // Past what a u16 counts, where the band stood still.
+    assert!((band_top(99_000, 100_000, 2.0) + 500.0).abs() < f32::EPSILON);
+}

@@ -60,3 +60,40 @@ fn no_call_passes_a_bare_number() {
         assert!(!text.contains("const TOAST_"), "{} names a toast of its own", path.display());
     }
 }
+
+#[test]
+fn a_failure_offers_the_journal_and_nothing_else_does() {
+    let named = named();
+    let window = fs::read_to_string(app().join("ui/app.slint")).expect("the window");
+    let line = window.lines().find(|line| line.contains("property <bool> toast-failed:")).expect("the line");
+    assert!(line.contains("Auth.step != 4"), "the lock offers the journal");
+    let mut offered: Vec<&str> =
+        numbers_after(line, "root.toast == ").iter().map(|number| named[number].as_str()).collect();
+    offered.sort_unstable();
+    assert_eq!(offered, ["FAILED", "INTERNAL", "NO_ENGINE", "RESTARTED"]);
+}
+
+#[test]
+fn every_error_said_in_settings_goes_the_way_that_offers_the_journal() {
+    for entry in fs::read_dir(app().join("src/settings")).expect("the pages").flatten() {
+        let path = entry.path();
+        if path.extension().is_none_or(|end| end != "rs") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).expect("a page");
+        for quiet in [".tell(&ctx.say(\"errors.", ".tell(&answer.say(\"errors."] {
+            assert!(!text.contains(quiet), "{}: an error told without the journal", path.display());
+        }
+    }
+}
+
+#[test]
+fn the_journal_s_window_goes_when_the_app_locks_or_the_session_ends() {
+    let text = fs::read_to_string(app().join("src/auth.rs")).expect("the sign-in");
+    for function in ["pub fn locked(", "pub fn session_ended("] {
+        let body = text.split_once(function).expect(function).1;
+        let body = body.split("\n}\n").next().expect("its end");
+        assert!(body.contains("journal_window::close()"), "{function} leaves the journal open");
+        assert!(body.contains("dns_window::close()"), "{function} leaves the choice of a DNS server open");
+    }
+}

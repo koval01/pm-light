@@ -294,7 +294,7 @@ async fn what_the_client_asks(proxy_of: impl FnOnce(std::net::SocketAddr) -> Str
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
     let door = listener.local_addr().unwrap();
     let proxy = proxy_of(door);
-    let quad9 = std::sync::Arc::new(crate::dns::Quad9::new().unwrap());
+    let quad9 = std::sync::Arc::new(crate::dns::Dns::new(&crate::dns::server::Server::default()).unwrap());
     let tls = crate::tls::onion_config().unwrap();
     let client = crate::client::http_client_with("https://mail-api.proton.me", tls, Some(&proxy), &quad9).unwrap();
     let asking = tokio::spawn(async move { client.get("https://mail-api.proton.me/tests/ping").send().await });

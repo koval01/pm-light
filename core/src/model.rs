@@ -181,7 +181,7 @@ pub struct Organization {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Latency {
     pub proton: Option<u32>,
-    pub quad9: Option<u32>,
+    pub dns: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]

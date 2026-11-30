@@ -31,3 +31,12 @@ fn connection_failures_are_told_apart() {
     assert_eq!(error_of(&Error::Untrusted).0, ERROR_UNTRUSTED);
     assert_eq!(error_of(&Error::WrongPassword).0, ERROR_WRONG_PASSWORD);
 }
+
+#[test]
+fn the_lock_and_proton_s_page_offer_no_journal() {
+    for step in [STEP_NONE, STEP_CREDENTIALS, STEP_CODE, STEP_MAILBOX, STEP_WAITING] {
+        assert!(offers_journal(step), "step {step}");
+    }
+    assert!(!offers_journal(STEP_LOCKED));
+    assert!(!offers_journal(STEP_VERIFY));
+}
