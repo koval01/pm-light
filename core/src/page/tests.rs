@@ -196,6 +196,6 @@ fn cells_made_blocks_are_still_drawn() {
 fn colour_emoji_are_drawn() {
     let html = "<!doctype html><body style=\"font-size:100px\">\u{1F600}</body>";
     let rgba = Page::open(html, &Fonts::system(), PANE).expect("a page").paint(0, 400);
-    let coloured = rgba.chunks_exact(4).filter(|p| p[0].abs_diff(p[2]) > 60).count();
+    let coloured = rgba.as_chunks::<4>().0.iter().filter(|p| p[0].abs_diff(p[2]) > 60).count();
     assert!(coloured > 1000, "{coloured} coloured pixels");
 }
