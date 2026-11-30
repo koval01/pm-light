@@ -1,4 +1,4 @@
-//! Whether a domain's records are right at this moment, read through Quad9, without waiting for
+//! Whether a domain's records are right at this moment, read through the DNS server in use, without waiting for
 //! Proton's own periodic check. The expected values come from Proton's domain settings page.
 
 use serde::Serialize;

@@ -1,7 +1,7 @@
 //! The only code that talks to Proton: identity headers, retries, token refresh, batch results.
 
 use crate::{
-    dns::Quad9,
+    dns::{Dns, server::Server},
     error::{Error, HumanVerification, Result},
     journal::clean_path,
     request_log::{self, RequestLog},
@@ -23,6 +23,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 mod answers;
 mod connection;
 mod kept;
+mod silence;
 mod together;
 pub use answers::first_batch_failure;
 use answers::{check, refuses_session, retry_delay};
@@ -89,21 +90,18 @@ struct Verification {
 /// How the client reaches Proton. Chosen once, before the first request, and never changed: a person who chose Tor
 /// must not have a request go out directly because it started a moment before the change.
 pub enum Way {
-    Direct,
+    Direct(Server),
     Tor { tor: Arc<crate::tor::Tor>, route: crate::tor::Route },
 }
 
 struct Transport {
     http: crate::tor::Connections,
-    dns: Arc<Quad9>,
+    dns: Arc<Dns>,
     base: String,
     through_tor: bool,
     /// Tor, when the way goes through it: it hears how quickly Proton answers.
     tor: Option<Arc<crate::tor::Tor>>,
 }
-
-/// How long Quad9 is given to answer, when it is asked to tell a slow circuit from a slow network.
-const QUAD9_PATIENCE: Duration = Duration::from_secs(8);
 
 pub struct Client {
     transport: std::sync::OnceLock<Transport>,
@@ -138,24 +136,11 @@ fn random_hex() -> String {
     crate::hex(&bytes)
 }
 
-/// Proton answered in `took`. Through Tor, slow answers lead to asking Quad9, over its own circuit, whether the network
-/// works: if it does, the circuit to Proton is the slow part, and new circuits are built.
-fn heard_back(transport: &Transport, took: Duration) {
-    let Some(tor) = transport.tor.as_ref().filter(|tor| tor.heard_back(took)) else { return };
-    let (tor, quad9) = (tor.clone(), transport.dns.clone());
-    tokio::spawn(async move {
-        let started = Instant::now();
-        let answered = tokio::time::timeout(QUAD9_PATIENCE, quad9.ping()).await;
-        let quad9_took = matches!(answered, Ok(Ok(()))).then(|| started.elapsed());
-        tor.judge(quad9_took);
-    });
-}
-
 impl Client {
     /// Reached directly, as before Tor existed: for tests and for programs borrowing the app's session.
     pub fn new(base: &str) -> Result<Self> {
         let client = Self::undecided(base);
-        client.decide(&Way::Direct)?;
+        client.decide(&Way::Direct(Server::default()))?;
         Ok(client)
     }
 
@@ -185,10 +170,10 @@ impl Client {
             return Err(Error::other("the way to Proton is chosen already"));
         }
         let (base, tls, dns, through_tor) = match way {
-            Way::Direct => (
+            Way::Direct(server) => (
                 self.direct_base.clone(),
                 crate::tls::pinned_config(crate::tls::PROTON_PINS).map_err(Error::other_from)?,
-                Arc::new(Quad9::new()?),
+                Arc::new(Dns::new(server)?),
                 false,
             ),
             Way::Tor { tor, route } => (
@@ -198,12 +183,12 @@ impl Client {
                     crate::tor::Route::Exit => crate::tls::pinned_config(crate::tls::PROTON_PINS),
                 }
                 .map_err(Error::other_from)?,
-                Arc::new(Quad9::through(tor)?),
+                Arc::new(Dns::through(tor)?),
                 true,
             ),
         };
         let http = match way {
-            Way::Direct => crate::tor::Connections::fixed(http_client_with(&base, tls, None, &dns)?),
+            Way::Direct(_) => crate::tor::Connections::fixed(http_client_with(&base, tls, None, &dns)?),
             Way::Tor { tor, .. } => {
                 let (proxy, at, quad9) = (tor.proxy_for_proton(), base.clone(), dns.clone());
                 crate::tor::Connections::following(tor, move || {
@@ -212,7 +197,7 @@ impl Client {
             }
         };
         let tor = match way {
-            Way::Direct => None,
+            Way::Direct(_) => None,
             Way::Tor { tor, .. } => Some(tor.clone()),
         };
         let transport = Transport { http, dns, base, through_tor, tor };
@@ -220,7 +205,7 @@ impl Client {
         log::info!(
             "the way to Proton: {}",
             match way {
-                Way::Direct => "direct",
+                Way::Direct(_) => "direct",
                 Way::Tor { route: crate::tor::Route::Onion, .. } => "Tor, to Proton's onion site",
                 Way::Tor { route: crate::tor::Route::Exit, .. } => "Tor, out of an exit",
             }
@@ -238,7 +223,7 @@ impl Client {
         self.transport.get().is_some_and(|transport| transport.through_tor)
     }
 
-    pub fn dns(&self) -> Result<Arc<Quad9>> {
+    pub fn dns(&self) -> Result<Arc<Dns>> {
         Ok(self.transport()?.dns.clone())
     }
 
@@ -379,8 +364,8 @@ impl Client {
                 .headers(self.headers_for(no_auth))
                 .header("accept", accept);
             let started = Instant::now();
-            let response = attach(request).send().await.inspect_err(|_| {
-                log::warn!("{method} {}: no answer", clean_path(path));
+            let response = attach(request).send().await.inspect_err(|error| {
+                silence::no_answer(transport, error, &method, path, started.elapsed());
             })?;
             let status = response.status().as_u16();
             let took = started.elapsed();
@@ -388,7 +373,7 @@ impl Client {
             if let Some(requests) = self.requests.get() {
                 requests.answered(method.as_str(), path, status);
             }
-            heard_back(transport, took);
+            silence::heard_back(transport, took);
             if retried {
                 return Ok(response);
             }

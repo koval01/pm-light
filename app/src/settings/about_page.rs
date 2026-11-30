@@ -111,7 +111,7 @@ pub fn heard(ctx: &Ctx, id: &str) {
             Err(error) => {
                 let error = proton_core::error::Error::from(error);
                 log::error!("the license texts of the components did not open: {}", error.kind());
-                ctx.tell(&ctx.say("errors.internal"));
+                ctx.fail(&ctx.say("errors.internal"));
             }
         },
         _ => {}

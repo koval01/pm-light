@@ -2,6 +2,8 @@
 //! happens when a session ends. Rules from `docs/DEVELOPMENT.md` hold here: a failed sign-in is never tried
 //! again by itself, and the words Proton answered with go to the person, never to a log.
 
+mod silence;
+
 use crate::{
     App, Auth, actions, composer, guard, incoming, keyboard, preview, session, settings, sync, tray, verify, view,
 };
@@ -31,6 +33,8 @@ const ERROR_NETWORK: i32 = 3;
 const ERROR_WRONG_PASSWORD: i32 = 4;
 const ERROR_UNAVAILABLE: i32 = 5;
 const ERROR_SAID: i32 = 6;
+const ERROR_NO_DNS: i32 = 7;
+const ERROR_NO_TOR: i32 = 8;
 
 /// What to say about a failure, as `describeError` does in `main`: a code for words the window
 /// knows, or the server's own words, which explain more than a status.
@@ -58,6 +62,11 @@ fn show_code(auth: &Auth<'_>, code: &str) {
     auth.set_code_cells(ModelRc::from(Rc::new(VecModel::from(cells))));
 }
 
+/// Whether the journal may be opened on a screen: not over the lock, nor over Proton's page, whose webview covers it.
+pub const fn offers_journal(step: i32) -> bool {
+    matches!(step, STEP_NONE | STEP_CREDENTIALS | STEP_CODE | STEP_MAILBOX | STEP_WAITING)
+}
+
 fn clear_fields(auth: &Auth<'_>) {
     auth.set_password(SharedString::new());
     show_code(auth, "");
@@ -75,12 +84,18 @@ fn show_step(app: &App, step: i32) {
     auth.set_error_text(SharedString::new());
     auth.set_busy(false);
     clear_fields(&auth);
+    if !offers_journal(step) && step != STEP_NONE {
+        crate::journal_window::close();
+        crate::dns_window::close();
+    }
+    auth.set_dns_name(crate::dns_window::name(app).into());
     auth.set_step(step);
     view::reveal(app);
 }
 
-fn show_error(app: &App, error: &Error) {
-    let (code, text) = error_of(error);
+/// `silent` says who did not answer, when that is what failed.
+fn show_error(app: &App, error: &Error, silent: Option<i32>) {
+    let (code, text) = silent.map_or_else(|| error_of(error), |code| (code, String::new()));
     let auth = app.global::<Auth>();
     auth.set_busy(false);
     auth.set_error(code);
@@ -104,15 +119,23 @@ fn act(
     let (service, weak) = (service.clone(), app.as_weak());
     tokio::spawn(async move {
         let answer = step.await;
-        go_on(&service, &weak, answer);
+        let silent = who_was_silent(&service, &answer).await;
+        go_on(&service, &weak, answer, silent);
     });
 }
 
-fn go_on(service: &Arc<Service>, weak: &Weak<App>, answer: proton_core::error::Result<AuthStep>) {
+async fn who_was_silent(service: &Service, answer: &proton_core::error::Result<AuthStep>) -> Option<i32> {
+    match answer {
+        Ok(_) => None,
+        Err(error) => silence::behind(service, error).await,
+    }
+}
+
+fn go_on(service: &Arc<Service>, weak: &Weak<App>, answer: proton_core::error::Result<AuthStep>, silent: Option<i32>) {
     let (service, again) = (service.clone(), weak.clone());
     let _ = weak.upgrade_in_event_loop(move |app| match answer {
         Ok(step) => apply(&service, &app, &again, step),
-        Err(error) => show_error(&app, &error),
+        Err(error) => show_error(&app, &error, silent),
     });
 }
 
@@ -138,6 +161,9 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
 
 /// The app locked itself: nothing of the mailbox stays on screen until it is opened again.
 pub fn locked(service: &Arc<Service>, app: &App) {
+    // First: it may lie over a window that goes next.
+    crate::journal_window::close();
+    crate::dns_window::close();
     incoming::mailbox_closed();
     preview::close();
     composer::abandon();
@@ -178,7 +204,7 @@ fn try_again(service: &Arc<Service>, weak: &Weak<App>) {
     let (service, weak) = (service.clone(), weak.clone());
     tokio::spawn(async move {
         let step = service.reopen().await;
-        go_on(&service, &weak, Ok(step));
+        go_on(&service, &weak, Ok(step), None);
     });
 }
 
@@ -188,13 +214,14 @@ fn verification_ended(service: &Arc<Service>, app: &App, solved: Option<(String,
     app.global::<Auth>().set_busy(true);
     tokio::spawn(async move {
         let answer = service_too.continue_after_verification(solved).await;
+        let silent = who_was_silent(&service_too, &answer).await;
         let (service, again) = (service_too.clone(), weak.clone());
         let _ = weak.upgrade_in_event_loop(move |app| match answer {
             Ok(step) => apply(&service, &app, &again, step),
             // A wrong password cannot be fixed from the verification screen.
             Err(error) => {
                 show_step(&app, STEP_CREDENTIALS);
-                show_error(&app, &error);
+                show_error(&app, &error, silent);
             }
         });
     });
@@ -281,13 +308,15 @@ pub fn start(service: &Arc<Service>, app: &Weak<App>) {
     let (service, weak) = (service.clone(), app.clone());
     tokio::spawn(async move {
         let step = service.reopen().await;
-        go_on(&service, &weak, Ok(step));
+        go_on(&service, &weak, Ok(step), None);
     });
 }
 
 /// However the session ended, nothing of the account stays on screen.
 pub fn session_ended(app: &Weak<App>, ending: Ending) {
     let _ = app.upgrade_in_event_loop(move |app| {
+        crate::journal_window::close();
+        crate::dns_window::close();
         incoming::mailbox_closed();
         preview::close();
         session::forget_unlock_key();

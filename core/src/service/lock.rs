@@ -129,6 +129,11 @@ impl Service {
         self.client.get::<Value>("/tests/ping").await.map(drop)
     }
 
+    /// Whether the DNS server answers, for telling a network that blocks it from a Proton that is silent.
+    pub async fn ask_dns(&self) -> Result<()> {
+        self.client.dns()?.ping().await
+    }
+
     /// Asked twice and the faster counts: the first may have to open a connection, and this is
     /// meant to show the road and not the handshake.
     pub async fn latency(&self) -> Latency {
@@ -143,14 +148,14 @@ impl Service {
             best
         }
         let dns = self.client.dns().ok();
-        let quad9_ping = || async {
+        let dns_ping = || async {
             match &dns {
                 Some(dns) => dns.ping().await,
                 None => Err(Error::Network("no way chosen".to_string())),
             }
         };
-        let (proton, quad9) = futures::join!(fastest(|| self.ping()), fastest(quad9_ping));
-        Latency { proton, quad9 }
+        let (proton, dns_took) = futures::join!(fastest(|| self.ping()), fastest(dns_ping));
+        Latency { proton, dns: dns_took }
     }
 
     pub fn forbid_token_refresh(&self) {

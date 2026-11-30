@@ -36,6 +36,10 @@ pub struct Preferences {
     pub language: String,
     /// Whether everything goes through Tor. `None` until the person has been asked, at the first start.
     pub tor: Option<TorChoice>,
+    /// Whom names are asked of when the way is direct: an id of `proton_core::dns::server::IDS`.
+    pub dns: String,
+    /// The person's own DNS server, as typed; kept while another is in use.
+    pub dns_own: String,
     /// The tour of the window waits to be shown. Only a first start sets it: someone who used the app before has a
     /// file without it, which reads as false.
     pub tour_pending: bool,
@@ -80,6 +84,8 @@ impl Default for Preferences {
             mail_engine: 1,
             language: String::new(),
             tor: None,
+            dns: "quad9".to_string(),
+            dns_own: String::new(),
             tour_pending: false,
             hide_private: true,
             menu_bar_icon: !cfg!(target_os = "macos"),

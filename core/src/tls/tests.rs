@@ -115,7 +115,7 @@ fn both_connections_refuse_anything_older_than_tls13() {
         .with_no_client_auth()
         .with_single_cert(vec![certificate.der().clone()], private)
         .unwrap();
-    for config in [pinned_config(PROTON_PINS).unwrap(), quad9_config().unwrap()] {
+    for config in [pinned_config(PROTON_PINS).unwrap(), dns_config(QUAD9_ROOTS).unwrap()] {
         let name = ServerName::try_from("mail-api.proton.me").unwrap();
         let mut client = rustls::ClientConnection::new(Arc::new(config), name).unwrap();
         let mut server = rustls::ServerConnection::new(Arc::new(old.clone())).unwrap();
@@ -127,8 +127,11 @@ fn both_connections_refuse_anything_older_than_tls13() {
 }
 
 #[test]
-fn quad9_may_chain_only_to_the_named_roots() {
-    assert_eq!(quad9_roots().len(), QUAD9_ROOTS.len());
+fn dns_services_may_chain_only_to_the_named_roots() {
+    for roots in [QUAD9_ROOTS, CLOUDFLARE_ROOTS, GOOGLE_ROOTS, OPENDNS_ROOTS] {
+        assert_eq!(named_roots(roots).len(), roots.len());
+    }
+    assert!(named_roots(&[]).is_empty());
 }
 
 #[test]

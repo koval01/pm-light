@@ -64,7 +64,7 @@ pub fn begin(service: &Arc<Service>, app: &App) {
 
 fn go(service: &Arc<Service>, app: &Weak<App>, choice: preferences::TorChoice) {
     if !choice.on {
-        if let Err(error) = service.choose_way(&Way::Direct) {
+        if let Err(error) = service.choose_way(&Way::Direct(crate::dns_window::chosen())) {
             log::error!("the way to Proton was not set: {}", error.kind());
         }
         show(app, SHOWN_OFF, "");
