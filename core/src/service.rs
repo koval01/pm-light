@@ -233,7 +233,7 @@ impl Service {
         on_sign_out: Box<dyn Fn(Ending) + Send + Sync>,
     ) -> Result<Arc<Self>> {
         let service = Self::undecided(base, store, on_sign_out);
-        service.choose_way(&crate::client::Way::Direct)?;
+        service.choose_way(&crate::client::Way::Direct(crate::dns::server::Server::default()))?;
         Ok(service)
     }
 

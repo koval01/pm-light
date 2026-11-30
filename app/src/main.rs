@@ -16,6 +16,7 @@ mod checks;
 mod composer;
 mod contacts;
 mod counts;
+mod dns_window;
 mod folder_names;
 #[cfg(target_os = "linux")]
 mod gtk_loop;
@@ -272,6 +273,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     sync::start(&service, &app);
     auth::connect(&service, &app);
     journal_window::connect(&app);
+    dns_window::connect(&app);
     tour::connect(&app);
     list_style::connect(&service, &app);
     incoming::listen();

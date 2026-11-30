@@ -10,10 +10,15 @@ A fixed vulnerability is always listed, with its advisory.
 
 - The journal in a window of its own, with a button that copies it, offered beside every error and before signing in,
   but not on the lock.
+- Another DNS server than Quad9 can be chosen, in the settings and before signing in, for networks that block it:
+  Cloudflare, Google, OpenDNS, one's own (DNS over HTTPS or plain) or the system's. Quad9 stays the default, the app
+  never changes it by itself, and Proton's keys are checked whichever is used.
 
 ### Changed
 
-- A sign-in that gets no answer says whether Quad9, Proton or Tor was silent.
+- A sign-in that gets no answer says whether the DNS server, Proton or Tor was silent.
+- The journal names the cause of a failed connection and, without Tor, takes each step towards a silent server again:
+  the address, TCP and TLS.
 
 ### Fixed
 

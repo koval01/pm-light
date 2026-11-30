@@ -1,10 +1,16 @@
-//! Every name this client looks up goes to Quad9 over DNS-over-HTTPS, and nowhere else.
+//! Every name this client looks up goes to one server, and nowhere else: Quad9 over DNS-over-HTTPS, unless the person
+//! chose another (`server.rs`). It is chosen once per start.
 //!
-//! There is no fallback to the system's resolver: that would hand the lookup back to whoever controls the network.
-//! Quad9's own addresses are built in, since finding them would need DNS already.
+//! There is no fallback, to the system's resolver or from one server to another: that would hand the lookup back to
+//! whoever controls the network. The public services' addresses are built in, since finding them would need DNS already.
+
+mod look;
+mod plain;
+pub mod server;
 
 use crate::{
     error::{Error, Result},
+    failure::failure,
     tls,
 };
 use hickory_proto::{
@@ -13,23 +19,17 @@ use hickory_proto::{
 };
 use parking_lot::Mutex;
 use reqwest::dns::{Addrs, Name as HostName, Resolve, Resolving};
+use server::{Own, QUAD9, Server, Service};
 use std::{
     collections::HashMap,
-    net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+    net::{IpAddr, SocketAddr},
     sync::Arc,
     time::{Duration, Instant},
 };
 
-const HOST: &str = "dns.quad9.net";
-const ENDPOINT: &str = "https://dns.quad9.net/dns-query";
 const MESSAGE_TYPE: &str = "application/dns-message";
-const PORT: u16 = 443;
-const ADDRESSES: [IpAddr; 4] = [
-    IpAddr::V4(Ipv4Addr::new(9, 9, 9, 9)),
-    IpAddr::V4(Ipv4Addr::new(149, 112, 112, 112)),
-    IpAddr::V6(Ipv6Addr::new(0x2620, 0xfe, 0, 0, 0, 0, 0, 0xfe)),
-    IpAddr::V6(Ipv6Addr::new(0x2620, 0xfe, 0, 0, 0, 0, 0, 0x9)),
-];
+/// The longest a DNS message can be.
+const LONGEST_ANSWER: usize = 65_535;
 const TIMEOUT: Duration = Duration::from_secs(10);
 const MIN_CACHE_SECONDS: u32 = 30;
 const MAX_CACHE_SECONDS: u32 = 300;
@@ -156,39 +156,79 @@ impl Resolve for NoLookups {
     }
 }
 
-pub struct Quad9 {
-    http: crate::tor::Connections,
+/// How the server is asked.
+#[derive(Clone)]
+enum Road {
+    Https { http: Arc<crate::tor::Connections>, endpoint: String, looked_at: Option<Server> },
+    Plain(SocketAddr),
+    System,
+}
+
+impl Road {
+    /// Each step towards a server that gave no answer, for the journal. Through Tor nothing is looked at.
+    fn look(&self) {
+        match self {
+            Self::Https { looked_at: Some(server), .. } => look::at(server),
+            Self::Plain(place) => look::at(&Server::Own(Own::Plain(*place))),
+            Self::Https { looked_at: None, .. } | Self::System => {}
+        }
+    }
+}
+
+pub struct Dns {
+    road: Road,
+    label: &'static str,
     cache: Cache,
 }
 
-impl Quad9 {
-    pub fn new() -> Result<Self> {
-        Self::at(&ADDRESSES.map(|address| SocketAddr::new(address, PORT)))
+fn https_client(tls: rustls::ClientConfig) -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
+        .use_preconfigured_tls(tls)
+        .https_only(true)
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(TIMEOUT)
+}
+
+impl Dns {
+    pub fn new(server: &Server) -> Result<Self> {
+        let road = match server {
+            Server::Public(service) => Self::to_service(service, &service.addresses())?,
+            Server::Own(Own::Https(url)) => {
+                let tls = tls::own_dns_config().map_err(Error::other_from)?;
+                let http = https_client(tls).dns_resolver(Arc::new(plain::SystemNames)).build()?;
+                Road::Https {
+                    http: Arc::new(crate::tor::Connections::fixed(http)),
+                    endpoint: url.to_string(),
+                    looked_at: Some(server.clone()),
+                }
+            }
+            Server::Own(Own::Plain(address)) => Road::Plain(*address),
+            Server::System => Road::System,
+        };
+        log::info!("names are asked of {}", server.label());
+        Ok(Self { road, label: server.label(), cache: Arc::default() })
     }
 
-    fn at(addresses: &[SocketAddr]) -> Result<Self> {
-        let tls = tls::quad9_config().map_err(Error::other_from)?;
-        let http = reqwest::Client::builder()
-            .use_preconfigured_tls(tls)
-            .resolve_to_addrs(HOST, addresses)
-            .https_only(true)
-            .no_proxy()
-            .redirect(reqwest::redirect::Policy::none())
-            .timeout(TIMEOUT)
-            .build()?;
-        Ok(Self { http: crate::tor::Connections::fixed(http), cache: Arc::default() })
+    fn to_service(service: &'static Service, addresses: &[SocketAddr]) -> Result<Road> {
+        let tls = service.tls().map_err(Error::other_from)?;
+        let http = https_client(tls).resolve_to_addrs(service.host, addresses).build()?;
+        Ok(Road::Https {
+            http: Arc::new(crate::tor::Connections::fixed(http)),
+            endpoint: service.endpoint(),
+            looked_at: Some(Server::Public(service)),
+        })
     }
 
-    /// Quad9 through Tor: its built-in address goes into Tor as a number, on circuits of its own, and no name is
-    /// looked up anywhere on the way.
+    /// Quad9 through Tor, whatever was chosen for going directly: its built-in address goes into Tor as a number, on
+    /// circuits of its own, and no name is looked up anywhere on the way.
     pub fn through(tor: &crate::tor::Tor) -> Result<Self> {
-        let tls = tls::quad9_config().map_err(Error::other_from)?;
-        let addresses = ADDRESSES.map(|address| SocketAddr::new(address, PORT));
+        let tls = QUAD9.tls().map_err(Error::other_from)?;
         let proxy = tor.proxy_for_quad9();
         let http = crate::tor::Connections::following(tor, move || {
             Ok(reqwest::Client::builder()
                 .use_preconfigured_tls(tls.clone())
-                .resolve_to_addrs(HOST, &addresses)
+                .resolve_to_addrs(QUAD9.host, &QUAD9.addresses())
                 .dns_resolver(Arc::new(NoLookups))
                 .proxy(reqwest::Proxy::all(&proxy)?)
                 .https_only(true)
@@ -197,72 +237,81 @@ impl Quad9 {
                 .timeout(crate::tor::CONNECT_TIMEOUT + TIMEOUT)
                 .build()?)
         })?;
-        Ok(Self { http, cache: Arc::default() })
+        Ok(Self {
+            road: Road::Https { http: Arc::new(http), endpoint: QUAD9.endpoint(), looked_at: None },
+            label: QUAD9.name,
+            cache: Arc::default(),
+        })
     }
 
-    async fn ask(http: &reqwest::Client, name: &str, kind: RecordType) -> Result<Vec<Record>> {
+    async fn ask(&self, name: &str, kind: RecordType) -> Result<Vec<Record>> {
+        Self::ask_along(&self.road, self.label, name, kind).await
+    }
+
+    async fn ask_along(road: &Road, label: &str, name: &str, kind: RecordType) -> Result<Vec<Record>> {
         let protons = is_protons(name);
         let asked = if protons { name } else { "a name of the person's" };
-        log::debug!("Quad9 <- {kind} {asked}");
+        log::debug!("{label} <- {kind} {asked}");
         let started = Instant::now();
-        let sent = http
-            .post(ENDPOINT)
-            .header("content-type", MESSAGE_TYPE)
-            .header("accept", MESSAGE_TYPE)
-            .body(encode_query(name, kind)?)
-            .send()
-            .await
-            .map_err(Error::from);
-        let response = sent.inspect_err(|error| log::warn!("Quad9 -> {kind} {asked}: no answer, {}", error.kind()))?;
-        if !response.status().is_success() {
-            log::warn!("Quad9 -> {kind} {asked}: HTTP {}", response.status().as_u16());
-            return Err(Error::Network("the DNS lookup failed".to_string()));
-        }
-        let decoded = decode(&response.bytes().await?);
+        let decoded = match road {
+            Road::Https { http, endpoint, .. } => over_https(&http.client(), endpoint, name, kind).await,
+            Road::Plain(server) => plain::ask(*server, name, kind).await.and_then(|bytes| decode(&bytes)),
+            Road::System => from_the_system(name, kind).await,
+        };
         let elapsed = started.elapsed().as_millis();
         match &decoded {
             Ok((code, records)) => {
-                log::debug!("Quad9 -> {kind} {asked}: {code} in {elapsed} ms, {}", summary(records, protons));
+                log::debug!("{label} -> {kind} {asked}: {code} in {elapsed} ms, {}", summary(records, protons));
             }
-            Err(error) => log::warn!("Quad9 -> {kind} {asked}: {} in {elapsed} ms", error.kind()),
+            Err(error) => log::warn!("{label} -> {kind} {asked}: no answer in {elapsed} ms, {}", error.kind()),
+        }
+        if matches!(decoded, Err(Error::Network(_) | Error::Untrusted)) {
+            road.look();
         }
         decoded.map(|(_, records)| records)
     }
 
+    /// The addresses of a name, as a connection would find them.
+    pub async fn addresses(&self, name: &str) -> Result<Vec<IpAddr>> {
+        Self::addresses_of(self.road.clone(), self.label, self.cache.clone(), name.to_string()).await
+    }
+
     /// A real question, so that the time is that of a real answer.
     pub async fn ping(&self) -> Result<()> {
-        Self::ask(&self.http.client(), "mail-api.proton.me", RecordType::A).await.map(drop)
+        self.ask("mail-api.proton.me", RecordType::A).await.map(drop)
     }
 
     pub async fn txt(&self, name: &str) -> Result<Vec<String>> {
-        Ok(texts(&Self::ask(&self.http.client(), name, RecordType::TXT).await?))
+        Ok(texts(&self.ask(name, RecordType::TXT).await?))
     }
 
     pub async fn mx(&self, name: &str) -> Result<Vec<(u16, String)>> {
-        Ok(mail_hosts(&Self::ask(&self.http.client(), name, RecordType::MX).await?))
+        Ok(mail_hosts(&self.ask(name, RecordType::MX).await?))
     }
 
     /// Whether a domain can receive mail at all. A failed lookup is an error, not a no.
     pub async fn accepts_mail(&self, name: &str) -> Result<bool> {
         let hosts = self.mx(name).await?;
-        let has_address = hosts.is_empty() && !Self::ask(&self.http.client(), name, RecordType::A).await?.is_empty();
+        let has_address = hosts.is_empty() && !self.ask(name, RecordType::A).await?.is_empty();
         Ok(takes_mail(&hosts, has_address))
     }
 
     pub async fn cname(&self, name: &str) -> Result<Vec<String>> {
-        Ok(aliases(&Self::ask(&self.http.client(), name, RecordType::CNAME).await?))
+        Ok(aliases(&self.ask(name, RecordType::CNAME).await?))
     }
 
-    async fn addresses_of(http: reqwest::Client, cache: Cache, name: String) -> Result<Vec<IpAddr>> {
+    async fn addresses_of(road: Road, label: &'static str, cache: Cache, name: String) -> Result<Vec<IpAddr>> {
         if let Some((known, until)) = cache.lock().get(&name)
             && *until > Instant::now()
         {
             let left = until.saturating_duration_since(Instant::now()).as_secs();
-            log::debug!("Quad9 not asked: the answer is kept for {left} s more");
+            log::debug!("{label} not asked: the answer is kept for {left} s more");
             return Ok(known.clone());
         }
-        let (v4, v6) =
-            futures::join!(Self::ask(&http, &name, RecordType::A), Self::ask(&http, &name, RecordType::AAAA),);
+        let (v4, v6) = futures::join!(
+            Self::ask_along(&road, label, &name, RecordType::A),
+            Self::ask_along(&road, label, &name, RecordType::AAAA),
+        );
         let records: Vec<Record> = match (v4, v6) {
             (Ok(mut v4), Ok(v6)) => {
                 v4.extend(v6);
@@ -278,11 +327,62 @@ impl Quad9 {
     }
 }
 
-impl Resolve for Quad9 {
+async fn over_https(
+    http: &reqwest::Client,
+    endpoint: &str,
+    name: &str,
+    kind: RecordType,
+) -> Result<(ResponseCode, Vec<Record>)> {
+    let sent = http
+        .post(endpoint)
+        .header("content-type", MESSAGE_TYPE)
+        .header("accept", MESSAGE_TYPE)
+        .body(encode_query(name, kind)?)
+        .send();
+    let mut response = sent.await.inspect_err(|error| {
+        log::warn!("the DNS server did not answer: {}", failure(error));
+    })?;
+    if !response.status().is_success() {
+        log::warn!("the DNS server answered HTTP {}", response.status().as_u16());
+        return Err(Error::Network("the DNS lookup failed".to_string()));
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        if bytes.len() + chunk.len() > LONGEST_ANSWER {
+            return Err(Error::other("A DNS answer too long to be one"));
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    let decoded = decode(&bytes);
+    if decoded.is_err() {
+        // A block page is one: text where a DNS message should be.
+        let is_text = bytes.first().is_some_and(|first| *first == b'<' || *first == b'{');
+        log::warn!("the DNS server's answer is of no use: {} bytes, text: {is_text}", bytes.len());
+    }
+    decoded
+}
+
+/// The system's resolver answers with addresses alone. Anything else is an error, and so is never taken for a no.
+async fn from_the_system(name: &str, kind: RecordType) -> Result<(ResponseCode, Vec<Record>)> {
+    if !matches!(kind, RecordType::A | RecordType::AAAA) {
+        return Err(Error::Network("the system's resolver answers with addresses alone".to_string()));
+    }
+    let owner = Name::from_utf8(name).map_err(|_| Error::InvalidAddress(name.to_string()))?;
+    let found = plain::system(name).await?;
+    let records = found.into_iter().filter_map(|address| match (address, kind) {
+        (IpAddr::V4(v4), RecordType::A) => Some(RData::A(v4.into())),
+        (IpAddr::V6(v6), RecordType::AAAA) => Some(RData::AAAA(v6.into())),
+        _ => None,
+    });
+    let records = records.map(|data| Record::from_rdata(owner.clone(), MIN_CACHE_SECONDS, data)).collect();
+    Ok((ResponseCode::NoError, records))
+}
+
+impl Resolve for Dns {
     fn resolve(&self, name: HostName) -> Resolving {
-        let (http, cache) = (self.http.client(), self.cache.clone());
+        let (road, label, cache) = (self.road.clone(), self.label, self.cache.clone());
         Box::pin(async move {
-            let found = Self::addresses_of(http, cache, name.as_str().to_string()).await.map_err(Box::new)?;
+            let found = Self::addresses_of(road, label, cache, name.as_str().to_string()).await.map_err(Box::new)?;
             if found.is_empty() {
                 return Err(Box::new(Error::Network("the name has no address".to_string())).into());
             }

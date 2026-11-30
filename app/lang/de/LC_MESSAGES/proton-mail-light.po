@@ -2195,10 +2195,6 @@ msgid "Proton server"
 msgstr "Proton-Server"
 
 msgctxt "Say"
-msgid "Quad9 (DNS)"
-msgstr "Quad9 (DNS)"
-
-msgctxt "Say"
 msgid "State"
 msgstr "Status"
 
@@ -4956,8 +4952,8 @@ msgid "No answer from Proton. The rest of the network answers, so a firewall, VP
 msgstr "Keine Antwort von Proton. Das übrige Netz antwortet: Eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert vielleicht Proton, oder Proton ist nicht erreichbar."
 
 msgctxt "AuthScreen"
-msgid "No answer from Quad9, which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking Quad9 or the app."
-msgstr "Keine Antwort von Quad9, bei dem die App die Adresse von Proton erfragt. Der Computer ist vielleicht offline, oder eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert Quad9 oder die App."
+msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app."
+msgstr "Keine Antwort von {} (DNS), wo die App die Adresse von Proton erfragt. Der Computer ist vielleicht offline, oder eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert diesen Server oder die App."
 
 msgctxt "AuthScreen"
 msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
@@ -4982,3 +4978,71 @@ msgstr "In einem Fenster öffnen"
 msgctxt "Say"
 msgid "Journal copied"
 msgstr "Protokoll kopiert"
+
+msgctxt "Say"
+msgid "The app asks this server for the address of Proton. Whichever you choose, Proton's own keys are checked, so a false answer can only break the connection. Your choice is used until you change it: the app never moves to another server by itself."
+msgstr "Diesen Server fragt die App nach der Adresse von Proton. Bei jeder Wahl werden Protons eigene Schlüssel geprüft, eine falsche Antwort kann die Verbindung also nur verhindern. Die Wahl gilt, bis Sie sie ändern: Von selbst wechselt die App nie den Server."
+
+msgctxt "Say"
+msgid "Use and restart"
+msgstr "Anwenden und neu starten"
+
+msgctxt "Say"
+msgid "Enter an IP address, or a link that begins with https://."
+msgstr "Geben Sie eine IP-Adresse oder einen Link ein, der mit https:// beginnt."
+
+msgctxt "Say"
+msgid "Enter the address of your server."
+msgstr "Geben Sie die Adresse Ihres Servers ein."
+
+msgctxt "Say"
+msgid "This link cannot be used. It must begin with https:// and hold no user name or password."
+msgstr "Dieser Link ist nicht nutzbar. Er muss mit https:// beginnen und darf weder Benutzernamen noch Passwort enthalten."
+
+msgctxt "Say"
+msgid "Encrypted. A company in the United States sees the names looked up."
+msgstr "Verschlüsselt. Ein Unternehmen in den USA sieht die abgefragten Namen."
+
+msgctxt "Say"
+msgid "Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."
+msgstr "Verschlüsselt, aber nicht für den Schutz der Privatsphäre bekannt: Google sieht die abgefragten Namen und die Adresse dieses Computers."
+
+msgctxt "Say"
+msgid "DNS server…"
+msgstr "DNS-Server…"
+
+msgctxt "Say"
+msgid "Encrypted, but not known for respecting privacy: Cisco sees the names looked up and the address of this computer."
+msgstr "Verschlüsselt, aber nicht für den Schutz der Privatsphäre bekannt: Cisco sieht die abgefragten Namen und die Adresse dieses Computers."
+
+msgctxt "Say"
+msgid "Your own server"
+msgstr "Eigener Server"
+
+msgctxt "Say"
+msgid "A link to DNS over HTTPS, encrypted. Or an IP address for plain DNS, which the network can read and change."
+msgstr "Ein Link zu DNS over HTTPS, verschlüsselt. Oder eine IP-Adresse für einfaches DNS, das das Netz mitlesen und ändern kann."
+
+msgctxt "Say"
+msgid "Encrypted. A non-profit foundation in Switzerland. The app's own choice."
+msgstr "Verschlüsselt. Eine gemeinnützige Stiftung in der Schweiz. Die Voreinstellung der App."
+
+msgctxt "Say"
+msgid "The system's DNS"
+msgstr "DNS des Systems"
+
+msgctxt "Say"
+msgid "Whatever this computer or its network is set to. The network can usually read and change it, and checks of domain records do not work."
+msgstr "Was auf diesem Computer oder im Netz eingestellt ist. Das Netz kann es meist mitlesen und ändern, und Prüfungen von Domain-Einträgen funktionieren nicht."
+
+msgctxt "Say"
+msgid "DNS server"
+msgstr "DNS-Server"
+
+msgctxt "Say"
+msgid "Names are looked up by"
+msgstr "Namen werden abgefragt bei"
+
+msgctxt "Say"
+msgid "DNS answer"
+msgstr "DNS-Antwort"

@@ -247,7 +247,7 @@ and `7`, which then hold what was moved out of them as well, and `AlmostAllMail`
 Earlier mail from a sender for printing: `GET /mail/v4/messages` with `LabelID=5`, `From`, `End`, `Total` in the reply
 (Web, `queryMessageMetadata`; not yet checked live).
 
-Domain checks read the records Proton's domain pages ask for, through Quad9: `TXT` for `VerifyCode` and SPF
+Domain checks read the records Proton's domain pages ask for, through the DNS server in use: `TXT` for `VerifyCode` and SPF
 (`include:_spf.protonmail.ch`), `MX` (`mail.protonmail.ch` first, `mailsec.protonmail.ch`), `CNAME` for each
 `DKIM.Config` row, and `TXT` at `_dmarc`.
 

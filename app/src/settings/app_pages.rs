@@ -290,11 +290,11 @@ pub fn connection(ctx: &Ctx) {
                 |value| ctx.say_with("connection.milliseconds", &[("value", &value.to_string())]),
             )
         };
-        draw_connection(ctx, &shown(latency.proton), &shown(latency.quad9), true);
+        draw_connection(ctx, &shown(latency.proton), &shown(latency.dns), true);
     });
 }
 
-fn draw_connection(ctx: &Ctx, proton: &str, quad9: &str, ready: bool) {
+fn draw_connection(ctx: &Ctx, proton: &str, dns: &str, ready: bool) {
     let Some(app) = ctx.app.upgrade() else { return };
     let state = match app.get_link() {
         0 => ctx.say("connection.online"),
@@ -305,11 +305,19 @@ fn draw_connection(ctx: &Ctx, proton: &str, quad9: &str, ready: bool) {
     let mut lines = vec![
         note(&ctx.say("connection.about")),
         rows::fact(&ctx.say("connection.proton"), proton),
-        rows::fact(&ctx.say("connection.quad9"), quad9),
+        rows::fact(
+            &ctx.say("connection.dns"),
+            &if ctx.service.through_tor() { "Quad9".to_string() } else { crate::dns_window::name(&app) },
+        ),
+        rows::fact(&ctx.say("connection.dnsAnswer"), dns),
         rows::fact(&ctx.say("connection.state"), &state),
     ];
     if !app.get_updated().is_empty() {
         lines.push(rows::fact(&ctx.say("connection.updated"), &app.get_updated()));
+    }
+    // Through Tor nothing is looked up on this computer, and there is nothing to choose.
+    if !ctx.service.through_tor() {
+        lines.push(ghost("open-dns", &ctx.say("dns.open"), true));
     }
     lines.push(rows::button("measure", &ctx.say("connection.measure"), ready));
     ctx.show(vec![
@@ -449,6 +457,7 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
             super::close_for(ctx);
             crate::tour::start(&app);
         }
+        "open-dns" => crate::dns_window::open(),
         "open-tor" => super::open_tab(ctx, "tor"),
         "journal-level" => {
             *JOURNAL_LEVEL.lock() = index(value);

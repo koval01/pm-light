@@ -5,21 +5,21 @@ fn silent() -> Error {
 }
 
 #[test]
-fn quad9_tells_a_silent_proton_from_a_silent_network() {
+fn dns_tells_a_silent_proton_from_a_silent_network() {
     assert_eq!(code_of(false, &Ok(())), ERROR_NETWORK);
     assert_eq!(code_of(false, &Err(silent())), ERROR_NO_DNS);
     assert_eq!(code_of(false, &Err(Error::Other("x".to_string()))), ERROR_NO_DNS);
 }
 
 #[test]
-fn a_false_quad9_is_a_failed_security_check() {
+fn a_false_dns_is_a_failed_security_check() {
     assert_eq!(code_of(false, &Err(Error::Untrusted)), ERROR_UNTRUSTED);
 }
 
 #[test]
-fn under_tor_the_words_are_tor_s_whatever_quad9_would_say() {
-    for quad9 in [Ok(()), Err(silent()), Err(Error::Untrusted)] {
-        assert_eq!(code_of(true, &quad9), ERROR_NO_TOR);
+fn under_tor_the_words_are_tor_s_whatever_dns_would_say() {
+    for dns in [Ok(()), Err(silent()), Err(Error::Untrusted)] {
+        assert_eq!(code_of(true, &dns), ERROR_NO_TOR);
     }
 }
 

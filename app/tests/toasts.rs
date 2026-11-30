@@ -94,5 +94,6 @@ fn the_journal_s_window_goes_when_the_app_locks_or_the_session_ends() {
         let body = text.split_once(function).expect(function).1;
         let body = body.split("\n}\n").next().expect("its end");
         assert!(body.contains("journal_window::close()"), "{function} leaves the journal open");
+        assert!(body.contains("dns_window::close()"), "{function} leaves the choice of a DNS server open");
     }
 }

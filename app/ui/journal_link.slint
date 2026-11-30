@@ -1,10 +1,11 @@
-// The way from an error to the journal. Apart from the window, so that any page can take it.
+// The way from an error to the journal, or to another remedy. Apart from the window, so that any page can take it.
 
 import { Theme } from "base.slint";
 import { Say } from "say.slint";
 
 // What every error offers beside its words.
 export component JournalLink {
+    in property <string> text: Say.text("journal.open");
     in property <color> tint: Theme.accent;
     in property <length> size: 12px;
     callback clicked();
@@ -13,7 +14,7 @@ export component JournalLink {
     label := Text {
         width: 100%;
         height: 100%;
-        text: Say.text("journal.open");
+        text: root.text;
         color: root.tint;
         font-size: root.size;
         font-weight: 700;

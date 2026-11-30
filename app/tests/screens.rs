@@ -381,6 +381,8 @@ fn sign_in(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     let auth = app.global::<Auth>();
     auth.set_step(1);
     auth.set_username("ann@example.com".into());
+    auth.set_dns_name("Quad9".into());
+    shoot_at("sign-in-small", 900, 580, 1.0);
     auth.set_error(7);
     shoot_at("sign-in-no-dns-small", 900, 580, 1.0);
     shoot_at("sign-in-no-dns-full-hd", 1920, 1080, 1.0);
@@ -389,6 +391,10 @@ fn sign_in(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     shoot_at("sign-in-longest-small-de", 900, 580, 1.0);
     slint::select_bundled_translation("en").expect("English");
     auth.set_session_ended(false);
+    // Waiting for the network, with no error: both ways out at the foot.
+    auth.set_error(0);
+    auth.set_step(5);
+    shoot_at("waiting-small", 900, 580, 1.0);
     // The lock's own error offers no journal.
     auth.set_error(4);
     auth.set_step(4);
@@ -396,6 +402,62 @@ fn sign_in(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     auth.set_error(0);
     auth.set_username(SharedString::default());
     auth.set_step(0);
+}
+
+/// A failure offers the journal, and a success does not.
+fn failures_offer_the_journal(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    app.set_toast(1);
+    shoot_at("toast-failed-small", 900, 580, 1.0);
+    // The longest toast there is, in the longest language.
+    app.set_toast(12);
+    slint::select_bundled_translation("de").expect("German");
+    shoot_at("toast-longest-small-de", 900, 580, 1.0);
+    slint::select_bundled_translation("en").expect("English");
+    app.set_toast(3);
+    shoot_at("toast-saved-small", 900, 580, 1.0);
+    app.set_toast(0);
+    app.set_link(1);
+    shoot_at("offline-small", 900, 580, 1.0);
+    app.set_link(0);
+}
+
+/// The journal in a window of its own, at its usual size and its smallest.
+fn journal_window(window: &MinimalSoftwareWindow) -> Vec<String> {
+    let mut problems = Vec::new();
+    let journal = JournalWindow::new().expect("the journal");
+    let lines: Vec<String> = (0..60)
+        .map(|n| format!("09:13:{n:02}.120 warn proton_core::dns: Quad9 -> A mail-api.proton.me: no answer, network"))
+        .collect();
+    journal.set_text(lines.join("\n").into());
+    journal.show().expect("shown");
+    draw(window, 720, 480);
+    journal.invoke_to_end();
+    slint::select_bundled_translation("en").expect("English");
+    for (name, width, height) in [("journal-window", 720, 480), ("journal-window-smallest", 420, 320)] {
+        problems.extend(compare(name, &draw_scaled(window, width, height, 1.0)));
+    }
+    slint::select_bundled_translation("de").expect("German");
+    problems.extend(compare("journal-window-smallest-de", &draw_scaled(window, 420, 320, 1.0)));
+    journal.hide().expect("hidden");
+    problems
+}
+
+/// The choice of a DNS server: as it opens, at its smallest, and with an address that cannot be used.
+fn dns_window(window: &MinimalSoftwareWindow) -> Vec<String> {
+    let mut problems = Vec::new();
+    let dns = DnsWindow::new().expect("the choice");
+    slint::select_bundled_translation("en").expect("English");
+    dns.show().expect("shown");
+    problems.extend(compare("dns-window", &draw_scaled(window, 540, 710, 1.0)));
+    problems.extend(compare("dns-window-smallest", &draw_scaled(window, 420, 360, 1.0)));
+    dns.set_selected(4);
+    dns.set_own("dns.example".into());
+    dns.set_error(2);
+    problems.extend(compare("dns-window-refused", &draw_scaled(window, 540, 710, 1.0)));
+    slint::select_bundled_translation("de").expect("German");
+    problems.extend(compare("dns-window-de", &draw_scaled(window, 540, 710, 1.0)));
+    dns.hide().expect("hidden");
+    problems
 }
 
 #[test]
@@ -501,20 +563,7 @@ fn the_window_looks_as_it_did() {
     sign_in(&app, &mut shoot_at);
     the_page_s_bar_is_dragged(&app, &mut shoot_at);
 
-    // A failure offers the journal, and a success does not.
-    app.set_toast(1);
-    shoot_at("toast-failed-small", 900, 580, 1.0);
-    // The longest toast there is, in the longest language.
-    app.set_toast(12);
-    slint::select_bundled_translation("de").expect("German");
-    shoot_at("toast-longest-small-de", 900, 580, 1.0);
-    slint::select_bundled_translation("en").expect("English");
-    app.set_toast(3);
-    shoot_at("toast-saved-small", 900, 580, 1.0);
-    app.set_toast(0);
-    app.set_link(1);
-    shoot_at("offline-small", 900, 580, 1.0);
-    app.set_link(0);
+    failures_offer_the_journal(&app, &mut shoot_at);
 
     app.set_asking_list_style(true);
     shoot_at("list-choice-small", 900, 580, 1.0);
@@ -529,18 +578,8 @@ fn the_window_looks_as_it_did() {
 
     // Last, since the one window of this test now draws another: the journal in its own.
     app.hide().expect("hidden");
-    let journal = JournalWindow::new().expect("the journal");
-    let lines: Vec<String> = (0..60)
-        .map(|n| format!("09:13:{n:02}.120 warn proton_core::dns: Quad9 -> A mail-api.proton.me: no answer, network"))
-        .collect();
-    journal.set_text(lines.join("\n").into());
-    journal.show().expect("shown");
-    slint::select_bundled_translation("en").expect("English");
-    for (name, width, height) in [("journal-window", 720, 480), ("journal-window-smallest", 420, 320)] {
-        problems.extend(compare(name, &draw_scaled(&window, width, height, 1.0)));
-    }
-    slint::select_bundled_translation("de").expect("German");
-    problems.extend(compare("journal-window-smallest-de", &draw_scaled(&window, 420, 320, 1.0)));
+    problems.extend(journal_window(&window));
+    problems.extend(dns_window(&window));
 
     assert!(problems.is_empty(), "{problems:#?}");
     assert!(app.get_folders().row_count() > 0);

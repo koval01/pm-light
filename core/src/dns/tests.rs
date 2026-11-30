@@ -1,4 +1,7 @@
-use super::*;
+use super::{
+    server::{CLOUDFLARE, GOOGLE, OPENDNS},
+    *,
+};
 use hickory_proto::rr::rdata::{A, CNAME, MX, TXT};
 
 fn answer(data: RData, ttl: u32) -> Record {
@@ -56,7 +59,7 @@ fn answers_are_read_by_kind() {
         answer(RData::CNAME(CNAME(Name::from_ascii("a.example.").unwrap())), 60),
     ];
     let read = decode_answer(&reply(ResponseCode::NoError, records)).unwrap();
-    assert_eq!(addresses(&read), [IpAddr::V4(Ipv4Addr::new(1, 2, 3, 4))]);
+    assert_eq!(addresses(&read), ["1.2.3.4".parse::<IpAddr>().unwrap()]);
     assert_eq!(texts(&read), ["v=spf1 ~all"]);
     assert_eq!(mail_hosts(&read), [(10, "mail.protonmail.ch.".to_string())]);
     assert_eq!(aliases(&read), ["a.example."]);
@@ -76,13 +79,16 @@ fn junk_cannot_panic_the_reader() {
     }
 }
 
-/// Someone on the network answers for Quad9 with a certificate no DigiCert root signed.
+/// Someone on the network answers for a service with a certificate none of its authorities signed.
 #[tokio::test(flavor = "multi_thread")]
-async fn a_false_quad9_gets_no_query() {
-    let (address, reached) = crate::test_server::false_server("dns.quad9.net");
-    let quad9 = Quad9::at(&[address]).unwrap();
-    assert!(matches!(quad9.txt("example.com").await, Err(Error::Untrusted)));
-    assert!(!reached.load(std::sync::atomic::Ordering::Relaxed), "a query reached the false server");
+async fn a_false_service_gets_no_query() {
+    for service in [&QUAD9, &CLOUDFLARE, &GOOGLE, &OPENDNS] {
+        let (address, reached) = crate::test_server::false_server(service.host);
+        let road = Dns::to_service(service, &[address]).unwrap();
+        let dns = Dns { road, label: service.name, cache: Arc::default() };
+        assert!(matches!(dns.txt("example.com").await, Err(Error::Untrusted)), "{}", service.name);
+        assert!(!reached.load(std::sync::atomic::Ordering::Relaxed), "a query reached the false server");
+    }
 }
 
 #[test]
@@ -95,20 +101,75 @@ fn nothing_is_cached_for_too_short_or_too_long() {
 
 /// Reaches Quad9 and Proton, so it is not part of the sandboxed run.
 #[tokio::test(flavor = "multi_thread")]
-#[ignore = "reaches Quad9"]
-async fn live_quad9_resolves_through_doh() {
-    let quad9 = Quad9::new().unwrap();
-    let found = Quad9::addresses_of(quad9.http.client(), quad9.cache.clone(), "mail-api.proton.me".into());
-    assert!(!found.await.unwrap().is_empty());
-    assert!(quad9.txt("proton.me").await.unwrap().iter().any(|text| text.starts_with("v=spf1")));
+#[ignore = "reaches the public DNS services"]
+async fn live_every_service_resolves_through_doh() {
+    for service in [&QUAD9, &CLOUDFLARE, &GOOGLE, &OPENDNS] {
+        let dns = Dns::new(&Server::Public(service)).unwrap();
+        let found = Dns::addresses_of(dns.road.clone(), dns.label, dns.cache.clone(), "mail-api.proton.me".into());
+        assert!(!found.await.unwrap().is_empty(), "{}", service.name);
+        assert!(dns.txt("proton.me").await.unwrap().iter().any(|text| text.starts_with("v=spf1")), "{}", service.name);
+        // Every address built in, and not only the one that happened to answer.
+        for address in service.addresses().into_iter().filter(SocketAddr::is_ipv4) {
+            let road = Dns::to_service(service, &[address]).unwrap();
+            Dns { road, label: service.name, cache: Arc::default() }.ping().await.unwrap();
+        }
+    }
+}
+
+/// A person's own server, encrypted and not, and the system's: the same name, and an address each.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "reaches Quad9 and the system's resolver"]
+async fn live_other_servers_answer_too() {
+    for own in ["https://9.9.9.9/dns-query", "https://dns.quad9.net", "9.9.9.9"] {
+        let dns = Dns::new(&Server::of("own", own).unwrap()).unwrap();
+        dns.ping().await.unwrap();
+        assert!(!dns.mx("proton.me").await.unwrap().is_empty(), "{own}");
+    }
+    Dns::new(&Server::System).unwrap().ping().await.unwrap();
+}
+
+/// A redirect would take the question to a server nobody chose.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_redirect_is_not_followed() {
+    use std::io::{Read, Write};
+    let second = crate::test_server::serve(|_, _| Some((200, "")));
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let location = second.base.clone();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let _ = stream.read(&mut [0; 4096]);
+            let _ = write!(stream, "HTTP/1.1 307 X\r\nLocation: {location}/x\r\nContent-Length: 0\r\n\r\n");
+        }
+    });
+    let http = https_client(QUAD9.tls().unwrap()).https_only(false).build().unwrap();
+    assert!(over_https(&http, &base, "example.com", RecordType::A).await.is_err());
+    assert!(second.seen.lock().is_empty(), "the question followed a redirect");
+}
+
+/// Through Tor a look at the server would go around it.
+#[test]
+fn nothing_is_looked_at_through_tor() {
+    let source = include_str!("../dns.rs");
+    let through = source.split("pub fn through(").nth(1).unwrap().split("\n    }\n").next().unwrap();
+    assert!(through.contains("looked_at: None"));
+}
+
+#[tokio::test]
+async fn the_system_is_asked_for_addresses_alone() {
+    let dns = Dns::new(&Server::System).unwrap();
+    assert!(!dns.ask("localhost", RecordType::A).await.unwrap().is_empty());
+    for kind in [RecordType::MX, RecordType::TXT, RecordType::CNAME] {
+        assert!(matches!(dns.ask("localhost", kind).await, Err(Error::Network(_))), "{kind}");
+    }
+    assert!(dns.accepts_mail("localhost").await.is_err(), "a lookup not made was taken for an answer");
 }
 
 /// A real, valid site under another authority stands in for a false Quad9 with a real certificate.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "reaches Proton"]
 async fn live_the_quad9_connection_refuses_other_authorities() {
-    let http =
-        reqwest::Client::builder().use_preconfigured_tls(tls::quad9_config().unwrap()).no_proxy().build().unwrap();
+    let http = reqwest::Client::builder().use_preconfigured_tls(QUAD9.tls().unwrap()).no_proxy().build().unwrap();
     let refused = http.get("https://letsencrypt.org/").send().await.unwrap_err();
     assert!(matches!(Error::from(refused), Error::Untrusted));
 }
@@ -130,9 +191,25 @@ async fn live_quad9_is_refused_when_its_chain_is_not_trusted() {
         .with_no_client_auth();
     let http = reqwest::Client::builder()
         .use_preconfigured_tls(config)
-        .resolve_to_addrs(HOST, &[SocketAddr::new(ADDRESSES[0], PORT)])
+        .resolve_to_addrs(QUAD9.host, &QUAD9.addresses())
         .build()
         .unwrap();
-    let refused = http.post(ENDPOINT).send().await.unwrap_err();
+    let refused = http.post(QUAD9.endpoint()).send().await.unwrap_err();
     assert!(matches!(Error::from(refused), Error::Untrusted));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_endless_answer_is_not_kept_in_memory() {
+    let server = crate::test_server::serve(|_, _| Some((200, "a".repeat(LONGEST_ANSWER + 1))));
+    let http = reqwest::Client::builder().no_proxy().build().unwrap();
+    let refused = over_https(&http, &server.base, "example.com", RecordType::A).await;
+    assert!(matches!(refused, Err(Error::Other(text)) if text.contains("too long")));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_server_that_refuses_is_silence_and_not_an_answer() {
+    let server = crate::test_server::serve(|_, _| Some((403, "")));
+    let http = reqwest::Client::builder().no_proxy().build().unwrap();
+    let refused = over_https(&http, &server.base, "example.com", RecordType::A).await;
+    assert!(matches!(refused, Err(Error::Network(_))));
 }

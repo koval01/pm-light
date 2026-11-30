@@ -23,6 +23,8 @@ affiliated with Proton AG.
 - **Settings:** most pages were seen on a free test account. Account, security, sessions, keys, domains,
   recovery, subscription, forwarding, the app's own pages and the print check have not been used with a real account.
   Pictures of seal sheets are not shown.
+- **The choice of a DNS server:** in the real window, with a restart into each, and a sign-in on a network that blocks
+  Quad9. The servers themselves were asked live (`live_every_service_resolves_through_doh`, `live_other_servers`).
 - **The journal's window:** opening from each error, staying beside a sheet (a letter, a folder's name) and going when
   the app locks; Copy onto the real clipboard. It was drawn headless only (`app/tests/screens/journal-window*.png`).
 - **The mail's scroll bar:** dragged headless only, not in the real window over a real mail, nor on a page past 65,535

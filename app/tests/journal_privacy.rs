@@ -35,7 +35,7 @@ const PRIVATE: [&str; 21] = [
     "from",
 ];
 /// What may stand next to an error: its kind, or a summary made for the journal.
-const SAFE_ERROR: [&str; 4] = ["kind(", "failure(", "clean_path(", "error_code"];
+const SAFE_ERROR: [&str; 5] = ["kind(", "failure(", "io_word(", "clean_path(", "error_code"];
 
 fn files(folder: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();

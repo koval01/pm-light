@@ -129,8 +129,8 @@ impl Service {
         self.client.get::<Value>("/tests/ping").await.map(drop)
     }
 
-    /// Whether Quad9 answers, for telling a network that blocks it from a Proton that is silent.
-    pub async fn ask_quad9(&self) -> Result<()> {
+    /// Whether the DNS server answers, for telling a network that blocks it from a Proton that is silent.
+    pub async fn ask_dns(&self) -> Result<()> {
         self.client.dns()?.ping().await
     }
 
@@ -148,14 +148,14 @@ impl Service {
             best
         }
         let dns = self.client.dns().ok();
-        let quad9_ping = || async {
+        let dns_ping = || async {
             match &dns {
                 Some(dns) => dns.ping().await,
                 None => Err(Error::Network("no way chosen".to_string())),
             }
         };
-        let (proton, quad9) = futures::join!(fastest(|| self.ping()), fastest(quad9_ping));
-        Latency { proton, quad9 }
+        let (proton, dns_took) = futures::join!(fastest(|| self.ping()), fastest(dns_ping));
+        Latency { proton, dns: dns_took }
     }
 
     pub fn forbid_token_refresh(&self) {

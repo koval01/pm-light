@@ -131,8 +131,11 @@ impl Error {
 impl From<reqwest::Error> for Error {
     fn from(error: reqwest::Error) -> Self {
         if crate::tls::is_refused_certificate(&error) {
-            log::error!("a connection failed its certificate check");
+            log::error!("a connection failed its certificate check: {}", crate::failure::failure(&error));
             return Self::Untrusted;
+        }
+        if error.is_body() || error.is_decode() {
+            log::warn!("an answer broke off: {}", crate::failure::failure(&error));
         }
         // The address may hold a mail's image URL, and errors reach logs and the screen.
         Self::Network(error.without_url().to_string())

@@ -457,7 +457,7 @@ async fn a_client_with_no_way_chosen_sends_nothing() {
 #[test]
 fn the_way_is_chosen_once_and_kept() {
     let client = Client::new("http://127.0.0.1:9").unwrap();
-    assert!(client.decide(&Way::Direct).is_err());
+    assert!(client.decide(&Way::Direct(Server::default())).is_err());
     assert!(!client.through_tor());
 }
 
@@ -468,7 +468,7 @@ async fn with_tor_down_nothing_goes_out_another_way() {
     let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let dead_door = format!("socks5h://u:p@{}", closed.local_addr().unwrap());
     drop(closed);
-    let dns = Arc::new(Quad9::new().unwrap());
+    let dns = Arc::new(Dns::new(&Server::default()).unwrap());
     let tls = crate::tls::pinned_config(crate::tls::PROTON_PINS).unwrap();
     let http = http_client_with(&server.base, tls, Some(&dead_door), &dns).unwrap();
     let answer = http.get(format!("{}/x", server.base)).send().await;

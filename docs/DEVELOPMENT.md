@@ -163,8 +163,15 @@ screen, and it never touches the real Keychain entries.
   checks also see frames on macOS.
 - **A refused refresh.** Only 400/401/422 on `/auth/v4/refresh` end a session, and only when repeated (`client.rs`).
   Everything else is a `Link`: the session stays, and the window is told how the connection stands.
-- **DNS.** `core/src/dns.rs` asks only Quad9, over DoH, with its addresses built in. Quad9 speaks HTTP/2 only. Never add
-  a fallback to the system's resolver or to the usual trust store: the party attacking the connection could trigger it.
+- **DNS.** `core/src/dns.rs` asks one server per start: Quad9 over DoH, with its addresses built in, unless the person
+  chose another in `dns_window.rs` (`dns/server.rs`: Cloudflare, Google, OpenDNS, their own, the system's). Quad9 speaks
+  HTTP/2 only. Never add a fallback from one to another, to the system's resolver or to the usual trust store: the
+  party attacking the connection could trigger it. Through Tor it is always Quad9, and the choice is not offered.
+- **A network that blocks the app.** The journal names the cause of a failure in fixed words (`failure.rs`), and after
+  one, on the direct way alone and once in five minutes, takes each step again: TCP to each address, then TLS
+  (`probe.rs`). "TCP failed" is a closed address; "TLS was closed", "cut off" or "got no answer" after TCP connected is a
+  firewall reading the server's name; "what came is not TLS" is a block page; "its issuer is not trusted" or "not one
+  of Proton's" is someone in the middle. Of plain DNS, answers passed over mean that someone answers in its place.
 - **TLS pins.** `core/src/tls.rs` accepts only Proton's keys. "Cannot reach Proton" on a working network may mean they
   changed: compare with `TrustedAPIPins` in proton-bridge, and check with `cargo test -p proton-core live_ -- --ignored`.
 - **Printing.** `core/src/print.rs` builds the document, and a webview out of sight paginates it, each mail inside two

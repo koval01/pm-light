@@ -142,7 +142,6 @@ export global Say {
         if key == "connection.noAnswer" { return @tr("No answer"); }
         if key == "connection.online" { return @tr("Connected"); }
         if key == "connection.proton" { return @tr("Proton server"); }
-        if key == "connection.quad9" { return @tr("Quad9 (DNS)"); }
         if key == "connection.state" { return @tr("State"); }
         if key == "connection.updated" { return @tr("Mail updated"); }
         if key == "date.choose" { return @tr("Choose"); }
@@ -669,6 +668,23 @@ export global Say {
         if key == "units.size" { return @tr("B,KB,MB,GB,TB"); }
         if key == "verify.engineStopped" { return @tr("The system's web engine stopped each time it showed Proton's check. Open the page in your browser instead."); }
         if key == "verify.reloaded" { return @tr("The web engine behind Proton's check stopped, so the check was loaded again. Any progress in it may be lost."); }
+        if key == "dns.about" { return @tr("The app asks this server for the address of Proton. Whichever you choose, Proton's own keys are checked, so a false answer can only break the connection. Your choice is used until you change it: the app never moves to another server by itself."); }
+        if key == "dns.apply" { return @tr("Use and restart"); }
+        if key == "dns.badAddress" { return @tr("Enter an IP address, or a link that begins with https://."); }
+        if key == "dns.badEmpty" { return @tr("Enter the address of your server."); }
+        if key == "dns.badLink" { return @tr("This link cannot be used. It must begin with https:// and hold no user name or password."); }
+        if key == "dns.cloudflareHint" { return @tr("Encrypted. A company in the United States sees the names looked up."); }
+        if key == "dns.googleHint" { return @tr("Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."); }
+        if key == "dns.open" { return @tr("DNS server…"); }
+        if key == "dns.opendnsHint" { return @tr("Encrypted, but not known for respecting privacy: Cisco sees the names looked up and the address of this computer."); }
+        if key == "dns.own" { return @tr("Your own server"); }
+        if key == "dns.ownHint" { return @tr("A link to DNS over HTTPS, encrypted. Or an IP address for plain DNS, which the network can read and change."); }
+        if key == "dns.quad9Hint" { return @tr("Encrypted. A non-profit foundation in Switzerland. The app's own choice."); }
+        if key == "dns.system" { return @tr("The system's DNS"); }
+        if key == "dns.systemHint" { return @tr("Whatever this computer or its network is set to. The network can usually read and change it, and checks of domain records do not work."); }
+        if key == "dns.title" { return @tr("DNS server"); }
+        if key == "connection.dns" { return @tr("Names are looked up by"); }
+        if key == "connection.dnsAnswer" { return @tr("DNS answer"); }
         return key;
     }
 }

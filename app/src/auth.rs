@@ -86,7 +86,9 @@ fn show_step(app: &App, step: i32) {
     clear_fields(&auth);
     if !offers_journal(step) && step != STEP_NONE {
         crate::journal_window::close();
+        crate::dns_window::close();
     }
+    auth.set_dns_name(crate::dns_window::name(app).into());
     auth.set_step(step);
     view::reveal(app);
 }
@@ -161,6 +163,7 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
 pub fn locked(service: &Arc<Service>, app: &App) {
     // First: it may lie over a window that goes next.
     crate::journal_window::close();
+    crate::dns_window::close();
     incoming::mailbox_closed();
     preview::close();
     composer::abandon();
@@ -313,6 +316,7 @@ pub fn start(service: &Arc<Service>, app: &Weak<App>) {
 pub fn session_ended(app: &Weak<App>, ending: Ending) {
     let _ = app.upgrade_in_event_loop(move |app| {
         crate::journal_window::close();
+        crate::dns_window::close();
         incoming::mailbox_closed();
         preview::close();
         session::forget_unlock_key();

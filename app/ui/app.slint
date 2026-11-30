@@ -5,6 +5,7 @@ import { ListView, ScrollView } from "std-widgets.slint";
 import { FileIcons, Theme, Icon, IconButton, Logo } from "base.slint";
 import { Auth, AuthScreen } from "auth.slint";
 import { JournalWindow } from "journal.slint";
+import { DnsWindow } from "dns.slint";
 import { JournalLink } from "journal_link.slint";
 import { ContactRow, CommandRow, ContactsWindow, PaletteWindow, Words } from "panels.slint";
 import { Say } from "say.slint";
@@ -132,7 +133,7 @@ export struct ContactHint {
     email: string,
 }
 
-export { Auth, Categories, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
+export { Auth, Categories, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
 
 // What the menu bar says. The menu is the system's, so its words travel through Rust.
 export global Menus {

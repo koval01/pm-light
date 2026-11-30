@@ -1,0 +1,159 @@
+// Whom the app asks for Proton's address, in a window of its own: a network that blocks the usual server blocks the
+// sign-in too, so the choice cannot live in the settings alone, which need an account.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "base.slint";
+import { Say } from "say.slint";
+import { SmallButton } from "settings.slint";
+
+component Choice {
+    in property <string> name;
+    in property <string> hint;
+    in property <bool> selected;
+    callback chosen();
+    Rectangle {
+        border-radius: 10px;
+        border-width: root.selected ? 2px : 1px;
+        border-color: root.selected ? Theme.accent : Theme.border;
+        background: touch.has-hover && !root.selected ? Theme.hover : transparent;
+        touch := TouchArea { mouse-cursor: pointer; clicked => { root.chosen(); } }
+        HorizontalLayout {
+            padding: 10px;
+            padding-left: 12px;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: start;
+                padding-top: 1px;
+                Rectangle {
+                    width: 16px;
+                    height: 16px;
+                    border-radius: 8px;
+                    border-width: root.selected ? 5px : 1px;
+                    border-color: root.selected ? Theme.accent : Theme.muted;
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
+                Text { text: root.name; color: Theme.foreground; font-size: 13px; font-weight: 600; }
+                Text { text: root.hint; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+            }
+        }
+    }
+}
+
+component DnsPage {
+    in-out property <int> selected;
+    in-out property <string> own;
+    in property <int> error;
+    in property <bool> changed-since;
+    callback apply();
+    callback dismissed();
+    callback edited();
+    VerticalLayout {
+        padding: 20px;
+        // On macOS the window's buttons lie over its content.
+        padding-top: 38px;
+        spacing: 12px;
+        Text { text: Say.text("dns.title"); color: Theme.foreground; font-size: 18px; font-weight: 700; }
+        Text { text: Say.text("dns.about"); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+        view := ScrollView {
+            vertical-stretch: 1;
+            content-width: self.visible-width;
+            content-height: max(self.visible-height, choices.preferred-height);
+            choices := VerticalLayout {
+                width: view.visible-width;
+                alignment: start;
+                spacing: 8px;
+                padding-right: 10px;
+                Choice { name: "Quad9"; hint: Say.text("dns.quad9Hint"); selected: root.selected == 0; chosen => { root.selected = 0; root.edited(); } }
+                Choice { name: "Cloudflare (1.1.1.1)"; hint: Say.text("dns.cloudflareHint"); selected: root.selected == 1; chosen => { root.selected = 1; root.edited(); } }
+                Choice { name: "Google (8.8.8.8)"; hint: Say.text("dns.googleHint"); selected: root.selected == 2; chosen => { root.selected = 2; root.edited(); } }
+                Choice { name: "OpenDNS (Cisco)"; hint: Say.text("dns.opendnsHint"); selected: root.selected == 3; chosen => { root.selected = 3; root.edited(); } }
+                Choice { name: Say.text("dns.own"); hint: Say.text("dns.ownHint"); selected: root.selected == 4; chosen => { root.selected = 4; root.edited(); input.focus(); } }
+                Rectangle {
+                    height: 36px;
+                    border-radius: 8px;
+                    background: Theme.field;
+                    border-width: input.has-focus ? 2px : 1px;
+                    border-color: input.has-focus ? Theme.accent : Theme.border;
+                    input := TextInput {
+                        x: 12px;
+                        width: parent.width - 24px;
+                        height: 100%;
+                        text <=> root.own;
+                        color: Theme.foreground;
+                        font-size: 13px;
+                        single-line: true;
+                        vertical-alignment: center;
+                        edited => { root.selected = 4; root.edited(); }
+                        accepted => { root.apply(); }
+                    }
+                    if root.own == "": Text {
+                        x: 12px;
+                        height: 100%;
+                        text: "https://…/dns-query  |  10.0.0.1";
+                        color: Theme.faint;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                    }
+                }
+                Choice { name: Say.text("dns.system"); hint: Say.text("dns.systemHint"); selected: root.selected == 5; chosen => { root.selected = 5; root.edited(); } }
+            }
+        }
+        if root.error != 0: Text {
+            text: root.error == 1 ? Say.text("dns.badEmpty") : root.error == 2 ? Say.text("dns.badAddress") : Say.text("dns.badLink");
+            color: #e0545e;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            SmallButton { text: Say.text("common.cancel"); clicked => { root.dismissed(); } }
+            SmallButton { text: Say.text("dns.apply"); ghost: false; enabled: root.changed-since; clicked => { root.apply(); } }
+        }
+    }
+}
+
+export component DnsWindow inherits Window {
+    in-out property <int> selected;
+    in-out property <string> own;
+    // What is in use now, so that nothing is restarted for no change.
+    in property <int> used;
+    in property <string> used-own;
+    // 0 nothing, 1 no address, 2 not an IP address, 3 not a link that can be asked.
+    in-out property <int> error;
+    callback dismissed();
+    callback apply();
+    title: Say.text("dns.title");
+    preferred-width: 540px;
+    preferred-height: 710px;
+    min-width: 420px;
+    min-height: 360px;
+    background: Theme.panel;
+    default-font-family: "Inter Variable";
+    forward-focus: scope;
+    scope := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.dismissed();
+                return accept;
+            }
+            return reject;
+        }
+        DnsPage {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            selected <=> root.selected;
+            own <=> root.own;
+            error: root.error;
+            changed-since: root.selected != root.used || (root.selected == 4 && root.own != root.used-own);
+            edited => { root.error = 0; }
+            dismissed => { root.dismissed(); }
+            apply => { root.apply(); }
+        }
+    }
+}

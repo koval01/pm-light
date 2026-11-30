@@ -1,4 +1,4 @@
-//! Who did not answer. A sign-in that gets no answer says only that; asking Quad9 once more tells a person whether
+//! Who did not answer. A sign-in that gets no answer says only that; asking the DNS server once more tells a person whether
 //! their network keeps the app from finding Proton at all, or from Proton alone. The sign-in itself is never repeated.
 
 use super::{ERROR_NETWORK, ERROR_NO_DNS, ERROR_NO_TOR, ERROR_UNTRUSTED};
@@ -14,8 +14,8 @@ pub async fn behind(service: &Service, error: &Error) -> Option<i32> {
     }
     let through_tor = service.through_tor();
     // Under Tor the way out is Tor's: nothing more is asked.
-    let quad9 = if through_tor { Ok(()) } else { service.ask_quad9().await };
-    let code = code_of(through_tor, &quad9);
+    let dns = if through_tor { Ok(()) } else { service.ask_dns().await };
+    let code = code_of(through_tor, &dns);
     log::warn!("a sign-in got no answer: words {code}");
     Some(code)
 }
@@ -24,8 +24,8 @@ const fn is_silence(error: &Error) -> bool {
     matches!(error, Error::Network(_))
 }
 
-const fn code_of(through_tor: bool, quad9: &Result<()>) -> i32 {
-    match quad9 {
+const fn code_of(through_tor: bool, dns: &Result<()>) -> i32 {
+    match dns {
         _ if through_tor => ERROR_NO_TOR,
         Ok(()) => ERROR_NETWORK,
         Err(Error::Untrusted) => ERROR_UNTRUSTED,
