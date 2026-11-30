@@ -618,7 +618,7 @@ proton-srp	0.8.4	MIT		mwl
 pulldown-cmark	0.13.6	MIT	https://github.com/raphlinus/pulldown-cmark	mwl
 pwd-grp	1.0.2	MIT	https://gitlab.torproject.org/tpo/core/rust-pwd-grp	ml
 pxfm	0.1.30	BSD-3-Clause OR Apache-2.0	https://github.com/awxkee/pxfm	mwl
-qrcode	0.14.1	MIT OR Apache-2.0	https://github.com/kennytm/qrcode-rust	mwl
+qrcode	0.15.0	MIT OR Apache-2.0	https://github.com/kennytm/qrcode-rust	mwl
 quick-error	2.0.1	MIT/Apache-2.0	http://github.com/tailhook/quick-error	mwl
 quick-xml	0.41.0	MIT	https://github.com/tafia/quick-xml	l
 quinn	0.11.12	MIT OR Apache-2.0	https://github.com/quinn-rs/quinn	mwl
