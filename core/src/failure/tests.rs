@@ -90,3 +90,14 @@ fn a_cause_wrapped_twice_is_said_once() {
     let outer = io::Error::new(io::ErrorKind::ConnectionReset, Wrapped(Box::new(inner)));
     assert_eq!(failure(&outer), "I/O ConnectionReset");
 }
+
+/// Through the real HTTP client and the real resolver, whose error comes wrapped by both.
+#[tokio::test]
+async fn a_name_not_found_is_told_from_a_failed_connection() {
+    let dns = crate::dns::Dns::new(&crate::dns::server::Server::System).unwrap();
+    let http = reqwest::Client::builder().no_proxy().dns_resolver(std::sync::Arc::new(dns)).build().unwrap();
+    // A label over 63 bytes is no name at all: nothing is asked of anyone.
+    let error = http.get(format!("http://{}.example/", "a".repeat(80))).send().await.unwrap_err();
+    let words = failure(&error);
+    assert!(words.starts_with("connecting, looking the name up ("), "{words}");
+}

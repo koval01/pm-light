@@ -33,7 +33,9 @@ fn word_of(error: &(dyn StdError + 'static)) -> Option<String> {
     if let Some(error) = error.downcast_ref::<std::io::Error>() {
         return Some(io_word(error));
     }
-    error.downcast_ref::<Error>().map(|error| format!("looking the name up ({})", error.kind()))
+    // A resolver hands its error on in a box, and the box is what stands in the chain.
+    let own = error.downcast_ref::<Error>().or_else(|| error.downcast_ref::<Box<Error>>().map(AsRef::as_ref));
+    own.map(|error| format!("looking the name up ({})", error.kind()))
 }
 
 fn stage_of(error: &reqwest::Error) -> &'static str {
