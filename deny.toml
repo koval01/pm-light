@@ -61,7 +61,7 @@ allow-build-scripts = [
     "gtk", "gtk-sys", "httparse", "i-slint-backend-selector", "i-slint-backend-winit", "i-slint-compiler",
     "i-slint-renderer-skia", "iana-time-zone-haiku", "icu_decimal_data", "icu_locale_fallback_data",
     "icu_normalizer_data", "icu_properties_data", "icu_segmenter_data", "inotify-sys", "javascriptcore-rs-sys",
-    "jni", "jni-macros", "khronos_api", "libc", "libdbus-sys", "liblzma-sys", "libm", "libmimalloc-sys",
+    "jni", "jni-macros", "jni-sys", "khronos_api", "libc", "libdbus-sys", "liblzma-sys", "libm", "libmimalloc-sys",
     "libsqlite3-sys", "mac-notification-sys", "memoffset", "mime_guess", "muda", "naga", "nix", "ntapi",
     "num-bigint-dig", "num-traits", "objc-sys", "objc2", "objc2-exception-helper", "orbclient", "pango-sys",
     "parking_lot_core", "paste", "portable-atomic", "portable-atomic-util", "prettyplease", "proc-macro-error",
@@ -73,8 +73,8 @@ allow-build-scripts = [
     "web_atoms", "webkit2gtk-sys", "webview2-com-sys", "wgpu", "wgpu-core", "wgpu-hal", "winapi",
     "winapi-i686-pc-windows-gnu", "winapi-x86_64-pc-windows-gnu", "windows_aarch64_gnullvm", "windows_aarch64_msvc",
     "windows_i686_gnu", "windows_i686_gnullvm", "windows_i686_msvc", "windows_x86_64_gnu", "windows_x86_64_gnullvm",
-    "windows_x86_64_msvc", "winit", "wit-bindgen", "wry", "x11", "x11-dl", "yeslogic-fontconfig-sys", "zmij",
-    "zstd-safe", "zstd-sys",
+    "windows_x86_64_msvc", "winit", "wit-bindgen", "wry", "x11", "x11-dl", "yeslogic-fontconfig-sys", "zerocopy",
+    "zmij", "zstd-safe", "zstd-sys",
 ]
 
 # What build-time code is known to carry. Import libraries for Windows are binary by design; every other program and
