@@ -102,13 +102,22 @@ impl Ctx {
 
     pub fn tell(&self, text: &str) {
         if let Some(app) = self.app.upgrade() {
+            app.global::<Settings>().set_notice_failed(false);
             app.global::<Settings>().set_notice(text.into());
+        }
+    }
+
+    /// An error said aloud, which offers the journal.
+    pub fn fail(&self, text: &str) {
+        self.tell(text);
+        if let Some(app) = self.app.upgrade() {
+            app.global::<Settings>().set_notice_failed(true);
         }
     }
 
     pub fn report(&self, error: &Error) {
         log::warn!("a settings action failed: {}", error.kind());
-        self.tell(&self.error_text(error));
+        self.fail(&self.error_text(error));
     }
 
     pub fn error_text(&self, error: &Error) -> String {

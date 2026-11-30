@@ -6,6 +6,20 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- The journal in a window of its own, with a button that copies it, offered beside every error and before signing in,
+  but not on the lock.
+
+### Changed
+
+- A sign-in that gets no answer says whether Quad9, Proton or Tor was silent.
+
+### Fixed
+
+- The bar beside a mail can be dragged with the mouse.
+- A mail longer than 65,535 pixels no longer stands still while it scrolls.
+
 ### Security
 
 - `url` 2.5.9: a `blob:` URL nested thousands of times no longer overflows the stack in `Url::origin()`

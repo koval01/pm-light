@@ -330,6 +330,74 @@ fn settings_page(app: &App) {
     settings.set_open(true);
 }
 
+/// The bar beside a mail drawn by Blitz, dragged by its thumb and pressed beside it.
+fn the_page_s_bar_is_dragged(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    use slint::{
+        LogicalPosition,
+        platform::{PointerEventButton, WindowEvent},
+    };
+    open_mail(app);
+    app.set_plain(false);
+    app.set_page_drawn(true);
+    app.set_page_length(4000.0);
+    app.set_page_share(0.0);
+    let asked = Rc::new(std::cell::RefCell::new(Vec::new()));
+    let told = asked.clone();
+    app.on_page_scroll_to(move |share| told.borrow_mut().push(share));
+    let pressed_text = Rc::new(Cell::new(0));
+    let counting = pressed_text.clone();
+    app.on_page_pointer(move |what, _, _, _| counting.set(counting.get() + i32::from(what == 0)));
+    // Drawn first: what stands behind an `if` exists only then.
+    shoot_at("mail-bar-small", 900, 580, 1.0);
+    let (x, top) = (app.get_body_x() + app.get_body_width() - 6.0, app.get_body_y());
+    let at = |y: f32| LogicalPosition::new(x, top + y);
+    let button = PointerEventButton::Left;
+    let window = app.window();
+    // Near the thumb's top: taken by its middle instead, it would jump at once.
+    window.dispatch_event(WindowEvent::PointerMoved { position: at(3.0) });
+    window.dispatch_event(WindowEvent::PointerPressed { position: at(3.0), button });
+    let first = asked.borrow().last().copied();
+    assert!(first.is_some_and(|share: f32| share.abs() < 0.001), "a press on the thumb moved it: {first:?}");
+    window.dispatch_event(WindowEvent::PointerMoved { position: at(103.0) });
+    let dragged = asked.borrow().last().copied().expect("a drag asks");
+    let expected = 100.0 / (app.get_body_height() - app.get_body_height().powi(2) / 4000.0).max(1.0);
+    assert!((dragged - expected).abs() < 0.02, "{dragged} for {expected}");
+    window.dispatch_event(WindowEvent::PointerReleased { position: at(103.0), button });
+    let count = asked.borrow().len();
+    window.dispatch_event(WindowEvent::PointerMoved { position: at(200.0) });
+    assert_eq!(asked.borrow().len(), count, "it moved after the button was let go");
+    window.dispatch_event(WindowEvent::PointerPressed { position: at(app.get_body_height() - 2.0), button });
+    assert!(asked.borrow().last().is_some_and(|share| *share > 0.95), "a press beside the thumb brings it there");
+    window.dispatch_event(WindowEvent::PointerReleased { position: at(app.get_body_height() - 2.0), button });
+    assert_eq!(pressed_text.get(), 0, "the page under the bar was pressed too");
+    window.dispatch_event(WindowEvent::PointerExited);
+    app.set_page_drawn(false);
+    app.set_plain(true);
+    app.set_has_mail(false);
+}
+
+/// Signing in on a network that keeps the app from everything, and the journal that says so.
+fn sign_in(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    let auth = app.global::<Auth>();
+    auth.set_step(1);
+    auth.set_username("ann@example.com".into());
+    auth.set_error(7);
+    shoot_at("sign-in-no-dns-small", 900, 580, 1.0);
+    shoot_at("sign-in-no-dns-full-hd", 1920, 1080, 1.0);
+    auth.set_session_ended(true);
+    slint::select_bundled_translation("de").expect("German");
+    shoot_at("sign-in-longest-small-de", 900, 580, 1.0);
+    slint::select_bundled_translation("en").expect("English");
+    auth.set_session_ended(false);
+    // The lock's own error offers no journal.
+    auth.set_error(4);
+    auth.set_step(4);
+    shoot_at("lock-wrong-password", 900, 580, 1.0);
+    auth.set_error(0);
+    auth.set_username(SharedString::default());
+    auth.set_step(0);
+}
+
 #[test]
 fn the_window_looks_as_it_did() {
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
@@ -430,6 +498,24 @@ fn the_window_looks_as_it_did() {
     shoot_at("tor-question", 900, 580, 1.0);
     app.set_asking_tor(false);
 
+    sign_in(&app, &mut shoot_at);
+    the_page_s_bar_is_dragged(&app, &mut shoot_at);
+
+    // A failure offers the journal, and a success does not.
+    app.set_toast(1);
+    shoot_at("toast-failed-small", 900, 580, 1.0);
+    // The longest toast there is, in the longest language.
+    app.set_toast(12);
+    slint::select_bundled_translation("de").expect("German");
+    shoot_at("toast-longest-small-de", 900, 580, 1.0);
+    slint::select_bundled_translation("en").expect("English");
+    app.set_toast(3);
+    shoot_at("toast-saved-small", 900, 580, 1.0);
+    app.set_toast(0);
+    app.set_link(1);
+    shoot_at("offline-small", 900, 580, 1.0);
+    app.set_link(0);
+
     app.set_asking_list_style(true);
     shoot_at("list-choice-small", 900, 580, 1.0);
     shoot_at("list-choice-large", 1280, 820, 1.0);
@@ -440,6 +526,21 @@ fn the_window_looks_as_it_did() {
     shoot_at("settings-large", 1280, 820, 1.0);
     shoot_at("settings-4k-200", 1920, 1080, 2.0);
     app.global::<Settings>().set_open(false);
+
+    // Last, since the one window of this test now draws another: the journal in its own.
+    app.hide().expect("hidden");
+    let journal = JournalWindow::new().expect("the journal");
+    let lines: Vec<String> = (0..60)
+        .map(|n| format!("09:13:{n:02}.120 warn proton_core::dns: Quad9 -> A mail-api.proton.me: no answer, network"))
+        .collect();
+    journal.set_text(lines.join("\n").into());
+    journal.show().expect("shown");
+    slint::select_bundled_translation("en").expect("English");
+    for (name, width, height) in [("journal-window", 720, 480), ("journal-window-smallest", 420, 320)] {
+        problems.extend(compare(name, &draw_scaled(&window, width, height, 1.0)));
+    }
+    slint::select_bundled_translation("de").expect("German");
+    problems.extend(compare("journal-window-smallest-de", &draw_scaled(&window, 420, 320, 1.0)));
 
     assert!(problems.is_empty(), "{problems:#?}");
     assert!(app.get_folders().row_count() > 0);

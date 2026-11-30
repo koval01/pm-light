@@ -820,10 +820,6 @@ msgid "This connection failed its security check, so nothing was sent. Someone o
 msgstr "Die Verbindung hat die Sicherheitsprüfung nicht bestanden, daher wurde nichts gesendet. Jemand greift möglicherweise ins Netz ein, die Uhr des Computers geht falsch oder die App braucht ein Update."
 
 msgctxt "AuthScreen"
-msgid "Cannot reach Proton. If this client is open on a public domain, Proton refuses direct requests from it."
-msgstr "Proton ist nicht erreichbar. Von einer öffentlichen Domain lehnt Proton direkte Anfragen ab."
-
-msgctxt "AuthScreen"
 msgid "Wrong password"
 msgstr "Falsches Passwort"
 
@@ -980,10 +976,6 @@ msgstr "In der App ist etwas fehlgeschlagen. Details stehen im Protokoll."
 msgctxt "Auth"
 msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
 msgstr "Die Verbindung hat die Sicherheitsprüfung nicht bestanden, daher wurde nichts gesendet. Jemand greift möglicherweise ins Netz ein, die Uhr des Computers geht falsch oder die App braucht ein Update."
-
-msgctxt "Auth"
-msgid "Cannot reach Proton. If this client is open on a public domain, Proton refuses direct requests from it."
-msgstr "Proton ist nicht erreichbar. Von einer öffentlichen Domain lehnt Proton direkte Anfragen ab."
 
 msgctxt "Auth"
 msgid "Wrong password"
@@ -4958,3 +4950,35 @@ msgstr "Blitz zeichnet E-Mails in der App selbst, ohne laufende Web-Engine und o
 msgctxt "Say"
 msgid "The system's web view"
 msgstr "Die Webansicht des Systems"
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
+msgstr "Keine Antwort von Proton. Das übrige Netz antwortet: Eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert vielleicht Proton, oder Proton ist nicht erreichbar."
+
+msgctxt "AuthScreen"
+msgid "No answer from Quad9, which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking Quad9 or the app."
+msgstr "Keine Antwort von Quad9, bei dem die App die Adresse von Proton erfragt. Der Computer ist vielleicht offline, oder eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert Quad9 oder die App."
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
+msgstr "Keine Antwort von Proton über Tor. Tor ist in diesem Netz vielleicht blockiert oder braucht noch eine Minute für die Verbindung."
+
+msgctxt "Say"
+msgid "Copy the journal"
+msgstr "Protokoll kopieren"
+
+msgctxt "Say"
+msgid "Open the journal"
+msgstr "Protokoll öffnen"
+
+msgctxt "Say"
+msgid "What the app did, newest last. It holds no passwords, addresses or mail, but please read it before you give it to anyone."
+msgstr "Was die App getan hat, das Neueste unten. Es enthält keine Passwörter, Adressen oder E-Mails, aber bitte lesen Sie es, bevor Sie es weitergeben."
+
+msgctxt "Say"
+msgid "Open in a window"
+msgstr "In einem Fenster öffnen"
+
+msgctxt "Say"
+msgid "Journal copied"
+msgstr "Protokoll kopiert"

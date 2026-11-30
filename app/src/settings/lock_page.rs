@@ -77,7 +77,7 @@ fn save(ctx: &Ctx) {
                 answer.tell(&answer.say(if enabled { "lock.removed" } else { "lock.saved" }));
                 super::redraw(&answer);
             }
-            Err(Error::WrongPassword) => answer.tell(&answer.say("lock.wrong")),
+            Err(Error::WrongPassword) => answer.fail(&answer.say("lock.wrong")),
             Err(error) => answer.report(&error),
         });
     });
@@ -98,7 +98,7 @@ fn set_touch_id(ctx: &Ctx, on: bool) {
         let app = answer.app.clone();
         let _ = app.upgrade_in_event_loop(move |_| {
             if confirmed && !stored {
-                answer.tell(&answer.say("errors.internal"));
+                answer.fail(&answer.say("errors.internal"));
             }
             super::redraw(&answer);
         });

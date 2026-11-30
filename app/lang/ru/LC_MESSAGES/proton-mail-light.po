@@ -820,10 +820,6 @@ msgid "This connection failed its security check, so nothing was sent. Someone o
 msgstr "Соединение не прошло проверку безопасности, поэтому ничего не отправлено. Возможно, кто-то вмешивается в сеть, на компьютере неверное время или приложение нужно обновить."
 
 msgctxt "AuthScreen"
-msgid "Cannot reach Proton. If this client is open on a public domain, Proton refuses direct requests from it."
-msgstr "Нет связи с Proton. Если клиент открыт с публичного домена, Proton не принимает с него прямые запросы."
-
-msgctxt "AuthScreen"
 msgid "Wrong password"
 msgstr "Неверный пароль"
 
@@ -980,10 +976,6 @@ msgstr "Внутри приложения что-то сломалось. Под
 msgctxt "Auth"
 msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
 msgstr "Соединение не прошло проверку безопасности, поэтому ничего не отправлено. Возможно, кто-то вмешивается в сеть, на компьютере неверное время или приложение нужно обновить."
-
-msgctxt "Auth"
-msgid "Cannot reach Proton. If this client is open on a public domain, Proton refuses direct requests from it."
-msgstr "Нет связи с Proton. Если клиент открыт с публичного домена, Proton не принимает с него прямые запросы."
 
 msgctxt "Auth"
 msgid "Wrong password"
@@ -4958,3 +4950,35 @@ msgstr "Blitz рисует письма внутри приложения, бе�
 msgctxt "Say"
 msgid "The system's web view"
 msgstr "Веб-просмотр системы"
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
+msgstr "Proton не отвечает. Остальная сеть отвечает, поэтому Proton может блокировать файрвол, VPN или защитная программа, либо он недоступен."
+
+msgctxt "AuthScreen"
+msgid "No answer from Quad9, which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking Quad9 or the app."
+msgstr "Не отвечает Quad9, у которого приложение узнаёт адрес Proton. Возможно, компьютер не в сети либо файрвол, VPN или защитная программа блокирует Quad9 или приложение."
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
+msgstr "Proton не отвечает через Tor. Возможно, Tor заблокирован в этой сети или ему нужна ещё минута на подключение."
+
+msgctxt "Say"
+msgid "Copy the journal"
+msgstr "Скопировать журнал"
+
+msgctxt "Say"
+msgid "Open the journal"
+msgstr "Открыть журнал"
+
+msgctxt "Say"
+msgid "What the app did, newest last. It holds no passwords, addresses or mail, but please read it before you give it to anyone."
+msgstr "Что делало приложение, новое внизу. Паролей, адресов и писем здесь нет, но прочитайте журнал, прежде чем кому-то его передать."
+
+msgctxt "Say"
+msgid "Open in a window"
+msgstr "Открыть в окне"
+
+msgctxt "Say"
+msgid "Journal copied"
+msgstr "Журнал скопирован"

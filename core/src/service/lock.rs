@@ -129,6 +129,11 @@ impl Service {
         self.client.get::<Value>("/tests/ping").await.map(drop)
     }
 
+    /// Whether Quad9 answers, for telling a network that blocks it from a Proton that is silent.
+    pub async fn ask_quad9(&self) -> Result<()> {
+        self.client.dns()?.ping().await
+    }
+
     /// Asked twice and the faster counts: the first may have to open a connection, and this is
     /// meant to show the road and not the handshake.
     pub async fn latency(&self) -> Latency {

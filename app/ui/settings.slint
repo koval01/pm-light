@@ -5,6 +5,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icon, IconButton } from "base.slint";
 import { CodeField } from "auth.slint";
+import { JournalLink } from "journal_link.slint";
 import { Say } from "say.slint";
 
 // A run of text of one colour, of the kinds `code-colour` knows.
@@ -77,6 +78,9 @@ export global Settings {
     in property <int> page;
     // A word about what just happened, or went wrong.
     in-out property <string> notice;
+    // The notice is an error, and offers the journal.
+    in-out property <bool> notice-failed;
+    callback journal-asked();
     callback search(string);
     callback go(string);
     callback back();
@@ -1179,22 +1183,32 @@ export component SettingsMode {
     if Settings.notice != "": Rectangle {
         x: (parent.width - self.width) / 2;
         y: parent.height - 56px;
-        width: min(notice-text.preferred-width + 32px, parent.width - 48px);
+        property <length> offer: Settings.notice-failed ? notice-journal.min-width + 14px : 0px;
+        width: min(notice-text.preferred-width + 32px + self.offer, parent.width - 48px);
         height: 36px;
         border-radius: 18px;
         background: Theme.strong;
         notice-text := Text {
             x: 16px;
-            width: parent.width - 32px;
+            width: parent.width - 32px - parent.offer;
             text: Settings.notice;
             color: Theme.on-strong;
             font-size: 13px;
             overflow: elide;
             vertical-alignment: center;
         }
+        notice-journal := JournalLink {
+            tint: Theme.on-strong;
+            size: 13px;
+            clicked => { Settings.journal-asked(); }
+            x: parent.width - self.width - 16px;
+            width: self.min-width;
+            height: parent.height;
+            visible: Settings.notice-failed;
+        }
     }
     Timer {
-        interval: 4s;
+        interval: Settings.notice-failed ? 8s : 4s;
         running: Settings.notice != "";
         triggered => { Settings.notice = ""; }
     }

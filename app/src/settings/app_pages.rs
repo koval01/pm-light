@@ -318,14 +318,21 @@ fn draw_connection(ctx: &Ctx, proton: &str, quad9: &str, ready: bool) {
     ]);
 }
 
-fn journal_rows(ctx: &Ctx) -> Vec<crate::SettingsRow> {
+/// The records the page shows, as its search and level leave them, newest first.
+fn journal_shown(ctx: &Ctx) -> Vec<journal::Record> {
     let wanted = ctx.text(SEARCH).trim().to_lowercase();
     let level = *JOURNAL_LEVEL.lock();
-    let visible: Vec<_> = journal::read(READ_LIMIT)
+    journal::read(READ_LIMIT)
         .into_iter()
         .filter(|entry| level == 0 || entry.level == "error" || (level == 1 && entry.level == "warn"))
         .filter(|entry| wanted.is_empty() || format!("{} {}", entry.area, entry.text).to_lowercase().contains(&wanted))
         .take(SHOWN_LIMIT)
+        .collect()
+}
+
+fn journal_rows(ctx: &Ctx) -> Vec<crate::SettingsRow> {
+    let visible: Vec<_> = journal_shown(ctx)
+        .into_iter()
         .map(|entry| {
             let urgency = match entry.level.as_str() {
                 "error" => 2,
@@ -349,6 +356,8 @@ pub fn journal(ctx: &Ctx) {
         segmented("journal-level", "", levels, *JOURNAL_LEVEL.lock()),
         rows::SettingsRow { detail: ctx.say("journal.search").into(), ..rows::field(SEARCH, "", "") },
         ghost("journal-refresh", &ctx.say("journal.refresh"), true),
+        ghost("journal-copy", &ctx.say("journal.copy"), true),
+        ghost("journal-window", &ctx.say("journal.window"), true),
         ghost("journal-clear", &ctx.say("journal.clear"), true),
     ]);
     ctx.show(vec![tools, section(JOURNAL_LIST, "", "", journal_rows(ctx))]);
@@ -399,7 +408,7 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
         }
         "autostart" => {
             if !startup::set(value == 1) {
-                ctx.tell(&ctx.say("errors.internal"));
+                ctx.fail(&ctx.say("errors.internal"));
             }
             application(ctx);
         }
@@ -446,6 +455,11 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
             ctx.replace(JOURNAL_LIST, journal_rows(ctx));
         }
         "journal-refresh" => ctx.replace(JOURNAL_LIST, journal_rows(ctx)),
+        "journal-copy" => {
+            app.invoke_copy_quietly(crate::journal_window::text_of(journal_shown(ctx).iter()).into());
+            ctx.tell(&ctx.say("journal.copied"));
+        }
+        "journal-window" => crate::journal_window::open(),
         "journal-clear" => clear_journal(ctx),
         "shortcuts" => {
             let (service, on) = (ctx.service.clone(), value == 1);

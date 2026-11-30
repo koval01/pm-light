@@ -1,0 +1,97 @@
+// The journal in a window of its own, which stays while what failed is tried again, signed in or not: settings, where it
+// lives otherwise, need an account, and lie behind a letter. Read first, then copied: a person sees what they hand over.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "base.slint";
+import { Say } from "say.slint";
+import { SmallButton } from "settings.slint";
+
+component JournalPage {
+    in property <string> text;
+    property <bool> copied;
+    changed text => { root.copied = false; }
+    callback refresh();
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+        HorizontalLayout {
+            Text { horizontal-stretch: 1; text: Say.text("tabs.journal"); color: Theme.foreground; font-size: 18px; font-weight: 700; vertical-alignment: center; }
+        }
+        Text { text: Say.text("journal.readFirst"); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+        Rectangle {
+            vertical-stretch: 1;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Theme.border;
+            background: Theme.window;
+            clip: true;
+            view := ScrollView {
+                x: 12px;
+                y: 12px;
+                width: parent.width - 24px;
+                height: parent.height - 24px;
+                content-width: self.visible-width;
+                content-height: max(self.visible-height, records.preferred-height);
+                records := TextInput {
+                    width: view.visible-width;
+                    height: max(view.visible-height, self.preferred-height);
+                    text: root.text;
+                    read-only: true;
+                    single-line: false;
+                    wrap: char-wrap;
+                    color: Theme.foreground;
+                    font-family: Theme.mono;
+                    font-size: 11px;
+                }
+            }
+            if root.text == "": Text { text: Say.text("journal.empty"); color: Theme.muted; font-size: 13px; }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            SmallButton { text: Say.text("journal.refresh"); clicked => { root.refresh(); } }
+            SmallButton {
+                text: root.copied ? Say.text("journal.copied") : Say.text("journal.copy");
+                ghost: false;
+                enabled: root.text != "";
+                clicked => {
+                    records.select-all();
+                    records.copy();
+                    records.clear-selection();
+                    root.copied = true;
+                }
+            }
+        }
+    }
+}
+
+export component JournalWindow inherits Window {
+    in property <string> text;
+    callback dismissed();
+    callback refresh();
+    title: Say.text("tabs.journal");
+    preferred-width: 720px;
+    preferred-height: 480px;
+    min-width: 420px;
+    min-height: 320px;
+    background: Theme.panel;
+    default-font-family: "Inter Variable";
+    forward-focus: scope;
+    scope := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.dismissed();
+                return accept;
+            }
+            return reject;
+        }
+        JournalPage {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            text: root.text;
+            refresh => { root.refresh(); }
+        }
+    }
+}

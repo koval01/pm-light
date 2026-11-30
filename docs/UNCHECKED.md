@@ -23,6 +23,10 @@ affiliated with Proton AG.
 - **Settings:** most pages were seen on a free test account. Account, security, sessions, keys, domains,
   recovery, subscription, forwarding, the app's own pages and the print check have not been used with a real account.
   Pictures of seal sheets are not shown.
+- **The journal's window:** opening from each error, staying beside a sheet (a letter, a folder's name) and going when
+  the app locks; Copy onto the real clipboard. It was drawn headless only (`app/tests/screens/journal-window*.png`).
+- **The mail's scroll bar:** dragged headless only, not in the real window over a real mail, nor on a page past 65,535
+  pixels.
 - **System:** notifications, the tray's menu, autostart after a real login, Touch ID.
 - **A mail as a picture:** on Windows (DevTools' `captureBeyondViewport` on a webview out of sight, and the clipboard)
   not yet seen: CI draws a made-up mail with `--check-picture`. On Linux it was drawn (720 by 1929) and copied under a

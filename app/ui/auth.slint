@@ -2,6 +2,7 @@
 // never shows these. The words a server answers with come from Rust as they are.
 
 import { Theme, Logo } from "base.slint";
+import { JournalLink } from "journal_link.slint";
 
 export global Auth {
     // 0 nothing, 1 credentials, 2 code, 3 mailbox password, 4 locked, 5 waiting, 6 verification.
@@ -55,6 +56,7 @@ export global Auth {
     callback verify-done();
     callback verify-moved();
     callback repository-requested();
+    callback journal-requested();
 }
 
 component LoginField {
@@ -230,9 +232,11 @@ export component AuthScreen {
     pure function error-text() -> string {
         if Auth.error == 1 { return @tr("Something failed inside the app. The details are in the journal."); }
         if Auth.error == 2 { return @tr("This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."); }
-        if Auth.error == 3 { return @tr("Cannot reach Proton. If this client is open on a public domain, Proton refuses direct requests from it."); }
+        if Auth.error == 3 { return @tr("No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."); }
         if Auth.error == 4 { return @tr("Wrong password"); }
         if Auth.error == 5 { return @tr("Proton is not available right now. Try again in a minute."); }
+        if Auth.error == 7 { return @tr("No answer from Quad9, which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking Quad9 or the app."); }
+        if Auth.error == 8 { return @tr("No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."); }
         return Auth.error-text;
     }
 
@@ -245,6 +249,8 @@ export component AuthScreen {
         if Auth.waiting-for == 2 { return @tr("This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."); }
         return @tr("No connection to Proton yet. You are still signed in.");
     }
+
+    property <bool> journal-offered: Auth.step == 1 || Auth.step == 2 || Auth.step == 3 || Auth.step == 5;
 
     // How long the waiting screen has been up, for offering a way out of Tor only after a while.
     property <int> waited;
@@ -291,7 +297,8 @@ export component AuthScreen {
                         font-size: 13px;
                         horizontal-alignment: center;
                     }
-                    if Auth.session-ended: Rectangle {
+                    // An error since says more, and at the smallest window the two leave no room for the way to the journal.
+                    if Auth.session-ended && root.error-text() == "": Rectangle {
                         border-radius: 10px;
                         background: Theme.field;
                         VerticalLayout {
@@ -454,6 +461,10 @@ export component AuthScreen {
                     horizontal-alignment: center;
                     wrap: word-wrap;
                 }
+                if root.error-text() != "" && root.journal-offered: JournalLink {
+                    size: 13px;
+                    clicked => { Auth.journal-requested(); }
+                }
             }
         }
     }
@@ -469,6 +480,16 @@ export component AuthScreen {
             mouse-cursor: pointer;
             clicked => { Auth.repository-requested(); }
         }
+    }
+
+    // Not on the lock, and not over Proton's page: `offers_journal` in auth.rs.
+    if root.journal-offered && root.error-text() == "": JournalLink {
+        x: (parent.width - self.width) / 2;
+        y: parent.height - 58px;
+        width: self.min-width;
+        height: self.min-height;
+        tint: Theme.faint;
+        clicked => { Auth.journal-requested(); }
     }
 
     // Proton's page lies over `slot` in a webview of its own. This bar says what it is and offers the way out.
