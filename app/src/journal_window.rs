@@ -31,6 +31,7 @@ pub fn text_of<'a>(records: impl DoubleEndedIterator<Item = &'a Record>) -> Stri
 
 fn show_records(window: &JournalWindow) {
     window.set_text(text_of(journal::read(SHOWN).iter()).into());
+    window.invoke_to_end();
 }
 
 fn window() -> Option<JournalWindow> {
@@ -62,6 +63,8 @@ pub fn open() {
     window.window().set_size(LogicalSize::new(WIDTH, HEIGHT));
     let _ = window.show();
     modal::after_show(&window, |window| {
+        // Its height is known only now.
+        window.invoke_to_end();
         // The frame is the system's: told of the app's light or dark, and given its envelope. macOS has neither to set.
         #[cfg(not(target_os = "macos"))]
         window.window().with_winit_window(|window| {

@@ -9,10 +9,14 @@ import { SmallButton } from "settings.slint";
 component JournalPage {
     in property <string> text;
     property <bool> copied;
+    // The newest is last, and is what someone who opens this came for.
+    public function to-end() { view.content-y = min(0px, view.visible-height - view.content-height); }
     changed text => { root.copied = false; }
     callback refresh();
     VerticalLayout {
         padding: 20px;
+        // On macOS the window's buttons lie over its content.
+        padding-top: 38px;
         spacing: 12px;
         HorizontalLayout {
             Text { horizontal-stretch: 1; text: Say.text("tabs.journal"); color: Theme.foreground; font-size: 18px; font-weight: 700; vertical-alignment: center; }
@@ -69,6 +73,7 @@ export component JournalWindow inherits Window {
     in property <string> text;
     callback dismissed();
     callback refresh();
+    public function to-end() { page.to-end(); }
     title: Say.text("tabs.journal");
     preferred-width: 720px;
     preferred-height: 480px;
@@ -85,7 +90,7 @@ export component JournalWindow inherits Window {
             }
             return reject;
         }
-        JournalPage {
+        page := JournalPage {
             x: 0;
             y: 0;
             width: parent.width;
