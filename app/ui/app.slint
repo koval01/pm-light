@@ -2120,14 +2120,16 @@ export component App inherits Window {
             height: self.preferred-height;
             padding-left: 6px;
             padding-right: 6px;
-            if root.query-problem > 0: Text {
+            if root.query-problem > 0: HorizontalLayout {
                 height: 30px;
-                x: 10px;
-                text: root.problem-text();
-                color: #e0545e;
-                font-size: 12px;
-                vertical-alignment: center;
-                overflow: elide;
+                padding-left: 10px;
+                Text {
+                    text: root.problem-text();
+                    color: #e0545e;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
             }
             for hint in root.query-hints: Rectangle {
                 height: 30px;

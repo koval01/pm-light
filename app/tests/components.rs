@@ -106,3 +106,10 @@ fn the_check_sees_a_change_of_version_a_new_crate_and_a_gone_one() {
     let (_, bad) = accounted("a\t1.0.0\t\t\t\n", "");
     assert_eq!(bad.len(), 1);
 }
+
+/// Two versions register one Objective-C class, which corrupts memory on macOS: Slint's and the tray's must be one.
+#[test]
+fn there_is_one_muda() {
+    let lock = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../Cargo.lock")).expect("the lock");
+    assert_eq!(lock.matches("name = \"muda\"\n").count(), 1);
+}
