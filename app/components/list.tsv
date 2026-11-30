@@ -415,11 +415,15 @@ itertools	0.15.0	MIT OR Apache-2.0	https://github.com/rust-itertools/itertools	m
 itoa	1.0.18	MIT OR Apache-2.0	https://github.com/dtolnay/itoa	mwl
 javascriptcore-rs	1.1.2	MIT	https://github.com/tauri-apps/javascriptcore-rs	l
 javascriptcore-rs-sys	1.1.1	MIT	https://github.com/tauri-apps/javascriptcore-rs	l
-jiff	0.2.44	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff	0.2.46	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff	1.0.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
 jiff-core	0.1.8	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
-jiff-static	0.2.44	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
-jiff-tzdb	0.1.10	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff-core	1.0.2	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff-static	1.0.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff-tzdb	0.1.10	Unlicense OR MIT	https://github.com/BurntSushi/jiff	w
+jiff-tzdb	1.0.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
 jiff-tzdb-platform	0.1.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	w
+jiff-tzdb-platform	1.0.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff	w
 k256	0.13.4	Apache-2.0 OR MIT	https://github.com/RustCrypto/elliptic-curves/tree/master/k256	mwl
 keccak	0.1.6	Apache-2.0 OR MIT	https://github.com/RustCrypto/sponges/tree/master/keccak	mwl
 keccak	0.2.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/sponges	mwl
@@ -617,7 +621,7 @@ proton-srp	0.8.4	MIT		mwl
 pulldown-cmark	0.13.6	MIT	https://github.com/raphlinus/pulldown-cmark	mwl
 pwd-grp	1.0.2	MIT	https://gitlab.torproject.org/tpo/core/rust-pwd-grp	ml
 pxfm	0.1.30	BSD-3-Clause OR Apache-2.0	https://github.com/awxkee/pxfm	mwl
-qrcode	0.14.1	MIT OR Apache-2.0	https://github.com/kennytm/qrcode-rust	mwl
+qrcode	0.15.0	MIT OR Apache-2.0	https://github.com/kennytm/qrcode-rust	mwl
 quick-error	2.0.1	MIT/Apache-2.0	http://github.com/tailhook/quick-error	mwl
 quick-xml	0.41.0	MIT	https://github.com/tafia/quick-xml	l
 quinn	0.11.12	MIT OR Apache-2.0	https://github.com/quinn-rs/quinn	mwl

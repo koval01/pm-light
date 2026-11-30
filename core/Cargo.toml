@@ -46,7 +46,7 @@ log = { version = "0.4", features = ["std"] }
 base64 = "0.23"
 # Dates and time zones. The system's zone database where there is one, and a copy built in for where there is none:
 # Windows, or a Linux without tzdata.
-jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
+jiff = { version = "1.0.3", features = ["tzdb-bundle-always"] }
 chacha20poly1305 = "0.11"
 cssparser = "0.37"
 encoding_rs = "0.8"
@@ -59,7 +59,7 @@ infer = "0.22.0"
 lol_html = "2"
 parking_lot = "0.12"
 proton-crypto-account = { git = "https://github.com/ProtonMail/proton-crypto-rs", rev = "c468e282625206eda9b48d539949e6183b1da32a", default-features = false, features = ["rustpgp"] }
-qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 rand = "0.10"
 rqrr = "0.11"
 rxing = { version = "0.9", default-features = false, features = ["decoders", "encoding_rs", "multi_barcode_readers", "qrcode"] }

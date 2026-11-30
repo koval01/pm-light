@@ -154,7 +154,7 @@ fn near_key(word: &str) -> Option<&'static str> {
 
 fn date_of(text: &str) -> Option<u64> {
     let date = Date::strptime("%Y-%m-%d", text).or_else(|_| Date::strptime("%d.%m.%Y", text)).ok()?;
-    u64::try_from(date.to_zoned(TimeZone::UTC).ok()?.timestamp().as_second()).ok()
+    u64::try_from(date.to_zoned_datetime(TimeZone::UTC).ok()?.timestamp().as_second()).ok()
 }
 
 fn compiled(pattern: &Pattern) -> Result<Regex, Problem> {

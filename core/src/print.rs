@@ -225,8 +225,9 @@ fn code_image(text: &str, size_mm: f64, level: EcLevel) -> String {
     let Ok(code) = QrCode::with_error_correction_level(text, level) else { return String::new() };
     let svg = code.render::<svg::Color<'_>>().quiet_zone(true).build();
     let size = size_mm / MM_ON_PAPER;
-    let svg = svg.replacen("<svg ", &format!(r#"<svg style="width:{size:.2}mm;height:{size:.2}mm" "#), 1);
-    svg.replacen(r#"<?xml version="1.0" standalone="yes"?>"#, "", 1)
+    // An XML declaration comes first, which HTML has no place for. Its attributes differ between versions of the crate.
+    let drawing = svg.find("<svg ").and_then(|at| svg.get(at..)).unwrap_or_default();
+    drawing.replacen("<svg ", &format!(r#"<svg style="width:{size:.2}mm;height:{size:.2}mm" "#), 1)
 }
 
 fn check_code_image(m: &Message) -> String {
