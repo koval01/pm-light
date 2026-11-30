@@ -31,7 +31,8 @@ fn a_closed_address_fails_at_tcp() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let place = listener.local_addr().unwrap();
     drop(listener);
-    let line = line(place);
+    // Windows knocks at a closed port for some two seconds before it says so: the step the app gives is enough.
+    let line = look(&target(place), STEP).concat();
     assert!(line.contains(&place.to_string()) && line.contains("TCP failed") && line.contains("Refused"), "{line}");
 }
 
