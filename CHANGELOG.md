@@ -6,6 +6,11 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Fixed
+
+- A mail wider than its pane is drawn smaller also when tables, flex boxes or inline blocks make it wide: such a
+  newsletter lost its right side.
+
 ### Security
 
 - `url` 2.5.9: a `blob:` URL nested thousands of times no longer overflows the stack in `Url::origin()`
