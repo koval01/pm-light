@@ -34,7 +34,7 @@ blitz-html = { version = "=0.3.0-beta.4", default-features = false }
 blitz-paint = { version = "=0.3.0-beta.4", default-features = false }
 blitz-traits = { version = "=0.3.0-beta.4", default-features = false }
 anyrender = "0.14"
-anyrender_vello_cpu = { version = "0.18", default-features = false }
+anyrender_vello_cpu = { version = "0.19", default-features = false }
 # Apple's colour emoji are PNG glyphs, which the CPU renderer draws only with `png`; anyrender_vello_cpu leaves it out.
 vello_cpu = { version = "0.3", default-features = false, features = ["std", "text", "u8_pipeline", "png"] }
 peniko = "0.6"
