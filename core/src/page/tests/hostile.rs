@@ -118,3 +118,19 @@ fn a_page_reaches_for_nothing() {
     println!("page: requests served {served}, refused {refused}");
     assert_eq!(served, 0);
 }
+
+/// Past the cleaner, which keeps both within bounds itself: Blitz's own bounds are the patch in `vendor/blitz-dom`.
+#[test]
+#[ignore = "hostile input: run by scripts/attacks.sh in a container"]
+fn the_patched_engine_bounds_spans_and_colours_without_the_cleaner() {
+    for body in [
+        "<table><tr><td colspan=\"40000\">a</td><td colspan=\"65535\">b</td></tr></table>",
+        "<table bgcolor=\"#\u{e9}1\"><tr><td bgcolor=\"#a\u{e9}\u{e9}1\">x</td></tr></table>",
+    ] {
+        let worker = std::thread::Builder::new()
+            .stack_size(STACK)
+            .spawn(move || Page::open(&format!("<!doctype html><body>{body}</body>"), &fonts(), PANE).is_ok())
+            .expect("a thread");
+        assert!(worker.join().expect("no panic in Blitz"), "{body}");
+    }
+}

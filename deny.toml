@@ -64,14 +64,14 @@ allow-build-scripts = [
     "icu_normalizer_data", "icu_plurals_data", "icu_properties_data", "icu_segmenter_data", "indexmap",
     "inotify-sys", "input-sys", "io-lifetimes", "javascriptcore-rs-sys", "jni", "jni-macros", "jni-sys",
     "khronos_api", "libc", "libdbus-sys", "liblzma-sys", "libm", "libmimalloc-sys", "libseat", "libseat-sys",
-    "libsqlite3-sys", "libudev-sys", "libxdo-sys", "mac-notification-sys", "memoffset", "mime_guess", "naga", "nix",
+    "libsqlite3-sys", "libudev-sys", "mac-notification-sys", "memoffset", "mime_guess", "muda", "naga", "nix",
     "ntapi", "num-bigint-dig", "num-traits", "objc-sys", "objc2", "objc2-exception-helper", "orbclient", "pango-sys",
     "parking_lot_core", "paste", "portable-atomic", "portable-atomic-util", "prettyplease", "proc-macro-error",
     "proc-macro-error-attr", "proc-macro2", "pulldown-cmark", "quinn", "quinn-udp", "quote", "radium", "rayon-core",
     "reed-solomon-erasure", "ref-cast", "rfd", "ring", "rspolib", "rustix", "rustls", "rustversion", "selectors",
     "serde", "serde_core", "serde_json", "skia-bindings", "slotmap", "smithay-client-toolkit", "soup3-sys",
     "sqlite-wasm-rs", "stylo", "stylo_atoms", "stylo_static_prefs", "syn", "target-lexicon", "thiserror",
-    "tiny-xlib", "uncased", "wasm-bindgen",
+    "tiny-xlib", "tray-icon", "uncased", "wasm-bindgen",
     "wasm-bindgen-shared", "wayland-backend", "wayland-client", "wayland-sys", "web_atoms", "webkit2gtk-sys",
     "webview2-com-sys", "wgpu", "wgpu-core", "wgpu-hal", "winapi", "winapi-i686-pc-windows-gnu",
     "winapi-x86_64-pc-windows-gnu", "windows_aarch64_gnullvm", "windows_aarch64_msvc", "windows_i686_gnu",
@@ -221,7 +221,7 @@ crate = "stylo"
 allow = [
     { path = "counter_style/update_predefined.py", checksum = "bff9c11b4e7a3f6b767d8a0a6f81cbb8d84adc98217ebc1d21cecfa4802ef876" },
     { path = "gecko/pseudo_elements.py", checksum = "0d28d38e2c6826d5aa5de50b8d7f3b3ff49cb5f64af60b8440fdeacc17da2728" },
-    { path = "gecko/regen_pseudo_elements.py", checksum = "08a054fcc6c0e18f58afb81bc916e05839b0365935c03c10b836d9332c5e8f61" },
+    { path = "gecko/regen_pseudo_elements.py", checksum = "c1ed5eb9a831b358f157c65f4a92b6b95d532e86dad4ac58475e79bea24aeecd" },
 ]
 
 [[bans.build.bypass]]

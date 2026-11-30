@@ -188,3 +188,14 @@ fn cells_made_blocks_are_still_drawn() {
     assert_eq!(pixel(&rgba, 1200, 600, 40), [255, 0, 0, 255]);
     assert_eq!(pixel(&rgba, 1200, 600, 130), [0, 0, 255, 255]);
 }
+
+/// Whatever format this system's emoji are in. On macOS 27 they are drawn without PNG too: `there_is_one_vello_cpu` holds
+/// the feature older systems' glyphs need.
+#[cfg(target_os = "macos")]
+#[test]
+fn colour_emoji_are_drawn() {
+    let html = "<!doctype html><body style=\"font-size:100px\">\u{1F600}</body>";
+    let rgba = Page::open(html, &Fonts::system(), PANE).expect("a page").paint(0, 400);
+    let coloured = rgba.chunks_exact(4).filter(|p| p[0].abs_diff(p[2]) > 60).count();
+    assert!(coloured > 1000, "{coloured} coloured pixels");
+}
