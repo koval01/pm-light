@@ -7,6 +7,7 @@
 //! page only on a thread with `STACK` of stack. The limits come from hostile mail run in Docker (docs/BLITZ.md).
 
 pub mod pictures;
+mod reach;
 
 use anyrender::{PaintScene as _, render_to_buffer};
 use anyrender_vello_cpu::VelloCpuImageRenderer;
@@ -165,7 +166,8 @@ impl Page {
         self.resolve();
         let have = f64::from(self.sight.width) / self.sight.scale;
         let root = self.document.root_element();
-        let need = f64::from(root.scroll_width()).max(f64::from(root.final_layout().size.width));
+        let own = root.scroll_width().max(root.final_layout().size.width);
+        let need = f64::from(own.max(reach::right_edge(&self.document)));
         if have > 0.0 && need > have + 0.5 {
             self.scale = self.sight.scale * (have / need).max(LEAST_FIT);
             self.resolve();

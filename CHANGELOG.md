@@ -24,6 +24,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 - The bar beside a mail can be dragged with the mouse.
 - A mail longer than 65,535 pixels no longer stands still while it scrolls.
+- A mail wider than its pane is drawn smaller also when tables, flex boxes or inline blocks make it wide: such a
+  newsletter lost its right side.
 
 ### Security
 
