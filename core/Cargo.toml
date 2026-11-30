@@ -46,7 +46,7 @@ log = { version = "0.4", features = ["std"] }
 base64 = "0.23"
 # Dates and time zones. The system's zone database where there is one, and a copy built in for where there is none:
 # Windows, or a Linux without tzdata.
-jiff = { version = "1.0", features = ["tzdb-bundle-always"] }
+jiff = { version = "1.0.3", features = ["tzdb-bundle-always"] }
 chacha20poly1305 = "0.11"
 cssparser = "0.37"
 encoding_rs = "0.8"

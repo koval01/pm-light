@@ -2,7 +2,7 @@
 
 use crate::error::{Error, Result};
 use jiff::{
-    SignedDuration, Span, Timestamp, Zoned,
+    SignedDuration, Span, Timestamp, ZonedDateTime,
     civil::{Date, DateTime, Time, Weekday},
     fmt::strtime,
     tz::{self, TimeZone},
@@ -96,14 +96,14 @@ fn zone() -> TimeZone {
 }
 
 /// Times computed the way they are shown: the moment is the same, the wall clock is the zone's.
-fn now() -> Zoned {
-    Timestamp::now().to_zoned(zone())
+fn now() -> ZonedDateTime {
+    Timestamp::now().to_zoned_datetime(zone())
 }
 
 /// The wall clock at a moment, for text that leaves the app, such as a printed date.
 #[must_use]
 pub fn clock_text(seconds: i64, format: &str) -> String {
-    Timestamp::from_second(seconds).map_or_else(|_| String::new(), |at| written(&at.to_zoned(zone()), format))
+    Timestamp::from_second(seconds).map_or_else(|_| String::new(), |at| written(&at.to_zoned_datetime(zone()), format))
 }
 
 /// A moment for the journal: the date as the account writes it, and the clock to the millisecond,
@@ -113,7 +113,7 @@ pub fn precise_text(milliseconds: i64) -> String {
     let (clock, dates, english) = formats();
     let format = precise_format(clock, dates, english);
     Timestamp::from_millisecond(milliseconds)
-        .map_or_else(|_| String::new(), |at| written(&at.to_zoned(zone()), &format))
+        .map_or_else(|_| String::new(), |at| written(&at.to_zoned_datetime(zone()), &format))
 }
 
 fn precise_format(clock: u8, dates: u8, english: bool) -> String {
@@ -122,7 +122,7 @@ fn precise_format(clock: u8, dates: u8, english: bool) -> String {
 }
 
 /// A format from a dictionary, and a bad one must not panic while being written out.
-fn written(time: &Zoned, format: &str) -> String {
+fn written(time: &ZonedDateTime, format: &str) -> String {
     strtime::format(format, time).unwrap_or_else(|_| time.timestamp().display_with_offset(time.offset()).to_string())
 }
 
@@ -133,9 +133,9 @@ pub fn age_group(seconds: i64) -> i32 {
 }
 
 /// By the calendar where the person is, not by hours: a mail from last night is yesterday's.
-fn group(now: &Zoned, seconds: i64) -> i32 {
+fn group(now: &ZonedDateTime, seconds: i64) -> i32 {
     let Ok(then) = Timestamp::from_second(seconds) else { return 4 };
-    let then = then.to_zoned(now.time_zone().clone());
+    let then = then.to_zoned_datetime(now.time_zone().clone());
     match now.date().duration_since(then.date()).as_hours() / HOURS_IN_DAY {
         ..=0 => 1,
         1 => 2,
@@ -212,8 +212,8 @@ pub fn left_until(expires_seconds: u64) -> Option<Left> {
     left_at(&now(), expires)
 }
 
-fn left_at(now: &Zoned, expires: i64) -> Option<Left> {
-    let then = Timestamp::from_second(expires).ok()?.to_zoned(now.time_zone().clone());
+fn left_at(now: &ZonedDateTime, expires: i64) -> Option<Left> {
+    let then = Timestamp::from_second(expires).ok()?.to_zoned_datetime(now.time_zone().clone());
     if then <= *now {
         return None;
     }
@@ -221,7 +221,7 @@ fn left_at(now: &Zoned, expires: i64) -> Option<Left> {
         return Some(Left::LessThanADay);
     }
     let end_of_day = then.date().to_datetime(LAST_SECOND);
-    let end = now.time_zone().to_ambiguous_zoned(end_of_day).earlier().ok()?;
+    let end = now.time_zone().to_ambiguous_zoned_datetime(end_of_day).earlier().ok()?;
     Some(Left::Days(now.duration_until(&end).as_hours() / HOURS_IN_DAY))
 }
 
@@ -265,18 +265,18 @@ pub enum SnoozeChoice {
     NextWeek,
 }
 
-fn morning_in(now: &Zoned, days: i64, hour: i8) -> Option<DateTime> {
+fn morning_in(now: &ZonedDateTime, days: i64, hour: i8) -> Option<DateTime> {
     let day = now.date().checked_add(Span::new().try_days(days).ok()?).ok()?;
     Some(day.to_datetime(Time::new(hour, 0, 0, 0).ok()?))
 }
 
 /// A wall-clock time the clocks skipped moves on by the length of the change, as 02:30 becomes 03:30 in spring, and
 /// one they show twice in autumn is the first of the two.
-fn resolve(zone: &TimeZone, at: DateTime) -> Option<Zoned> {
-    zone.to_ambiguous_zoned(at).compatible().ok()
+fn resolve(zone: &TimeZone, at: DateTime) -> Option<ZonedDateTime> {
+    zone.to_ambiguous_zoned_datetime(at).compatible().ok()
 }
 
-fn snooze_at(choice: SnoozeChoice, now: &Zoned, week_start: u8) -> Option<i64> {
+fn snooze_at(choice: SnoozeChoice, now: &ZonedDateTime, week_start: u8) -> Option<i64> {
     let morning = |days| resolve(now.time_zone(), morning_in(now, days, SNOOZE_MORNING_HOUR)?);
     let at = match choice {
         SnoozeChoice::Later => now.checked_add(LATER_TODAY).ok()?,
@@ -297,7 +297,7 @@ pub fn snooze_time(choice: SnoozeChoice) -> Result<u64> {
     u64::try_from(at).map_err(|_| Error::BadTime)
 }
 
-fn tomorrow_field(now: &Zoned) -> String {
+fn tomorrow_field(now: &ZonedDateTime) -> String {
     morning_in(now, 1, SEND_MORNING_HOUR)
         .map_or_else(String::new, |at| strtime::format(FIELD_FORMAT, at).unwrap_or_default())
 }
@@ -308,7 +308,7 @@ pub fn tomorrow_morning() -> String {
     tomorrow_field(&now())
 }
 
-fn scheduled_at(value: &str, now: &Zoned) -> Result<i64> {
+fn scheduled_at(value: &str, now: &ZonedDateTime) -> Result<i64> {
     let at = DateTime::strptime(FIELD_FORMAT, value).map_err(|_| Error::BadTime)?;
     let at = resolve(now.time_zone(), at).ok_or(Error::BadTime)?;
     if at <= *now {

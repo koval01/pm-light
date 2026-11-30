@@ -6,13 +6,13 @@ fn berlin() -> TimeZone {
 }
 
 /// A wall-clock time at a fixed offset from UTC, in hours.
-fn at(local: &str, hours: i8) -> Zoned {
-    local.parse::<DateTime>().unwrap().to_zoned(TimeZone::fixed(Offset::constant(hours))).unwrap()
+fn at(local: &str, hours: i8) -> ZonedDateTime {
+    local.parse::<DateTime>().unwrap().to_zoned_datetime(TimeZone::fixed(Offset::constant(hours))).unwrap()
 }
 
 /// The wall clock two hours east of UTC, where the snooze tests are set.
 fn local(seconds: i64) -> DateTime {
-    Timestamp::from_second(seconds).unwrap().to_zoned(TimeZone::fixed(Offset::constant(2))).datetime()
+    Timestamp::from_second(seconds).unwrap().to_zoned_datetime(TimeZone::fixed(Offset::constant(2))).datetime()
 }
 
 /// As the web client counts: whole days to the end of the day it expires on, under 24 hours as less than one,
@@ -20,8 +20,8 @@ fn local(seconds: i64) -> DateTime {
 #[test]
 fn days_left_are_counted_to_the_end_of_the_day() {
     let zone = berlin();
-    let now = date(2026, 11, 7).at(21, 0, 0, 0).to_zoned(zone.clone()).unwrap();
-    let at = |y, m, d, h| date(y, m, d).at(h, 0, 0, 0).to_zoned(zone.clone()).unwrap().timestamp().as_second();
+    let now = date(2026, 11, 7).at(21, 0, 0, 0).to_zoned_datetime(zone.clone()).unwrap();
+    let at = |y, m, d, h| date(y, m, d).at(h, 0, 0, 0).to_zoned_datetime(zone.clone()).unwrap().timestamp().as_second();
     assert_eq!(left_at(&now, at(2026, 12, 5, 21)), Some(Left::Days(28)));
     assert_eq!(left_at(&now, at(2026, 12, 5, 1)), Some(Left::Days(28)));
     assert_eq!(left_at(&now, at(2026, 11, 9, 10)), Some(Left::Days(2)));
@@ -35,7 +35,7 @@ fn days_left_are_counted_to_the_end_of_the_day() {
 
 #[test]
 fn the_journal_shows_seconds_and_milliseconds() {
-    let at = Timestamp::from_millisecond(1_700_000_000_123).unwrap().to_zoned(TimeZone::UTC);
+    let at = Timestamp::from_millisecond(1_700_000_000_123).unwrap().to_zoned_datetime(TimeZone::UTC);
     assert_eq!(written(&at, &precise_format(H24, DAY_FIRST, false)), "14/11/2023 22:13:20.123");
     assert!(written(&at, &precise_format(H12, DAY_FIRST, true)).ends_with("10:13:20.123 PM"));
 }
@@ -43,7 +43,7 @@ fn the_journal_shows_seconds_and_milliseconds() {
 /// Every pattern the app writes, on a day and an hour that need their leading zeros.
 #[test]
 fn every_pattern_writes_as_people_read_it() {
-    let morning = date(2026, 3, 5).at(9, 7, 0, 0).to_zoned(berlin()).unwrap();
+    let morning = date(2026, 3, 5).at(9, 7, 0, 0).to_zoned_datetime(berlin()).unwrap();
     let written = |format: &str| written(&morning, format);
     assert_eq!(written(clock_pattern(H24, true)), "09:07");
     assert_eq!(written(clock_pattern(H12, false)), "09:07 AM");
@@ -61,7 +61,7 @@ fn every_pattern_writes_as_people_read_it() {
 
 #[test]
 fn twelve_hours_go_round_at_noon_and_midnight() {
-    let hour = |hour| written(&date(2026, 3, 5).at(hour, 30, 0, 0).to_zoned(berlin()).unwrap(), TWELVE_HOURS);
+    let hour = |hour| written(&date(2026, 3, 5).at(hour, 30, 0, 0).to_zoned_datetime(berlin()).unwrap(), TWELVE_HOURS);
     assert_eq!(hour(0), "12:30 AM");
     assert_eq!(hour(11), "11:30 AM");
     assert_eq!(hour(12), "12:30 PM");
@@ -71,7 +71,7 @@ fn twelve_hours_go_round_at_noon_and_midnight() {
 /// The printed date's format comes from a dictionary, and a broken one must not take the app down.
 #[test]
 fn a_broken_format_writes_the_moment_whole_instead() {
-    let at = date(2026, 3, 5).at(9, 7, 0, 0).to_zoned(berlin()).unwrap();
+    let at = date(2026, 3, 5).at(9, 7, 0, 0).to_zoned_datetime(berlin()).unwrap();
     assert_eq!(written(&at, "%"), "2026-03-05T09:07:00+01:00");
     assert_eq!(written(&at, "%d.%m.%Y %"), "2026-03-05T09:07:00+01:00");
     assert_eq!(clock_text(i64::MAX, "%Y"), "");
@@ -93,7 +93,7 @@ fn a_skipped_hour_moves_on_and_a_repeated_one_is_the_first() {
 
 #[test]
 fn a_send_in_the_skipped_hour_is_still_taken() {
-    let now = date(2027, 3, 27).at(12, 0, 0, 0).to_zoned(berlin()).unwrap();
+    let now = date(2027, 3, 27).at(12, 0, 0, 0).to_zoned_datetime(berlin()).unwrap();
     let sent = scheduled_at("2027-03-28T02:30", &now).unwrap();
     assert_eq!(sent, "2027-03-28T01:30:00Z".parse::<Timestamp>().unwrap().as_second());
 }
@@ -160,14 +160,14 @@ fn a_morning_in_a_zone_is_that_zones_morning() {
     let zone = TimeZone::get("Asia/Tokyo").unwrap();
     let now = at("2026-11-04T12:00:00", 0).with_time_zone(zone.clone());
     let tomorrow = snooze_at(SnoozeChoice::Tomorrow, &now, 1).unwrap();
-    assert_eq!(Timestamp::from_second(tomorrow).unwrap().to_zoned(zone).hour(), SNOOZE_MORNING_HOUR);
+    assert_eq!(Timestamp::from_second(tomorrow).unwrap().to_zoned_datetime(zone).hour(), SNOOZE_MORNING_HOUR);
 }
 
 /// By the calendar where the person is: a mail from late last night is yesterday's, though under a day old.
 #[test]
 fn a_list_groups_mail_by_the_day_it_came() {
-    let now = date(2026, 11, 7).at(0, 30, 0, 0).to_zoned(berlin()).unwrap();
-    let at = |y, m, d, h| date(y, m, d).at(h, 0, 0, 0).to_zoned(berlin()).unwrap().timestamp().as_second();
+    let now = date(2026, 11, 7).at(0, 30, 0, 0).to_zoned_datetime(berlin()).unwrap();
+    let at = |y, m, d, h| date(y, m, d).at(h, 0, 0, 0).to_zoned_datetime(berlin()).unwrap().timestamp().as_second();
     assert_eq!(group(&now, at(2026, 11, 7, 0)), 1);
     assert_eq!(group(&now, at(2026, 11, 8, 12)), 1, "a date ahead is today's");
     assert_eq!(group(&now, at(2026, 11, 6, 23)), 2);

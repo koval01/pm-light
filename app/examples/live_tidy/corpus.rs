@@ -15,10 +15,13 @@ pub struct Mail {
 const BOUNDARY: &str = "sample-boundary";
 
 fn date(days_ago: i64, hour: u32) -> String {
-    let now = Timestamp::now().to_zoned(TimeZone::UTC);
+    let now = Timestamp::now().to_zoned_datetime(TimeZone::UTC);
     let day = Span::new().try_days(days_ago).ok().and_then(|days| now.date().checked_sub(days).ok());
     let time = i8::try_from(hour).ok().and_then(|hour| Time::new(hour, 12, 0, 0).ok());
-    let at = day.zip(time).and_then(|(day, time)| day.to_datetime(time).to_zoned(TimeZone::UTC).ok()).unwrap_or(now);
+    let at = day
+        .zip(time)
+        .and_then(|(day, time)| day.to_datetime(time).to_zoned_datetime(TimeZone::UTC).ok())
+        .unwrap_or(now);
     rfc2822::to_string(&at).unwrap_or_default()
 }
 
