@@ -6,8 +6,16 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+Like 0.1.0, the builds are not signed by Apple or Microsoft, and the macOS one is not notarized.
+
 ### Added
 
+- The inbox by category, as in Proton's web client: tabs with their unread mail, and a settings page that turns
+  categories on and shows or hides each.
+- A page whose web engine ends by itself comes back: the mail, the editor and the picture of a mail. One that ends it
+  each time is given up, and says so.
 - The journal in a window of its own, with a button that copies it, offered beside every error and before signing in,
   but not on the lock.
 - Another DNS server than Quad9 can be chosen, in the settings and before signing in, for networks that block it:
@@ -16,6 +24,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Changed
 
+- Mail is drawn by [Blitz](https://github.com/DioxusLabs/blitz), an engine written in Rust that runs inside the app and
+  fetches nothing. The system's web view can be chosen in the settings instead.
 - A sign-in that gets no answer says whether the DNS server, Proton or Tor was silent.
 - The journal names the cause of a failed connection and, without Tor, takes each step towards a silent server again:
   the address, TCP and TLS.
@@ -31,6 +41,15 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Security
 
+- The door through which a second start hands its link to the running app lies in a folder no other account may enter.
+  On macOS and Linux any account of the computer could take it first, receive each link and keep the app from starting.
+- A login item is refused on macOS and Linux for a program in a folder anyone may write: another account could have put
+  its own program there.
+- `curve25519-dalek` 5.1.0, under the Tor client: wrong results on one backend
+  ([RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620)). Proton's library still brings 4.1.3, which
+  builds that backend only on a nightly compiler; the app is built with the stable one.
+- `cookie` 0.18.3: two private cookies could be sealed with the same nonce in processes that fork
+  ([RUSTSEC-2026-0594](https://rustsec.org/advisories/RUSTSEC-2026-0594)). The app builds without that part.
 - `url` 2.5.9: a `blob:` URL nested thousands of times no longer overflows the stack in `Url::origin()`
   ([RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592)). The app's own code never calls it.
 
@@ -59,5 +78,6 @@ The first release. The builds are not signed by Apple or Microsoft, and the macO
 - An hour of random use on macOS, Windows and Linux, with every connection traced on Linux, reaches only Proton and
   Quad9, or through Tor only Tor's relays and directories.
 
-[Unreleased]: https://github.com/koval01/pm-light/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/koval01/pm-light/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/koval01/pm-light/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/koval01/pm-light/releases/tag/v0.1.0

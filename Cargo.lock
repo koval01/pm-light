@@ -7450,7 +7450,7 @@ checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
 
 [[package]]
 name = "proton-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ammonia",
  "anyrender",
@@ -7548,7 +7548,7 @@ dependencies = [
 
 [[package]]
 name = "proton-mail-light"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "auto-launch",
  "base64 0.23.1",
