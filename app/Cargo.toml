@@ -77,7 +77,7 @@ webkit2gtk = { version = "=2.0.2", features = ["v2_38"] }
 gdkx11 = "0.18"
 # Slint's own fontique. Core opens fontconfig at run time for Blitz, which turns that on in the fontconfig crate both
 # share, and Slint's then finds none of the functions it links to: it has to open fontconfig the same way.
-fontique = { version = "0.12", default-features = false, features = ["fontconfig-dlopen"] }
+fontique = { version = "0.13", default-features = false, features = ["fontconfig-dlopen"] }
 
 [lints]
 workspace = true
