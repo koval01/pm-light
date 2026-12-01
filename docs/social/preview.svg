@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <clipPath id="window"><rect x="640" y="96" width="900" height="580" rx="18"/></clipPath>
+  </defs>
+  <rect width="1280" height="640" fill="#f6f7f9"/>
+  <image xlink:href="logo.svg" x="72" y="92" width="112" height="112"/>
+  <g font-family="Inter" fill="#14161a">
+    <text x="80" y="290" font-size="60" font-weight="700" letter-spacing="-1.5">Proton Mail</text>
+    <text x="80" y="358" font-size="60" font-weight="300" letter-spacing="-1.5" fill="#2f62dc">Light</text>
+    <text x="80" y="424" font-size="27" font-weight="500" fill="#3c414b">A desktop client written in Rust</text>
+    <text x="80" y="461" font-size="27" font-weight="500" fill="#3c414b">for macOS, Windows and Linux</text>
+    <text x="80" y="552" font-size="21" font-weight="600" fill="#3c414b">Unofficial. Not affiliated with Proton AG.</text>
+    <text x="80" y="584" font-size="21" font-weight="400" fill="#6b7280">github.com/koval01/pm-light</text>
+  </g>
+  <g clip-path="url(#window)"><image xlink:href="window.png" x="640" y="96" width="900" height="580"/></g>
+  <rect x="640" y="96" width="900" height="580" rx="18" fill="none" stroke="#cfd3da" stroke-width="2"/>
+</svg>
