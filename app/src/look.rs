@@ -50,6 +50,7 @@ pub fn dress(theme: &Theme<'_>) {
     theme.set_rows(chosen.rows);
     theme.set_mail_text(mail_text());
     theme.set_reveal_private(!chosen.hide_private);
+    theme.set_japanese(language() == "ja");
 }
 
 /// Sheets, menus and the window's own buttons are the system's, so it has to be told as well.

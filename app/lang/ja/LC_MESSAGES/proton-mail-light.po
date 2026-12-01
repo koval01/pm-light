@@ -1,0 +1,5060 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+
+msgctxt "App"
+msgid "Inbox"
+msgstr "受信トレイ"
+
+msgctxt "App"
+msgid "Starred"
+msgstr "スター付き"
+
+msgctxt "App"
+msgid "Drafts"
+msgstr "下書き"
+
+msgctxt "App"
+msgid "Scheduled"
+msgstr "予約済み"
+
+msgctxt "App"
+msgid "Snoozed"
+msgstr "スヌーズ中"
+
+msgctxt "App"
+msgid "Sent"
+msgstr "送信済み"
+
+msgctxt "App"
+msgid "Archive"
+msgstr "アーカイブ"
+
+msgctxt "App"
+msgid "Spam"
+msgstr "迷惑メール"
+
+msgctxt "App"
+msgid "Trash"
+msgstr "ゴミ箱"
+
+msgctxt "App"
+msgid "All mail"
+msgstr "すべてのメール"
+
+msgctxt "App"
+msgid "Today"
+msgstr "今日"
+
+msgctxt "App"
+msgid "Yesterday"
+msgstr "昨日"
+
+msgctxt "App"
+msgid "This week"
+msgstr "今週"
+
+msgctxt "App"
+msgid "Earlier"
+msgstr "それ以前"
+
+msgctxt "App"
+msgid "Opening the saved session…"
+msgstr "保存したセッションを開いています…"
+
+msgctxt "App"
+msgid "Connecting to the servers…"
+msgstr "サーバーに接続しています…"
+
+msgctxt "App"
+msgid "Decrypting your keys…"
+msgstr "鍵を復号しています…"
+
+msgctxt "App"
+msgid "Could not update"
+msgstr "更新できませんでした"
+
+msgctxt "App"
+msgid "Updating…"
+msgstr "更新中…"
+
+msgctxt "App"
+msgid "Updated {}"
+msgstr "更新：{}"
+
+msgctxt "App"
+msgid "Search mail"
+msgstr "メールを検索"
+
+msgctxt "App"
+msgid "{} unread"
+msgstr "未読{}件"
+
+msgctxt "App"
+msgid "All"
+msgstr "すべて"
+
+msgctxt "App"
+msgid "Unread"
+msgstr "未読"
+
+msgctxt "App"
+msgid "With attachments"
+msgstr "添付あり"
+
+msgctxt "App"
+msgid "Nothing here"
+msgstr "何もありません"
+
+msgctxt "App"
+msgid "This message has no text."
+msgstr "このメールには本文がありません。"
+
+msgctxt "App"
+msgid "If the system asks for access to its keychain, allow it."
+msgstr "システムがキーチェーンへのアクセスを求めたら、許可してください。"
+
+msgctxt "App"
+msgid "Loading your mail…"
+msgstr "メールを読み込んでいます…"
+
+msgctxt "App"
+msgid "Loading images…"
+msgstr "画像を読み込んでいます…"
+
+msgctxt "App"
+msgid "Images are hidden to protect your privacy."
+msgstr "プライバシー保護のため画像は非表示です。"
+
+msgctxt "App"
+msgid "Show images"
+msgstr "画像を表示"
+
+msgctxt "App"
+msgid "Encryption"
+msgstr "暗号化"
+
+msgctxt "App"
+msgid "Signature"
+msgstr "署名"
+
+msgctxt "App"
+msgid "Sender checks"
+msgstr "送信者の検証"
+
+msgctxt "App"
+msgid "Message ID"
+msgstr "メールID"
+
+msgctxt "App"
+msgid "Size"
+msgstr "サイズ"
+
+msgctxt "App"
+msgid "Tracker"
+msgstr "トラッカー"
+
+msgctxt "App"
+msgid "External image"
+msgstr "外部画像"
+
+msgctxt "App"
+msgid "Cleaned link"
+msgstr "整理したリンク"
+
+msgctxt "App"
+msgid "Removed element"
+msgstr "除去した要素"
+
+msgctxt "App"
+msgid "Headers"
+msgstr "ヘッダー"
+
+msgctxt "App"
+msgid "Protection: {}"
+msgstr "保護：{}"
+
+msgctxt "App"
+msgid "Connected"
+msgstr "接続済み"
+
+msgctxt "App"
+msgid "What was blocked in this message"
+msgstr "このメールでブロックしたもの"
+
+msgctxt "App"
+msgid "Message details"
+msgstr "メールの詳細"
+
+msgctxt "App"
+msgid "Message"
+msgstr "メール"
+
+msgctxt "App"
+msgid "Trackers"
+msgstr "トラッカー"
+
+msgctxt "App"
+msgid "External images"
+msgstr "外部画像"
+
+msgctxt "App"
+msgid "Cleaned links"
+msgstr "整理したリンク"
+
+msgctxt "App"
+msgid "Removed elements"
+msgstr "除去した要素"
+
+msgctxt "App"
+msgid "Nothing was blocked in this message."
+msgstr "このメールでブロックしたものはありません。"
+
+msgctxt "App"
+msgid "Folders"
+msgstr "フォルダー"
+
+msgctxt "App"
+msgid "Labels"
+msgstr "ラベル"
+
+msgctxt "App"
+msgid "Valid"
+msgstr "有効"
+
+msgctxt "App"
+msgid "Invalid"
+msgstr "無効"
+
+msgctxt "App"
+msgid "Unknown"
+msgstr "検証不可"
+
+msgctxt "App"
+msgid "Unsigned"
+msgstr "署名なし"
+
+msgctxt "App"
+msgid "Open"
+msgstr "開く"
+
+msgctxt "App"
+msgid "Quit"
+msgstr "終了"
+
+msgctxt "App"
+msgid "What was blocked"
+msgstr "ブロックしたもの"
+
+msgctxt "App"
+msgid "Print…"
+msgstr "印刷…"
+
+msgctxt "App"
+msgid "Block {}?"
+msgstr "{}をブロックしますか？"
+
+msgctxt "App"
+msgid "{} is a program. Save it only if you trust the sender."
+msgstr "{}はプログラムです。送信者を信頼できる場合のみ保存してください。"
+
+msgctxt "App"
+msgid "{} is a program dressed up as a document. It is probably dangerous."
+msgstr "{}は文書に見せかけたプログラムです。危険なファイルの可能性が高いです。"
+
+msgctxt "App"
+msgid "For 3 hours"
+msgstr "3時間後まで"
+
+msgctxt "App"
+msgid "Until tomorrow"
+msgstr "明日まで"
+
+msgctxt "App"
+msgid "Until next week"
+msgstr "来週まで"
+
+msgctxt "App"
+msgid "Delete this message for good?"
+msgstr "このメールを完全に削除しますか？"
+
+msgctxt "App"
+msgid "This cannot be undone."
+msgstr "この操作は取り消せません。"
+
+msgctxt "App"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "App"
+msgid "Mail from this address will go straight to spam."
+msgstr "このアドレスからのメールは、直接迷惑メールに入ります。"
+
+msgctxt "App"
+msgid "Block"
+msgstr "ブロック"
+
+msgctxt "App"
+msgid "Block sender"
+msgstr "送信者をブロック"
+
+msgctxt "App"
+msgid "This file can run on your computer"
+msgstr "このファイルはコンピューター上で実行される可能性があります"
+
+msgctxt "App"
+msgid "Save anyway"
+msgstr "それでも保存"
+
+msgctxt "App"
+msgid "That did not work. Try again."
+msgstr "うまくいきませんでした。もう一度お試しください。"
+
+msgctxt "App"
+msgid "Sender blocked"
+msgstr "送信者をブロックしました"
+
+msgctxt "App"
+msgid "Saved"
+msgstr "保存しました"
+
+msgctxt "ComposeWindow"
+msgid "Forwarded message"
+msgstr "転送メール"
+
+msgctxt "App"
+msgid "Forwarded message"
+msgstr "転送メール"
+
+msgctxt "ComposeWindow"
+msgid "From"
+msgstr "差出人"
+
+msgctxt "App"
+msgid "From"
+msgstr "差出人"
+
+msgctxt "ComposeWindow"
+msgid "Date"
+msgstr "日付"
+
+msgctxt "App"
+msgid "Date"
+msgstr "日付"
+
+msgctxt "ComposeWindow"
+msgid "Subject"
+msgstr "件名"
+
+msgctxt "App"
+msgid "Subject"
+msgstr "件名"
+
+msgctxt "ComposeWindow"
+msgid "To"
+msgstr "宛先"
+
+msgctxt "App"
+msgid "To"
+msgstr "宛先"
+
+msgctxt "ComposeWindow"
+msgid "Cc"
+msgstr "Cc"
+
+msgctxt "ComposeWindow"
+msgid "Bcc"
+msgstr "Bcc"
+
+msgctxt "ComposeWindow"
+msgid "Cc, Bcc"
+msgstr "Cc、Bcc"
+
+msgctxt "ComposeWindow"
+msgid "Delete this draft?"
+msgstr "この下書きを削除しますか？"
+
+msgctxt "App"
+msgid "Delete this draft?"
+msgstr "この下書きを削除しますか？"
+
+msgctxt "ComposeWindow"
+msgid "Message sent"
+msgstr "メールを送信しました"
+
+msgctxt "App"
+msgid "Message sent"
+msgstr "メールを送信しました"
+
+msgctxt "ComposeWindow"
+msgid "Draft saved"
+msgstr "下書きを保存しました"
+
+msgctxt "App"
+msgid "Draft saved"
+msgstr "下書きを保存しました"
+
+msgctxt "ComposeWindow"
+msgid "Could not send. Try again."
+msgstr "送信できませんでした。もう一度お試しください。"
+
+msgctxt "ComposeWindow"
+msgid "Saving…"
+msgstr "保存中…"
+
+msgctxt "ComposeWindow"
+msgid "Could not save"
+msgstr "保存できませんでした"
+
+msgctxt "ComposeWindow"
+msgid "Not saved"
+msgstr "未保存"
+
+msgctxt "ComposeWindow"
+msgid "New message"
+msgstr "新規メール"
+
+msgctxt "ComposeWindow"
+msgid "Link"
+msgstr "リンク"
+
+msgctxt "ComposeWindow"
+msgid "Sending…"
+msgstr "送信中…"
+
+msgctxt "ComposeWindow"
+msgid "Send"
+msgstr "送信"
+
+msgctxt "Menus"
+msgid "About Proton Mail Light"
+msgstr "Proton Mail Lightについて"
+
+msgctxt "Menus"
+msgid "Services"
+msgstr "サービス"
+
+msgctxt "Menus"
+msgid "Hide Proton Mail Light"
+msgstr "Proton Mail Lightを非表示"
+
+msgctxt "Menus"
+msgid "Hide Others"
+msgstr "ほかを非表示"
+
+msgctxt "Menus"
+msgid "Show All"
+msgstr "すべてを表示"
+
+msgctxt "Menus"
+msgid "Quit Proton Mail Light"
+msgstr "Proton Mail Lightを終了"
+
+msgctxt "Menus"
+msgid "File"
+msgstr "ファイル"
+
+msgctxt "Menus"
+msgid "New Message"
+msgstr "新規メール"
+
+msgctxt "Menus"
+msgid "Close Window"
+msgstr "ウィンドウを閉じる"
+
+msgctxt "Menus"
+msgid "Edit"
+msgstr "編集"
+
+msgctxt "Menus"
+msgid "Undo"
+msgstr "取り消す"
+
+msgctxt "Menus"
+msgid "Redo"
+msgstr "やり直す"
+
+msgctxt "Menus"
+msgid "Cut"
+msgstr "カット"
+
+msgctxt "Menus"
+msgid "Copy"
+msgstr "コピー"
+
+msgctxt "Menus"
+msgid "Paste"
+msgstr "ペースト"
+
+msgctxt "Menus"
+msgid "Select All"
+msgstr "すべてを選択"
+
+msgctxt "Menus"
+msgid "View"
+msgstr "表示"
+
+msgctxt "Menus"
+msgid "Check for New Mail"
+msgstr "新着メールを確認"
+
+msgctxt "Menus"
+msgid "Enter Full Screen"
+msgstr "フルスクリーン"
+
+msgctxt "Menus"
+msgid "Window"
+msgstr "ウィンドウ"
+
+msgctxt "Menus"
+msgid "Minimize"
+msgstr "しまう"
+
+msgctxt "Menus"
+msgid "Zoom"
+msgstr "拡大／縮小"
+
+msgctxt "App"
+msgid "Unofficial client by Yaroslav Koval. Not affiliated with Proton AG."
+msgstr "Yaroslav Kovalによる非公式クライアントです。Proton AGとは提携関係にありません。"
+
+msgctxt "ComposeWindow"
+msgid "Check the addresses in red"
+msgstr "赤で表示されたアドレスを確認してください"
+
+msgctxt "ComposeWindow"
+msgid "Add a recipient"
+msgstr "宛先を追加してください"
+
+msgctxt "App"
+msgid "Message source"
+msgstr "メールのソース"
+
+msgctxt "App"
+msgid "Save as .eml"
+msgstr ".emlで保存"
+
+msgctxt "App"
+msgid "Address copied"
+msgstr "アドレスをコピーしました"
+
+msgctxt "InfoWindow"
+msgid "Message source"
+msgstr "メールのソース"
+
+msgctxt "ComposeWindow"
+msgid "Saved"
+msgstr "保存しました"
+
+msgctxt "ComposeWindow"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "ComposeWindow"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "App"
+msgid "Back to top"
+msgstr "先頭へ戻る"
+
+msgctxt "App"
+msgid "No matches so far in what was read."
+msgstr "これまでに読み込んだ範囲には一致するものがありません。"
+
+msgctxt "App"
+msgid "Keep searching"
+msgstr "検索を続ける"
+
+msgctxt "App"
+msgid "A quotation mark is not closed."
+msgstr "引用符が閉じられていません。"
+
+msgctxt "App"
+msgid "A pattern must end with a slash, as in /word/."
+msgstr "パターンは/word/のようにスラッシュで終わる必要があります。"
+
+msgctxt "App"
+msgid "This regular expression is not valid."
+msgstr "この正規表現は正しくありません。"
+
+msgctxt "App"
+msgid "This regular expression is too long."
+msgstr "この正規表現は長すぎます。"
+
+msgctxt "App"
+msgid "{} needs a value."
+msgstr "{}には値が必要です。"
+
+msgctxt "App"
+msgid "\"{}\" is not a date. Use 2026-11-30."
+msgstr "「{}」は日付ではありません。2026-11-30の形式で入力してください。"
+
+msgctxt "App"
+msgid "\"{}\" is not a known value here."
+msgstr "「{}」はここでは使えない値です。"
+
+msgctxt "App"
+msgid "Did you mean {}?"
+msgstr "もしかして：{}"
+
+msgctxt "App"
+msgid "The start date comes after the end date."
+msgstr "開始日が終了日より後になっています。"
+
+msgctxt "App"
+msgid "Sent by"
+msgstr "送信者"
+
+msgctxt "App"
+msgid "Sent to"
+msgstr "受信者"
+
+msgctxt "App"
+msgid "In the subject"
+msgstr "件名に含む"
+
+msgctxt "App"
+msgid "Not read yet"
+msgstr "未読"
+
+msgctxt "App"
+msgid "From this date on, 2026-11-30"
+msgstr "この日付以降（2026-11-30）"
+
+msgctxt "App"
+msgid "Before this date"
+msgstr "この日付より前"
+
+msgctxt "App"
+msgid "A regular expression"
+msgstr "正規表現"
+
+msgctxt "SearchBuilder"
+msgid "A quotation mark is not closed."
+msgstr "引用符が閉じられていません。"
+
+msgctxt "SearchBuilder"
+msgid "This regular expression is not valid."
+msgstr "この正規表現は正しくありません。"
+
+msgctxt "SearchBuilder"
+msgid "This regular expression is too long."
+msgstr "この正規表現は長すぎます。"
+
+msgctxt "SearchBuilder"
+msgid "\"{}\" is not a date. Use 2026-11-30."
+msgstr "「{}」は日付ではありません。2026-11-30の形式で入力してください。"
+
+msgctxt "SearchBuilder"
+msgid "The start date comes after the end date."
+msgstr "開始日が終了日より後になっています。"
+
+msgctxt "SearchBuilder"
+msgid "Something here is not right."
+msgstr "入力内容に誤りがあります。"
+
+msgctxt "SearchBuilder"
+msgid "Build a search"
+msgstr "検索条件を作成"
+
+msgctxt "SearchBuilder"
+msgid "Words"
+msgstr "語句"
+
+msgctxt "SearchBuilder"
+msgid "From"
+msgstr "差出人"
+
+msgctxt "SearchBuilder"
+msgid "To"
+msgstr "宛先"
+
+msgctxt "SearchBuilder"
+msgid "Subject"
+msgstr "件名"
+
+msgctxt "SearchBuilder"
+msgid "Pattern"
+msgstr "パターン"
+
+msgctxt "SearchBuilder"
+msgid "From date"
+msgstr "開始日"
+
+msgctxt "SearchBuilder"
+msgid "To date"
+msgstr "終了日"
+
+msgctxt "SearchBuilder"
+msgid "With attachments"
+msgstr "添付あり"
+
+msgctxt "SearchBuilder"
+msgid "Unread"
+msgstr "未読"
+
+msgctxt "SearchBuilder"
+msgid "Starred"
+msgstr "スター付き"
+
+msgctxt "SearchBuilder"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "SearchBuilder"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "App"
+msgid "The sender will get a request to unsubscribe you."
+msgstr "送信者に配信停止の依頼が送られます。"
+
+msgctxt "App"
+msgid "The sender's page will open: {}"
+msgstr "送信者のページが開きます：{}"
+
+msgctxt "App"
+msgid "Unsubscribe from this list?"
+msgstr "このリストの配信を停止しますか？"
+
+msgctxt "App"
+msgid "Unsubscribe"
+msgstr "配信停止"
+
+msgctxt "App"
+msgid "Signature is not valid"
+msgstr "署名が無効です"
+
+msgctxt "App"
+msgid "to"
+msgstr "宛先"
+
+msgctxt "App"
+msgid "cc"
+msgstr "Cc"
+
+msgctxt "App"
+msgid "This is a mailing list"
+msgstr "メーリングリストです"
+
+msgctxt "App"
+msgid "The sender asks you to confirm you read this"
+msgstr "送信者が開封確認を求めています"
+
+msgctxt "App"
+msgid "Confirm"
+msgstr "確認"
+
+msgctxt "App"
+msgid "Conversation: {}"
+msgstr "スレッド：{}"
+
+msgctxt "App"
+msgid "Reply"
+msgstr "返信"
+
+msgctxt "App"
+msgid "Reply all"
+msgstr "全員に返信"
+
+msgctxt "App"
+msgid "Forward"
+msgstr "転送"
+
+msgctxt "App"
+msgid "Unsubscribe request sent"
+msgstr "配信停止を依頼しました"
+
+msgctxt "App"
+msgid "Confirmation sent"
+msgstr "確認を送信しました"
+
+msgctxt "InfoWindow"
+msgid "To"
+msgstr "宛先"
+
+msgctxt "InfoWindow"
+msgid "Cc"
+msgstr "Cc"
+
+msgctxt "App"
+msgid "Selected: {}"
+msgstr "選択中：{}"
+
+msgctxt "App"
+msgid "Empty folder"
+msgstr "空にする"
+
+msgctxt "App"
+msgid "Empty this folder?"
+msgstr "このフォルダーを空にしますか？"
+
+msgctxt "App"
+msgid "Everything in it will be deleted for good."
+msgstr "中身はすべて完全に削除されます。"
+
+msgctxt "AuthScreen"
+msgid "unlock your mail"
+msgstr "メールのロックを解除"
+
+msgctxt "AuthScreen"
+msgid "Sign out on this device?"
+msgstr "このデバイスでサインアウトしますか？"
+
+msgctxt "AuthScreen"
+msgid "The app password cannot be recovered. You will need to sign in to Proton again."
+msgstr "アプリのパスワードは復元できません。Protonにもう一度サインインする必要があります。"
+
+msgctxt "AuthScreen"
+msgid "Something failed inside the app. The details are in the journal."
+msgstr "アプリ内部でエラーが発生しました。詳細は動作ログにあります。"
+
+msgctxt "AuthScreen"
+msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
+msgstr "この接続はセキュリティ検証に失敗したため、何も送信されていません。ネットワーク上の誰かが干渉している、コンピューターの時計がずれている、またはアプリの更新が必要な可能性があります。"
+
+msgctxt "AuthScreen"
+msgid "Wrong password"
+msgstr "パスワードが違います"
+
+msgctxt "AuthScreen"
+msgid "Proton is not available right now. Try again in a minute."
+msgstr "現在Protonを利用できません。1分後にもう一度お試しください。"
+
+msgctxt "AuthScreen"
+msgid "Proton is not available right now. You are still signed in, and the app will carry on by itself."
+msgstr "現在Protonを利用できません。サインインした状態のままで、アプリは自動的に処理を続けます。"
+
+msgctxt "AuthScreen"
+msgid "No connection to Proton. Connecting…"
+msgstr "Protonに接続できません。接続中…"
+
+msgctxt "AuthScreen"
+msgid "A lightweight client for Proton Mail"
+msgstr "Proton Mailの軽量クライアント"
+
+msgctxt "AuthScreen"
+msgid "This session is no longer valid"
+msgstr "このセッションは無効になりました"
+
+msgctxt "AuthScreen"
+msgid "Proton no longer accepts it. This happens after signing out on another device, changing the password or revoking the session in Proton's settings. The session and keys were removed from this device, so please sign in again."
+msgstr "Protonがこのセッションを受け付けなくなりました。別のデバイスでのサインアウト、パスワードの変更、Protonの設定でのセッションの取り消しの後に起こります。セッションと鍵はこのデバイスから削除されました。もう一度サインインしてください。"
+
+msgctxt "AuthScreen"
+msgid "Username or email"
+msgstr "ユーザー名またはメール"
+
+msgctxt "AuthScreen"
+msgid "Password"
+msgstr "パスワード"
+
+msgctxt "AuthScreen"
+msgid "Signing in…"
+msgstr "サインイン中…"
+
+msgctxt "AuthScreen"
+msgid "Sign in"
+msgstr "サインイン"
+
+msgctxt "AuthScreen"
+msgid "Two-factor code"
+msgstr "2要素認証コード"
+
+msgctxt "AuthScreen"
+msgid "Enter one of the recovery codes you saved when you set up two-factor authentication."
+msgstr "2要素認証の設定時に保存した復元コードのいずれかを入力してください。"
+
+msgctxt "AuthScreen"
+msgid "Enter the six digits from your authenticator app."
+msgstr "認証アプリに表示された6桁の数字を入力してください。"
+
+msgctxt "AuthScreen"
+msgid "Recovery code"
+msgstr "復元コード"
+
+msgctxt "AuthScreen"
+msgid "Confirm"
+msgstr "確認"
+
+msgctxt "AuthScreen"
+msgid "Use the authenticator app"
+msgstr "認証アプリを使う"
+
+msgctxt "AuthScreen"
+msgid "Use a recovery code"
+msgstr "復元コードを使う"
+
+msgctxt "AuthScreen"
+msgid "Mailbox password"
+msgstr "メールボックスのパスワード"
+
+msgctxt "AuthScreen"
+msgid "Unlock"
+msgstr "ロック解除"
+
+msgctxt "AuthScreen"
+msgid "The app is locked"
+msgstr "ロックされています"
+
+msgctxt "AuthScreen"
+msgid "App password"
+msgstr "アプリのパスワード"
+
+msgctxt "AuthScreen"
+msgid "Too many attempts. Try again in {}"
+msgstr "試行回数が多すぎます。再試行まで：{}"
+
+msgctxt "AuthScreen"
+msgid "Use Touch ID"
+msgstr "Touch IDを使う"
+
+msgctxt "AuthScreen"
+msgid "Forgot the password"
+msgstr "パスワードを忘れた"
+
+msgctxt "AuthScreen"
+msgid "Unofficial client. Not affiliated with Proton AG."
+msgstr "非公式クライアントです。Proton AGとは提携関係にありません。"
+
+msgctxt "AuthScreen"
+msgid "Back to sign-in"
+msgstr "サインインに戻る"
+
+msgctxt "AuthScreen"
+msgid "Proton verification"
+msgstr "Protonによる確認"
+
+msgctxt "AuthScreen"
+msgid "Open the verification page"
+msgstr "確認ページを開く"
+
+msgctxt "AuthScreen"
+msgid "Check again"
+msgstr "もう一度確認"
+
+msgctxt "AuthScreen"
+msgid "Proton wants to confirm you are human. Complete the check on the page that opens and come back: the sign-in continues by itself."
+msgstr "Protonが、あなたが人間であることの確認を求めています。開いたページで確認を完了してから戻ってください。サインインは自動的に続行されます。"
+
+msgctxt "AuthScreen"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "AuthScreen"
+msgid "Sign out of this account?"
+msgstr "このアカウントからサインアウトしますか？"
+
+msgctxt "AuthScreen"
+msgid "The session ends, and mail saved on this computer is erased."
+msgstr "セッションが終了し、このコンピューターに保存されたメールが消去されます。"
+
+msgctxt "Auth"
+msgid "unlock your mail"
+msgstr "メールのロックを解除"
+
+msgctxt "Auth"
+msgid "Sign out on this device?"
+msgstr "このデバイスでサインアウトしますか？"
+
+msgctxt "Auth"
+msgid "The app password cannot be recovered. You will need to sign in to Proton again."
+msgstr "アプリのパスワードは復元できません。Protonにもう一度サインインする必要があります。"
+
+msgctxt "Auth"
+msgid "Something failed inside the app. The details are in the journal."
+msgstr "アプリ内部でエラーが発生しました。詳細は動作ログにあります。"
+
+msgctxt "Auth"
+msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
+msgstr "この接続はセキュリティ検証に失敗したため、何も送信されていません。ネットワーク上の誰かが干渉している、コンピューターの時計がずれている、またはアプリの更新が必要な可能性があります。"
+
+msgctxt "Auth"
+msgid "Wrong password"
+msgstr "パスワードが違います"
+
+msgctxt "Auth"
+msgid "Proton is not available right now. Try again in a minute."
+msgstr "現在Protonを利用できません。1分後にもう一度お試しください。"
+
+msgctxt "Auth"
+msgid "Proton is not available right now. You are still signed in, and the app will carry on by itself."
+msgstr "現在Protonを利用できません。サインインした状態のままで、アプリは自動的に処理を続けます。"
+
+msgctxt "Auth"
+msgid "No connection to Proton. Connecting…"
+msgstr "Protonに接続できません。接続中…"
+
+msgctxt "Auth"
+msgid "A lightweight client for Proton Mail"
+msgstr "Proton Mailの軽量クライアント"
+
+msgctxt "Auth"
+msgid "This session is no longer valid"
+msgstr "このセッションは無効になりました"
+
+msgctxt "Auth"
+msgid "Proton no longer accepts it. This happens after signing out on another device, changing the password or revoking the session in Proton's settings. The session and keys were removed from this device, so please sign in again."
+msgstr "Protonがこのセッションを受け付けなくなりました。別のデバイスでのサインアウト、パスワードの変更、Protonの設定でのセッションの取り消しの後に起こります。セッションと鍵はこのデバイスから削除されました。もう一度サインインしてください。"
+
+msgctxt "Auth"
+msgid "Username or email"
+msgstr "ユーザー名またはメール"
+
+msgctxt "Auth"
+msgid "Password"
+msgstr "パスワード"
+
+msgctxt "Auth"
+msgid "Signing in…"
+msgstr "サインイン中…"
+
+msgctxt "Auth"
+msgid "Sign in"
+msgstr "サインイン"
+
+msgctxt "Auth"
+msgid "Two-factor code"
+msgstr "2要素認証コード"
+
+msgctxt "Auth"
+msgid "Enter one of the recovery codes you saved when you set up two-factor authentication."
+msgstr "2要素認証の設定時に保存した復元コードのいずれかを入力してください。"
+
+msgctxt "Auth"
+msgid "Enter the six digits from your authenticator app."
+msgstr "認証アプリに表示された6桁の数字を入力してください。"
+
+msgctxt "Auth"
+msgid "Recovery code"
+msgstr "復元コード"
+
+msgctxt "Auth"
+msgid "Confirm"
+msgstr "確認"
+
+msgctxt "Auth"
+msgid "Use the authenticator app"
+msgstr "認証アプリを使う"
+
+msgctxt "Auth"
+msgid "Use a recovery code"
+msgstr "復元コードを使う"
+
+msgctxt "Auth"
+msgid "Mailbox password"
+msgstr "メールボックスのパスワード"
+
+msgctxt "Auth"
+msgid "Unlock"
+msgstr "ロック解除"
+
+msgctxt "Auth"
+msgid "The app is locked"
+msgstr "ロックされています"
+
+msgctxt "Auth"
+msgid "App password"
+msgstr "アプリのパスワード"
+
+msgctxt "Auth"
+msgid "Too many attempts. Try again in {}"
+msgstr "試行回数が多すぎます。再試行まで：{}"
+
+msgctxt "Auth"
+msgid "Use Touch ID"
+msgstr "Touch IDを使う"
+
+msgctxt "Auth"
+msgid "Forgot the password"
+msgstr "パスワードを忘れた"
+
+msgctxt "Auth"
+msgid "Unofficial client. Not affiliated with Proton AG."
+msgstr "非公式クライアントです。Proton AGとは提携関係にありません。"
+
+msgctxt "Auth"
+msgid "Back to sign-in"
+msgstr "サインインに戻る"
+
+msgctxt "Auth"
+msgid "Proton verification"
+msgstr "Protonによる確認"
+
+msgctxt "Auth"
+msgid "Open the verification page"
+msgstr "確認ページを開く"
+
+msgctxt "Auth"
+msgid "Check again"
+msgstr "もう一度確認"
+
+msgctxt "Auth"
+msgid "Proton wants to confirm you are human. Complete the check on the page that opens and come back: the sign-in continues by itself."
+msgstr "Protonが、あなたが人間であることの確認を求めています。開いたページで確認を完了してから戻ってください。サインインは自動的に続行されます。"
+
+msgctxt "Auth"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "Auth"
+msgid "Sign out of this account?"
+msgstr "このアカウントからサインアウトしますか？"
+
+msgctxt "Auth"
+msgid "The session ends, and mail saved on this computer is erased."
+msgstr "セッションが終了し、このコンピューターに保存されたメールが消去されます。"
+
+msgctxt "Words"
+msgid "New message"
+msgstr "新規メール"
+
+msgctxt "Words"
+msgid "Reply"
+msgstr "返信"
+
+msgctxt "Words"
+msgid "Reply all"
+msgstr "全員に返信"
+
+msgctxt "Words"
+msgid "Forward"
+msgstr "転送"
+
+msgctxt "Words"
+msgid "Show remote images"
+msgstr "外部画像を表示"
+
+msgctxt "Words"
+msgid "Message details"
+msgstr "メールの詳細"
+
+msgctxt "Words"
+msgid "Message source"
+msgstr "メールのソース"
+
+msgctxt "Words"
+msgid "Print…"
+msgstr "印刷…"
+
+msgctxt "Words"
+msgid "Message headers"
+msgstr "メールのヘッダー"
+
+msgctxt "Words"
+msgid "Filter: unread"
+msgstr "絞り込み：未読"
+
+msgctxt "Words"
+msgid "Filter: with attachments"
+msgstr "絞り込み：添付あり"
+
+msgctxt "Words"
+msgid "Contacts"
+msgstr "連絡先"
+
+msgctxt "Words"
+msgid "Keyboard shortcuts"
+msgstr "ショートカット"
+
+msgctxt "Words"
+msgid "Navigation"
+msgstr "移動"
+
+msgctxt "Words"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "Words"
+msgid "Next message"
+msgstr "次のメール"
+
+msgctxt "Words"
+msgid "Previous message"
+msgstr "前のメール"
+
+msgctxt "Words"
+msgid "Edit draft"
+msgstr "下書きを編集"
+
+msgctxt "Words"
+msgid "Close message"
+msgstr "メールを閉じる"
+
+msgctxt "Words"
+msgid "Scroll the message down"
+msgstr "メールを下へスクロール"
+
+msgctxt "Words"
+msgid "Scroll the message up"
+msgstr "メールを上へスクロール"
+
+msgctxt "Words"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "Words"
+msgid "Archive"
+msgstr "アーカイブ"
+
+msgctxt "Words"
+msgid "Move to trash"
+msgstr "ゴミ箱に移動"
+
+msgctxt "Words"
+msgid "Move to spam"
+msgstr "迷惑メールに移動"
+
+msgctxt "Words"
+msgid "Star"
+msgstr "スターを付ける"
+
+msgctxt "Words"
+msgid "Mark as unread"
+msgstr "未読にする"
+
+msgctxt "Words"
+msgid "Move to a folder"
+msgstr "フォルダーに移動"
+
+msgctxt "Words"
+msgid "Apply a label"
+msgstr "ラベルを付ける"
+
+msgctxt "Words"
+msgid "Show images"
+msgstr "画像を表示"
+
+msgctxt "Words"
+msgid "Select message"
+msgstr "メールを選択"
+
+msgctxt "Words"
+msgid "Select all"
+msgstr "すべて選択"
+
+msgctxt "Words"
+msgid "Undo send"
+msgstr "送信を取り消す"
+
+msgctxt "Words"
+msgid "This help"
+msgstr "このヘルプ"
+
+msgctxt "Words"
+msgid "All commands"
+msgstr "全コマンド"
+
+msgctxt "Words"
+msgid "Go to: {}"
+msgstr "開く：{}"
+
+msgctxt "Words"
+msgid "Move to: {}"
+msgstr "移動先：{}"
+
+msgctxt "Words"
+msgid "Label: {}"
+msgstr "ラベル：{}"
+
+msgctxt "Words"
+msgid "Download: {}"
+msgstr "ダウンロード：{}"
+
+msgctxt "Words"
+msgid "Open: {}"
+msgstr "ファイルを開く：{}"
+
+msgctxt "Words"
+msgid "Name"
+msgstr "名前"
+
+msgctxt "Words"
+msgid "Email"
+msgstr "メール"
+
+msgctxt "Words"
+msgid "Loading…"
+msgstr "読み込み中…"
+
+msgctxt "Words"
+msgid "Nothing found"
+msgstr "見つかりません"
+
+msgctxt "Words"
+msgid "Delete “{}”?"
+msgstr "「{}」を削除しますか？"
+
+msgctxt "Words"
+msgid "Not a valid address"
+msgstr "無効なアドレスです"
+
+msgctxt "Words"
+msgid "All Commands"
+msgstr "全コマンド"
+
+msgctxt "Words"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "Words"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "ContactsWindow"
+msgid "New message"
+msgstr "新規メール"
+
+msgctxt "ContactsWindow"
+msgid "Reply"
+msgstr "返信"
+
+msgctxt "ContactsWindow"
+msgid "Reply all"
+msgstr "全員に返信"
+
+msgctxt "ContactsWindow"
+msgid "Forward"
+msgstr "転送"
+
+msgctxt "ContactsWindow"
+msgid "Show remote images"
+msgstr "外部画像を表示"
+
+msgctxt "ContactsWindow"
+msgid "Message details"
+msgstr "メールの詳細"
+
+msgctxt "ContactsWindow"
+msgid "Message source"
+msgstr "メールのソース"
+
+msgctxt "ContactsWindow"
+msgid "Print…"
+msgstr "印刷…"
+
+msgctxt "ContactsWindow"
+msgid "Message headers"
+msgstr "メールのヘッダー"
+
+msgctxt "ContactsWindow"
+msgid "Filter: unread"
+msgstr "絞り込み：未読"
+
+msgctxt "ContactsWindow"
+msgid "Filter: with attachments"
+msgstr "絞り込み：添付あり"
+
+msgctxt "ContactsWindow"
+msgid "Contacts"
+msgstr "連絡先"
+
+msgctxt "ContactsWindow"
+msgid "Keyboard shortcuts"
+msgstr "ショートカット"
+
+msgctxt "ContactsWindow"
+msgid "Navigation"
+msgstr "移動"
+
+msgctxt "ContactsWindow"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "ContactsWindow"
+msgid "Next message"
+msgstr "次のメール"
+
+msgctxt "ContactsWindow"
+msgid "Previous message"
+msgstr "前のメール"
+
+msgctxt "ContactsWindow"
+msgid "Edit draft"
+msgstr "下書きを編集"
+
+msgctxt "ContactsWindow"
+msgid "Close message"
+msgstr "メールを閉じる"
+
+msgctxt "ContactsWindow"
+msgid "Scroll the message down"
+msgstr "メールを下へスクロール"
+
+msgctxt "ContactsWindow"
+msgid "Scroll the message up"
+msgstr "メールを上へスクロール"
+
+msgctxt "ContactsWindow"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "ContactsWindow"
+msgid "Archive"
+msgstr "アーカイブ"
+
+msgctxt "ContactsWindow"
+msgid "Move to trash"
+msgstr "ゴミ箱に移動"
+
+msgctxt "ContactsWindow"
+msgid "Move to spam"
+msgstr "迷惑メールに移動"
+
+msgctxt "ContactsWindow"
+msgid "Star"
+msgstr "スターを付ける"
+
+msgctxt "ContactsWindow"
+msgid "Mark as unread"
+msgstr "未読にする"
+
+msgctxt "ContactsWindow"
+msgid "Move to a folder"
+msgstr "フォルダーに移動"
+
+msgctxt "ContactsWindow"
+msgid "Apply a label"
+msgstr "ラベルを付ける"
+
+msgctxt "ContactsWindow"
+msgid "Show images"
+msgstr "画像を表示"
+
+msgctxt "ContactsWindow"
+msgid "Select message"
+msgstr "メールを選択"
+
+msgctxt "ContactsWindow"
+msgid "Select all"
+msgstr "すべて選択"
+
+msgctxt "ContactsWindow"
+msgid "Undo send"
+msgstr "送信を取り消す"
+
+msgctxt "ContactsWindow"
+msgid "This help"
+msgstr "このヘルプ"
+
+msgctxt "ContactsWindow"
+msgid "All commands"
+msgstr "全コマンド"
+
+msgctxt "ContactsWindow"
+msgid "Go to: {}"
+msgstr "開く：{}"
+
+msgctxt "ContactsWindow"
+msgid "Move to: {}"
+msgstr "移動先：{}"
+
+msgctxt "ContactsWindow"
+msgid "Label: {}"
+msgstr "ラベル：{}"
+
+msgctxt "ContactsWindow"
+msgid "Download: {}"
+msgstr "ダウンロード：{}"
+
+msgctxt "ContactsWindow"
+msgid "Open: {}"
+msgstr "ファイルを開く：{}"
+
+msgctxt "ContactsWindow"
+msgid "Name"
+msgstr "名前"
+
+msgctxt "ContactsWindow"
+msgid "Email"
+msgstr "メール"
+
+msgctxt "ContactsWindow"
+msgid "Loading…"
+msgstr "読み込み中…"
+
+msgctxt "ContactsWindow"
+msgid "Nothing found"
+msgstr "見つかりません"
+
+msgctxt "ContactsWindow"
+msgid "Delete “{}”?"
+msgstr "「{}」を削除しますか？"
+
+msgctxt "ContactsWindow"
+msgid "Not a valid address"
+msgstr "無効なアドレスです"
+
+msgctxt "ContactsWindow"
+msgid "All Commands"
+msgstr "全コマンド"
+
+msgctxt "ContactsWindow"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "ContactsWindow"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "PaletteWindow"
+msgid "New message"
+msgstr "新規メール"
+
+msgctxt "PaletteWindow"
+msgid "Reply"
+msgstr "返信"
+
+msgctxt "PaletteWindow"
+msgid "Reply all"
+msgstr "全員に返信"
+
+msgctxt "PaletteWindow"
+msgid "Forward"
+msgstr "転送"
+
+msgctxt "PaletteWindow"
+msgid "Show remote images"
+msgstr "外部画像を表示"
+
+msgctxt "PaletteWindow"
+msgid "Message details"
+msgstr "メールの詳細"
+
+msgctxt "PaletteWindow"
+msgid "Message source"
+msgstr "メールのソース"
+
+msgctxt "PaletteWindow"
+msgid "Print…"
+msgstr "印刷…"
+
+msgctxt "PaletteWindow"
+msgid "Message headers"
+msgstr "メールのヘッダー"
+
+msgctxt "PaletteWindow"
+msgid "Filter: unread"
+msgstr "絞り込み：未読"
+
+msgctxt "PaletteWindow"
+msgid "Filter: with attachments"
+msgstr "絞り込み：添付あり"
+
+msgctxt "PaletteWindow"
+msgid "Contacts"
+msgstr "連絡先"
+
+msgctxt "PaletteWindow"
+msgid "Keyboard shortcuts"
+msgstr "ショートカット"
+
+msgctxt "PaletteWindow"
+msgid "Navigation"
+msgstr "移動"
+
+msgctxt "PaletteWindow"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "PaletteWindow"
+msgid "Next message"
+msgstr "次のメール"
+
+msgctxt "PaletteWindow"
+msgid "Previous message"
+msgstr "前のメール"
+
+msgctxt "PaletteWindow"
+msgid "Edit draft"
+msgstr "下書きを編集"
+
+msgctxt "PaletteWindow"
+msgid "Close message"
+msgstr "メールを閉じる"
+
+msgctxt "PaletteWindow"
+msgid "Scroll the message down"
+msgstr "メールを下へスクロール"
+
+msgctxt "PaletteWindow"
+msgid "Scroll the message up"
+msgstr "メールを上へスクロール"
+
+msgctxt "PaletteWindow"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "PaletteWindow"
+msgid "Archive"
+msgstr "アーカイブ"
+
+msgctxt "PaletteWindow"
+msgid "Move to trash"
+msgstr "ゴミ箱に移動"
+
+msgctxt "PaletteWindow"
+msgid "Move to spam"
+msgstr "迷惑メールに移動"
+
+msgctxt "PaletteWindow"
+msgid "Star"
+msgstr "スターを付ける"
+
+msgctxt "PaletteWindow"
+msgid "Mark as unread"
+msgstr "未読にする"
+
+msgctxt "PaletteWindow"
+msgid "Move to a folder"
+msgstr "フォルダーに移動"
+
+msgctxt "PaletteWindow"
+msgid "Apply a label"
+msgstr "ラベルを付ける"
+
+msgctxt "PaletteWindow"
+msgid "Show images"
+msgstr "画像を表示"
+
+msgctxt "PaletteWindow"
+msgid "Select message"
+msgstr "メールを選択"
+
+msgctxt "PaletteWindow"
+msgid "Select all"
+msgstr "すべて選択"
+
+msgctxt "PaletteWindow"
+msgid "Undo send"
+msgstr "送信を取り消す"
+
+msgctxt "PaletteWindow"
+msgid "This help"
+msgstr "このヘルプ"
+
+msgctxt "PaletteWindow"
+msgid "All commands"
+msgstr "全コマンド"
+
+msgctxt "PaletteWindow"
+msgid "Go to: {}"
+msgstr "開く：{}"
+
+msgctxt "PaletteWindow"
+msgid "Move to: {}"
+msgstr "移動先：{}"
+
+msgctxt "PaletteWindow"
+msgid "Label: {}"
+msgstr "ラベル：{}"
+
+msgctxt "PaletteWindow"
+msgid "Download: {}"
+msgstr "ダウンロード：{}"
+
+msgctxt "PaletteWindow"
+msgid "Open: {}"
+msgstr "ファイルを開く：{}"
+
+msgctxt "PaletteWindow"
+msgid "Name"
+msgstr "名前"
+
+msgctxt "PaletteWindow"
+msgid "Email"
+msgstr "メール"
+
+msgctxt "PaletteWindow"
+msgid "Loading…"
+msgstr "読み込み中…"
+
+msgctxt "PaletteWindow"
+msgid "Nothing found"
+msgstr "見つかりません"
+
+msgctxt "PaletteWindow"
+msgid "Delete “{}”?"
+msgstr "「{}」を削除しますか？"
+
+msgctxt "PaletteWindow"
+msgid "Not a valid address"
+msgstr "無効なアドレスです"
+
+msgctxt "PaletteWindow"
+msgid "All Commands"
+msgstr "全コマンド"
+
+msgctxt "PaletteWindow"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "PaletteWindow"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "InfoWindow"
+msgid "New message"
+msgstr "新規メール"
+
+msgctxt "InfoWindow"
+msgid "Reply"
+msgstr "返信"
+
+msgctxt "InfoWindow"
+msgid "Reply all"
+msgstr "全員に返信"
+
+msgctxt "InfoWindow"
+msgid "Forward"
+msgstr "転送"
+
+msgctxt "InfoWindow"
+msgid "Show remote images"
+msgstr "外部画像を表示"
+
+msgctxt "InfoWindow"
+msgid "Message details"
+msgstr "メールの詳細"
+
+msgctxt "InfoWindow"
+msgid "Print…"
+msgstr "印刷…"
+
+msgctxt "InfoWindow"
+msgid "Message headers"
+msgstr "メールのヘッダー"
+
+msgctxt "InfoWindow"
+msgid "Filter: unread"
+msgstr "絞り込み：未読"
+
+msgctxt "InfoWindow"
+msgid "Filter: with attachments"
+msgstr "絞り込み：添付あり"
+
+msgctxt "InfoWindow"
+msgid "Contacts"
+msgstr "連絡先"
+
+msgctxt "InfoWindow"
+msgid "Keyboard shortcuts"
+msgstr "ショートカット"
+
+msgctxt "InfoWindow"
+msgid "Navigation"
+msgstr "移動"
+
+msgctxt "InfoWindow"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "InfoWindow"
+msgid "Next message"
+msgstr "次のメール"
+
+msgctxt "InfoWindow"
+msgid "Previous message"
+msgstr "前のメール"
+
+msgctxt "InfoWindow"
+msgid "Edit draft"
+msgstr "下書きを編集"
+
+msgctxt "InfoWindow"
+msgid "Close message"
+msgstr "メールを閉じる"
+
+msgctxt "InfoWindow"
+msgid "Scroll the message down"
+msgstr "メールを下へスクロール"
+
+msgctxt "InfoWindow"
+msgid "Scroll the message up"
+msgstr "メールを上へスクロール"
+
+msgctxt "InfoWindow"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "InfoWindow"
+msgid "Archive"
+msgstr "アーカイブ"
+
+msgctxt "InfoWindow"
+msgid "Move to trash"
+msgstr "ゴミ箱に移動"
+
+msgctxt "InfoWindow"
+msgid "Move to spam"
+msgstr "迷惑メールに移動"
+
+msgctxt "InfoWindow"
+msgid "Star"
+msgstr "スターを付ける"
+
+msgctxt "InfoWindow"
+msgid "Mark as unread"
+msgstr "未読にする"
+
+msgctxt "InfoWindow"
+msgid "Move to a folder"
+msgstr "フォルダーに移動"
+
+msgctxt "InfoWindow"
+msgid "Apply a label"
+msgstr "ラベルを付ける"
+
+msgctxt "InfoWindow"
+msgid "Show images"
+msgstr "画像を表示"
+
+msgctxt "InfoWindow"
+msgid "Select message"
+msgstr "メールを選択"
+
+msgctxt "InfoWindow"
+msgid "Select all"
+msgstr "すべて選択"
+
+msgctxt "InfoWindow"
+msgid "Undo send"
+msgstr "送信を取り消す"
+
+msgctxt "InfoWindow"
+msgid "This help"
+msgstr "このヘルプ"
+
+msgctxt "InfoWindow"
+msgid "All commands"
+msgstr "全コマンド"
+
+msgctxt "InfoWindow"
+msgid "Go to: {}"
+msgstr "開く：{}"
+
+msgctxt "InfoWindow"
+msgid "Move to: {}"
+msgstr "移動先：{}"
+
+msgctxt "InfoWindow"
+msgid "Label: {}"
+msgstr "ラベル：{}"
+
+msgctxt "InfoWindow"
+msgid "Download: {}"
+msgstr "ダウンロード：{}"
+
+msgctxt "InfoWindow"
+msgid "Open: {}"
+msgstr "ファイルを開く：{}"
+
+msgctxt "InfoWindow"
+msgid "Name"
+msgstr "名前"
+
+msgctxt "InfoWindow"
+msgid "Email"
+msgstr "メール"
+
+msgctxt "InfoWindow"
+msgid "Loading…"
+msgstr "読み込み中…"
+
+msgctxt "InfoWindow"
+msgid "Nothing found"
+msgstr "見つかりません"
+
+msgctxt "InfoWindow"
+msgid "Delete “{}”?"
+msgstr "「{}」を削除しますか？"
+
+msgctxt "InfoWindow"
+msgid "Not a valid address"
+msgstr "無効なアドレスです"
+
+msgctxt "InfoWindow"
+msgid "All Commands"
+msgstr "全コマンド"
+
+msgctxt "InfoWindow"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "InfoWindow"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "Menus"
+msgid "All Commands"
+msgstr "全コマンド"
+
+msgctxt "App"
+msgid "The app restarted after an internal error."
+msgstr "内部エラーのため、アプリが再起動しました。"
+
+msgctxt "App"
+msgid "Something failed inside the app. The details are in the journal."
+msgstr "アプリ内部でエラーが発生しました。詳細は動作ログにあります。"
+
+msgctxt "Words"
+msgid "New mail"
+msgstr "新着メール"
+
+msgctxt "Words"
+msgid "New messages: {}"
+msgstr "新着メール：{}件"
+
+msgctxt "App"
+msgid "No connection to Proton. New mail will appear once it is back."
+msgstr "Protonに接続できません。接続が回復すると新着メールが表示されます。"
+
+msgctxt "App"
+msgid "Proton is having trouble. You are still signed in, and new mail will appear once it passes."
+msgstr "Protonで問題が発生しています。サインインした状態のままで、解消すると新着メールが表示されます。"
+
+msgctxt "App"
+msgid "This connection failed its security check, so nothing was sent."
+msgstr "この接続はセキュリティ検証に失敗したため、何も送信されていません。"
+
+msgctxt "App"
+msgid "New message"
+msgstr "新規メール"
+
+msgctxt "App"
+msgid "Check for new mail"
+msgstr "新着メールを確認"
+
+msgctxt "App"
+msgid "RAM {} MB"
+msgstr "RAM {} MB"
+
+msgctxt "Say"
+msgid "active until {{date}}"
+msgstr "{{date}}まで有効"
+
+msgctxt "Say"
+msgid "Plan"
+msgstr "プラン"
+
+msgctxt "Say"
+msgid "Free"
+msgstr "無料"
+
+msgctxt "Say"
+msgid "renews {{date}}"
+msgstr "{{date}}に更新"
+
+msgctxt "Say"
+msgid "No connection to Proton. New mail will appear once it is back."
+msgstr "Protonに接続できません。接続が回復すると新着メールが表示されます。"
+
+msgctxt "Say"
+msgid "Proton is having trouble. You are still signed in, and new mail will appear once it passes."
+msgstr "Protonで問題が発生しています。サインインした状態のままで、解消すると新着メールが表示されます。"
+
+msgctxt "Say"
+msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
+msgstr "この接続はセキュリティ検証に失敗したため、何も送信されていません。ネットワーク上の誰かが干渉している、コンピューターの時計がずれている、またはアプリの更新が必要な可能性があります。"
+
+msgctxt "Say"
+msgid "Proton Mail for Android"
+msgstr "Proton Mail（Android）"
+
+msgctxt "Say"
+msgid "Proton Mail Bridge"
+msgstr "Proton Mail Bridge"
+
+msgctxt "Say"
+msgid "Lets Outlook, Thunderbird and Apple Mail use your account."
+msgstr "Outlook、Thunderbird、Apple Mailでこのアカウントを使えるようにします。"
+
+msgctxt "Say"
+msgid "On a computer"
+msgstr "コンピューター"
+
+msgctxt "Say"
+msgid "Proton Mail for desktop"
+msgstr "Proton Mail（デスクトップ）"
+
+msgctxt "Say"
+msgid "Proton Mail for iPhone and iPad"
+msgstr "Proton Mail（iPhone、iPad）"
+
+msgctxt "Say"
+msgid "On your phone"
+msgstr "スマートフォン"
+
+msgctxt "Say"
+msgid "Open"
+msgstr "開く"
+
+msgctxt "Say"
+msgid "Proton's Export Tool saves all your mail to this computer. It is a separate app for macOS, Windows and Linux, because the mail has to be decrypted on your side."
+msgstr "ProtonのExport Toolは、すべてのメールをこのコンピューターに保存します。メールの復号は手元で行う必要があるため、macOS、Windows、Linux用の別のアプリになっています。"
+
+msgctxt "Say"
+msgid "Get the Export Tool"
+msgstr "Export Toolを入手"
+
+msgctxt "Say"
+msgid "Credit"
+msgstr "クレジット"
+
+msgctxt "Say"
+msgid "Available credit"
+msgstr "利用可能なクレジット"
+
+msgctxt "Say"
+msgid "Ends on"
+msgstr "終了日"
+
+msgctxt "Say"
+msgid "Details on invoices"
+msgstr "請求書の記載情報"
+
+msgctxt "Say"
+msgid "Invoice details saved"
+msgstr "請求書の情報を保存しました"
+
+msgctxt "Say"
+msgid "Invoices"
+msgstr "請求書"
+
+msgctxt "Say"
+msgid "Changing the plan, payment methods and downloading invoices happen on Proton's website."
+msgstr "プランと支払い方法の変更、請求書のダウンロードは、Protonのウェブサイトで行います。"
+
+msgctxt "Say"
+msgid "Payment methods"
+msgstr "支払い方法"
+
+msgctxt "Say"
+msgid "{{count}} months"
+msgstr "{{count}}か月"
+
+msgctxt "Say"
+msgid "Closed"
+msgstr "終了"
+
+msgctxt "Say"
+msgid "Paid for this period"
+msgstr "この期間の支払額"
+
+msgctxt "Say"
+msgid "Renews on"
+msgstr "更新日"
+
+msgctxt "Say"
+msgid "Unpaid"
+msgstr "未払い"
+
+msgctxt "Say"
+msgid "Mail is encrypted and opens at once, even after a restart. The key stays with the session, so with an app password mail cannot be read without it. Signing out or turning this off erases everything."
+msgstr "メールは暗号化され、再起動後もすぐに開きます。鍵はセッションと一緒に保管されるため、アプリのパスワードを設定していると、それなしではメールを読めません。サインアウトするか、この設定をオフにすると、すべて消去されます。"
+
+msgctxt "Say"
+msgid "Keep read mail on this computer"
+msgstr "既読メールをこのコンピューターに保存"
+
+msgctxt "Say"
+msgid "Mail storage"
+msgstr "メールの保存"
+
+msgctxt "Say"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "Say"
+msgid "Create"
+msgstr "作成"
+
+msgctxt "Say"
+msgid "Loading…"
+msgstr "読み込み中…"
+
+msgctxt "Say"
+msgid "Save"
+msgstr "保存"
+
+msgctxt "Say"
+msgid "The system's web engine stopped each time the editor opened, so it is closed. What you wrote is kept: close this window to keep it as a draft."
+msgstr "エディターを開くたびにシステムのWebエンジンが停止したため、エディターを閉じました。書いた内容は残っています。このウィンドウを閉じると下書きとして保存されます。"
+
+msgctxt "Say"
+msgid "Delete the message after"
+msgstr "メールを削除するまでの時間"
+
+msgctxt "Say"
+msgid "1 day"
+msgstr "1日"
+
+msgctxt "Say"
+msgid "4 weeks"
+msgstr "4週間"
+
+msgctxt "Say"
+msgid "1 hour"
+msgstr "1時間"
+
+msgctxt "Say"
+msgid "Never"
+msgstr "なし"
+
+msgctxt "Say"
+msgid "1 week"
+msgstr "1週間"
+
+msgctxt "Say"
+msgid "Password for recipients outside Proton"
+msgstr "Proton以外の受信者用パスワード"
+
+msgctxt "Say"
+msgid "Share it with the recipient some other way."
+msgstr "別の方法で受信者に伝えてください。"
+
+msgctxt "Say"
+msgid "Password hint"
+msgstr "パスワードのヒント"
+
+msgctxt "Say"
+msgid "Pick a time"
+msgstr "日時を選択"
+
+msgctxt "Say"
+msgid "Sent with {{link}} secure email."
+msgstr "{{link}}の安全なメールで送信しました。"
+
+msgctxt "Say"
+msgid "Request a read receipt"
+msgstr "開封確認を求める"
+
+msgctxt "Say"
+msgid "Schedule"
+msgstr "送信予約"
+
+msgctxt "Say"
+msgid "Message scheduled"
+msgstr "送信を予約しました"
+
+msgctxt "Say"
+msgid "Sending: {{when}}"
+msgstr "送信：{{when}}"
+
+msgctxt "Say"
+msgid "Message sent"
+msgstr "メールを送信しました"
+
+msgctxt "Say"
+msgid "Subject"
+msgstr "件名"
+
+msgctxt "Say"
+msgid "Tomorrow morning"
+msgstr "明日の朝"
+
+msgctxt "Say"
+msgid "Undo"
+msgstr "元に戻す"
+
+msgctxt "Say"
+msgid "How long the servers take to answer. Measured on this computer, only when you open this tab or press the button."
+msgstr "サーバーの応答にかかる時間です。このタブを開いたとき、またはボタンを押したときにのみ、このコンピューター上で測定します。"
+
+msgctxt "Say"
+msgid "Measure again"
+msgstr "再測定"
+
+msgctxt "Say"
+msgid "Measuring…"
+msgstr "測定中…"
+
+msgctxt "Say"
+msgid "{{value}} ms"
+msgstr "{{value}} ms"
+
+msgctxt "Say"
+msgid "No answer"
+msgstr "応答なし"
+
+msgctxt "Say"
+msgid "Connected"
+msgstr "接続済み"
+
+msgctxt "Say"
+msgid "Proton server"
+msgstr "Protonサーバー"
+
+msgctxt "Say"
+msgid "State"
+msgstr "状態"
+
+msgctxt "Say"
+msgid "Mail updated"
+msgstr "メールの更新"
+
+msgctxt "Say"
+msgid "Choose"
+msgstr "選択"
+
+msgctxt "Say"
+msgid "January,February,March,April,May,June,July,August,September,October,November,December"
+msgstr "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月"
+
+msgctxt "Say"
+msgid "Today"
+msgstr "今日"
+
+msgctxt "Say"
+msgid "Mo,Tu,We,Th,Fr,Sa,Su"
+msgstr "月,火,水,木,金,土,日"
+
+msgctxt "Say"
+msgid "Cc"
+msgstr "Cc"
+
+msgctxt "Say"
+msgid "Date"
+msgstr "日付"
+
+msgctxt "Say"
+msgid "To"
+msgstr "宛先"
+
+msgctxt "Say"
+msgid "Check now"
+msgstr "今すぐ確認"
+
+msgctxt "Say"
+msgid "Checking…"
+msgstr "確認中…"
+
+msgctxt "Say"
+msgid "Correct"
+msgstr "正常"
+
+msgctxt "Say"
+msgid "DKIM"
+msgstr "DKIM"
+
+msgctxt "Say"
+msgid "DMARC"
+msgstr "DMARC"
+
+msgctxt "Say"
+msgid "This account has no domains of its own."
+msgstr "このアカウントには独自ドメインがありません。"
+
+msgctxt "Say"
+msgid "Adding a domain and changing its records happen on Proton's website."
+msgstr "ドメインの追加とレコードの変更は、Protonのウェブサイトで行います。"
+
+msgctxt "Say"
+msgid "MX"
+msgstr "MX"
+
+msgctxt "Say"
+msgid "Nothing found"
+msgstr "見つかりません"
+
+msgctxt "Say"
+msgid "SPF"
+msgstr "SPF"
+
+msgctxt "Say"
+msgid "Verified"
+msgstr "確認済み"
+
+msgctxt "Say"
+msgid "Needs fixing"
+msgstr "要修正"
+
+msgctxt "Say"
+msgid "Invalid address: {{address}}"
+msgstr "無効なアドレス：{{address}}"
+
+msgctxt "Say"
+msgid "That send time is not valid"
+msgstr "この送信日時は無効です"
+
+msgctxt "Say"
+msgid "This message cannot be moved there"
+msgstr "このメールはそこに移動できません"
+
+msgctxt "Say"
+msgid "The send time must be in the future"
+msgstr "送信日時は未来の日時にしてください"
+
+msgctxt "Say"
+msgid "Something failed inside the app. The details are in the journal."
+msgstr "アプリ内部でエラーが発生しました。詳細は動作ログにあります。"
+
+msgctxt "Say"
+msgid "Active"
+msgstr "有効"
+
+msgctxt "Say"
+msgid "Adding a forwarding creates keys for it, which happens on Proton's website."
+msgstr "転送を追加するには専用の鍵を作成する必要があり、Protonのウェブサイトで行います。"
+
+msgctxt "Say"
+msgid "Remove forwarding"
+msgstr "転送を削除"
+
+msgctxt "Say"
+msgid "Forwarding with {{address}} will stop."
+msgstr "{{address}}との転送が停止します。"
+
+msgctxt "Say"
+msgid "No forwarding is set up."
+msgstr "転送は設定されていません。"
+
+msgctxt "Say"
+msgid "Encrypted"
+msgstr "暗号化あり"
+
+msgctxt "Say"
+msgid "Forwards to you"
+msgstr "あなたへ転送"
+
+msgctxt "Say"
+msgid "Needs renewal"
+msgstr "要更新"
+
+msgctxt "Say"
+msgid "Forwards to this address"
+msgstr "このアドレスへ転送"
+
+msgctxt "Say"
+msgid "Pause"
+msgstr "一時停止"
+
+msgctxt "Say"
+msgid "Paused"
+msgstr "停止中"
+
+msgctxt "Say"
+msgid "Waiting"
+msgstr "待機中"
+
+msgctxt "Say"
+msgid "Rejected"
+msgstr "拒否"
+
+msgctxt "Say"
+msgid "Resume"
+msgstr "再開"
+
+msgctxt "Say"
+msgid "Forwarding"
+msgstr "転送"
+
+msgctxt "Say"
+msgid "Code from your authenticator app"
+msgstr "認証アプリのコード"
+
+msgctxt "Say"
+msgid "Confirm"
+msgstr "確認"
+
+msgctxt "Say"
+msgid "The recovery email becomes {{value}}."
+msgstr "復元用メールアドレスが{{value}}になります。"
+
+msgctxt "Say"
+msgid "The recovery email will be removed."
+msgstr "復元用メールアドレスが削除されます。"
+
+msgctxt "Say"
+msgid "Your password can no longer be reset by email."
+msgstr "メールでパスワードをリセットできなくなります。"
+
+msgctxt "Say"
+msgid "Your password can then be reset by email."
+msgstr "メールでパスワードをリセットできるようになります。"
+
+msgctxt "Say"
+msgid "Changing the sign-in log needs your password."
+msgstr "サインイン履歴の変更にはパスワードが必要です。"
+
+msgctxt "Say"
+msgid "Account password"
+msgstr "アカウントのパスワード"
+
+msgctxt "Say"
+msgid "The recovery phone becomes {{value}}."
+msgstr "復元用電話番号が{{value}}になります。"
+
+msgctxt "Say"
+msgid "The recovery phone will be removed."
+msgstr "復元用電話番号が削除されます。"
+
+msgctxt "Say"
+msgid "Your password can no longer be reset by phone."
+msgstr "電話番号でパスワードをリセットできなくなります。"
+
+msgctxt "Say"
+msgid "Your password can then be reset by phone."
+msgstr "電話番号でパスワードをリセットできるようになります。"
+
+msgctxt "Say"
+msgid "Proton Sentinel will be turned off."
+msgstr "Proton Sentinelをオフにします。"
+
+msgctxt "Say"
+msgid "Proton Sentinel will be turned on."
+msgstr "Proton Sentinelをオンにします。"
+
+msgctxt "Say"
+msgid "Confirm with your password"
+msgstr "パスワードで確認"
+
+msgctxt "Say"
+msgid "The authenticator app stops protecting this account."
+msgstr "認証アプリによるこのアカウントの保護が停止します。"
+
+msgctxt "Say"
+msgid "You will set up an authenticator app next."
+msgstr "次に認証アプリを設定します。"
+
+msgctxt "Say"
+msgid "A detailed record of what the app does, for finding out what went wrong. It holds no passwords, addresses or mail. It is encrypted and only this app can read it, and it is erased when you quit the app and after 24 hours at most."
+msgstr "アプリの動作を詳しく記録したもので、問題の原因を調べるために使います。パスワード、アドレス、メールは含まれません。暗号化されており、このアプリだけが読み取れます。アプリの終了時に消去され、最長でも24時間で消去されます。"
+
+msgctxt "Say"
+msgid "All"
+msgstr "すべて"
+
+msgctxt "Say"
+msgid "Clear the journal"
+msgstr "動作ログを消去"
+
+msgctxt "Say"
+msgid "All records will be erased."
+msgstr "すべての記録が消去されます。"
+
+msgctxt "Say"
+msgid "Nothing here yet."
+msgstr "まだ何もありません。"
+
+msgctxt "Say"
+msgid "Errors"
+msgstr "エラー"
+
+msgctxt "Say"
+msgid "Refresh"
+msgstr "更新"
+
+msgctxt "Say"
+msgid "Search the journal"
+msgstr "動作ログを検索"
+
+msgctxt "Say"
+msgid "Warnings"
+msgstr "警告"
+
+msgctxt "Say"
+msgid "The keys this app has open. Compare a fingerprint to be sure a key is yours."
+msgstr "このアプリで開いている鍵です。フィンガープリントを照合して、自分の鍵であることを確かめてください。"
+
+msgctxt "Say"
+msgid "Account key"
+msgstr "アカウントの鍵"
+
+msgctxt "Say"
+msgid "Creating, importing and exporting keys happen on Proton's website."
+msgstr "鍵の作成、インポート、エクスポートは、Protonのウェブサイトで行います。"
+
+msgctxt "Say"
+msgid "Primary"
+msgstr "メイン"
+
+msgctxt "Say"
+msgid "German"
+msgstr "Deutsch"
+
+msgctxt "Say"
+msgid "English"
+msgstr "English"
+
+msgctxt "Say"
+msgid "Russian"
+msgstr "Русский"
+
+msgctxt "Say"
+msgid "Encrypts the saved session. Once locked, the app holds neither keys nor mail in memory."
+msgstr "保存したセッションを暗号化します。ロックすると、アプリのメモリには鍵もメールも残りません。"
+
+msgctxt "Say"
+msgid "Lock when the window is inactive"
+msgstr "ウィンドウが非アクティブになったらロック"
+
+msgctxt "Say"
+msgid "Current password"
+msgstr "現在のパスワード"
+
+msgctxt "Say"
+msgid "{{count}} min"
+msgstr "{{count}}分"
+
+msgctxt "Say"
+msgid "New password"
+msgstr "新しいパスワード"
+
+msgctxt "Say"
+msgid "Remove password"
+msgstr "パスワードを削除"
+
+msgctxt "Say"
+msgid "App password removed"
+msgstr "アプリのパスワードを削除しました"
+
+msgctxt "Say"
+msgid "Repeat the password"
+msgstr "パスワードを再入力"
+
+msgctxt "Say"
+msgid "App password set"
+msgstr "アプリのパスワードを設定しました"
+
+msgctxt "Say"
+msgid "App password"
+msgstr "アプリのパスワード"
+
+msgctxt "Say"
+msgid "Set password"
+msgstr "パスワードを設定"
+
+msgctxt "Say"
+msgid "The system checks your fingerprint. The app never sees it."
+msgstr "指紋はシステムが確認します。アプリが指紋を見ることはありません。"
+
+msgctxt "Say"
+msgid "Unlock with Touch ID"
+msgstr "Touch IDでロック解除"
+
+msgctxt "Say"
+msgid "unlock your mail"
+msgstr "メールのロックを解除"
+
+msgctxt "Say"
+msgid "It cannot be recovered. If you lose it, you will need to sign in to Proton again."
+msgstr "復元はできません。忘れた場合は、Protonにもう一度サインインする必要があります。"
+
+msgctxt "Say"
+msgid "Wrong password"
+msgstr "パスワードが違います"
+
+msgctxt "Say"
+msgid "Password accepted, awaiting second factor"
+msgstr "パスワード承認済み、2要素認証待ち"
+
+msgctxt "Say"
+msgid "Sign-in blocked"
+msgstr "サインインをブロック"
+
+msgctxt "Say"
+msgid "Sign-in failed: wrong code"
+msgstr "サインイン失敗：コードの誤り"
+
+msgctxt "Say"
+msgid "Sign-in failed: wrong password"
+msgstr "サインイン失敗：パスワードの誤り"
+
+msgctxt "Say"
+msgid "All sessions ended"
+msgstr "すべてのセッションを終了"
+
+msgctxt "Say"
+msgid "Session ended"
+msgstr "セッションを終了"
+
+msgctxt "Say"
+msgid "Signed in"
+msgstr "サインイン"
+
+msgctxt "Say"
+msgid "Signed out"
+msgstr "サインアウト"
+
+msgctxt "Say"
+msgid "Unofficial client. Not affiliated with Proton AG."
+msgstr "非公式クライアントです。Proton AGとは提携関係にありません。"
+
+msgctxt "Say"
+msgid "Blue"
+msgstr "青"
+
+msgctxt "Say"
+msgid "Stay in the tray when the window closes"
+msgstr "ウィンドウを閉じてもトレイに常駐"
+
+msgctxt "Say"
+msgid "Colours"
+msgstr "色"
+
+msgctxt "Say"
+msgid "Beside the list"
+msgstr "リストの横"
+
+msgctxt "Say"
+msgid "Comfortable"
+msgstr "ゆったり"
+
+msgctxt "Say"
+msgid "Compact"
+msgstr "コンパクト"
+
+msgctxt "Say"
+msgid "Contrast"
+msgstr "コントラスト"
+
+msgctxt "Say"
+msgid "List density"
+msgstr "リストの間隔"
+
+msgctxt "Say"
+msgid "Forest"
+msgstr "森"
+
+msgctxt "Say"
+msgid "Graphite"
+msgstr "グラファイト"
+
+msgctxt "Say"
+msgid "Large"
+msgstr "大"
+
+msgctxt "Say"
+msgid "Messages open"
+msgstr "メールの表示位置"
+
+msgctxt "Say"
+msgid "Mail text"
+msgstr "メールの文字"
+
+msgctxt "Say"
+msgid "Style"
+msgstr "スタイル"
+
+msgctxt "Say"
+msgid "Plum"
+msgstr "プラム"
+
+msgctxt "Say"
+msgid "Below the list"
+msgstr "リストの下"
+
+msgctxt "Say"
+msgid "Sand"
+msgstr "砂"
+
+msgctxt "Say"
+msgid "Sizes"
+msgstr "サイズ"
+
+msgctxt "Say"
+msgid "Small"
+msgstr "小"
+
+msgctxt "Say"
+msgid "Window"
+msgstr "ウィンドウ"
+
+msgctxt "Say"
+msgid "Interface scale"
+msgstr "表示倍率"
+
+msgctxt "Say"
+msgid "Leave spam and trash out of All mail"
+msgstr "「すべてのメール」に迷惑メールとゴミ箱を含めない"
+
+msgctxt "Say"
+msgid "Searches in All mail skip them too."
+msgstr "「すべてのメール」での検索でも除外されます。"
+
+msgctxt "Say"
+msgid "Attach your public key"
+msgstr "公開鍵を添付"
+
+msgctxt "Say"
+msgid "Lets recipients with PGP write back encrypted."
+msgstr "PGPを使う受信者が暗号化して返信できます。"
+
+msgctxt "Say"
+msgid "Block senders without asking"
+msgstr "確認せずに送信者をブロック"
+
+msgctxt "Say"
+msgid "Marking a message as spam no longer asks about its sender."
+msgstr "メールを迷惑メールにするときに、送信者について確認しません。"
+
+msgctxt "Say"
+msgid "Maximized"
+msgstr "最大化"
+
+msgctxt "Say"
+msgid "Writing window"
+msgstr "作成ウィンドウ"
+
+msgctxt "Say"
+msgid "Conversations"
+msgstr "スレッド"
+
+msgctxt "Say"
+msgid "Text direction"
+msgstr "文字の方向"
+
+msgctxt "Say"
+msgid "Plain text"
+msgstr "文字のみ"
+
+msgctxt "Say"
+msgid "Formatted"
+msgstr "書式付き"
+
+msgctxt "Say"
+msgid "New messages are"
+msgstr "新規メールの形式"
+
+msgctxt "Say"
+msgid "Colour folders"
+msgstr "フォルダーに色を付ける"
+
+msgctxt "Say"
+msgid "Default font"
+msgstr "既定のフォント"
+
+msgctxt "Say"
+msgid "Default font size"
+msgstr "既定のフォントサイズ"
+
+msgctxt "Say"
+msgid "Hide embedded images"
+msgstr "埋め込み画像を非表示"
+
+msgctxt "Say"
+msgid "Pictures carried inside a message wait until you ask for them."
+msgstr "メールに埋め込まれた画像は、表示を指示するまで表示されません。"
+
+msgctxt "Say"
+msgid "Hide sender images"
+msgstr "送信者の画像を非表示"
+
+msgctxt "Say"
+msgid "Lists show initials instead of logos."
+msgstr "リストにロゴの代わりにイニシャルを表示します。"
+
+msgctxt "Say"
+msgid "Images"
+msgstr "画像"
+
+msgctxt "Say"
+msgid "Folders take the colour of their parent"
+msgstr "フォルダーの色を親フォルダーに合わせる"
+
+msgctxt "Say"
+msgid "Layout and lists"
+msgstr "レイアウトとリスト"
+
+msgctxt "Say"
+msgid "Left to right"
+msgstr "左から右"
+
+msgctxt "Say"
+msgid "Both"
+msgstr "両方"
+
+msgctxt "Say"
+msgid "Drafts"
+msgstr "下書き"
+
+msgctxt "Say"
+msgid "Neither"
+msgstr "なし"
+
+msgctxt "Say"
+msgid "Sent"
+msgstr "送信済み"
+
+msgctxt "Say"
+msgid "100"
+msgstr "100"
+
+msgctxt "Say"
+msgid "200"
+msgstr "200"
+
+msgctxt "Say"
+msgid "50"
+msgstr "50"
+
+msgctxt "Say"
+msgid "Messages per page"
+msgstr "1ページの件数"
+
+msgctxt "Say"
+msgid "External PGP"
+msgstr "外部PGP"
+
+msgctxt "Say"
+msgid "Inline"
+msgstr "インライン"
+
+msgctxt "Say"
+msgid "PGP/MIME"
+msgstr "PGP/MIME"
+
+msgctxt "Say"
+msgid "PGP format"
+msgstr "PGP形式"
+
+msgctxt "Say"
+msgid "Offer to trust new keys"
+msgstr "新しい鍵を信頼するか確認"
+
+msgctxt "Say"
+msgid "Asks when a signed message arrives with a key you have not trusted yet."
+msgstr "まだ信頼していない鍵で署名されたメールが届いたときに確認します。"
+
+msgctxt "Say"
+msgid "Proton footer in new messages"
+msgstr "新規メールにProtonのフッターを付ける"
+
+msgctxt "Say"
+msgid "Free plans cannot turn it off."
+msgstr "無料プランではオフにできません。"
+
+msgctxt "Say"
+msgid "Remove image metadata"
+msgstr "画像のメタデータを削除"
+
+msgctxt "Say"
+msgid "Location and camera details leave pictures you attach."
+msgstr "添付する画像から位置情報とカメラの情報を取り除きます。"
+
+msgctxt "Say"
+msgid "Right to left"
+msgstr "右から左"
+
+msgctxt "Say"
+msgid "Safety"
+msgstr "安全性"
+
+msgctxt "Say"
+msgid "Kept in your account for Proton's own apps. This client does not follow these yet."
+msgstr "Proton公式アプリ用にアカウントに保存されます。このクライアントはまだこれらの設定に従いません。"
+
+msgctxt "Say"
+msgid "Keep messages in Sent and Drafts when moved"
+msgstr "移動したメールを「送信済み」と「下書き」にも残す"
+
+msgctxt "Say"
+msgid "Sign external messages"
+msgstr "外部宛てのメールに署名"
+
+msgctxt "Say"
+msgid "Recipients can see the message really came from you."
+msgstr "受信者は、メールが本当にあなたからのものだと確認できます。"
+
+msgctxt "Say"
+msgid "Single messages"
+msgstr "個別のメール"
+
+msgctxt "Say"
+msgid "After marking as spam"
+msgstr "迷惑メールにした後"
+
+msgctxt "Say"
+msgid "Ask"
+msgstr "確認"
+
+msgctxt "Say"
+msgid "Only spam"
+msgstr "迷惑メールのみ"
+
+msgctxt "Say"
+msgid "Also unsubscribe"
+msgstr "配信も停止"
+
+msgctxt "Say"
+msgid "Sticky labels"
+msgstr "ラベルの固定"
+
+msgctxt "Say"
+msgid "A label stays on the whole conversation, new messages included."
+msgstr "新しいメールも含め、スレッド全体にラベルが付いたままになります。"
+
+msgctxt "Say"
+msgid "Group messages"
+msgstr "メールのグループ化"
+
+msgctxt "Say"
+msgid "New folder"
+msgstr "新規フォルダー"
+
+msgctxt "Say"
+msgid "New label"
+msgstr "新規ラベル"
+
+msgctxt "Say"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "Say"
+msgid "Your messages stay where they are."
+msgstr "メールは元の場所に残ります。"
+
+msgctxt "Say"
+msgid "Delete “{{name}}”?"
+msgstr "「{{name}}」を削除しますか？"
+
+msgctxt "Say"
+msgid "Folders"
+msgstr "フォルダー"
+
+msgctxt "Say"
+msgid "Labels"
+msgstr "ラベル"
+
+msgctxt "Say"
+msgid "Name"
+msgstr "名前"
+
+msgctxt "Say"
+msgid "Rename"
+msgstr "名前を変更"
+
+msgctxt "Say"
+msgid "Settings"
+msgstr "設定"
+
+msgctxt "Say"
+msgid "Important announcements"
+msgstr "重要なお知らせ"
+
+msgctxt "Say"
+msgid "Beta programme"
+msgstr "ベータプログラム"
+
+msgctxt "Say"
+msgid "Business news"
+msgstr "ビジネス関連ニュース"
+
+msgctxt "Say"
+msgid "Drive news"
+msgstr "Driveのニュース"
+
+msgctxt "Say"
+msgid "Mail and Calendar news"
+msgstr "MailとCalendarのニュース"
+
+msgctxt "Say"
+msgid "Daily new mail reminders"
+msgstr "新着メールの毎日のリマインダー"
+
+msgctxt "Say"
+msgid "Newsletter"
+msgstr "ニュースレター"
+
+msgctxt "Say"
+msgid "Offers"
+msgstr "特典"
+
+msgctxt "Say"
+msgid "Getting started tips"
+msgstr "使い始めのヒント"
+
+msgctxt "Say"
+msgid "Pass news"
+msgstr "Passのニュース"
+
+msgctxt "Say"
+msgid "Account recovery notices"
+msgstr "アカウント復元のお知らせ"
+
+msgctxt "Say"
+msgid "Surveys"
+msgstr "アンケート"
+
+msgctxt "Say"
+msgid "Emails from Proton"
+msgstr "Protonからのメール"
+
+msgctxt "Say"
+msgid "VPN news"
+msgstr "VPNのニュース"
+
+msgctxt "Say"
+msgid "Addresses"
+msgstr "アドレス"
+
+msgctxt "Say"
+msgid "Admin"
+msgstr "管理者"
+
+msgctxt "Say"
+msgid "Disabled"
+msgstr "無効"
+
+msgctxt "Say"
+msgid "Domains"
+msgstr "ドメイン"
+
+msgctxt "Say"
+msgid "Invited"
+msgstr "招待済み"
+
+msgctxt "Say"
+msgid "Adding users depends on your plan and is done on Proton's site."
+msgstr "ユーザーの追加はプランによって異なり、Protonのウェブサイトで行います。"
+
+msgctxt "Say"
+msgid "Member"
+msgstr "メンバー"
+
+msgctxt "Say"
+msgid "This account has no other users."
+msgstr "このアカウントにほかのユーザーはいません。"
+
+msgctxt "Say"
+msgid "{{used}} of {{max}}"
+msgstr "{{used}} / {{max}}"
+
+msgctxt "Say"
+msgid "Seats"
+msgstr "シート"
+
+msgctxt "Say"
+msgid "Users"
+msgstr "ユーザー"
+
+msgctxt "Say"
+msgid "You"
+msgstr "自分"
+
+msgctxt "Say"
+msgid "Language: {{name}}"
+msgstr "言語：{{name}}"
+
+msgctxt "Say"
+msgid "Dark theme"
+msgstr "ダークテーマ"
+
+msgctxt "Say"
+msgid "Light theme"
+msgstr "ライトテーマ"
+
+msgctxt "Say"
+msgid "System theme"
+msgstr "システムのテーマ"
+
+msgctxt "Say"
+msgid "This type of file cannot be shown here. You can save it."
+msgstr "この種類のファイルはここに表示できません。保存は可能です。"
+
+msgctxt "Say"
+msgid "The system's web engine stopped each time it drew this file. You can save it."
+msgstr "このファイルを描画するたびにシステムのWebエンジンが停止しました。保存は可能です。"
+
+msgctxt "Say"
+msgid "{{name}} can hold macros, which run on your computer once allowed. Save it only if you trust the sender, and do not enable macros in it."
+msgstr "{{name}}にはマクロが含まれている可能性があり、許可するとコンピューター上で実行されます。送信者を信頼できる場合のみ保存し、マクロを有効にしないでください。"
+
+msgctxt "Say"
+msgid "This file is not what its name says. Be careful with it."
+msgstr "このファイルの中身は名前が示すものと異なります。注意してください。"
+
+msgctxt "Say"
+msgid "This is a program, not a document, so it is not opened here. Save it only if you trust the sender."
+msgstr "これは文書ではなくプログラムのため、ここでは開きません。送信者を信頼できる場合のみ保存してください。"
+
+msgctxt "Say"
+msgid "Attachments"
+msgstr "添付ファイル"
+
+msgctxt "Say"
+msgid "Check code (QR)"
+msgstr "検証コード（QR）"
+
+msgctxt "Say"
+msgid "Later, this app can bring up the original message for comparing with the sheet."
+msgstr "後でこのアプリに元のメールを表示し、印刷物と見比べることができます。"
+
+msgctxt "Say"
+msgid "%Y-%m-%d %H:%M"
+msgstr "%Y/%m/%d %H:%M"
+
+msgctxt "Say"
+msgid "Earlier messages from this address: {{count}}"
+msgstr "このアドレスからの以前のメール：{{count}}件"
+
+msgctxt "Say"
+msgid "Encryption"
+msgstr "暗号化"
+
+msgctxt "Say"
+msgid "First message from this address"
+msgstr "このアドレスからの最初のメール"
+
+msgctxt "Say"
+msgid "DIN form A"
+msgstr "DIN A形式"
+
+msgctxt "Say"
+msgid "DIN form B"
+msgstr "DIN B形式"
+
+msgctxt "Say"
+msgid "Fold marks (A4)"
+msgstr "折り目マーク（A4）"
+
+msgctxt "Say"
+msgid "None"
+msgstr "なし"
+
+msgctxt "Say"
+msgid "Black and white"
+msgstr "白黒"
+
+msgctxt "Say"
+msgid "Sender, recipients and date"
+msgstr "送信者、受信者、日付"
+
+msgctxt "Say"
+msgid "Earlier mail from this sender"
+msgstr "この送信者からの以前のメール"
+
+msgctxt "Say"
+msgid "Says how many messages came from this address before."
+msgstr "このアドレスから以前に届いたメールの数を示します。"
+
+msgctxt "Say"
+msgid "Punch mark at the middle"
+msgstr "中央の穴あけマーク"
+
+msgctxt "Say"
+msgid "Remote images"
+msgstr "外部画像"
+
+msgctxt "Say"
+msgid "Message ID"
+msgstr "メールID"
+
+msgctxt "Say"
+msgid "Start each message on a new sheet"
+msgstr "メールごとに新しい用紙で開始"
+
+msgctxt "Say"
+msgid "Save ink"
+msgstr "インクを節約"
+
+msgctxt "Say"
+msgid "Drops backgrounds and turns all text black."
+msgstr "背景を取り除き、文字をすべて黒にします。"
+
+msgctxt "Say"
+msgid "This message"
+msgstr "このメール"
+
+msgctxt "Say"
+msgid "Selected ({{count}})"
+msgstr "選択中（{{count}}）"
+
+msgctxt "Say"
+msgid "Their threads"
+msgstr "選択中のスレッド"
+
+msgctxt "Say"
+msgid "Whole thread"
+msgstr "スレッド全体"
+
+msgctxt "Say"
+msgid "Digital seal (OpenPGP)"
+msgstr "デジタルシール（OpenPGP）"
+
+msgctxt "Say"
+msgid "Key fingerprint"
+msgstr "鍵のフィンガープリント"
+
+msgctxt "Say"
+msgid "Adds a sheet with a code signed by your address's key. Any OpenPGP app can check it."
+msgstr "アドレスの鍵で署名したコードの用紙を追加します。どのOpenPGPアプリでも検証できます。"
+
+msgctxt "Say"
+msgid "Public key"
+msgstr "公開鍵"
+
+msgctxt "Say"
+msgid "The message is longer than one code. The rest of its text is in these codes, which Proton Mail Light reads."
+msgstr "メールが1つのコードに収まりません。残りの本文はこれらのコードに含まれており、Proton Mail Lightで読み取れます。"
+
+msgctxt "Say"
+msgid "The first code holds this message with an OpenPGP signature. Scan it, check it in any OpenPGP app with the public key below, then compare its text with the letter on paper."
+msgstr "最初のコードには、OpenPGP署名付きのこのメールが含まれています。スキャンし、下の公開鍵を使って任意のOpenPGPアプリで検証してから、本文を紙面と見比べてください。"
+
+msgctxt "Say"
+msgid "Digital seal"
+msgstr "デジタルシール"
+
+msgctxt "Say"
+msgid "Move marks down, mm"
+msgstr "マークを下へ移動（mm）"
+
+msgctxt "Say"
+msgid "Size"
+msgstr "サイズ"
+
+msgctxt "Say"
+msgid "Paper size, orientation and scale are set in the system's print dialog. To place marks exactly, print a test sheet and compare it with a ruler."
+msgstr "用紙サイズ、向き、倍率は、システムの印刷ダイアログで設定します。マークを正確に配置するには、テストシートを印刷して定規で確認してください。"
+
+msgctxt "Say"
+msgid "Technical details"
+msgstr "技術情報"
+
+msgctxt "Say"
+msgid "Encryption, size, message ID and sender checks."
+msgstr "暗号化、サイズ、メールID、送信者の検証。"
+
+msgctxt "Say"
+msgid "Test sheet"
+msgstr "テストシート"
+
+msgctxt "Say"
+msgid "Lay a ruler against the numbers on the left. If they are off, enter the difference in the shift field."
+msgstr "左側の数字に定規を当ててください。ずれている場合は、その差を移動量の欄に入力してください。"
+
+msgctxt "Say"
+msgid "This message is too long for a digital seal."
+msgstr "このメールはデジタルシールを付けるには長すぎます。"
+
+msgctxt "Say"
+msgid "Too many messages at once. Print at most {{limit}}."
+msgstr "一度に印刷するメールが多すぎます。最大{{limit}}件です。"
+
+msgctxt "Say"
+msgid "What to print"
+msgstr "印刷する内容"
+
+msgctxt "Say"
+msgid "Load a scan or a photo of the sheets. The app reads their codes, checks the signature, and shows the sealed text beside the paper."
+msgstr "印刷物のスキャンまたは写真を読み込んでください。アプリがコードを読み取り、署名を検証して、シールの本文を紙面と並べて表示します。"
+
+msgctxt "Say"
+msgid "Check"
+msgstr "検証"
+
+msgctxt "Say"
+msgid "A signature cannot see the paper. Compare the sheet with the sealed text: any difference means the paper was changed."
+msgstr "署名では紙面の内容を確認できません。印刷物をシールの本文と見比べてください。違いがあれば、紙面が変更されています。"
+
+msgctxt "Say"
+msgid "The codes do not fit together: they are damaged, or from different seals."
+msgstr "コードの組み合わせが合いません。破損しているか、別々のシールのものです。"
+
+msgctxt "Say"
+msgid "The code does not match: the message changed after printing, or the code is false"
+msgstr "コードが一致しません。印刷後にメールが変更されたか、コードが偽物です"
+
+msgctxt "Say"
+msgid "The signature is not from {{signer}}. Do not trust this sheet."
+msgstr "この署名は{{signer}}のものではありません。この印刷物を信頼しないでください。"
+
+msgctxt "Say"
+msgid "Genuine signature by {{signer}}"
+msgstr "{{signer}}の本物の署名"
+
+msgctxt "Say"
+msgid "Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."
+msgstr "本文の一部を読み取れませんでした。読み取れたコード：{{have}} / {{need}}。別のスキャンを読み込むか、スマートフォンで読み取ったコードの内容を貼り付けてください。"
+
+msgctxt "Say"
+msgid "The code is genuine, and the message is unchanged"
+msgstr "コードは本物で、メールは変更されていません"
+
+msgctxt "Say"
+msgid "Proton has no public key for {{signer}}, so the signature cannot be checked."
+msgstr "Protonに{{signer}}の公開鍵がないため、署名を検証できません。"
+
+msgctxt "Say"
+msgid "The code with the signature could not be read, so nothing can be confirmed. Load a better scan, or paste what a phone read from it."
+msgstr "署名を含むコードを読み取れなかったため、何も確認できません。より鮮明なスキャンを読み込むか、スマートフォンで読み取ったコードの内容を貼り付けてください。"
+
+msgctxt "Say"
+msgid "No check codes were found."
+msgstr "検証コードが見つかりませんでした。"
+
+msgctxt "Say"
+msgid "Or paste what a phone read from the codes"
+msgstr "または、スマートフォンで読み取ったコードの内容を貼り付けてください"
+
+msgctxt "Say"
+msgid "On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."
+msgstr "スマートフォンの場合：最初のコードをスキャンし、印刷物に記載された公開鍵を使って、任意のOpenPGPアプリで本文を検証してください。"
+
+msgctxt "Say"
+msgid "Reading…"
+msgstr "読み取り中…"
+
+msgctxt "Say"
+msgid "Load scans"
+msgstr "スキャンを読み込む"
+
+msgctxt "Say"
+msgid "This account holds no such message."
+msgstr "このアカウントに該当するメールはありません。"
+
+msgctxt "Say"
+msgid "This file could not be read. PNG, JPEG and PDF scans work."
+msgstr "このファイルを読み取れませんでした。PNG、JPEG、PDFのスキャンに対応しています。"
+
+msgctxt "Say"
+msgid "Dark web monitoring"
+msgstr "ダークウェブ監視"
+
+msgctxt "Say"
+msgid "Proton tells you when your address appears in a leak."
+msgstr "漏えいした情報にあなたのアドレスが見つかると、Protonが通知します。"
+
+msgctxt "Say"
+msgid "Send crash reports"
+msgstr "クラッシュレポートを送信"
+
+msgctxt "Say"
+msgid "Applies to Proton's own apps. This client sends none."
+msgstr "Proton公式アプリに適用されます。このクライアントは何も送信しません。"
+
+msgctxt "Say"
+msgid "Point at the email or phone number to see it."
+msgstr "メールアドレスや電話番号にポインターを合わせると表示されます。"
+
+msgctxt "Say"
+msgid "Point at the payment details to see them."
+msgstr "支払い情報にポインターを合わせると表示されます。"
+
+msgctxt "Say"
+msgid "Share usage statistics"
+msgstr "利用統計を共有"
+
+msgctxt "Say"
+msgid "Data shared with Proton"
+msgstr "Protonと共有するデータ"
+
+msgctxt "Say"
+msgid "Download"
+msgstr "ダウンロード"
+
+msgctxt "Say"
+msgid "The system's web engine stopped each time it drew this mail, so it is not shown. Open the mail again to try once more."
+msgstr "このメールを描画するたびにシステムのWebエンジンが停止したため、表示していません。もう一度試すには、メールを開き直してください。"
+
+msgctxt "Say"
+msgid "Could not open this file"
+msgstr "このファイルを開けませんでした"
+
+msgctxt "Say"
+msgid "Reset the password by email"
+msgstr "メールでパスワードをリセット"
+
+msgctxt "Say"
+msgid "Reset the password by phone"
+msgstr "電話番号でパスワードをリセット"
+
+msgctxt "Say"
+msgid "Change"
+msgstr "変更"
+
+msgctxt "Say"
+msgid "Device backup"
+msgstr "デバイスのバックアップ"
+
+msgctxt "Say"
+msgid "Recovery is changed on Proton's website, where it asks for your password."
+msgstr "復元の設定はProtonのウェブサイトで変更します。その際にパスワードの入力が必要です。"
+
+msgctxt "Say"
+msgid "On"
+msgstr "オン"
+
+msgctxt "Say"
+msgid "Recovery phone"
+msgstr "復元用電話番号"
+
+msgctxt "Say"
+msgid "Recovery phrase"
+msgstr "復元フレーズ"
+
+msgctxt "Say"
+msgid "Outdated, set a new one"
+msgstr "古いため再設定が必要"
+
+msgctxt "Say"
+msgid "Set"
+msgstr "設定済み"
+
+msgctxt "Say"
+msgid "Invite friends to Proton. When they subscribe, you both get credit."
+msgstr "友達をProtonに招待しましょう。友達がサブスクリプションを契約すると、お二人ともクレジットを受け取れます。"
+
+msgctxt "Say"
+msgid "Copied"
+msgstr "コピーしました"
+
+msgctxt "Say"
+msgid "Copy"
+msgstr "コピー"
+
+msgctxt "Say"
+msgid "Free months earned"
+msgstr "獲得した無料月数"
+
+msgctxt "Say"
+msgid "{{months}} of {{limit}}"
+msgstr "{{months}} / {{limit}}"
+
+msgctxt "Say"
+msgid "Invitations by mail left"
+msgstr "メールでの招待の残り"
+
+msgctxt "Say"
+msgid "Your invitation link"
+msgstr "あなたの招待リンク"
+
+msgctxt "Say"
+msgid "Nobody has joined through your link yet."
+msgstr "このリンクから参加した人はまだいません。"
+
+msgctxt "Say"
+msgid "Invited people"
+msgstr "招待した人"
+
+msgctxt "Say"
+msgid "You get {{you}} for each friend, up to {{most}}. They get {{friend}}."
+msgstr "友達1人につき{{you}}、最大{{most}}を獲得できます。友達は{{friend}}を受け取ります。"
+
+msgctxt "Say"
+msgid "Joined by link"
+msgstr "リンクから参加"
+
+msgctxt "Say"
+msgid "Subscribed"
+msgstr "契約済み"
+
+msgctxt "Say"
+msgid "Rewarded"
+msgstr "付与済み"
+
+msgctxt "Say"
+msgid "Signed up"
+msgstr "登録済み"
+
+msgctxt "Say"
+msgid "On trial"
+msgstr "試用中"
+
+msgctxt "Say"
+msgid "Invitations are not available for this account."
+msgstr "このアカウントでは招待を利用できません。"
+
+msgctxt "Say"
+msgid "Two-factor authentication"
+msgstr "2要素認証"
+
+msgctxt "Say"
+msgid "App and security key"
+msgstr "アプリとセキュリティキー"
+
+msgctxt "Say"
+msgid "Security key"
+msgstr "セキュリティキー"
+
+msgctxt "Say"
+msgid "Authenticator app"
+msgstr "認証アプリ"
+
+msgctxt "Say"
+msgid "Sign-in log"
+msgstr "サインイン履歴"
+
+msgctxt "Say"
+msgid "Advanced"
+msgstr "詳細"
+
+msgctxt "Say"
+msgid "Basic"
+msgstr "基本"
+
+msgctxt "Say"
+msgid "Clear the log"
+msgstr "履歴を消去"
+
+msgctxt "Say"
+msgid "The entries are gone for good."
+msgstr "履歴は完全に消去されます。"
+
+msgctxt "Say"
+msgid "Entries: {{count}}"
+msgstr "履歴：{{count}}件"
+
+msgctxt "Say"
+msgid "Change your password, two-factor and recovery at"
+msgstr "パスワード、2要素認証、復元の変更はこちら："
+
+msgctxt "Say"
+msgid "Mail from these addresses and domains goes where you say, whatever the filters decide."
+msgstr "これらのアドレスとドメインからのメールは、フィルターの判定にかかわらず、指定した場所に入ります。"
+
+msgctxt "Say"
+msgid "Add"
+msgstr "追加"
+
+msgctxt "Say"
+msgid "Allowed"
+msgstr "許可"
+
+msgctxt "Say"
+msgid "Blocked"
+msgstr "ブロック"
+
+msgctxt "Say"
+msgid "Nothing here."
+msgstr "何もありません。"
+
+msgctxt "Say"
+msgid "List"
+msgstr "リスト"
+
+msgctxt "Say"
+msgid "And {{count}} more. Search to narrow them down."
+msgstr "ほか{{count}}件。検索して絞り込んでください。"
+
+msgctxt "Say"
+msgid "Address or domain"
+msgstr "アドレスまたはドメイン"
+
+msgctxt "Say"
+msgid "Remove"
+msgstr "削除"
+
+msgctxt "Say"
+msgid "Search the lists"
+msgstr "リストを検索"
+
+msgctxt "Say"
+msgid "Show"
+msgstr "表示"
+
+msgctxt "Say"
+msgid "Spam"
+msgstr "迷惑メール"
+
+msgctxt "Say"
+msgid "Blocked and allowed senders"
+msgstr "ブロックおよび許可した送信者"
+
+msgctxt "Say"
+msgid "Stronger protection against account takeover, reviewed by Proton's security team."
+msgstr "アカウントの乗っ取りに対する保護を強化します。Protonのセキュリティチームが確認を行います。"
+
+msgctxt "Say"
+msgid "Proton Sentinel"
+msgstr "Proton Sentinel"
+
+msgctxt "Say"
+msgid "This session"
+msgstr "このセッション"
+
+msgctxt "Say"
+msgid "End"
+msgstr "終了"
+
+msgctxt "Say"
+msgid "End all other sessions"
+msgstr "ほかをすべて終了"
+
+msgctxt "Say"
+msgid "Every device but this one will be signed out."
+msgstr "このデバイス以外のすべてのデバイスがサインアウトされます。"
+
+msgctxt "Say"
+msgid "Active sessions"
+msgstr "有効なセッション"
+
+msgctxt "Say"
+msgid "Address saved"
+msgstr "アドレスを保存しました"
+
+msgctxt "Say"
+msgid "The default address is used for new messages. You can change it in each message."
+msgstr "新規メールには既定のアドレスが使われます。メールごとに変更できます。"
+
+msgctxt "Say"
+msgid "Auto-delete from Spam and Trash"
+msgstr "迷惑メールとゴミ箱から自動削除"
+
+msgctxt "Say"
+msgid "Mail is deleted after 30 days. Available on paid plans."
+msgstr "メールは30日後に削除されます。有料プランで利用できます。"
+
+msgctxt "Say"
+msgid "Auto-reply"
+msgstr "自動返信"
+
+msgctxt "Say"
+msgid "Between dates"
+msgstr "期間を指定"
+
+msgctxt "Say"
+msgid "Reply text"
+msgstr "返信の本文"
+
+msgctxt "Say"
+msgid "Reply automatically"
+msgstr "自動的に返信"
+
+msgctxt "Say"
+msgid "Until turned off"
+msgstr "オフにするまで"
+
+msgctxt "Say"
+msgid "Auto-reply saved"
+msgstr "自動返信を保存しました"
+
+msgctxt "Say"
+msgid "Until"
+msgstr "終了"
+
+msgctxt "Say"
+msgid "Save new recipients to contacts"
+msgstr "新しい宛先を連絡先に保存"
+
+msgctxt "Say"
+msgid "Start when you sign in to your computer"
+msgstr "コンピューターへのサインイン時に起動"
+
+msgctxt "Say"
+msgid "The app starts in the tray, so that notifications arrive right away."
+msgstr "通知がすぐに届くように、アプリはトレイで起動します。"
+
+msgctxt "Say"
+msgid "Ask before opening links"
+msgstr "リンクを開く前に確認"
+
+msgctxt "Say"
+msgid "Shows the full address, which makes phishing easier to spot."
+msgstr "完全なアドレスを表示するので、フィッシングに気付きやすくなります。"
+
+msgctxt "Say"
+msgid "Display name"
+msgstr "表示名"
+
+msgctxt "Say"
+msgid "Add filter"
+msgstr "フィルターを追加"
+
+msgctxt "Say"
+msgid "contains"
+msgstr "次を含む"
+
+msgctxt "Say"
+msgid "Sender"
+msgstr "送信者"
+
+msgctxt "Say"
+msgid "If"
+msgstr "条件"
+
+msgctxt "Say"
+msgid "Don't move"
+msgstr "移動しない"
+
+msgctxt "Say"
+msgid "Mark as read"
+msgstr "既読にする"
+
+msgctxt "Say"
+msgid "Simple"
+msgstr "シンプル"
+
+msgctxt "Say"
+msgid "No filters yet"
+msgstr "フィルターはまだありません"
+
+msgctxt "Say"
+msgid "Filter added"
+msgstr "フィルターを追加しました"
+
+msgctxt "Say"
+msgid "Star"
+msgstr "スター"
+
+msgctxt "Say"
+msgid "Move to"
+msgstr "移動先"
+
+msgctxt "Say"
+msgid "Recipient"
+msgstr "受信者"
+
+msgctxt "Say"
+msgid "Filters"
+msgstr "フィルター"
+
+msgctxt "Say"
+msgid "Hide remote images"
+msgstr "外部画像を非表示"
+
+msgctxt "Say"
+msgid "Images always go through Proton's proxy, so senders never see your address."
+msgstr "画像は常にProtonのプロキシを経由するため、送信者にあなたのIPアドレスが知られることはありません。"
+
+msgctxt "Say"
+msgid "Keyboard"
+msgstr "キーボード"
+
+msgctxt "Say"
+msgid "Language"
+msgstr "言語"
+
+msgctxt "Say"
+msgid "Make default"
+msgstr "既定にする"
+
+msgctxt "Say"
+msgid "Going to folders"
+msgstr "フォルダーへの移動"
+
+msgctxt "Say"
+msgid "Open the next message after moving one"
+msgstr "メールの移動後に次のメールを開く"
+
+msgctxt "Say"
+msgid "New mail notifications"
+msgstr "新着メールの通知"
+
+msgctxt "Say"
+msgid "When the window is in the background. Message text never appears in them."
+msgstr "ウィンドウがバックグラウンドにあるときに通知します。通知にメールの本文が表示されることはありません。"
+
+msgctxt "Say"
+msgid "Reading"
+msgstr "閲覧"
+
+msgctxt "Say"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "Say"
+msgid "Signature"
+msgstr "署名"
+
+msgctxt "Say"
+msgid "Theme"
+msgstr "テーマ"
+
+msgctxt "Say"
+msgid "Dark"
+msgstr "ダーク"
+
+msgctxt "Say"
+msgid "Light"
+msgstr "ライト"
+
+msgctxt "Say"
+msgid "System"
+msgstr "システム"
+
+msgctxt "Say"
+msgid "{{count}} s"
+msgstr "{{count}}秒"
+
+msgctxt "Say"
+msgid "Time to undo sending"
+msgstr "送信を取り消せる時間"
+
+msgctxt "Say"
+msgid "Writing"
+msgstr "作成"
+
+msgctxt "Say"
+msgid "Save draft (in the composer)"
+msgstr "下書きを保存（作成画面）"
+
+msgctxt "Say"
+msgid "Send (in the composer)"
+msgstr "送信（作成画面）"
+
+msgctxt "Say"
+msgid "Lets other services and devices send mail from your custom domain through Proton."
+msgstr "ほかのサービスやデバイスが、Protonを通じてカスタムドメインからメールを送信できるようにします。"
+
+msgctxt "Say"
+msgid "Email address"
+msgstr "メールアドレス"
+
+msgctxt "Say"
+msgid "Your mail is encrypted, so other apps reach it through Proton Mail Bridge, which runs on your computer."
+msgstr "メールは暗号化されているため、ほかのアプリは、お使いのコンピューターで動作するProton Mail Bridgeを通じてアクセスします。"
+
+msgctxt "Say"
+msgid "IMAP and SMTP in other mail apps"
+msgstr "ほかのメールアプリでのIMAPとSMTP"
+
+msgctxt "Say"
+msgid "Generate token"
+msgstr "トークンを作成"
+
+msgctxt "Say"
+msgid "Whatever uses it will stop sending."
+msgstr "このトークンを使っているものは送信できなくなります。"
+
+msgctxt "Say"
+msgid "Delete token “{{name}}”?"
+msgstr "トークン「{{name}}」を削除しますか？"
+
+msgctxt "Say"
+msgid "Token name"
+msgstr "トークン名"
+
+msgctxt "Say"
+msgid "Never used"
+msgstr "未使用"
+
+msgctxt "Say"
+msgid "A token needs an active address on a custom domain."
+msgstr "トークンには、カスタムドメインの有効なアドレスが必要です。"
+
+msgctxt "Say"
+msgid "No tokens yet."
+msgstr "トークンはまだありません。"
+
+msgctxt "Say"
+msgid "Copy the token now. It will not be shown again."
+msgstr "今すぐトークンをコピーしてください。再度表示されることはありません。"
+
+msgctxt "Say"
+msgid "SMTP port"
+msgstr "SMTPポート"
+
+msgctxt "Say"
+msgid "SMTP server"
+msgstr "SMTPサーバー"
+
+msgctxt "Say"
+msgid "SMTP submission"
+msgstr "SMTP送信"
+
+msgctxt "Say"
+msgid "SMTP token"
+msgstr "SMTPトークン"
+
+msgctxt "Say"
+msgid "Last used {{when}}"
+msgstr "最終使用：{{when}}"
+
+msgctxt "Say"
+msgid "SMTP username"
+msgstr "SMTPユーザー名"
+
+msgctxt "Say"
+msgid "About"
+msgstr "情報"
+
+msgctxt "Say"
+msgid "Account and password"
+msgstr "アカウントとパスワード"
+
+msgctxt "Say"
+msgid "Appearance"
+msgstr "外観"
+
+msgctxt "Say"
+msgid "Application"
+msgstr "アプリ"
+
+msgctxt "Say"
+msgid "Get the apps"
+msgstr "アプリを入手"
+
+msgctxt "Say"
+msgid "Back to mail"
+msgstr "メールに戻る"
+
+msgctxt "Say"
+msgid "Backup and export"
+msgstr "バックアップと書き出し"
+
+msgctxt "Say"
+msgid "Connection"
+msgstr "接続"
+
+msgctxt "Say"
+msgid "Domain names"
+msgstr "ドメイン名"
+
+msgctxt "Say"
+msgid "Encryption and keys"
+msgstr "暗号化と鍵"
+
+msgctxt "Say"
+msgid "Folders and labels"
+msgstr "フォルダーとラベル"
+
+msgctxt "Say"
+msgid "Forwarding and auto-reply"
+msgstr "転送と自動返信"
+
+msgctxt "Say"
+msgid "Account"
+msgstr "アカウント"
+
+msgctxt "Say"
+msgid "This app"
+msgstr "このアプリ"
+
+msgctxt "Say"
+msgid "Proton Mail"
+msgstr "Proton Mail"
+
+msgctxt "Say"
+msgid "Organization"
+msgstr "組織"
+
+msgctxt "Say"
+msgid "Identity and addresses"
+msgstr "名前とアドレス"
+
+msgctxt "Say"
+msgid "IMAP/SMTP"
+msgstr "IMAP/SMTP"
+
+msgctxt "Say"
+msgid "Import with Easy Switch"
+msgstr "Easy Switchでインポート"
+
+msgctxt "Say"
+msgid "Journal"
+msgstr "動作ログ"
+
+msgctxt "Say"
+msgid "Language and time"
+msgstr "言語と時刻"
+
+msgctxt "Say"
+msgid "Messages and composing"
+msgstr "メールと作成"
+
+msgctxt "Say"
+msgid "Multi-user support"
+msgstr "マルチユーザー"
+
+msgctxt "Say"
+msgid "Open on Proton's website"
+msgstr "Protonのウェブサイトで開く"
+
+msgctxt "Say"
+msgid "Overview"
+msgstr "概要"
+
+msgctxt "Say"
+msgid "Check a printout"
+msgstr "印刷物の検証"
+
+msgctxt "Say"
+msgid "Email privacy"
+msgstr "メールのプライバシー"
+
+msgctxt "Say"
+msgid "Recovery"
+msgstr "復元"
+
+msgctxt "Say"
+msgid "Refer a friend"
+msgstr "友達を招待"
+
+msgctxt "Say"
+msgid "Search settings"
+msgstr "設定を検索"
+
+msgctxt "Say"
+msgid "Security and privacy"
+msgstr "セキュリティとプライバシー"
+
+msgctxt "Say"
+msgid "Subscription"
+msgstr "サブスクリプション"
+
+msgctxt "Say"
+msgid "This part lives on Proton's website. It opens in your browser, where you sign in to Proton."
+msgstr "この項目はProtonのウェブサイトにあります。ブラウザーで開き、そこでProtonにサインインします。"
+
+msgctxt "Say"
+msgid "As in the language"
+msgstr "言語に合わせる"
+
+msgctxt "Say"
+msgid "Time format"
+msgstr "時刻の形式"
+
+msgctxt "Say"
+msgid "Date format"
+msgstr "日付の形式"
+
+msgctxt "Say"
+msgid "Monday"
+msgstr "月曜日"
+
+msgctxt "Say"
+msgid "Tuesday"
+msgstr "火曜日"
+
+msgctxt "Say"
+msgid "Wednesday"
+msgstr "水曜日"
+
+msgctxt "Say"
+msgid "Thursday"
+msgstr "木曜日"
+
+msgctxt "Say"
+msgid "Friday"
+msgstr "金曜日"
+
+msgctxt "Say"
+msgid "Saturday"
+msgstr "土曜日"
+
+msgctxt "Say"
+msgid "Sunday"
+msgstr "日曜日"
+
+msgctxt "Say"
+msgid "12 hours"
+msgstr "12時間制"
+
+msgctxt "Say"
+msgid "24 hours"
+msgstr "24時間制"
+
+msgctxt "Say"
+msgid "Now: {{time}}"
+msgstr "現在：{{time}}"
+
+msgctxt "Say"
+msgid "Date and time"
+msgstr "日付と時刻"
+
+msgctxt "Say"
+msgid "First day of the week"
+msgstr "週の最初の曜日"
+
+msgctxt "Say"
+msgid "Formats and the first day of the week are kept in your Proton account, the time zone is chosen for this computer. The first day of the week sets when “next week” begins for snoozed mail."
+msgstr "形式と週の最初の曜日はProtonアカウントに保存され、タイムゾーンはこのコンピューター用に選択されます。週の最初の曜日によって、スヌーズしたメールの「来週」がいつ始まるかが決まります。"
+
+msgctxt "Say"
+msgid "Time zone"
+msgstr "タイムゾーン"
+
+msgctxt "Say"
+msgid "As in the system ({{zone}})"
+msgstr "システムに合わせる（{{zone}}）"
+
+msgctxt "Say"
+msgid "Save these recovery codes now. Each works once, and they will not be shown again."
+msgstr "これらの復元コードを今すぐ保存してください。各コードは1回だけ使え、再度表示されることはありません。"
+
+msgctxt "Say"
+msgid "Turn off"
+msgstr "オフにする"
+
+msgctxt "Say"
+msgid "I saved them"
+msgstr "保存しました"
+
+msgctxt "Say"
+msgid "Turn on"
+msgstr "オンにする"
+
+msgctxt "Say"
+msgid "Key"
+msgstr "キー"
+
+msgctxt "Say"
+msgid "Scan this with an authenticator app, or enter the key by hand. Then type the code it shows."
+msgstr "認証アプリでこれをスキャンするか、キーを手動で入力してください。その後、表示されたコードを入力してください。"
+
+msgctxt "Say"
+msgid "B,KB,MB,GB,TB"
+msgstr "B,KB,MB,GB,TB"
+
+msgctxt "Say"
+msgid "The system's web engine stopped each time it showed Proton's check. Open the page in your browser instead."
+msgstr "Protonの確認を表示するたびにシステムのWebエンジンが停止しました。代わりにブラウザーでページを開いてください。"
+
+msgctxt "Say"
+msgid "The web engine behind Proton's check stopped, so the check was loaded again. Any progress in it may be lost."
+msgstr "Protonの確認を表示するWebエンジンが停止したため、確認を再読み込みしました。途中までの操作は失われている可能性があります。"
+
+msgctxt "InfoWindow"
+msgid "Message"
+msgstr "メール"
+
+msgctxt "InfoWindow"
+msgid "Sender checks"
+msgstr "送信者の検証"
+
+msgctxt "InfoWindow"
+msgid "Headers"
+msgstr "ヘッダー"
+
+msgctxt "InfoWindow"
+msgid "Trackers"
+msgstr "トラッカー"
+
+msgctxt "InfoWindow"
+msgid "External images"
+msgstr "外部画像"
+
+msgctxt "InfoWindow"
+msgid "Cleaned links"
+msgstr "整理したリンク"
+
+msgctxt "InfoWindow"
+msgid "Removed elements"
+msgstr "除去した要素"
+
+msgctxt "InfoWindow"
+msgid "Valid"
+msgstr "有効"
+
+msgctxt "InfoWindow"
+msgid "Invalid"
+msgstr "無効"
+
+msgctxt "InfoWindow"
+msgid "Unknown"
+msgstr "検証不可"
+
+msgctxt "InfoWindow"
+msgid "Unsigned"
+msgstr "署名なし"
+
+msgctxt "InfoWindow"
+msgid "Signature"
+msgstr "署名"
+
+msgctxt "InfoWindow"
+msgid "Encryption"
+msgstr "暗号化"
+
+msgctxt "InfoWindow"
+msgid "Size"
+msgstr "サイズ"
+
+msgctxt "InfoWindow"
+msgid "Message ID"
+msgstr "メールID"
+
+msgctxt "InfoWindow"
+msgid "What was blocked in this message"
+msgstr "このメールでブロックしたもの"
+
+msgctxt "InfoWindow"
+msgid "Nothing was blocked in this message."
+msgstr "このメールでブロックしたものはありません。"
+
+msgctxt "InfoWindow"
+msgid "End-to-end encrypted"
+msgstr "エンドツーエンドで暗号化"
+
+msgctxt "InfoWindow"
+msgid "Encrypted when written"
+msgstr "作成時に暗号化"
+
+msgctxt "InfoWindow"
+msgid "Encrypted on delivery"
+msgstr "受信時に暗号化"
+
+msgctxt "InfoWindow"
+msgid "Encrypted on import"
+msgstr "インポート時に暗号化"
+
+msgctxt "InfoWindow"
+msgid "Stored encrypted"
+msgstr "暗号化して保存"
+
+msgctxt "App"
+msgid "The system's web engine did not start, so this cannot be shown. On Windows it is the WebView2 Runtime."
+msgstr "システムのWebエンジンが起動しなかったため、表示できません。Windowsでは、WebView2 Runtimeがこれにあたります。"
+
+msgctxt "Say"
+msgid "Tor"
+msgstr "Tor"
+
+msgctxt "Say"
+msgid "Tor sends the app's connections through three relays run by volunteers, so that Proton and your network cannot see your address."
+msgstr "Torは、ボランティアが運営する3つのリレーを経由してアプリの通信を送り、Protonやお使いのネットワークからあなたのIPアドレスが見えないようにします。"
+
+msgctxt "Say"
+msgid "Use Tor"
+msgstr "Torを使う"
+
+msgctxt "Say"
+msgid "The app starts again to change this."
+msgstr "変更するとアプリが再起動します。"
+
+msgctxt "Say"
+msgid "Route"
+msgstr "経路"
+
+msgctxt "Say"
+msgid "Proton's onion site"
+msgstr "Protonのonionサイト"
+
+msgctxt "Say"
+msgid "Through an exit relay"
+msgstr "出口リレー経由"
+
+msgctxt "Say"
+msgid "New circuits"
+msgstr "新しい回路"
+
+msgctxt "Say"
+msgid "New circuits are used from now on."
+msgstr "これ以降は新しい回路を使います。"
+
+msgctxt "Say"
+msgid "Start the app again?"
+msgstr "アプリを再起動しますか？"
+
+msgctxt "Say"
+msgid "How the app connects changes only at a start, so that nothing of the old way is still under way."
+msgstr "以前の経路の通信が残らないように、接続方法は起動時にのみ変更されます。"
+
+msgctxt "Say"
+msgid "Start again"
+msgstr "再起動"
+
+msgctxt "Say"
+msgid "Tor · connecting {{percent}}%"
+msgstr "Tor・接続中{{percent}}%"
+
+msgctxt "Say"
+msgid "Tor · {{path}}"
+msgstr "Tor・{{path}}"
+
+msgctxt "Say"
+msgid "Tor · connected"
+msgstr "Tor・接続済み"
+
+msgctxt "Say"
+msgid "Tor could not connect. Nothing goes out until it does."
+msgstr "Torに接続できませんでした。接続するまで何も送信されません。"
+
+msgctxt "Say"
+msgid "Open outside Tor?"
+msgstr "Torを使わずに開きますか？"
+
+msgctxt "Say"
+msgid "The link opens in your browser, which does not go through Tor. The site will see your address."
+msgstr "リンクはブラウザーで開きます。ブラウザーの通信はTorを経由しません。サイトにはあなたのIPアドレスが見えます。"
+
+msgctxt "App"
+msgid "Connect through Tor?"
+msgstr "Tor経由で接続しますか？"
+
+msgctxt "App"
+msgid "Tor sends the app's connections through three relays run by volunteers around the world. Proton and your network then cannot see your address, and no one on the way sees both who you are and where you connect."
+msgstr "Torは、世界中のボランティアが運営する3つのリレーを経由してアプリの通信を送ります。これにより、Protonやお使いのネットワークからあなたのIPアドレスが見えなくなり、途中の誰も、あなたが誰であるかと接続先の両方を知ることはできません。"
+
+msgctxt "App"
+msgid "It is slower, and Proton may ask more often that you show you are a person. Links in mail still open in your browser, outside Tor, and the app asks before each one."
+msgstr "通信は遅くなり、Protonから人間であることの確認を求められる回数が増える場合があります。メール内のリンクは引き続きTorを使わずブラウザーで開き、アプリが毎回事前に確認します。"
+
+msgctxt "App"
+msgid "Route"
+msgstr "経路"
+
+msgctxt "App"
+msgid "Proton's onion site"
+msgstr "Protonのonionサイト"
+
+msgctxt "App"
+msgid "Through an exit relay"
+msgstr "出口リレー経由"
+
+msgctxt "App"
+msgid "Recommended. The connection never leaves Tor, and Proton's own onion address proves the other end is Proton."
+msgstr "推奨。接続はTorの外に出ず、Proton独自のonionアドレスによって、相手がProtonであることが証明されます。"
+
+msgctxt "App"
+msgid "Leaves Tor at an exit relay for Proton's usual address, where Proton's pinned keys still guard the session."
+msgstr "出口リレーでTorから出て、Protonの通常のアドレスに接続します。その先でも、Protonの固定された鍵がセッションを保護します。"
+
+msgctxt "App"
+msgid "Use Tor"
+msgstr "Torを使う"
+
+msgctxt "App"
+msgid "Connect directly"
+msgstr "直接接続"
+
+msgctxt "App"
+msgid "You can change this at any time in Settings, under Connection."
+msgstr "設定の「接続」でいつでも変更できます。"
+
+msgctxt "Say"
+msgid "Proton's server"
+msgstr "Protonサーバー"
+
+msgctxt "Say"
+msgid "This computer. Only the entry relay sees its address, and the app does not ask anyone for it."
+msgstr "このコンピューターです。IPアドレスが見えるのは入口リレーだけで、アプリがIPアドレスを誰かに問い合わせることはありません。"
+
+msgctxt "Say"
+msgid "Entry relay"
+msgstr "入口リレー"
+
+msgctxt "Say"
+msgid "Sees your address, not where you go."
+msgstr "あなたのIPアドレスは見えますが、接続先は見えません。"
+
+msgctxt "Say"
+msgid "Middle relay"
+msgstr "中間リレー"
+
+msgctxt "Say"
+msgid "Sees neither you nor Proton."
+msgstr "あなたもProtonも見えません。"
+
+msgctxt "Say"
+msgid "Meeting point"
+msgstr "合流地点"
+
+msgctxt "Say"
+msgid "Your circuit meets Proton's here. It sees neither side."
+msgstr "ここで、あなたの回路とProtonの回路が合流します。どちら側も見えません。"
+
+msgctxt "Say"
+msgid "Exit relay"
+msgstr "出口リレー"
+
+msgctxt "Say"
+msgid "Sees that Proton is reached, not by whom. What is sent stays encrypted."
+msgstr "Protonへの接続であることは見えますが、誰からの接続かは見えません。送信内容は暗号化されたままです。"
+
+msgctxt "Say"
+msgid "Proton's relays"
+msgstr "Protonのリレー"
+
+msgctxt "Say"
+msgid "Hidden: an onion site does not show its circuit, nor where its server is."
+msgstr "非公開：onionサイトは、自身の回路もサーバーの場所も明かしません。"
+
+msgctxt "Say"
+msgid "Reached by name: the exit relay looks the address up itself and does not pass it back."
+msgstr "名前で接続：出口リレーが自分でアドレスを調べ、こちらには返しません。"
+
+msgctxt "Say"
+msgid "Tor settings and the circuit"
+msgstr "Torの設定と回路"
+
+msgctxt "Say"
+msgid "Connection and response times"
+msgstr "接続と応答時間"
+
+msgctxt "Say"
+msgid "License"
+msgstr "ライセンス"
+
+msgctxt "Say"
+msgid "Free software under the GNU Affero General Public License, version 3, with additional terms: every copy and every changed version keeps the author's name and the link to this repository, and a changed version says that it is changed. It comes with no warranty."
+msgstr "追加条項付きのGNU Affero General Public Licenseバージョン3に基づく自由ソフトウェアです。すべての複製と改変版は、作者名とこのリポジトリへのリンクを保持し、改変版は改変されていることを明示します。無保証で提供されます。"
+
+msgctxt "Say"
+msgid "Read the license"
+msgstr "ライセンスを読む"
+
+msgctxt "Say"
+msgid "Components"
+msgstr "コンポーネント"
+
+msgctxt "Say"
+msgid "Built from {{count}} open-source components. Their licenses allow this use, and their texts come with the program."
+msgstr "{{count}}個のオープンソースコンポーネントで構築されています。各ライセンスはこの利用を許可しており、その全文はプログラムに付属しています。"
+
+msgctxt "Say"
+msgid "Search by name or license"
+msgstr "名前またはライセンスで検索"
+
+msgctxt "Say"
+msgid "Read the licenses of the components"
+msgstr "コンポーネントのライセンスを読む"
+
+msgctxt "Say"
+msgid "{{count}} more: search to find them."
+msgstr "ほか{{count}}件：検索すると見つかります。"
+
+msgctxt "Say"
+msgid "Nothing found."
+msgstr "見つかりません。"
+
+msgctxt "AuthScreen"
+msgid "Trying to reconnect…"
+msgstr "再接続しています…"
+
+msgctxt "AuthScreen"
+msgid "No connection to Proton yet. You are still signed in."
+msgstr "まだProtonに接続できません。サインインした状態のままです。"
+
+msgctxt "Auth"
+msgid "Connect without Tor?"
+msgstr "Torを使わずに接続しますか？"
+
+msgctxt "Auth"
+msgid "Proton and your network will then see your computer's address, and your network will see that you use Proton. The app starts again without Tor, and you can turn it back on in Settings."
+msgstr "Protonとお使いのネットワークにコンピューターのIPアドレスが見えるようになり、ネットワークにはProtonを使っていることも見えるようになります。アプリはTorなしで再起動します。Torは設定で再びオンにできます。"
+
+msgctxt "Auth"
+msgid "Connect without Tor"
+msgstr "Torを使わずに接続"
+
+msgctxt "AccountPanel"
+msgid "Your account"
+msgstr "アカウント"
+
+msgctxt "AccountPanel"
+msgid "Account settings"
+msgstr "アカウント設定"
+
+msgctxt "AccountPanel"
+msgid "Lock the app"
+msgstr "アプリをロック"
+
+msgctxt "AccountPanel"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "Say"
+msgid "Tour"
+msgstr "ツアー"
+
+msgctxt "Say"
+msgid "A short look at where things are in the window."
+msgstr "ウィンドウのどこに何があるかを簡単に紹介します。"
+
+msgctxt "Say"
+msgid "Take the tour"
+msgstr "ツアーを始める"
+
+msgctxt "App"
+msgid "Skip"
+msgstr "スキップ"
+
+msgctxt "App"
+msgid "Back"
+msgstr "戻る"
+
+msgctxt "App"
+msgid "Next"
+msgstr "次へ"
+
+msgctxt "App"
+msgid "Show me around"
+msgstr "案内を見る"
+
+msgctxt "App"
+msgid "Start"
+msgstr "始める"
+
+msgctxt "App"
+msgid "Folders and labels"
+msgstr "フォルダーとラベル"
+
+msgctxt "App"
+msgid "Inbox, drafts, sent mail and the rest, with your own folders and labels below them. A number is the mail not yet read."
+msgstr "受信トレイ、下書き、送信済みメールなどがあり、その下に自分のフォルダーとラベルが並びます。数字は未読メールの件数です。"
+
+msgctxt "App"
+msgid "How things stand"
+msgstr "現在の状態"
+
+msgctxt "App"
+msgid "Whether Tor is on and through which countries, when mail last came in, and how much memory the app takes. Click the Tor line for its settings."
+msgstr "Torがオンかどうかと経由する国、最後にメールを受信した時刻、アプリのメモリ使用量が表示されます。Torの行をクリックすると、その設定が開きます。"
+
+msgctxt "App"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "App"
+msgid "Type to search your mail. The button at its right builds a search by sender, date, attachments and more. Command K, or Control K on Windows, finds any command by its name."
+msgstr "入力してメールを検索します。右のボタンでは、送信者、日付、添付ファイルなどを指定して検索条件を作成できます。Command K（WindowsではControl K）で、どのコマンドも名前で探せます。"
+
+msgctxt "App"
+msgid "Your mail"
+msgstr "メール"
+
+msgctxt "App"
+msgid "The pen writes a new message, and the arrows look for new mail now: it also comes by itself every 30 seconds. The buttons below show only unread mail, or mail with attachments."
+msgstr "ペンで新規メールを作成し、矢印で新着メールをすぐに確認します。新着メールは30秒ごとに自動でも届きます。下のボタンで、未読メールまたは添付ファイルのあるメールだけを表示できます。"
+
+msgctxt "App"
+msgid "Settings and contacts"
+msgstr "設定と連絡先"
+
+msgctxt "App"
+msgid "Settings hold your account, your mail, Tor and this app. Contacts are your address book. The question mark at the bottom lists the keyboard shortcuts."
+msgstr "設定では、アカウント、メール、Tor、このアプリを管理します。連絡先はアドレス帳です。下にある「？」で、ショートカットの一覧を表示します。"
+
+msgctxt "App"
+msgid "Your account"
+msgstr "アカウント"
+
+msgctxt "App"
+msgid "Your plan and the space you use, locking the app, and signing out."
+msgstr "プランと使用容量、アプリのロック、サインアウト。"
+
+msgctxt "App"
+msgid "That is all"
+msgstr "以上です"
+
+msgctxt "App"
+msgid "You can take this tour again in Settings, under Application."
+msgstr "このツアーは、設定の「アプリ」でもう一度見られます。"
+
+msgctxt "App"
+msgid "Welcome to Proton Mail Light"
+msgstr "Proton Mail Lightへようこそ"
+
+msgctxt "App"
+msgid "A short look at where things are. It takes a minute, and you can leave it at any step."
+msgstr "どこに何があるかを簡単に紹介します。1分ほどで終わり、どのステップでも中止できます。"
+
+msgctxt "Say"
+msgid "Tor is off"
+msgstr "Torはオフです"
+
+msgctxt "Say"
+msgid "Privacy on screen"
+msgstr "画面上のプライバシー"
+
+msgctxt "Say"
+msgid "Cover private details"
+msgstr "個人情報を隠す"
+
+msgctxt "Say"
+msgid "Addresses, IP addresses and the like stay covered until you point at them, for a screen others can see."
+msgstr "ほかの人に画面が見える場合のために、メールアドレスやIPアドレスなどを、ポインターを合わせるまで隠します。"
+
+msgctxt "Say"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "Say"
+msgid "Paid"
+msgstr "有料"
+
+msgctxt "Say"
+msgid "Default"
+msgstr "既定"
+
+msgctxt "Say"
+msgid "From"
+msgstr "差出人"
+
+msgctxt "Say"
+msgid "Done"
+msgstr "完了"
+
+msgctxt "Say"
+msgid "Normal"
+msgstr "標準"
+
+msgctxt "Say"
+msgid "Print"
+msgstr "印刷"
+
+msgctxt "Say"
+msgid "Recovery email"
+msgstr "復元用メールアドレス"
+
+msgctxt "Say"
+msgid "Keyboard shortcuts"
+msgstr "ショートカット"
+
+msgctxt "Say"
+msgid "Not set"
+msgstr "未設定"
+
+msgctxt "recovery.phraseOff"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "security.2faOff"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "security.logOff"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "settings.undoOff"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "billing.paid"
+msgid "Paid"
+msgstr "支払い済み"
+
+msgctxt "mail.asDefault"
+msgid "Default"
+msgstr "既定"
+
+msgctxt "settings.autoReplyFrom"
+msgid "From"
+msgstr "開始"
+
+msgctxt "smtp.done"
+msgid "Done"
+msgstr "完了"
+
+msgctxt "mail.composerPopup"
+msgid "Normal"
+msgstr "標準"
+
+msgctxt "reader.print"
+msgid "Print"
+msgstr "印刷"
+
+msgctxt "App"
+msgid "Messages that have been in the trash and spam for more than 30 days are deleted by themselves."
+msgstr "ゴミ箱と迷惑メールに30日を超えて入っているメールは、自動的に削除されます。"
+
+msgctxt "MailItem"
+msgid "<1 d"
+msgstr "<1日"
+
+msgctxt "MailItem"
+msgid "{} d"
+msgstr "{}日"
+
+msgctxt "App"
+msgid "Add"
+msgstr "追加"
+
+msgctxt "App"
+msgid "Clear the selection"
+msgstr "選択を解除"
+
+msgctxt "App"
+msgid "Close"
+msgstr "閉じる"
+
+msgctxt "App"
+msgid "Contacts"
+msgstr "連絡先"
+
+msgctxt "App"
+msgid "Delete for good"
+msgstr "完全に削除"
+
+msgctxt "App"
+msgid "Edit the draft"
+msgstr "下書きを編集"
+
+msgctxt "App"
+msgid "Keyboard shortcuts"
+msgstr "ショートカット"
+
+msgctxt "App"
+msgid "Mark as unread"
+msgstr "未読にする"
+
+msgctxt "App"
+msgid "More"
+msgstr "その他"
+
+msgctxt "App"
+msgid "Move to folder"
+msgstr "フォルダーに移動"
+
+msgctxt "App"
+msgid "Move to spam"
+msgstr "迷惑メールに移動"
+
+msgctxt "App"
+msgid "Move to trash"
+msgstr "ゴミ箱に移動"
+
+msgctxt "App"
+msgid "Not spam"
+msgstr "迷惑メールではない"
+
+msgctxt "App"
+msgid "Remove the star"
+msgstr "スターを外す"
+
+msgctxt "App"
+msgid "Save"
+msgstr "保存"
+
+msgctxt "App"
+msgid "Search options"
+msgstr "検索オプション"
+
+msgctxt "App"
+msgid "Select all"
+msgstr "すべて選択"
+
+msgctxt "App"
+msgid "Settings"
+msgstr "設定"
+
+msgctxt "App"
+msgid "Snooze"
+msgstr "スヌーズ"
+
+msgctxt "App"
+msgid "Star"
+msgstr "スターを付ける"
+
+msgctxt "App"
+msgid "Wake it now"
+msgstr "スヌーズを解除"
+
+msgctxt "SideItem"
+msgid "Remove"
+msgstr "削除"
+
+msgctxt "SideItem"
+msgid "Rename"
+msgstr "名前を変更"
+
+msgctxt "App"
+msgid "This message is deleted by itself on {}."
+msgstr "このメールは{}に自動的に削除されます。"
+
+msgctxt "Say"
+msgid "Icon in the menu bar"
+msgstr "メニューバーのアイコン"
+
+msgctxt "Say"
+msgid "Shows the mail not yet read, and opens the app. The Dock does both too."
+msgstr "未読メールの件数を表示し、アプリを開けます。Dockでもどちらもできます。"
+
+msgctxt "Say"
+msgid "The system does not allow this app notifications, so neither they nor the count on its icon are shown. Only you can allow them, in the system's settings."
+msgstr "システムがこのアプリの通知を許可していないため、通知もアイコンの件数も表示されません。許可できるのはあなただけで、システムの設定で行います。"
+
+msgctxt "Say"
+msgid "Open the system's notification settings"
+msgstr "システムの通知設定を開く"
+
+msgctxt "Say"
+msgid "Pictures from Gravatar"
+msgstr "Gravatarの画像"
+
+msgctxt "Say"
+msgid "For senders with no logo. Gravatar learns, in coded form, who writes to you."
+msgstr "ロゴのない送信者に使います。Gravatarは、誰からメールが届くかを符号化された形で知ることになります。"
+
+msgctxt "Say"
+msgid "Ask Gravatar for pictures?"
+msgstr "Gravatarに画像を問い合わせますか？"
+
+msgctxt "Say"
+msgid "For each sender without a logo, the app asks Gravatar, a service of Automattic, for a picture. The request goes through Proton, so Gravatar does not see your address, but it gets each sender's address in coded form, which is enough to tell who you write with. Proton sees the requests too."
+msgstr "ロゴのない送信者ごとに、アプリがAutomatticのサービスであるGravatarに画像を問い合わせます。問い合わせはProtonを経由するため、GravatarにあなたのIPアドレスは見えませんが、各送信者のアドレスが符号化された形で渡り、誰とやり取りしているかを知るにはそれで十分です。Protonにもこの問い合わせが見えます。"
+
+msgctxt "Say"
+msgid "Ask Gravatar"
+msgstr "問い合わせる"
+
+msgctxt "Say"
+msgid "Mail in a folder"
+msgstr "フォルダー内のメール"
+
+msgctxt "Say"
+msgid "One long list"
+msgstr "1つの長いリスト"
+
+msgctxt "Say"
+msgid "Pages"
+msgstr "ページ"
+
+msgctxt "Pager"
+msgid "Newer mail"
+msgstr "新しいメール"
+
+msgctxt "Pager"
+msgid "Older mail"
+msgstr "古いメール"
+
+msgctxt "Option"
+msgid "Like Proton's own client"
+msgstr "Protonのクライアントと同じ"
+
+msgctxt "ListChoice"
+msgid "How should a folder be shown?"
+msgstr "フォルダーをどのように表示しますか？"
+
+msgctxt "ListChoice"
+msgid "Pages"
+msgstr "ページ"
+
+msgctxt "ListChoice"
+msgid "A page of mail at a time. The arrows beside the folder's name turn the pages, and the number between them opens a list of them."
+msgstr "メールを1ページずつ表示します。フォルダー名の横の矢印でページをめくり、その間の番号でページの一覧を開きます。"
+
+msgctxt "ListChoice"
+msgid "One long list"
+msgstr "1つの長いリスト"
+
+msgctxt "ListChoice"
+msgid "Older mail comes as you scroll down, with no pages to turn."
+msgstr "下へスクロールすると古いメールが表示されます。ページをめくる必要はありません。"
+
+msgctxt "ListChoice"
+msgid "You can change this at any time in Settings, under Appearance."
+msgstr "設定の「外観」でいつでも変更できます。"
+
+msgctxt "App"
+msgid "Picture of the mail copied"
+msgstr "画像をコピーしました"
+
+msgctxt "App"
+msgid "The mail is long: the picture holds its beginning"
+msgstr "メールが長いため、画像は冒頭部分のみです"
+
+msgctxt "App"
+msgid "Copy as a picture"
+msgstr "画像としてコピー"
+
+msgctxt "App"
+msgid "Share…"
+msgstr "共有…"
+
+msgctxt "Say"
+msgid "Make the picture"
+msgstr "画像を作成"
+
+msgctxt "Say"
+msgid "A picture of a mail is no longer encrypted. Whoever gets it, and the app it goes through, can read it. This is said only once."
+msgstr "画像にしたメールは、もう暗号化されていません。画像を受け取った人と、経由するアプリは、内容を読むことができます。この案内は一度だけ表示されます。"
+
+msgctxt "Say"
+msgid "The picture leaves Proton's encryption"
+msgstr "画像はProtonの暗号化の対象外になります"
+
+msgctxt "Categories"
+msgid "Primary"
+msgstr "メイン"
+
+msgctxt "Categories"
+msgid "Social"
+msgstr "ソーシャル"
+
+msgctxt "Categories"
+msgid "Promotions"
+msgstr "プロモーション"
+
+msgctxt "Categories"
+msgid "Newsletters"
+msgstr "ニュースレター"
+
+msgctxt "Categories"
+msgid "Transactions"
+msgstr "取引"
+
+msgctxt "Categories"
+msgid "Updates"
+msgstr "更新情報"
+
+msgctxt "Say"
+msgid "One category besides Primary always keeps its tab. To see the inbox as one list, turn email categories off."
+msgstr "「メイン」以外のカテゴリーが少なくとも1つ、常にタブに残ります。受信トレイを1つのリストで表示するには、メールのカテゴリーをオフにしてください。"
+
+msgctxt "Say"
+msgid "Categories"
+msgstr "カテゴリー"
+
+msgctxt "Say"
+msgid "News and other mail that sells nothing"
+msgstr "ニュースなど、販売を目的としないメール"
+
+msgctxt "Say"
+msgid "Your organization does not use email categories, so the inbox is one list."
+msgstr "お使いの組織ではメールのカテゴリーを使っていないため、受信トレイは1つのリストです。"
+
+msgctxt "Say"
+msgid "What needs your attention, and the mail of every hidden category"
+msgstr "対応が必要なメールと、非表示にしたすべてのカテゴリーのメール"
+
+msgctxt "Say"
+msgid "Deals, offers and advertising"
+msgstr "セール、特典、広告"
+
+msgctxt "Say"
+msgid "What social networks send"
+msgstr "SNSからのメール"
+
+msgctxt "Say"
+msgid "Bookings, bills and orders"
+msgstr "予約、請求、注文"
+
+msgctxt "Say"
+msgid "Automatic confirmations and alerts"
+msgstr "自動送信の確認メールと通知"
+
+msgctxt "Say"
+msgid "Use email categories"
+msgstr "メールのカテゴリーを使う"
+
+msgctxt "Say"
+msgid "Proton sorts the mail in the inbox into categories, and each has a tab above the list."
+msgstr "Protonが受信トレイのメールをカテゴリーに分類し、リストの上にカテゴリーごとのタブを表示します。"
+
+msgctxt "Say"
+msgid "Email categories"
+msgstr "メールのカテゴリー"
+
+msgctxt "Say"
+msgid "Mail is drawn by"
+msgstr "メールの描画"
+
+msgctxt "Say"
+msgid "Blitz, built in"
+msgstr "Blitz（内蔵）"
+
+msgctxt "Say"
+msgid "Blitz draws mail inside the app, with no web engine running and no script. It is new: the tables of some newsletters look different, and screen readers do not reach the mail it draws yet."
+msgstr "Blitzは、Webエンジンもスクリプトも実行せずに、アプリ内でメールを描画します。新しい機能のため、一部のニュースレターの表は見た目が異なり、描画されたメールはスクリーンリーダーではまだ読めません。"
+
+msgctxt "Say"
+msgid "The system's web view"
+msgstr "システムのWebビュー"
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
+msgstr "Protonから応答がありません。ネットワークのほかの部分は応答しているため、ファイアウォール、VPN、セキュリティソフトがProtonをブロックしているか、Protonが停止している可能性があります。"
+
+msgctxt "AuthScreen"
+msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app."
+msgstr "{}（DNS）から応答がありません。アプリはここにProtonのアドレスを問い合わせます。コンピューターがオフラインであるか、ファイアウォール、VPN、セキュリティソフトがこのサーバーまたはアプリをブロックしている可能性があります。"
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
+msgstr "Tor経由でProtonから応答がありません。このネットワークでTorがブロックされているか、接続にもう1分ほどかかる可能性があります。"
+
+msgctxt "Say"
+msgid "Copy the journal"
+msgstr "動作ログをコピー"
+
+msgctxt "Say"
+msgid "Open the journal"
+msgstr "動作ログを開く"
+
+msgctxt "Say"
+msgid "What the app did, newest last. It holds no passwords, addresses or mail, but please read it before you give it to anyone."
+msgstr "アプリの動作の記録で、新しいものほど下にあります。パスワード、アドレス、メールは含まれませんが、誰かに渡す前に内容を確認してください。"
+
+msgctxt "Say"
+msgid "Open in a window"
+msgstr "ウィンドウで開く"
+
+msgctxt "Say"
+msgid "Journal copied"
+msgstr "動作ログをコピーしました"
+
+msgctxt "Say"
+msgid "The app asks this server for the address of Proton. Whichever you choose, Proton's own keys are checked, so a false answer can only break the connection. Your choice is used until you change it: the app never moves to another server by itself."
+msgstr "アプリは、このサーバーにProtonのアドレスを問い合わせます。どれを選んでもProton自身の鍵が検証されるため、偽の応答で起こりうるのは接続の失敗だけです。選択は変更するまで有効で、アプリが自動的に別のサーバーへ切り替えることはありません。"
+
+msgctxt "Say"
+msgid "Use and restart"
+msgstr "適用して再起動"
+
+msgctxt "Say"
+msgid "Enter an IP address, or a link that begins with https://."
+msgstr "IPアドレス、またはhttps://で始まるリンクを入力してください。"
+
+msgctxt "Say"
+msgid "Enter the address of your server."
+msgstr "使用するサーバーのアドレスを入力してください。"
+
+msgctxt "Say"
+msgid "This link cannot be used. It must begin with https:// and hold no user name or password."
+msgstr "このリンクは使えません。https://で始まり、ユーザー名とパスワードを含まないリンクにしてください。"
+
+msgctxt "Say"
+msgid "Encrypted. A company in the United States sees the names looked up."
+msgstr "暗号化されます。米国の企業に、問い合わせた名前が見えます。"
+
+msgctxt "Say"
+msgid "Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."
+msgstr "暗号化されますが、プライバシーを尊重することでは知られていません。Googleに、問い合わせた名前とこのコンピューターのIPアドレスが見えます。"
+
+msgctxt "Say"
+msgid "DNS server…"
+msgstr "DNSサーバー…"
+
+msgctxt "Say"
+msgid "Encrypted, but not known for respecting privacy: Cisco sees the names looked up and the address of this computer."
+msgstr "暗号化されますが、プライバシーを尊重することでは知られていません。Ciscoに、問い合わせた名前とこのコンピューターのIPアドレスが見えます。"
+
+msgctxt "Say"
+msgid "Your own server"
+msgstr "独自のサーバー"
+
+msgctxt "Say"
+msgid "A link to DNS over HTTPS, encrypted. Or an IP address for plain DNS, which the network can read and change."
+msgstr "DNS over HTTPSのリンク（暗号化されます）、または通常のDNSのIPアドレス（ネットワークが読み取りや変更を行えます）。"
+
+msgctxt "Say"
+msgid "Encrypted. A non-profit foundation in Switzerland. The app's own choice."
+msgstr "暗号化されます。スイスの非営利財団です。このアプリの既定の選択です。"
+
+msgctxt "Say"
+msgid "The system's DNS"
+msgstr "システムのDNS"
+
+msgctxt "Say"
+msgid "Whatever this computer or its network is set to. The network can usually read and change it, and checks of domain records do not work."
+msgstr "このコンピューターまたはネットワークに設定されているものを使います。通常、ネットワークは内容の読み取りや変更を行えます。また、ドメインレコードの確認は機能しません。"
+
+msgctxt "Say"
+msgid "DNS server"
+msgstr "DNSサーバー"
+
+msgctxt "Say"
+msgid "Names are looked up by"
+msgstr "名前の問い合わせ先"
+
+msgctxt "Say"
+msgid "DNS answer"
+msgstr "DNSの応答"
+
+msgctxt "Say"
+msgid "Spanish"
+msgstr "Español"
+
+msgctxt "Say"
+msgid "French"
+msgstr "Français"
+
+msgctxt "Say"
+msgid "Japanese"
+msgstr "日本語"
+
+msgctxt "Say"
+msgid "Portuguese (Brazil)"
+msgstr "Português (Brasil)"

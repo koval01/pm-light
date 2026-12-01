@@ -629,14 +629,14 @@ export component App inherits Window {
     pure function tour-spot(step: int) -> TourSpot {
         if step == 2 {
             return {
-                x: 8px, y: root.brand-y + 40px, width: root.side-width - 8px, height: max(80px, root.height - root.brand-y - 40px - 120px),
+                x: side.x, y: side.y, width: side.width, height: min(folder-list.height, folder-list.content-height),
                 title: @tr("Folders and labels"),
                 text: @tr("Inbox, drafts, sent mail and the rest, with your own folders and labels below them. A number is the mail not yet read."),
             };
         }
         if step == 3 {
             return {
-                x: 8px, y: root.height - 104px, width: root.side-width - 8px, height: 96px,
+                x: side.x, y: side.y + folder-list.height + 4px, width: side.width, height: side.height - folder-list.height - 4px,
                 title: @tr("How things stand"),
                 text: @tr("Whether Tor is on and through which countries, when mail last came in, and how much memory the app takes. Click the Tor line for its settings."),
             };
@@ -650,7 +650,7 @@ export component App inherits Window {
         }
         if step == 5 {
             return {
-                x: root.side-width + 8px, y: 50px, width: root.panel-width, height: 112px,
+                x: root.side-width + 8px, y: 50px, width: list.width, height: 108px,
                 title: @tr("Your mail"),
                 text: @tr("The pen writes a new message, and the arrows look for new mail now: it also comes by itself every 30 seconds. The buttons below show only unread mail, or mail with attachments."),
             };
@@ -849,7 +849,7 @@ export component App inherits Window {
     private property <length> list-open-width: min(420px, root.panel-width * 0.44);
     private property <bool> brand-text: !root.rail;
     // Under the window's own buttons, where the logo has always been.
-    private property <length> brand-x: root.rail ? 19px : 18px;
+    private property <length> brand-x: root.rail ? 17px : 18px;
     private property <length> brand-y: 40px;
 
     in-out property <bool> paging;
@@ -952,7 +952,7 @@ export component App inherits Window {
     min-height: 580px;
     icon: @image-url("../icons/64x64.png");
     background: Theme.window;
-    default-font-family: "Inter Variable";
+    default-font-family: Theme.font;
 
     forward-focus: keys;
     keys := FocusScope {
@@ -1069,15 +1069,17 @@ export component App inherits Window {
     }
 
     // Folders, floating on the window itself.
-    Rectangle {
+    side := Rectangle {
         x: 8px;
         y: root.brand-y + 40px;
         width: root.side-width - 8px;
         height: parent.height - self.y - 8px;
         VerticalLayout {
             spacing: 1px;
-            ListView {
+            folder-list := ListView {
                 vertical-stretch: 1;
+                // A ListView asks for 50px at least, and the rail has 44: its rows stood out of it.
+                min-width: 0px;
                 for folder in root.folders: VerticalLayout {
                     if folder.section > 0 && !root.rail: Rectangle {
                         height: 30px;
@@ -2424,7 +2426,7 @@ export component InfoWindow inherits Window {
     min-width: 360px;
     min-height: 320px;
     background: Theme.window;
-    default-font-family: "Inter Variable";
+    default-font-family: Theme.font;
 
     letters := Text {
         visible: false;
@@ -2818,7 +2820,7 @@ export component ComposeWindow inherits Window {
     min-width: 420px;
     min-height: 420px;
     background: Theme.panel;
-    default-font-family: "Inter Variable";
+    default-font-family: Theme.font;
 
     forward-focus: scope;
     scope := FocusScope {
@@ -3284,7 +3286,7 @@ export component SearchBuilder inherits Window {
     min-width: 420px;
     min-height: 480px;
     background: Theme.panel;
-    default-font-family: "Inter Variable";
+    default-font-family: Theme.font;
 
     forward-focus: scope;
     scope := FocusScope {
@@ -3335,7 +3337,7 @@ export component SearchBuilder inherits Window {
                 Text {
                     text: root.problem > 0 ? root.problem-text() : root.preview;
                     color: root.problem > 0 ? #e0545e : Theme.accent;
-                    font-family: root.problem > 0 ? "Inter Variable" : Theme.mono;
+                    font-family: root.problem > 0 ? Theme.font : Theme.mono;
                     font-size: 12px;
                     wrap: word-wrap;
                 }

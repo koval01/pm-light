@@ -1,0 +1,5060 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt\n"
+
+msgctxt "App"
+msgid "Inbox"
+msgstr "Caixa de entrada"
+
+msgctxt "App"
+msgid "Starred"
+msgstr "Com estrela"
+
+msgctxt "App"
+msgid "Drafts"
+msgstr "Rascunhos"
+
+msgctxt "App"
+msgid "Scheduled"
+msgstr "Programados"
+
+msgctxt "App"
+msgid "Snoozed"
+msgstr "Adiados"
+
+msgctxt "App"
+msgid "Sent"
+msgstr "Enviados"
+
+msgctxt "App"
+msgid "Archive"
+msgstr "Arquivo"
+
+msgctxt "App"
+msgid "Spam"
+msgstr "Spam"
+
+msgctxt "App"
+msgid "Trash"
+msgstr "Lixeira"
+
+msgctxt "App"
+msgid "All mail"
+msgstr "Todos os e-mails"
+
+msgctxt "App"
+msgid "Today"
+msgstr "Hoje"
+
+msgctxt "App"
+msgid "Yesterday"
+msgstr "Ontem"
+
+msgctxt "App"
+msgid "This week"
+msgstr "Esta semana"
+
+msgctxt "App"
+msgid "Earlier"
+msgstr "Antes"
+
+msgctxt "App"
+msgid "Opening the saved session…"
+msgstr "Abrindo a sessão salva…"
+
+msgctxt "App"
+msgid "Connecting to the servers…"
+msgstr "Conectando aos servidores…"
+
+msgctxt "App"
+msgid "Decrypting your keys…"
+msgstr "Descriptografando suas chaves…"
+
+msgctxt "App"
+msgid "Could not update"
+msgstr "Falha ao atualizar"
+
+msgctxt "App"
+msgid "Updating…"
+msgstr "Atualizando…"
+
+msgctxt "App"
+msgid "Updated {}"
+msgstr "Atualizado: {}"
+
+msgctxt "App"
+msgid "Search mail"
+msgstr "Buscar e-mails"
+
+msgctxt "App"
+msgid "{} unread"
+msgstr "Não lidos: {}"
+
+msgctxt "App"
+msgid "All"
+msgstr "Tudo"
+
+msgctxt "App"
+msgid "Unread"
+msgstr "Não lidos"
+
+msgctxt "App"
+msgid "With attachments"
+msgstr "Com anexos"
+
+msgctxt "App"
+msgid "Nothing here"
+msgstr "Não há nada aqui"
+
+msgctxt "App"
+msgid "This message has no text."
+msgstr "Esta mensagem não tem texto."
+
+msgctxt "App"
+msgid "If the system asks for access to its keychain, allow it."
+msgstr "Se o sistema pedir acesso ao armazenamento de chaves dele, permita."
+
+msgctxt "App"
+msgid "Loading your mail…"
+msgstr "Carregando seus e-mails…"
+
+msgctxt "App"
+msgid "Loading images…"
+msgstr "Carregando imagens…"
+
+msgctxt "App"
+msgid "Images are hidden to protect your privacy."
+msgstr "As imagens estão ocultas para proteger sua privacidade."
+
+msgctxt "App"
+msgid "Show images"
+msgstr "Mostrar imagens"
+
+msgctxt "App"
+msgid "Encryption"
+msgstr "Criptografia"
+
+msgctxt "App"
+msgid "Signature"
+msgstr "Assinatura"
+
+msgctxt "App"
+msgid "Sender checks"
+msgstr "Verificações do remetente"
+
+msgctxt "App"
+msgid "Message ID"
+msgstr "ID da mensagem"
+
+msgctxt "App"
+msgid "Size"
+msgstr "Tamanho"
+
+msgctxt "App"
+msgid "Tracker"
+msgstr "Rastreador"
+
+msgctxt "App"
+msgid "External image"
+msgstr "Imagem externa"
+
+msgctxt "App"
+msgid "Cleaned link"
+msgstr "Link limpo"
+
+msgctxt "App"
+msgid "Removed element"
+msgstr "Elemento removido"
+
+msgctxt "App"
+msgid "Headers"
+msgstr "Cabeçalhos"
+
+msgctxt "App"
+msgid "Protection: {}"
+msgstr "Proteção: {}"
+
+msgctxt "App"
+msgid "Connected"
+msgstr "Conectado"
+
+msgctxt "App"
+msgid "What was blocked in this message"
+msgstr "O que foi bloqueado nesta mensagem"
+
+msgctxt "App"
+msgid "Message details"
+msgstr "Detalhes da mensagem"
+
+msgctxt "App"
+msgid "Message"
+msgstr "Mensagem"
+
+msgctxt "App"
+msgid "Trackers"
+msgstr "Rastreadores"
+
+msgctxt "App"
+msgid "External images"
+msgstr "Imagens externas"
+
+msgctxt "App"
+msgid "Cleaned links"
+msgstr "Links limpos"
+
+msgctxt "App"
+msgid "Removed elements"
+msgstr "Elementos removidos"
+
+msgctxt "App"
+msgid "Nothing was blocked in this message."
+msgstr "Nada foi bloqueado nesta mensagem."
+
+msgctxt "App"
+msgid "Folders"
+msgstr "Pastas"
+
+msgctxt "App"
+msgid "Labels"
+msgstr "Marcadores"
+
+msgctxt "App"
+msgid "Valid"
+msgstr "Válida"
+
+msgctxt "App"
+msgid "Invalid"
+msgstr "Inválida"
+
+msgctxt "App"
+msgid "Unknown"
+msgstr "Não verificável"
+
+msgctxt "App"
+msgid "Unsigned"
+msgstr "Não assinada"
+
+msgctxt "App"
+msgid "Open"
+msgstr "Abrir"
+
+msgctxt "App"
+msgid "Quit"
+msgstr "Encerrar"
+
+msgctxt "App"
+msgid "What was blocked"
+msgstr "O que foi bloqueado"
+
+msgctxt "App"
+msgid "Print…"
+msgstr "Imprimir…"
+
+msgctxt "App"
+msgid "Block {}?"
+msgstr "Bloquear {}?"
+
+msgctxt "App"
+msgid "{} is a program. Save it only if you trust the sender."
+msgstr "{} é um programa. Salve-o somente se confiar no remetente."
+
+msgctxt "App"
+msgid "{} is a program dressed up as a document. It is probably dangerous."
+msgstr "{} é um programa disfarçado de documento. Provavelmente é perigoso."
+
+msgctxt "App"
+msgid "For 3 hours"
+msgstr "Por 3 horas"
+
+msgctxt "App"
+msgid "Until tomorrow"
+msgstr "Até amanhã"
+
+msgctxt "App"
+msgid "Until next week"
+msgstr "Até a próxima semana"
+
+msgctxt "App"
+msgid "Delete this message for good?"
+msgstr "Excluir esta mensagem de vez?"
+
+msgctxt "App"
+msgid "This cannot be undone."
+msgstr "Isso não pode ser desfeito."
+
+msgctxt "App"
+msgid "Delete"
+msgstr "Excluir"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "App"
+msgid "Mail from this address will go straight to spam."
+msgstr "Os e-mails deste endereço irão direto para o spam."
+
+msgctxt "App"
+msgid "Block"
+msgstr "Bloquear"
+
+msgctxt "App"
+msgid "Block sender"
+msgstr "Bloquear remetente"
+
+msgctxt "App"
+msgid "This file can run on your computer"
+msgstr "Este arquivo pode ser executado no seu computador"
+
+msgctxt "App"
+msgid "Save anyway"
+msgstr "Salvar assim mesmo"
+
+msgctxt "App"
+msgid "That did not work. Try again."
+msgstr "Não deu certo. Tente novamente."
+
+msgctxt "App"
+msgid "Sender blocked"
+msgstr "Remetente bloqueado"
+
+msgctxt "App"
+msgid "Saved"
+msgstr "Salvo"
+
+msgctxt "ComposeWindow"
+msgid "Forwarded message"
+msgstr "Mensagem encaminhada"
+
+msgctxt "App"
+msgid "Forwarded message"
+msgstr "Mensagem encaminhada"
+
+msgctxt "ComposeWindow"
+msgid "From"
+msgstr "De"
+
+msgctxt "App"
+msgid "From"
+msgstr "De"
+
+msgctxt "ComposeWindow"
+msgid "Date"
+msgstr "Data"
+
+msgctxt "App"
+msgid "Date"
+msgstr "Data"
+
+msgctxt "ComposeWindow"
+msgid "Subject"
+msgstr "Assunto"
+
+msgctxt "App"
+msgid "Subject"
+msgstr "Assunto"
+
+msgctxt "ComposeWindow"
+msgid "To"
+msgstr "Para"
+
+msgctxt "App"
+msgid "To"
+msgstr "Para"
+
+msgctxt "ComposeWindow"
+msgid "Cc"
+msgstr "Cc"
+
+msgctxt "ComposeWindow"
+msgid "Bcc"
+msgstr "Cco"
+
+msgctxt "ComposeWindow"
+msgid "Cc, Bcc"
+msgstr "Cc, Cco"
+
+msgctxt "ComposeWindow"
+msgid "Delete this draft?"
+msgstr "Excluir rascunho?"
+
+msgctxt "App"
+msgid "Delete this draft?"
+msgstr "Excluir rascunho?"
+
+msgctxt "ComposeWindow"
+msgid "Message sent"
+msgstr "Mensagem enviada"
+
+msgctxt "App"
+msgid "Message sent"
+msgstr "Mensagem enviada"
+
+msgctxt "ComposeWindow"
+msgid "Draft saved"
+msgstr "Rascunho salvo"
+
+msgctxt "App"
+msgid "Draft saved"
+msgstr "Rascunho salvo"
+
+msgctxt "ComposeWindow"
+msgid "Could not send. Try again."
+msgstr "Falha ao enviar. Tente novamente."
+
+msgctxt "ComposeWindow"
+msgid "Saving…"
+msgstr "Salvando…"
+
+msgctxt "ComposeWindow"
+msgid "Could not save"
+msgstr "Falha ao salvar"
+
+msgctxt "ComposeWindow"
+msgid "Not saved"
+msgstr "Não salvo"
+
+msgctxt "ComposeWindow"
+msgid "New message"
+msgstr "Nova mensagem"
+
+msgctxt "ComposeWindow"
+msgid "Link"
+msgstr "Link"
+
+msgctxt "ComposeWindow"
+msgid "Sending…"
+msgstr "Enviando…"
+
+msgctxt "ComposeWindow"
+msgid "Send"
+msgstr "Enviar"
+
+msgctxt "Menus"
+msgid "About Proton Mail Light"
+msgstr "Sobre o Proton Mail Light"
+
+msgctxt "Menus"
+msgid "Services"
+msgstr "Serviços"
+
+msgctxt "Menus"
+msgid "Hide Proton Mail Light"
+msgstr "Ocultar o Proton Mail Light"
+
+msgctxt "Menus"
+msgid "Hide Others"
+msgstr "Ocultar outros"
+
+msgctxt "Menus"
+msgid "Show All"
+msgstr "Mostrar tudo"
+
+msgctxt "Menus"
+msgid "Quit Proton Mail Light"
+msgstr "Encerrar o Proton Mail Light"
+
+msgctxt "Menus"
+msgid "File"
+msgstr "Arquivo"
+
+msgctxt "Menus"
+msgid "New Message"
+msgstr "Nova mensagem"
+
+msgctxt "Menus"
+msgid "Close Window"
+msgstr "Fechar janela"
+
+msgctxt "Menus"
+msgid "Edit"
+msgstr "Editar"
+
+msgctxt "Menus"
+msgid "Undo"
+msgstr "Desfazer"
+
+msgctxt "Menus"
+msgid "Redo"
+msgstr "Refazer"
+
+msgctxt "Menus"
+msgid "Cut"
+msgstr "Recortar"
+
+msgctxt "Menus"
+msgid "Copy"
+msgstr "Copiar"
+
+msgctxt "Menus"
+msgid "Paste"
+msgstr "Colar"
+
+msgctxt "Menus"
+msgid "Select All"
+msgstr "Selecionar tudo"
+
+msgctxt "Menus"
+msgid "View"
+msgstr "Visualizar"
+
+msgctxt "Menus"
+msgid "Check for New Mail"
+msgstr "Buscar novos e-mails"
+
+msgctxt "Menus"
+msgid "Enter Full Screen"
+msgstr "Tela cheia"
+
+msgctxt "Menus"
+msgid "Window"
+msgstr "Janela"
+
+msgctxt "Menus"
+msgid "Minimize"
+msgstr "Minimizar"
+
+msgctxt "Menus"
+msgid "Zoom"
+msgstr "Zoom"
+
+msgctxt "App"
+msgid "Unofficial client by Yaroslav Koval. Not affiliated with Proton AG."
+msgstr "Cliente não oficial de Yaroslav Koval. Sem afiliação com a Proton AG."
+
+msgctxt "ComposeWindow"
+msgid "Check the addresses in red"
+msgstr "Verifique os endereços em vermelho"
+
+msgctxt "ComposeWindow"
+msgid "Add a recipient"
+msgstr "Adicione um destinatário"
+
+msgctxt "App"
+msgid "Message source"
+msgstr "Código-fonte da mensagem"
+
+msgctxt "App"
+msgid "Save as .eml"
+msgstr "Salvar como .eml"
+
+msgctxt "App"
+msgid "Address copied"
+msgstr "Endereço copiado"
+
+msgctxt "InfoWindow"
+msgid "Message source"
+msgstr "Código-fonte da mensagem"
+
+msgctxt "ComposeWindow"
+msgid "Saved"
+msgstr "Salvo"
+
+msgctxt "ComposeWindow"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "ComposeWindow"
+msgid "Delete"
+msgstr "Excluir"
+
+msgctxt "App"
+msgid "Back to top"
+msgstr "Ao início"
+
+msgctxt "App"
+msgid "No matches so far in what was read."
+msgstr "Nenhum resultado até agora no que foi lido."
+
+msgctxt "App"
+msgid "Keep searching"
+msgstr "Buscar mais"
+
+msgctxt "App"
+msgid "A quotation mark is not closed."
+msgstr "Falta fechar as aspas."
+
+msgctxt "App"
+msgid "A pattern must end with a slash, as in /word/."
+msgstr "Um padrão deve terminar com uma barra, como em /palavra/."
+
+msgctxt "App"
+msgid "This regular expression is not valid."
+msgstr "Esta expressão regular não é válida."
+
+msgctxt "App"
+msgid "This regular expression is too long."
+msgstr "Esta expressão regular é longa demais."
+
+msgctxt "App"
+msgid "{} needs a value."
+msgstr "{} precisa de um valor."
+
+msgctxt "App"
+msgid "\"{}\" is not a date. Use 2026-11-30."
+msgstr "“{}” não é uma data. Use 2026-11-30."
+
+msgctxt "App"
+msgid "\"{}\" is not a known value here."
+msgstr "“{}” não é um valor conhecido aqui."
+
+msgctxt "App"
+msgid "Did you mean {}?"
+msgstr "Você quis dizer {}?"
+
+msgctxt "App"
+msgid "The start date comes after the end date."
+msgstr "A data inicial é posterior à data final."
+
+msgctxt "App"
+msgid "Sent by"
+msgstr "Enviado por"
+
+msgctxt "App"
+msgid "Sent to"
+msgstr "Enviado para"
+
+msgctxt "App"
+msgid "In the subject"
+msgstr "No assunto"
+
+msgctxt "App"
+msgid "Not read yet"
+msgstr "Ainda não lido"
+
+msgctxt "App"
+msgid "From this date on, 2026-11-30"
+msgstr "A partir desta data, 2026-11-30"
+
+msgctxt "App"
+msgid "Before this date"
+msgstr "Antes desta data"
+
+msgctxt "App"
+msgid "A regular expression"
+msgstr "Expressão regular"
+
+msgctxt "SearchBuilder"
+msgid "A quotation mark is not closed."
+msgstr "Falta fechar as aspas."
+
+msgctxt "SearchBuilder"
+msgid "This regular expression is not valid."
+msgstr "Esta expressão regular não é válida."
+
+msgctxt "SearchBuilder"
+msgid "This regular expression is too long."
+msgstr "Esta expressão regular é longa demais."
+
+msgctxt "SearchBuilder"
+msgid "\"{}\" is not a date. Use 2026-11-30."
+msgstr "“{}” não é uma data. Use 2026-11-30."
+
+msgctxt "SearchBuilder"
+msgid "The start date comes after the end date."
+msgstr "A data inicial é posterior à data final."
+
+msgctxt "SearchBuilder"
+msgid "Something here is not right."
+msgstr "Algo aqui não está certo."
+
+msgctxt "SearchBuilder"
+msgid "Build a search"
+msgstr "Montar uma busca"
+
+msgctxt "SearchBuilder"
+msgid "Words"
+msgstr "Palavras"
+
+msgctxt "SearchBuilder"
+msgid "From"
+msgstr "De"
+
+msgctxt "SearchBuilder"
+msgid "To"
+msgstr "Para"
+
+msgctxt "SearchBuilder"
+msgid "Subject"
+msgstr "Assunto"
+
+msgctxt "SearchBuilder"
+msgid "Pattern"
+msgstr "Expressão"
+
+msgctxt "SearchBuilder"
+msgid "From date"
+msgstr "Data inicial"
+
+msgctxt "SearchBuilder"
+msgid "To date"
+msgstr "Data final"
+
+msgctxt "SearchBuilder"
+msgid "With attachments"
+msgstr "Com anexos"
+
+msgctxt "SearchBuilder"
+msgid "Unread"
+msgstr "Não lidos"
+
+msgctxt "SearchBuilder"
+msgid "Starred"
+msgstr "Com estrela"
+
+msgctxt "SearchBuilder"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "SearchBuilder"
+msgid "Search"
+msgstr "Buscar"
+
+msgctxt "App"
+msgid "The sender will get a request to unsubscribe you."
+msgstr "O remetente receberá um pedido para cancelar sua inscrição."
+
+msgctxt "App"
+msgid "The sender's page will open: {}"
+msgstr "A página do remetente será aberta: {}"
+
+msgctxt "App"
+msgid "Unsubscribe from this list?"
+msgstr "Sair desta lista?"
+
+msgctxt "App"
+msgid "Unsubscribe"
+msgstr "Sair da lista"
+
+msgctxt "App"
+msgid "Signature is not valid"
+msgstr "A assinatura não é válida"
+
+msgctxt "App"
+msgid "to"
+msgstr "para"
+
+msgctxt "App"
+msgid "cc"
+msgstr "cc"
+
+msgctxt "App"
+msgid "This is a mailing list"
+msgstr "Esta é uma lista de e-mails"
+
+msgctxt "App"
+msgid "The sender asks you to confirm you read this"
+msgstr "O remetente pede que você confirme a leitura"
+
+msgctxt "App"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "App"
+msgid "Conversation: {}"
+msgstr "Conversa: {}"
+
+msgctxt "App"
+msgid "Reply"
+msgstr "Responder"
+
+msgctxt "App"
+msgid "Reply all"
+msgstr "Responder a todos"
+
+msgctxt "App"
+msgid "Forward"
+msgstr "Encaminhar"
+
+msgctxt "App"
+msgid "Unsubscribe request sent"
+msgstr "Pedido de saída enviado"
+
+msgctxt "App"
+msgid "Confirmation sent"
+msgstr "Confirmação enviada"
+
+msgctxt "InfoWindow"
+msgid "To"
+msgstr "Para"
+
+msgctxt "InfoWindow"
+msgid "Cc"
+msgstr "Cc"
+
+msgctxt "App"
+msgid "Selected: {}"
+msgstr "Selecionados: {}"
+
+msgctxt "App"
+msgid "Empty folder"
+msgstr "Esvaziar"
+
+msgctxt "App"
+msgid "Empty this folder?"
+msgstr "Esvaziar esta pasta?"
+
+msgctxt "App"
+msgid "Everything in it will be deleted for good."
+msgstr "Tudo o que está nela será excluído de vez."
+
+msgctxt "AuthScreen"
+msgid "unlock your mail"
+msgstr "desbloquear seus e-mails"
+
+msgctxt "AuthScreen"
+msgid "Sign out on this device?"
+msgstr "Sair da conta neste dispositivo?"
+
+msgctxt "AuthScreen"
+msgid "The app password cannot be recovered. You will need to sign in to Proton again."
+msgstr "A senha do app não pode ser recuperada. Você precisará entrar novamente no Proton."
+
+msgctxt "AuthScreen"
+msgid "Something failed inside the app. The details are in the journal."
+msgstr "Algo falhou dentro do app. Os detalhes estão no registro."
+
+msgctxt "AuthScreen"
+msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
+msgstr "Esta conexão não passou na verificação de segurança, por isso nada foi enviado. Alguém na rede pode estar interferindo, o relógio do computador pode estar errado ou o app precisa de uma atualização."
+
+msgctxt "AuthScreen"
+msgid "Wrong password"
+msgstr "Senha incorreta"
+
+msgctxt "AuthScreen"
+msgid "Proton is not available right now. Try again in a minute."
+msgstr "O Proton não está disponível no momento. Tente novamente em um minuto."
+
+msgctxt "AuthScreen"
+msgid "Proton is not available right now. You are still signed in, and the app will carry on by itself."
+msgstr "O Proton não está disponível no momento. Você continua na sua conta, e o app retomará sozinho."
+
+msgctxt "AuthScreen"
+msgid "No connection to Proton. Connecting…"
+msgstr "Sem conexão com o Proton. Conectando…"
+
+msgctxt "AuthScreen"
+msgid "A lightweight client for Proton Mail"
+msgstr "Um cliente leve para o Proton Mail"
+
+msgctxt "AuthScreen"
+msgid "This session is no longer valid"
+msgstr "Esta sessão não é mais válida"
+
+msgctxt "AuthScreen"
+msgid "Proton no longer accepts it. This happens after signing out on another device, changing the password or revoking the session in Proton's settings. The session and keys were removed from this device, so please sign in again."
+msgstr "O Proton não a aceita mais. Isso acontece após sair da conta em outro dispositivo, alterar a senha ou revogar a sessão nas configurações do Proton. A sessão e as chaves foram removidas deste dispositivo, portanto entre novamente."
+
+msgctxt "AuthScreen"
+msgid "Username or email"
+msgstr "Nome de usuário ou e-mail"
+
+msgctxt "AuthScreen"
+msgid "Password"
+msgstr "Senha"
+
+msgctxt "AuthScreen"
+msgid "Signing in…"
+msgstr "Entrando…"
+
+msgctxt "AuthScreen"
+msgid "Sign in"
+msgstr "Entrar"
+
+msgctxt "AuthScreen"
+msgid "Two-factor code"
+msgstr "Código de dois fatores"
+
+msgctxt "AuthScreen"
+msgid "Enter one of the recovery codes you saved when you set up two-factor authentication."
+msgstr "Digite um dos códigos de recuperação que você salvou ao configurar a autenticação de dois fatores."
+
+msgctxt "AuthScreen"
+msgid "Enter the six digits from your authenticator app."
+msgstr "Digite os seis dígitos do seu app autenticador."
+
+msgctxt "AuthScreen"
+msgid "Recovery code"
+msgstr "Código de recuperação"
+
+msgctxt "AuthScreen"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "AuthScreen"
+msgid "Use the authenticator app"
+msgstr "Usar o app autenticador"
+
+msgctxt "AuthScreen"
+msgid "Use a recovery code"
+msgstr "Usar um código de recuperação"
+
+msgctxt "AuthScreen"
+msgid "Mailbox password"
+msgstr "Senha da caixa de e-mail"
+
+msgctxt "AuthScreen"
+msgid "Unlock"
+msgstr "Desbloquear"
+
+msgctxt "AuthScreen"
+msgid "The app is locked"
+msgstr "O app está bloqueado"
+
+msgctxt "AuthScreen"
+msgid "App password"
+msgstr "Senha do app"
+
+msgctxt "AuthScreen"
+msgid "Too many attempts. Try again in {}"
+msgstr "Muitas tentativas. Tente novamente em {}"
+
+msgctxt "AuthScreen"
+msgid "Use Touch ID"
+msgstr "Usar Touch ID"
+
+msgctxt "AuthScreen"
+msgid "Forgot the password"
+msgstr "Esqueci a senha"
+
+msgctxt "AuthScreen"
+msgid "Unofficial client. Not affiliated with Proton AG."
+msgstr "Cliente não oficial. Sem afiliação com a Proton AG."
+
+msgctxt "AuthScreen"
+msgid "Back to sign-in"
+msgstr "Voltar ao login"
+
+msgctxt "AuthScreen"
+msgid "Proton verification"
+msgstr "Verificação do Proton"
+
+msgctxt "AuthScreen"
+msgid "Open the verification page"
+msgstr "Abrir a verificação"
+
+msgctxt "AuthScreen"
+msgid "Check again"
+msgstr "Verificar de novo"
+
+msgctxt "AuthScreen"
+msgid "Proton wants to confirm you are human. Complete the check on the page that opens and come back: the sign-in continues by itself."
+msgstr "O Proton quer confirmar que você é humano. Conclua a verificação na página que se abre e volte: o login continua sozinho."
+
+msgctxt "AuthScreen"
+msgid "Sign out"
+msgstr "Sair"
+
+msgctxt "AuthScreen"
+msgid "Sign out of this account?"
+msgstr "Sair desta conta?"
+
+msgctxt "AuthScreen"
+msgid "The session ends, and mail saved on this computer is erased."
+msgstr "A sessão é encerrada, e os e-mails salvos neste computador são apagados."
+
+msgctxt "Auth"
+msgid "unlock your mail"
+msgstr "desbloquear seus e-mails"
+
+msgctxt "Auth"
+msgid "Sign out on this device?"
+msgstr "Sair da conta neste dispositivo?"
+
+msgctxt "Auth"
+msgid "The app password cannot be recovered. You will need to sign in to Proton again."
+msgstr "A senha do app não pode ser recuperada. Você precisará entrar novamente no Proton."
+
+msgctxt "Auth"
+msgid "Something failed inside the app. The details are in the journal."
+msgstr "Algo falhou dentro do app. Os detalhes estão no registro."
+
+msgctxt "Auth"
+msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
+msgstr "Esta conexão não passou na verificação de segurança, por isso nada foi enviado. Alguém na rede pode estar interferindo, o relógio do computador pode estar errado ou o app precisa de uma atualização."
+
+msgctxt "Auth"
+msgid "Wrong password"
+msgstr "Senha incorreta"
+
+msgctxt "Auth"
+msgid "Proton is not available right now. Try again in a minute."
+msgstr "O Proton não está disponível no momento. Tente novamente em um minuto."
+
+msgctxt "Auth"
+msgid "Proton is not available right now. You are still signed in, and the app will carry on by itself."
+msgstr "O Proton não está disponível no momento. Você continua na sua conta, e o app retomará sozinho."
+
+msgctxt "Auth"
+msgid "No connection to Proton. Connecting…"
+msgstr "Sem conexão com o Proton. Conectando…"
+
+msgctxt "Auth"
+msgid "A lightweight client for Proton Mail"
+msgstr "Um cliente leve para o Proton Mail"
+
+msgctxt "Auth"
+msgid "This session is no longer valid"
+msgstr "Esta sessão não é mais válida"
+
+msgctxt "Auth"
+msgid "Proton no longer accepts it. This happens after signing out on another device, changing the password or revoking the session in Proton's settings. The session and keys were removed from this device, so please sign in again."
+msgstr "O Proton não a aceita mais. Isso acontece após sair da conta em outro dispositivo, alterar a senha ou revogar a sessão nas configurações do Proton. A sessão e as chaves foram removidas deste dispositivo, portanto entre novamente."
+
+msgctxt "Auth"
+msgid "Username or email"
+msgstr "Nome de usuário ou e-mail"
+
+msgctxt "Auth"
+msgid "Password"
+msgstr "Senha"
+
+msgctxt "Auth"
+msgid "Signing in…"
+msgstr "Entrando…"
+
+msgctxt "Auth"
+msgid "Sign in"
+msgstr "Entrar"
+
+msgctxt "Auth"
+msgid "Two-factor code"
+msgstr "Código de dois fatores"
+
+msgctxt "Auth"
+msgid "Enter one of the recovery codes you saved when you set up two-factor authentication."
+msgstr "Digite um dos códigos de recuperação que você salvou ao configurar a autenticação de dois fatores."
+
+msgctxt "Auth"
+msgid "Enter the six digits from your authenticator app."
+msgstr "Digite os seis dígitos do seu app autenticador."
+
+msgctxt "Auth"
+msgid "Recovery code"
+msgstr "Código de recuperação"
+
+msgctxt "Auth"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "Auth"
+msgid "Use the authenticator app"
+msgstr "Usar o app autenticador"
+
+msgctxt "Auth"
+msgid "Use a recovery code"
+msgstr "Usar um código de recuperação"
+
+msgctxt "Auth"
+msgid "Mailbox password"
+msgstr "Senha da caixa de e-mail"
+
+msgctxt "Auth"
+msgid "Unlock"
+msgstr "Desbloquear"
+
+msgctxt "Auth"
+msgid "The app is locked"
+msgstr "O app está bloqueado"
+
+msgctxt "Auth"
+msgid "App password"
+msgstr "Senha do app"
+
+msgctxt "Auth"
+msgid "Too many attempts. Try again in {}"
+msgstr "Muitas tentativas. Tente novamente em {}"
+
+msgctxt "Auth"
+msgid "Use Touch ID"
+msgstr "Usar Touch ID"
+
+msgctxt "Auth"
+msgid "Forgot the password"
+msgstr "Esqueci a senha"
+
+msgctxt "Auth"
+msgid "Unofficial client. Not affiliated with Proton AG."
+msgstr "Cliente não oficial. Sem afiliação com a Proton AG."
+
+msgctxt "Auth"
+msgid "Back to sign-in"
+msgstr "Voltar ao login"
+
+msgctxt "Auth"
+msgid "Proton verification"
+msgstr "Verificação do Proton"
+
+msgctxt "Auth"
+msgid "Open the verification page"
+msgstr "Abrir a verificação"
+
+msgctxt "Auth"
+msgid "Check again"
+msgstr "Verificar de novo"
+
+msgctxt "Auth"
+msgid "Proton wants to confirm you are human. Complete the check on the page that opens and come back: the sign-in continues by itself."
+msgstr "O Proton quer confirmar que você é humano. Conclua a verificação na página que se abre e volte: o login continua sozinho."
+
+msgctxt "Auth"
+msgid "Sign out"
+msgstr "Sair"
+
+msgctxt "Auth"
+msgid "Sign out of this account?"
+msgstr "Sair desta conta?"
+
+msgctxt "Auth"
+msgid "The session ends, and mail saved on this computer is erased."
+msgstr "A sessão é encerrada, e os e-mails salvos neste computador são apagados."
+
+msgctxt "Words"
+msgid "New message"
+msgstr "Nova mensagem"
+
+msgctxt "Words"
+msgid "Reply"
+msgstr "Responder"
+
+msgctxt "Words"
+msgid "Reply all"
+msgstr "Responder a todos"
+
+msgctxt "Words"
+msgid "Forward"
+msgstr "Encaminhar"
+
+msgctxt "Words"
+msgid "Show remote images"
+msgstr "Mostrar imagens remotas"
+
+msgctxt "Words"
+msgid "Message details"
+msgstr "Detalhes da mensagem"
+
+msgctxt "Words"
+msgid "Message source"
+msgstr "Código-fonte da mensagem"
+
+msgctxt "Words"
+msgid "Print…"
+msgstr "Imprimir…"
+
+msgctxt "Words"
+msgid "Message headers"
+msgstr "Cabeçalhos da mensagem"
+
+msgctxt "Words"
+msgid "Filter: unread"
+msgstr "Filtro: não lidos"
+
+msgctxt "Words"
+msgid "Filter: with attachments"
+msgstr "Filtro: com anexos"
+
+msgctxt "Words"
+msgid "Contacts"
+msgstr "Contatos"
+
+msgctxt "Words"
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgctxt "Words"
+msgid "Navigation"
+msgstr "Navegação"
+
+msgctxt "Words"
+msgid "Sign out"
+msgstr "Sair da conta"
+
+msgctxt "Words"
+msgid "Next message"
+msgstr "Próxima mensagem"
+
+msgctxt "Words"
+msgid "Previous message"
+msgstr "Mensagem anterior"
+
+msgctxt "Words"
+msgid "Edit draft"
+msgstr "Editar rascunho"
+
+msgctxt "Words"
+msgid "Close message"
+msgstr "Fechar mensagem"
+
+msgctxt "Words"
+msgid "Scroll the message down"
+msgstr "Rolar a mensagem para baixo"
+
+msgctxt "Words"
+msgid "Scroll the message up"
+msgstr "Rolar a mensagem para cima"
+
+msgctxt "Words"
+msgid "Search"
+msgstr "Buscar"
+
+msgctxt "Words"
+msgid "Archive"
+msgstr "Arquivar"
+
+msgctxt "Words"
+msgid "Move to trash"
+msgstr "Mover para a lixeira"
+
+msgctxt "Words"
+msgid "Move to spam"
+msgstr "Mover para o spam"
+
+msgctxt "Words"
+msgid "Star"
+msgstr "Marcar com estrela"
+
+msgctxt "Words"
+msgid "Mark as unread"
+msgstr "Marcar como não lido"
+
+msgctxt "Words"
+msgid "Move to a folder"
+msgstr "Mover para uma pasta"
+
+msgctxt "Words"
+msgid "Apply a label"
+msgstr "Aplicar um marcador"
+
+msgctxt "Words"
+msgid "Show images"
+msgstr "Mostrar imagens"
+
+msgctxt "Words"
+msgid "Select message"
+msgstr "Selecionar mensagem"
+
+msgctxt "Words"
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+msgctxt "Words"
+msgid "Undo send"
+msgstr "Desfazer envio"
+
+msgctxt "Words"
+msgid "This help"
+msgstr "Esta ajuda"
+
+msgctxt "Words"
+msgid "All commands"
+msgstr "Todos os comandos"
+
+msgctxt "Words"
+msgid "Go to: {}"
+msgstr "Ir para: {}"
+
+msgctxt "Words"
+msgid "Move to: {}"
+msgstr "Mover para: {}"
+
+msgctxt "Words"
+msgid "Label: {}"
+msgstr "Marcador: {}"
+
+msgctxt "Words"
+msgid "Download: {}"
+msgstr "Baixar: {}"
+
+msgctxt "Words"
+msgid "Open: {}"
+msgstr "Abrir: {}"
+
+msgctxt "Words"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "Words"
+msgid "Email"
+msgstr "E-mail"
+
+msgctxt "Words"
+msgid "Loading…"
+msgstr "Carregando…"
+
+msgctxt "Words"
+msgid "Nothing found"
+msgstr "Nada encontrado"
+
+msgctxt "Words"
+msgid "Delete “{}”?"
+msgstr "Excluir “{}”?"
+
+msgctxt "Words"
+msgid "Not a valid address"
+msgstr "Endereço inválido"
+
+msgctxt "Words"
+msgid "All Commands"
+msgstr "Todos os comandos"
+
+msgctxt "Words"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "Words"
+msgid "Delete"
+msgstr "Excluir"
+
+msgctxt "ContactsWindow"
+msgid "New message"
+msgstr "Nova mensagem"
+
+msgctxt "ContactsWindow"
+msgid "Reply"
+msgstr "Responder"
+
+msgctxt "ContactsWindow"
+msgid "Reply all"
+msgstr "Responder a todos"
+
+msgctxt "ContactsWindow"
+msgid "Forward"
+msgstr "Encaminhar"
+
+msgctxt "ContactsWindow"
+msgid "Show remote images"
+msgstr "Mostrar imagens remotas"
+
+msgctxt "ContactsWindow"
+msgid "Message details"
+msgstr "Detalhes da mensagem"
+
+msgctxt "ContactsWindow"
+msgid "Message source"
+msgstr "Código-fonte da mensagem"
+
+msgctxt "ContactsWindow"
+msgid "Print…"
+msgstr "Imprimir…"
+
+msgctxt "ContactsWindow"
+msgid "Message headers"
+msgstr "Cabeçalhos da mensagem"
+
+msgctxt "ContactsWindow"
+msgid "Filter: unread"
+msgstr "Filtro: não lidos"
+
+msgctxt "ContactsWindow"
+msgid "Filter: with attachments"
+msgstr "Filtro: com anexos"
+
+msgctxt "ContactsWindow"
+msgid "Contacts"
+msgstr "Contatos"
+
+msgctxt "ContactsWindow"
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgctxt "ContactsWindow"
+msgid "Navigation"
+msgstr "Navegação"
+
+msgctxt "ContactsWindow"
+msgid "Sign out"
+msgstr "Sair da conta"
+
+msgctxt "ContactsWindow"
+msgid "Next message"
+msgstr "Próxima mensagem"
+
+msgctxt "ContactsWindow"
+msgid "Previous message"
+msgstr "Mensagem anterior"
+
+msgctxt "ContactsWindow"
+msgid "Edit draft"
+msgstr "Editar rascunho"
+
+msgctxt "ContactsWindow"
+msgid "Close message"
+msgstr "Fechar mensagem"
+
+msgctxt "ContactsWindow"
+msgid "Scroll the message down"
+msgstr "Rolar a mensagem para baixo"
+
+msgctxt "ContactsWindow"
+msgid "Scroll the message up"
+msgstr "Rolar a mensagem para cima"
+
+msgctxt "ContactsWindow"
+msgid "Search"
+msgstr "Buscar"
+
+msgctxt "ContactsWindow"
+msgid "Archive"
+msgstr "Arquivar"
+
+msgctxt "ContactsWindow"
+msgid "Move to trash"
+msgstr "Mover para a lixeira"
+
+msgctxt "ContactsWindow"
+msgid "Move to spam"
+msgstr "Mover para o spam"
+
+msgctxt "ContactsWindow"
+msgid "Star"
+msgstr "Marcar com estrela"
+
+msgctxt "ContactsWindow"
+msgid "Mark as unread"
+msgstr "Marcar como não lido"
+
+msgctxt "ContactsWindow"
+msgid "Move to a folder"
+msgstr "Mover para uma pasta"
+
+msgctxt "ContactsWindow"
+msgid "Apply a label"
+msgstr "Aplicar um marcador"
+
+msgctxt "ContactsWindow"
+msgid "Show images"
+msgstr "Mostrar imagens"
+
+msgctxt "ContactsWindow"
+msgid "Select message"
+msgstr "Selecionar mensagem"
+
+msgctxt "ContactsWindow"
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+msgctxt "ContactsWindow"
+msgid "Undo send"
+msgstr "Desfazer envio"
+
+msgctxt "ContactsWindow"
+msgid "This help"
+msgstr "Esta ajuda"
+
+msgctxt "ContactsWindow"
+msgid "All commands"
+msgstr "Todos os comandos"
+
+msgctxt "ContactsWindow"
+msgid "Go to: {}"
+msgstr "Ir para: {}"
+
+msgctxt "ContactsWindow"
+msgid "Move to: {}"
+msgstr "Mover para: {}"
+
+msgctxt "ContactsWindow"
+msgid "Label: {}"
+msgstr "Marcador: {}"
+
+msgctxt "ContactsWindow"
+msgid "Download: {}"
+msgstr "Baixar: {}"
+
+msgctxt "ContactsWindow"
+msgid "Open: {}"
+msgstr "Abrir: {}"
+
+msgctxt "ContactsWindow"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "ContactsWindow"
+msgid "Email"
+msgstr "E-mail"
+
+msgctxt "ContactsWindow"
+msgid "Loading…"
+msgstr "Carregando…"
+
+msgctxt "ContactsWindow"
+msgid "Nothing found"
+msgstr "Nada encontrado"
+
+msgctxt "ContactsWindow"
+msgid "Delete “{}”?"
+msgstr "Excluir “{}”?"
+
+msgctxt "ContactsWindow"
+msgid "Not a valid address"
+msgstr "Endereço inválido"
+
+msgctxt "ContactsWindow"
+msgid "All Commands"
+msgstr "Todos os comandos"
+
+msgctxt "ContactsWindow"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "ContactsWindow"
+msgid "Delete"
+msgstr "Excluir"
+
+msgctxt "PaletteWindow"
+msgid "New message"
+msgstr "Nova mensagem"
+
+msgctxt "PaletteWindow"
+msgid "Reply"
+msgstr "Responder"
+
+msgctxt "PaletteWindow"
+msgid "Reply all"
+msgstr "Responder a todos"
+
+msgctxt "PaletteWindow"
+msgid "Forward"
+msgstr "Encaminhar"
+
+msgctxt "PaletteWindow"
+msgid "Show remote images"
+msgstr "Mostrar imagens remotas"
+
+msgctxt "PaletteWindow"
+msgid "Message details"
+msgstr "Detalhes da mensagem"
+
+msgctxt "PaletteWindow"
+msgid "Message source"
+msgstr "Código-fonte da mensagem"
+
+msgctxt "PaletteWindow"
+msgid "Print…"
+msgstr "Imprimir…"
+
+msgctxt "PaletteWindow"
+msgid "Message headers"
+msgstr "Cabeçalhos da mensagem"
+
+msgctxt "PaletteWindow"
+msgid "Filter: unread"
+msgstr "Filtro: não lidos"
+
+msgctxt "PaletteWindow"
+msgid "Filter: with attachments"
+msgstr "Filtro: com anexos"
+
+msgctxt "PaletteWindow"
+msgid "Contacts"
+msgstr "Contatos"
+
+msgctxt "PaletteWindow"
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgctxt "PaletteWindow"
+msgid "Navigation"
+msgstr "Navegação"
+
+msgctxt "PaletteWindow"
+msgid "Sign out"
+msgstr "Sair da conta"
+
+msgctxt "PaletteWindow"
+msgid "Next message"
+msgstr "Próxima mensagem"
+
+msgctxt "PaletteWindow"
+msgid "Previous message"
+msgstr "Mensagem anterior"
+
+msgctxt "PaletteWindow"
+msgid "Edit draft"
+msgstr "Editar rascunho"
+
+msgctxt "PaletteWindow"
+msgid "Close message"
+msgstr "Fechar mensagem"
+
+msgctxt "PaletteWindow"
+msgid "Scroll the message down"
+msgstr "Rolar a mensagem para baixo"
+
+msgctxt "PaletteWindow"
+msgid "Scroll the message up"
+msgstr "Rolar a mensagem para cima"
+
+msgctxt "PaletteWindow"
+msgid "Search"
+msgstr "Buscar"
+
+msgctxt "PaletteWindow"
+msgid "Archive"
+msgstr "Arquivar"
+
+msgctxt "PaletteWindow"
+msgid "Move to trash"
+msgstr "Mover para a lixeira"
+
+msgctxt "PaletteWindow"
+msgid "Move to spam"
+msgstr "Mover para o spam"
+
+msgctxt "PaletteWindow"
+msgid "Star"
+msgstr "Marcar com estrela"
+
+msgctxt "PaletteWindow"
+msgid "Mark as unread"
+msgstr "Marcar como não lido"
+
+msgctxt "PaletteWindow"
+msgid "Move to a folder"
+msgstr "Mover para uma pasta"
+
+msgctxt "PaletteWindow"
+msgid "Apply a label"
+msgstr "Aplicar um marcador"
+
+msgctxt "PaletteWindow"
+msgid "Show images"
+msgstr "Mostrar imagens"
+
+msgctxt "PaletteWindow"
+msgid "Select message"
+msgstr "Selecionar mensagem"
+
+msgctxt "PaletteWindow"
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+msgctxt "PaletteWindow"
+msgid "Undo send"
+msgstr "Desfazer envio"
+
+msgctxt "PaletteWindow"
+msgid "This help"
+msgstr "Esta ajuda"
+
+msgctxt "PaletteWindow"
+msgid "All commands"
+msgstr "Todos os comandos"
+
+msgctxt "PaletteWindow"
+msgid "Go to: {}"
+msgstr "Ir para: {}"
+
+msgctxt "PaletteWindow"
+msgid "Move to: {}"
+msgstr "Mover para: {}"
+
+msgctxt "PaletteWindow"
+msgid "Label: {}"
+msgstr "Marcador: {}"
+
+msgctxt "PaletteWindow"
+msgid "Download: {}"
+msgstr "Baixar: {}"
+
+msgctxt "PaletteWindow"
+msgid "Open: {}"
+msgstr "Abrir: {}"
+
+msgctxt "PaletteWindow"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "PaletteWindow"
+msgid "Email"
+msgstr "E-mail"
+
+msgctxt "PaletteWindow"
+msgid "Loading…"
+msgstr "Carregando…"
+
+msgctxt "PaletteWindow"
+msgid "Nothing found"
+msgstr "Nada encontrado"
+
+msgctxt "PaletteWindow"
+msgid "Delete “{}”?"
+msgstr "Excluir “{}”?"
+
+msgctxt "PaletteWindow"
+msgid "Not a valid address"
+msgstr "Endereço inválido"
+
+msgctxt "PaletteWindow"
+msgid "All Commands"
+msgstr "Todos os comandos"
+
+msgctxt "PaletteWindow"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "PaletteWindow"
+msgid "Delete"
+msgstr "Excluir"
+
+msgctxt "InfoWindow"
+msgid "New message"
+msgstr "Nova mensagem"
+
+msgctxt "InfoWindow"
+msgid "Reply"
+msgstr "Responder"
+
+msgctxt "InfoWindow"
+msgid "Reply all"
+msgstr "Responder a todos"
+
+msgctxt "InfoWindow"
+msgid "Forward"
+msgstr "Encaminhar"
+
+msgctxt "InfoWindow"
+msgid "Show remote images"
+msgstr "Mostrar imagens remotas"
+
+msgctxt "InfoWindow"
+msgid "Message details"
+msgstr "Detalhes da mensagem"
+
+msgctxt "InfoWindow"
+msgid "Print…"
+msgstr "Imprimir…"
+
+msgctxt "InfoWindow"
+msgid "Message headers"
+msgstr "Cabeçalhos da mensagem"
+
+msgctxt "InfoWindow"
+msgid "Filter: unread"
+msgstr "Filtro: não lidos"
+
+msgctxt "InfoWindow"
+msgid "Filter: with attachments"
+msgstr "Filtro: com anexos"
+
+msgctxt "InfoWindow"
+msgid "Contacts"
+msgstr "Contatos"
+
+msgctxt "InfoWindow"
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgctxt "InfoWindow"
+msgid "Navigation"
+msgstr "Navegação"
+
+msgctxt "InfoWindow"
+msgid "Sign out"
+msgstr "Sair da conta"
+
+msgctxt "InfoWindow"
+msgid "Next message"
+msgstr "Próxima mensagem"
+
+msgctxt "InfoWindow"
+msgid "Previous message"
+msgstr "Mensagem anterior"
+
+msgctxt "InfoWindow"
+msgid "Edit draft"
+msgstr "Editar rascunho"
+
+msgctxt "InfoWindow"
+msgid "Close message"
+msgstr "Fechar mensagem"
+
+msgctxt "InfoWindow"
+msgid "Scroll the message down"
+msgstr "Rolar a mensagem para baixo"
+
+msgctxt "InfoWindow"
+msgid "Scroll the message up"
+msgstr "Rolar a mensagem para cima"
+
+msgctxt "InfoWindow"
+msgid "Search"
+msgstr "Buscar"
+
+msgctxt "InfoWindow"
+msgid "Archive"
+msgstr "Arquivar"
+
+msgctxt "InfoWindow"
+msgid "Move to trash"
+msgstr "Mover para a lixeira"
+
+msgctxt "InfoWindow"
+msgid "Move to spam"
+msgstr "Mover para o spam"
+
+msgctxt "InfoWindow"
+msgid "Star"
+msgstr "Marcar com estrela"
+
+msgctxt "InfoWindow"
+msgid "Mark as unread"
+msgstr "Marcar como não lido"
+
+msgctxt "InfoWindow"
+msgid "Move to a folder"
+msgstr "Mover para uma pasta"
+
+msgctxt "InfoWindow"
+msgid "Apply a label"
+msgstr "Aplicar um marcador"
+
+msgctxt "InfoWindow"
+msgid "Show images"
+msgstr "Mostrar imagens"
+
+msgctxt "InfoWindow"
+msgid "Select message"
+msgstr "Selecionar mensagem"
+
+msgctxt "InfoWindow"
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+msgctxt "InfoWindow"
+msgid "Undo send"
+msgstr "Desfazer envio"
+
+msgctxt "InfoWindow"
+msgid "This help"
+msgstr "Esta ajuda"
+
+msgctxt "InfoWindow"
+msgid "All commands"
+msgstr "Todos os comandos"
+
+msgctxt "InfoWindow"
+msgid "Go to: {}"
+msgstr "Ir para: {}"
+
+msgctxt "InfoWindow"
+msgid "Move to: {}"
+msgstr "Mover para: {}"
+
+msgctxt "InfoWindow"
+msgid "Label: {}"
+msgstr "Marcador: {}"
+
+msgctxt "InfoWindow"
+msgid "Download: {}"
+msgstr "Baixar: {}"
+
+msgctxt "InfoWindow"
+msgid "Open: {}"
+msgstr "Abrir: {}"
+
+msgctxt "InfoWindow"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "InfoWindow"
+msgid "Email"
+msgstr "E-mail"
+
+msgctxt "InfoWindow"
+msgid "Loading…"
+msgstr "Carregando…"
+
+msgctxt "InfoWindow"
+msgid "Nothing found"
+msgstr "Nada encontrado"
+
+msgctxt "InfoWindow"
+msgid "Delete “{}”?"
+msgstr "Excluir “{}”?"
+
+msgctxt "InfoWindow"
+msgid "Not a valid address"
+msgstr "Endereço inválido"
+
+msgctxt "InfoWindow"
+msgid "All Commands"
+msgstr "Todos os comandos"
+
+msgctxt "InfoWindow"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "InfoWindow"
+msgid "Delete"
+msgstr "Excluir"
+
+msgctxt "Menus"
+msgid "All Commands"
+msgstr "Todos os comandos"
+
+msgctxt "App"
+msgid "The app restarted after an internal error."
+msgstr "O app foi reiniciado após um erro interno."
+
+msgctxt "App"
+msgid "Something failed inside the app. The details are in the journal."
+msgstr "Algo falhou dentro do app. Os detalhes estão no registro."
+
+msgctxt "Words"
+msgid "New mail"
+msgstr "Novo e-mail"
+
+msgctxt "Words"
+msgid "New messages: {}"
+msgstr "Novas mensagens: {}"
+
+msgctxt "App"
+msgid "No connection to Proton. New mail will appear once it is back."
+msgstr "Sem conexão com o Proton. Novos e-mails aparecerão quando ela voltar."
+
+msgctxt "App"
+msgid "Proton is having trouble. You are still signed in, and new mail will appear once it passes."
+msgstr "O Proton está com problemas. Você continua na sua conta, e novos e-mails aparecerão quando isso passar."
+
+msgctxt "App"
+msgid "This connection failed its security check, so nothing was sent."
+msgstr "Esta conexão não passou na verificação de segurança, por isso nada foi enviado."
+
+msgctxt "App"
+msgid "New message"
+msgstr "Nova mensagem"
+
+msgctxt "App"
+msgid "Check for new mail"
+msgstr "Buscar novos e-mails"
+
+msgctxt "App"
+msgid "RAM {} MB"
+msgstr "RAM {} MB"
+
+msgctxt "Say"
+msgid "active until {{date}}"
+msgstr "ativo até {{date}}"
+
+msgctxt "Say"
+msgid "Plan"
+msgstr "Plano"
+
+msgctxt "Say"
+msgid "Free"
+msgstr "Gratuito"
+
+msgctxt "Say"
+msgid "renews {{date}}"
+msgstr "renovação em {{date}}"
+
+msgctxt "Say"
+msgid "No connection to Proton. New mail will appear once it is back."
+msgstr "Sem conexão com o Proton. Novos e-mails aparecerão quando ela voltar."
+
+msgctxt "Say"
+msgid "Proton is having trouble. You are still signed in, and new mail will appear once it passes."
+msgstr "O Proton está com problemas. Você continua na sua conta, e novos e-mails aparecerão quando isso passar."
+
+msgctxt "Say"
+msgid "This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."
+msgstr "Esta conexão não passou na verificação de segurança, por isso nada foi enviado. Alguém na rede pode estar interferindo, o relógio do computador pode estar errado ou o app precisa de uma atualização."
+
+msgctxt "Say"
+msgid "Proton Mail for Android"
+msgstr "Proton Mail para Android"
+
+msgctxt "Say"
+msgid "Proton Mail Bridge"
+msgstr "Proton Mail Bridge"
+
+msgctxt "Say"
+msgid "Lets Outlook, Thunderbird and Apple Mail use your account."
+msgstr "Permite que o Outlook, o Thunderbird e o Apple Mail usem sua conta."
+
+msgctxt "Say"
+msgid "On a computer"
+msgstr "No computador"
+
+msgctxt "Say"
+msgid "Proton Mail for desktop"
+msgstr "Proton Mail para computador"
+
+msgctxt "Say"
+msgid "Proton Mail for iPhone and iPad"
+msgstr "Proton Mail para iPhone e iPad"
+
+msgctxt "Say"
+msgid "On your phone"
+msgstr "No celular"
+
+msgctxt "Say"
+msgid "Open"
+msgstr "Abrir"
+
+msgctxt "Say"
+msgid "Proton's Export Tool saves all your mail to this computer. It is a separate app for macOS, Windows and Linux, because the mail has to be decrypted on your side."
+msgstr "A Export Tool do Proton salva todos os seus e-mails neste computador. É um app separado para macOS, Windows e Linux, porque os e-mails precisam ser descriptografados do seu lado."
+
+msgctxt "Say"
+msgid "Get the Export Tool"
+msgstr "Obter a Export Tool"
+
+msgctxt "Say"
+msgid "Credit"
+msgstr "Crédito"
+
+msgctxt "Say"
+msgid "Available credit"
+msgstr "Crédito disponível"
+
+msgctxt "Say"
+msgid "Ends on"
+msgstr "Termina em"
+
+msgctxt "Say"
+msgid "Details on invoices"
+msgstr "Dados nas faturas"
+
+msgctxt "Say"
+msgid "Invoice details saved"
+msgstr "Dados das faturas salvos"
+
+msgctxt "Say"
+msgid "Invoices"
+msgstr "Faturas"
+
+msgctxt "Say"
+msgid "Changing the plan, payment methods and downloading invoices happen on Proton's website."
+msgstr "A troca de plano, as formas de pagamento e o download de faturas ficam no site do Proton."
+
+msgctxt "Say"
+msgid "Payment methods"
+msgstr "Formas de pagamento"
+
+msgctxt "Say"
+msgid "{{count}} months"
+msgstr "Meses: {{count}}"
+
+msgctxt "Say"
+msgid "Closed"
+msgstr "Fechada"
+
+msgctxt "Say"
+msgid "Paid for this period"
+msgstr "Pago neste período"
+
+msgctxt "Say"
+msgid "Renews on"
+msgstr "Renovação em"
+
+msgctxt "Say"
+msgid "Unpaid"
+msgstr "Não paga"
+
+msgctxt "Say"
+msgid "Mail is encrypted and opens at once, even after a restart. The key stays with the session, so with an app password mail cannot be read without it. Signing out or turning this off erases everything."
+msgstr "Os e-mails são criptografados e abrem na hora, mesmo após reiniciar. A chave fica com a sessão; assim, com uma senha do app, os e-mails não podem ser lidos sem ela. Sair da conta ou desativar esta opção apaga tudo."
+
+msgctxt "Say"
+msgid "Keep read mail on this computer"
+msgstr "Manter os e-mails lidos neste computador"
+
+msgctxt "Say"
+msgid "Mail storage"
+msgstr "Armazenamento de e-mails"
+
+msgctxt "Say"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "Say"
+msgid "Create"
+msgstr "Criar"
+
+msgctxt "Say"
+msgid "Loading…"
+msgstr "Carregando…"
+
+msgctxt "Say"
+msgid "Save"
+msgstr "Salvar"
+
+msgctxt "Say"
+msgid "The system's web engine stopped each time the editor opened, so it is closed. What you wrote is kept: close this window to keep it as a draft."
+msgstr "O mecanismo web do sistema parou toda vez que o editor foi aberto, por isso ele está fechado. O que você escreveu foi mantido: feche esta janela para guardá-lo como rascunho."
+
+msgctxt "Say"
+msgid "Delete the message after"
+msgstr "Excluir a mensagem após"
+
+msgctxt "Say"
+msgid "1 day"
+msgstr "1 dia"
+
+msgctxt "Say"
+msgid "4 weeks"
+msgstr "4 semanas"
+
+msgctxt "Say"
+msgid "1 hour"
+msgstr "1 hora"
+
+msgctxt "Say"
+msgid "Never"
+msgstr "Nunca"
+
+msgctxt "Say"
+msgid "1 week"
+msgstr "1 semana"
+
+msgctxt "Say"
+msgid "Password for recipients outside Proton"
+msgstr "Senha para destinatários fora do Proton"
+
+msgctxt "Say"
+msgid "Share it with the recipient some other way."
+msgstr "Compartilhe-a com o destinatário por outro meio."
+
+msgctxt "Say"
+msgid "Password hint"
+msgstr "Dica da senha"
+
+msgctxt "Say"
+msgid "Pick a time"
+msgstr "Escolher horário"
+
+msgctxt "Say"
+msgid "Sent with {{link}} secure email."
+msgstr "Enviado com o e-mail seguro do {{link}}."
+
+msgctxt "Say"
+msgid "Request a read receipt"
+msgstr "Pedir confirmação de leitura"
+
+msgctxt "Say"
+msgid "Schedule"
+msgstr "Programar"
+
+msgctxt "Say"
+msgid "Message scheduled"
+msgstr "Mensagem programada"
+
+msgctxt "Say"
+msgid "Sending: {{when}}"
+msgstr "Envio: {{when}}"
+
+msgctxt "Say"
+msgid "Message sent"
+msgstr "Mensagem enviada"
+
+msgctxt "Say"
+msgid "Subject"
+msgstr "Assunto"
+
+msgctxt "Say"
+msgid "Tomorrow morning"
+msgstr "Amanhã de manhã"
+
+msgctxt "Say"
+msgid "Undo"
+msgstr "Desfazer"
+
+msgctxt "Say"
+msgid "How long the servers take to answer. Measured on this computer, only when you open this tab or press the button."
+msgstr "Quanto tempo os servidores levam para responder. Medido neste computador, somente quando você abre esta aba ou aperta o botão."
+
+msgctxt "Say"
+msgid "Measure again"
+msgstr "Medir de novo"
+
+msgctxt "Say"
+msgid "Measuring…"
+msgstr "Medindo…"
+
+msgctxt "Say"
+msgid "{{value}} ms"
+msgstr "{{value}} ms"
+
+msgctxt "Say"
+msgid "No answer"
+msgstr "Sem resposta"
+
+msgctxt "Say"
+msgid "Connected"
+msgstr "Conectado"
+
+msgctxt "Say"
+msgid "Proton server"
+msgstr "Servidor Proton"
+
+msgctxt "Say"
+msgid "State"
+msgstr "Estado"
+
+msgctxt "Say"
+msgid "Mail updated"
+msgstr "E-mails atualizados"
+
+msgctxt "Say"
+msgid "Choose"
+msgstr "Escolher"
+
+msgctxt "Say"
+msgid "January,February,March,April,May,June,July,August,September,October,November,December"
+msgstr "Janeiro,Fevereiro,Março,Abril,Maio,Junho,Julho,Agosto,Setembro,Outubro,Novembro,Dezembro"
+
+msgctxt "Say"
+msgid "Today"
+msgstr "Hoje"
+
+msgctxt "Say"
+msgid "Mo,Tu,We,Th,Fr,Sa,Su"
+msgstr "Seg,Ter,Qua,Qui,Sex,Sáb,Dom"
+
+msgctxt "Say"
+msgid "Cc"
+msgstr "Cc"
+
+msgctxt "Say"
+msgid "Date"
+msgstr "Data"
+
+msgctxt "Say"
+msgid "To"
+msgstr "Para"
+
+msgctxt "Say"
+msgid "Check now"
+msgstr "Verificar agora"
+
+msgctxt "Say"
+msgid "Checking…"
+msgstr "Verificando…"
+
+msgctxt "Say"
+msgid "Correct"
+msgstr "Correto"
+
+msgctxt "Say"
+msgid "DKIM"
+msgstr "DKIM"
+
+msgctxt "Say"
+msgid "DMARC"
+msgstr "DMARC"
+
+msgctxt "Say"
+msgid "This account has no domains of its own."
+msgstr "Esta conta não tem domínios próprios."
+
+msgctxt "Say"
+msgid "Adding a domain and changing its records happen on Proton's website."
+msgstr "Adicionar um domínio e alterar seus registros são ações feitas no site do Proton."
+
+msgctxt "Say"
+msgid "MX"
+msgstr "MX"
+
+msgctxt "Say"
+msgid "Nothing found"
+msgstr "Nada encontrado"
+
+msgctxt "Say"
+msgid "SPF"
+msgstr "SPF"
+
+msgctxt "Say"
+msgid "Verified"
+msgstr "Verificado"
+
+msgctxt "Say"
+msgid "Needs fixing"
+msgstr "Precisa de correção"
+
+msgctxt "Say"
+msgid "Invalid address: {{address}}"
+msgstr "Endereço inválido: {{address}}"
+
+msgctxt "Say"
+msgid "That send time is not valid"
+msgstr "Esse horário de envio não é válido"
+
+msgctxt "Say"
+msgid "This message cannot be moved there"
+msgstr "Esta mensagem não pode ser movida para lá"
+
+msgctxt "Say"
+msgid "The send time must be in the future"
+msgstr "O horário de envio deve estar no futuro"
+
+msgctxt "Say"
+msgid "Something failed inside the app. The details are in the journal."
+msgstr "Algo falhou dentro do app. Os detalhes estão no registro."
+
+msgctxt "Say"
+msgid "Active"
+msgstr "Ativo"
+
+msgctxt "Say"
+msgid "Adding a forwarding creates keys for it, which happens on Proton's website."
+msgstr "Adicionar um encaminhamento cria chaves para ele, o que é feito no site do Proton."
+
+msgctxt "Say"
+msgid "Remove forwarding"
+msgstr "Remover encaminhamento"
+
+msgctxt "Say"
+msgid "Forwarding with {{address}} will stop."
+msgstr "O encaminhamento com {{address}} será encerrado."
+
+msgctxt "Say"
+msgid "No forwarding is set up."
+msgstr "Nenhum encaminhamento configurado."
+
+msgctxt "Say"
+msgid "Encrypted"
+msgstr "Criptografado"
+
+msgctxt "Say"
+msgid "Forwards to you"
+msgstr "Encaminha para você"
+
+msgctxt "Say"
+msgid "Needs renewal"
+msgstr "Precisa ser renovado"
+
+msgctxt "Say"
+msgid "Forwards to this address"
+msgstr "Encaminha para este endereço"
+
+msgctxt "Say"
+msgid "Pause"
+msgstr "Pausar"
+
+msgctxt "Say"
+msgid "Paused"
+msgstr "Pausado"
+
+msgctxt "Say"
+msgid "Waiting"
+msgstr "Pendente"
+
+msgctxt "Say"
+msgid "Rejected"
+msgstr "Rejeitado"
+
+msgctxt "Say"
+msgid "Resume"
+msgstr "Retomar"
+
+msgctxt "Say"
+msgid "Forwarding"
+msgstr "Encaminhamento"
+
+msgctxt "Say"
+msgid "Code from your authenticator app"
+msgstr "Código do seu app autenticador"
+
+msgctxt "Say"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "Say"
+msgid "The recovery email becomes {{value}}."
+msgstr "O e-mail de recuperação passará a ser {{value}}."
+
+msgctxt "Say"
+msgid "The recovery email will be removed."
+msgstr "O e-mail de recuperação será removido."
+
+msgctxt "Say"
+msgid "Your password can no longer be reset by email."
+msgstr "Não será mais possível redefinir sua senha por e-mail."
+
+msgctxt "Say"
+msgid "Your password can then be reset by email."
+msgstr "Depois disso, será possível redefinir sua senha por e-mail."
+
+msgctxt "Say"
+msgid "Changing the sign-in log needs your password."
+msgstr "Alterar o histórico de logins exige sua senha."
+
+msgctxt "Say"
+msgid "Account password"
+msgstr "Senha da conta"
+
+msgctxt "Say"
+msgid "The recovery phone becomes {{value}}."
+msgstr "O telefone de recuperação passará a ser {{value}}."
+
+msgctxt "Say"
+msgid "The recovery phone will be removed."
+msgstr "O telefone de recuperação será removido."
+
+msgctxt "Say"
+msgid "Your password can no longer be reset by phone."
+msgstr "Não será mais possível redefinir sua senha por telefone."
+
+msgctxt "Say"
+msgid "Your password can then be reset by phone."
+msgstr "Depois disso, será possível redefinir sua senha por telefone."
+
+msgctxt "Say"
+msgid "Proton Sentinel will be turned off."
+msgstr "O Proton Sentinel será desativado."
+
+msgctxt "Say"
+msgid "Proton Sentinel will be turned on."
+msgstr "O Proton Sentinel será ativado."
+
+msgctxt "Say"
+msgid "Confirm with your password"
+msgstr "Confirme com sua senha"
+
+msgctxt "Say"
+msgid "The authenticator app stops protecting this account."
+msgstr "O app autenticador deixará de proteger esta conta."
+
+msgctxt "Say"
+msgid "You will set up an authenticator app next."
+msgstr "Em seguida, você configurará um app autenticador."
+
+msgctxt "Say"
+msgid "A detailed record of what the app does, for finding out what went wrong. It holds no passwords, addresses or mail. It is encrypted and only this app can read it, and it is erased when you quit the app and after 24 hours at most."
+msgstr "Um registro detalhado do que o app faz, para descobrir o que deu errado. Não contém senhas, endereços nem e-mails. É criptografado e só este app pode lê-lo, e é apagado quando você encerra o app e, no máximo, após 24 horas."
+
+msgctxt "Say"
+msgid "All"
+msgstr "Tudo"
+
+msgctxt "Say"
+msgid "Clear the journal"
+msgstr "Limpar registro"
+
+msgctxt "Say"
+msgid "All records will be erased."
+msgstr "Todas as entradas serão apagadas."
+
+msgctxt "Say"
+msgid "Nothing here yet."
+msgstr "Ainda não há nada aqui."
+
+msgctxt "Say"
+msgid "Errors"
+msgstr "Erros"
+
+msgctxt "Say"
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgctxt "Say"
+msgid "Search the journal"
+msgstr "Buscar no registro"
+
+msgctxt "Say"
+msgid "Warnings"
+msgstr "Avisos"
+
+msgctxt "Say"
+msgid "The keys this app has open. Compare a fingerprint to be sure a key is yours."
+msgstr "As chaves que este app tem abertas. Compare a impressão digital para ter certeza de que uma chave é sua."
+
+msgctxt "Say"
+msgid "Account key"
+msgstr "Chave da conta"
+
+msgctxt "Say"
+msgid "Creating, importing and exporting keys happen on Proton's website."
+msgstr "Criar, importar e exportar chaves são ações feitas no site do Proton."
+
+msgctxt "Say"
+msgid "Primary"
+msgstr "Principal"
+
+msgctxt "Say"
+msgid "German"
+msgstr "Deutsch"
+
+msgctxt "Say"
+msgid "English"
+msgstr "English"
+
+msgctxt "Say"
+msgid "Russian"
+msgstr "Русский"
+
+msgctxt "Say"
+msgid "Encrypts the saved session. Once locked, the app holds neither keys nor mail in memory."
+msgstr "Criptografa a sessão salva. Depois de bloqueado, o app não mantém chaves nem e-mails na memória."
+
+msgctxt "Say"
+msgid "Lock when the window is inactive"
+msgstr "Bloquear quando a janela estiver inativa"
+
+msgctxt "Say"
+msgid "Current password"
+msgstr "Senha atual"
+
+msgctxt "Say"
+msgid "{{count}} min"
+msgstr "{{count}} min"
+
+msgctxt "Say"
+msgid "New password"
+msgstr "Nova senha"
+
+msgctxt "Say"
+msgid "Remove password"
+msgstr "Remover senha"
+
+msgctxt "Say"
+msgid "App password removed"
+msgstr "Senha do app removida"
+
+msgctxt "Say"
+msgid "Repeat the password"
+msgstr "Repita a senha"
+
+msgctxt "Say"
+msgid "App password set"
+msgstr "Senha do app definida"
+
+msgctxt "Say"
+msgid "App password"
+msgstr "Senha do app"
+
+msgctxt "Say"
+msgid "Set password"
+msgstr "Definir senha"
+
+msgctxt "Say"
+msgid "The system checks your fingerprint. The app never sees it."
+msgstr "O sistema verifica sua impressão digital. O app nunca a vê."
+
+msgctxt "Say"
+msgid "Unlock with Touch ID"
+msgstr "Desbloquear com Touch ID"
+
+msgctxt "Say"
+msgid "unlock your mail"
+msgstr "desbloquear seus e-mails"
+
+msgctxt "Say"
+msgid "It cannot be recovered. If you lose it, you will need to sign in to Proton again."
+msgstr "Ela não pode ser recuperada. Se você a perder, precisará entrar novamente no Proton."
+
+msgctxt "Say"
+msgid "Wrong password"
+msgstr "Senha incorreta"
+
+msgctxt "Say"
+msgid "Password accepted, awaiting second factor"
+msgstr "Senha aceita, aguardando o segundo fator"
+
+msgctxt "Say"
+msgid "Sign-in blocked"
+msgstr "Login bloqueado"
+
+msgctxt "Say"
+msgid "Sign-in failed: wrong code"
+msgstr "Falha no login: código incorreto"
+
+msgctxt "Say"
+msgid "Sign-in failed: wrong password"
+msgstr "Falha no login: senha incorreta"
+
+msgctxt "Say"
+msgid "All sessions ended"
+msgstr "Todas as sessões encerradas"
+
+msgctxt "Say"
+msgid "Session ended"
+msgstr "Sessão encerrada"
+
+msgctxt "Say"
+msgid "Signed in"
+msgstr "Login efetuado"
+
+msgctxt "Say"
+msgid "Signed out"
+msgstr "Saída da conta"
+
+msgctxt "Say"
+msgid "Unofficial client. Not affiliated with Proton AG."
+msgstr "Cliente não oficial. Sem afiliação com a Proton AG."
+
+msgctxt "Say"
+msgid "Blue"
+msgstr "Azul"
+
+msgctxt "Say"
+msgid "Stay in the tray when the window closes"
+msgstr "Ficar na bandeja ao fechar a janela"
+
+msgctxt "Say"
+msgid "Colours"
+msgstr "Cores"
+
+msgctxt "Say"
+msgid "Beside the list"
+msgstr "Ao lado da lista"
+
+msgctxt "Say"
+msgid "Comfortable"
+msgstr "Confortável"
+
+msgctxt "Say"
+msgid "Compact"
+msgstr "Compacta"
+
+msgctxt "Say"
+msgid "Contrast"
+msgstr "Contraste"
+
+msgctxt "Say"
+msgid "List density"
+msgstr "Densidade da lista"
+
+msgctxt "Say"
+msgid "Forest"
+msgstr "Floresta"
+
+msgctxt "Say"
+msgid "Graphite"
+msgstr "Grafite"
+
+msgctxt "Say"
+msgid "Large"
+msgstr "Grande"
+
+msgctxt "Say"
+msgid "Messages open"
+msgstr "As mensagens abrem"
+
+msgctxt "Say"
+msgid "Mail text"
+msgstr "Texto dos e-mails"
+
+msgctxt "Say"
+msgid "Style"
+msgstr "Estilo"
+
+msgctxt "Say"
+msgid "Plum"
+msgstr "Ameixa"
+
+msgctxt "Say"
+msgid "Below the list"
+msgstr "Abaixo da lista"
+
+msgctxt "Say"
+msgid "Sand"
+msgstr "Areia"
+
+msgctxt "Say"
+msgid "Sizes"
+msgstr "Tamanhos"
+
+msgctxt "Say"
+msgid "Small"
+msgstr "Pequeno"
+
+msgctxt "Say"
+msgid "Window"
+msgstr "Janela"
+
+msgctxt "Say"
+msgid "Interface scale"
+msgstr "Escala da interface"
+
+msgctxt "Say"
+msgid "Leave spam and trash out of All mail"
+msgstr "Deixar spam e lixeira fora de Todos os e-mails"
+
+msgctxt "Say"
+msgid "Searches in All mail skip them too."
+msgstr "As buscas em Todos os e-mails também os ignoram."
+
+msgctxt "Say"
+msgid "Attach your public key"
+msgstr "Anexar sua chave pública"
+
+msgctxt "Say"
+msgid "Lets recipients with PGP write back encrypted."
+msgstr "Permite que destinatários com PGP respondam com criptografia."
+
+msgctxt "Say"
+msgid "Block senders without asking"
+msgstr "Bloquear remetentes sem perguntar"
+
+msgctxt "Say"
+msgid "Marking a message as spam no longer asks about its sender."
+msgstr "Ao marcar uma mensagem como spam, não se pergunta mais sobre o remetente."
+
+msgctxt "Say"
+msgid "Maximized"
+msgstr "Maximizada"
+
+msgctxt "Say"
+msgid "Writing window"
+msgstr "Janela de escrita"
+
+msgctxt "Say"
+msgid "Conversations"
+msgstr "Conversas"
+
+msgctxt "Say"
+msgid "Text direction"
+msgstr "Direção do texto"
+
+msgctxt "Say"
+msgid "Plain text"
+msgstr "Texto simples"
+
+msgctxt "Say"
+msgid "Formatted"
+msgstr "Com formatação"
+
+msgctxt "Say"
+msgid "New messages are"
+msgstr "Novas mensagens"
+
+msgctxt "Say"
+msgid "Colour folders"
+msgstr "Colorir pastas"
+
+msgctxt "Say"
+msgid "Default font"
+msgstr "Fonte padrão"
+
+msgctxt "Say"
+msgid "Default font size"
+msgstr "Tamanho padrão da fonte"
+
+msgctxt "Say"
+msgid "Hide embedded images"
+msgstr "Ocultar imagens incorporadas"
+
+msgctxt "Say"
+msgid "Pictures carried inside a message wait until you ask for them."
+msgstr "As imagens contidas em uma mensagem só aparecem quando você pede."
+
+msgctxt "Say"
+msgid "Hide sender images"
+msgstr "Ocultar imagens dos remetentes"
+
+msgctxt "Say"
+msgid "Lists show initials instead of logos."
+msgstr "As listas mostram iniciais em vez de logotipos."
+
+msgctxt "Say"
+msgid "Images"
+msgstr "Imagens"
+
+msgctxt "Say"
+msgid "Folders take the colour of their parent"
+msgstr "As pastas usam a cor da pasta superior"
+
+msgctxt "Say"
+msgid "Layout and lists"
+msgstr "Layout e listas"
+
+msgctxt "Say"
+msgid "Left to right"
+msgstr "Da esquerda para a direita"
+
+msgctxt "Say"
+msgid "Both"
+msgstr "Ambos"
+
+msgctxt "Say"
+msgid "Drafts"
+msgstr "Rascunhos"
+
+msgctxt "Say"
+msgid "Neither"
+msgstr "Nenhum"
+
+msgctxt "Say"
+msgid "Sent"
+msgstr "Enviados"
+
+msgctxt "Say"
+msgid "100"
+msgstr "100"
+
+msgctxt "Say"
+msgid "200"
+msgstr "200"
+
+msgctxt "Say"
+msgid "50"
+msgstr "50"
+
+msgctxt "Say"
+msgid "Messages per page"
+msgstr "Mensagens por página"
+
+msgctxt "Say"
+msgid "External PGP"
+msgstr "PGP externo"
+
+msgctxt "Say"
+msgid "Inline"
+msgstr "Inline"
+
+msgctxt "Say"
+msgid "PGP/MIME"
+msgstr "PGP/MIME"
+
+msgctxt "Say"
+msgid "PGP format"
+msgstr "Formato PGP"
+
+msgctxt "Say"
+msgid "Offer to trust new keys"
+msgstr "Oferecer para confiar em novas chaves"
+
+msgctxt "Say"
+msgid "Asks when a signed message arrives with a key you have not trusted yet."
+msgstr "Pergunta quando chega uma mensagem assinada com uma chave em que você ainda não confia."
+
+msgctxt "Say"
+msgid "Proton footer in new messages"
+msgstr "Rodapé do Proton em novas mensagens"
+
+msgctxt "Say"
+msgid "Free plans cannot turn it off."
+msgstr "Planos gratuitos não podem desativá-lo."
+
+msgctxt "Say"
+msgid "Remove image metadata"
+msgstr "Remover metadados de imagens"
+
+msgctxt "Say"
+msgid "Location and camera details leave pictures you attach."
+msgstr "Local e dados da câmera são retirados das imagens que você anexa."
+
+msgctxt "Say"
+msgid "Right to left"
+msgstr "Da direita para a esquerda"
+
+msgctxt "Say"
+msgid "Safety"
+msgstr "Segurança"
+
+msgctxt "Say"
+msgid "Kept in your account for Proton's own apps. This client does not follow these yet."
+msgstr "Guardado na sua conta para os apps do próprio Proton. Este cliente ainda não segue estas opções."
+
+msgctxt "Say"
+msgid "Keep messages in Sent and Drafts when moved"
+msgstr "Manter mensagens em Enviados e Rascunhos ao movê-las"
+
+msgctxt "Say"
+msgid "Sign external messages"
+msgstr "Assinar mensagens externas"
+
+msgctxt "Say"
+msgid "Recipients can see the message really came from you."
+msgstr "Os destinatários podem ver que a mensagem realmente veio de você."
+
+msgctxt "Say"
+msgid "Single messages"
+msgstr "Mensagens avulsas"
+
+msgctxt "Say"
+msgid "After marking as spam"
+msgstr "Após marcar como spam"
+
+msgctxt "Say"
+msgid "Ask"
+msgstr "Perguntar"
+
+msgctxt "Say"
+msgid "Only spam"
+msgstr "Só spam"
+
+msgctxt "Say"
+msgid "Also unsubscribe"
+msgstr "E sair da lista"
+
+msgctxt "Say"
+msgid "Sticky labels"
+msgstr "Marcadores fixos"
+
+msgctxt "Say"
+msgid "A label stays on the whole conversation, new messages included."
+msgstr "Um marcador permanece em toda a conversa, inclusive nas novas mensagens."
+
+msgctxt "Say"
+msgid "Group messages"
+msgstr "Agrupar mensagens"
+
+msgctxt "Say"
+msgid "New folder"
+msgstr "Nova pasta"
+
+msgctxt "Say"
+msgid "New label"
+msgstr "Novo marcador"
+
+msgctxt "Say"
+msgid "Delete"
+msgstr "Excluir"
+
+msgctxt "Say"
+msgid "Your messages stay where they are."
+msgstr "Suas mensagens ficam onde estão."
+
+msgctxt "Say"
+msgid "Delete “{{name}}”?"
+msgstr "Excluir “{{name}}”?"
+
+msgctxt "Say"
+msgid "Folders"
+msgstr "Pastas"
+
+msgctxt "Say"
+msgid "Labels"
+msgstr "Marcadores"
+
+msgctxt "Say"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "Say"
+msgid "Rename"
+msgstr "Renomear"
+
+msgctxt "Say"
+msgid "Settings"
+msgstr "Configurações"
+
+msgctxt "Say"
+msgid "Important announcements"
+msgstr "Anúncios importantes"
+
+msgctxt "Say"
+msgid "Beta programme"
+msgstr "Programa beta"
+
+msgctxt "Say"
+msgid "Business news"
+msgstr "Novidades para empresas"
+
+msgctxt "Say"
+msgid "Drive news"
+msgstr "Novidades do Drive"
+
+msgctxt "Say"
+msgid "Mail and Calendar news"
+msgstr "Novidades do Mail e do Calendar"
+
+msgctxt "Say"
+msgid "Daily new mail reminders"
+msgstr "Lembretes diários de novos e-mails"
+
+msgctxt "Say"
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgctxt "Say"
+msgid "Offers"
+msgstr "Ofertas"
+
+msgctxt "Say"
+msgid "Getting started tips"
+msgstr "Dicas para começar"
+
+msgctxt "Say"
+msgid "Pass news"
+msgstr "Novidades do Pass"
+
+msgctxt "Say"
+msgid "Account recovery notices"
+msgstr "Avisos de recuperação da conta"
+
+msgctxt "Say"
+msgid "Surveys"
+msgstr "Pesquisas"
+
+msgctxt "Say"
+msgid "Emails from Proton"
+msgstr "E-mails do Proton"
+
+msgctxt "Say"
+msgid "VPN news"
+msgstr "Novidades do VPN"
+
+msgctxt "Say"
+msgid "Addresses"
+msgstr "Endereços"
+
+msgctxt "Say"
+msgid "Admin"
+msgstr "Admin"
+
+msgctxt "Say"
+msgid "Disabled"
+msgstr "Desativado"
+
+msgctxt "Say"
+msgid "Domains"
+msgstr "Domínios"
+
+msgctxt "Say"
+msgid "Invited"
+msgstr "Convidado"
+
+msgctxt "Say"
+msgid "Adding users depends on your plan and is done on Proton's site."
+msgstr "Adicionar usuários depende do seu plano e é feito no site do Proton."
+
+msgctxt "Say"
+msgid "Member"
+msgstr "Membro"
+
+msgctxt "Say"
+msgid "This account has no other users."
+msgstr "Esta conta não tem outros usuários."
+
+msgctxt "Say"
+msgid "{{used}} of {{max}}"
+msgstr "{{used}} de {{max}}"
+
+msgctxt "Say"
+msgid "Seats"
+msgstr "Vagas"
+
+msgctxt "Say"
+msgid "Users"
+msgstr "Usuários"
+
+msgctxt "Say"
+msgid "You"
+msgstr "Você"
+
+msgctxt "Say"
+msgid "Language: {{name}}"
+msgstr "Idioma: {{name}}"
+
+msgctxt "Say"
+msgid "Dark theme"
+msgstr "Tema escuro"
+
+msgctxt "Say"
+msgid "Light theme"
+msgstr "Tema claro"
+
+msgctxt "Say"
+msgid "System theme"
+msgstr "Tema do sistema"
+
+msgctxt "Say"
+msgid "This type of file cannot be shown here. You can save it."
+msgstr "Este tipo de arquivo não pode ser exibido aqui. Você pode salvá-lo."
+
+msgctxt "Say"
+msgid "The system's web engine stopped each time it drew this file. You can save it."
+msgstr "O mecanismo web do sistema parou toda vez que exibiu este arquivo. Você pode salvá-lo."
+
+msgctxt "Say"
+msgid "{{name}} can hold macros, which run on your computer once allowed. Save it only if you trust the sender, and do not enable macros in it."
+msgstr "{{name}} pode conter macros, que são executadas no seu computador depois de permitidas. Salve-o somente se confiar no remetente e não ative macros nele."
+
+msgctxt "Say"
+msgid "This file is not what its name says. Be careful with it."
+msgstr "Este arquivo não é o que o nome diz. Tenha cuidado com ele."
+
+msgctxt "Say"
+msgid "This is a program, not a document, so it is not opened here. Save it only if you trust the sender."
+msgstr "Este é um programa, não um documento, por isso não é aberto aqui. Salve-o somente se confiar no remetente."
+
+msgctxt "Say"
+msgid "Attachments"
+msgstr "Anexos"
+
+msgctxt "Say"
+msgid "Check code (QR)"
+msgstr "Código de verificação (QR)"
+
+msgctxt "Say"
+msgid "Later, this app can bring up the original message for comparing with the sheet."
+msgstr "Mais tarde, este app pode exibir a mensagem original para comparação com a folha."
+
+msgctxt "Say"
+msgid "%Y-%m-%d %H:%M"
+msgstr "%d/%m/%Y %H:%M"
+
+msgctxt "Say"
+msgid "Earlier messages from this address: {{count}}"
+msgstr "Mensagens anteriores deste endereço: {{count}}"
+
+msgctxt "Say"
+msgid "Encryption"
+msgstr "Criptografia"
+
+msgctxt "Say"
+msgid "First message from this address"
+msgstr "Primeira mensagem deste endereço"
+
+msgctxt "Say"
+msgid "DIN form A"
+msgstr "DIN formato A"
+
+msgctxt "Say"
+msgid "DIN form B"
+msgstr "DIN formato B"
+
+msgctxt "Say"
+msgid "Fold marks (A4)"
+msgstr "Marcas de dobra (A4)"
+
+msgctxt "Say"
+msgid "None"
+msgstr "Nenhuma"
+
+msgctxt "Say"
+msgid "Black and white"
+msgstr "Preto e branco"
+
+msgctxt "Say"
+msgid "Sender, recipients and date"
+msgstr "Remetente, destinatários e data"
+
+msgctxt "Say"
+msgid "Earlier mail from this sender"
+msgstr "E-mails anteriores deste remetente"
+
+msgctxt "Say"
+msgid "Says how many messages came from this address before."
+msgstr "Informa quantas mensagens já vieram deste endereço."
+
+msgctxt "Say"
+msgid "Punch mark at the middle"
+msgstr "Marca de furo no meio"
+
+msgctxt "Say"
+msgid "Remote images"
+msgstr "Imagens remotas"
+
+msgctxt "Say"
+msgid "Message ID"
+msgstr "ID da mensagem"
+
+msgctxt "Say"
+msgid "Start each message on a new sheet"
+msgstr "Começar cada mensagem em uma nova folha"
+
+msgctxt "Say"
+msgid "Save ink"
+msgstr "Economizar tinta"
+
+msgctxt "Say"
+msgid "Drops backgrounds and turns all text black."
+msgstr "Retira os fundos e deixa todo o texto preto."
+
+msgctxt "Say"
+msgid "This message"
+msgstr "Esta mensagem"
+
+msgctxt "Say"
+msgid "Selected ({{count}})"
+msgstr "Selecionadas ({{count}})"
+
+msgctxt "Say"
+msgid "Their threads"
+msgstr "Conversas delas"
+
+msgctxt "Say"
+msgid "Whole thread"
+msgstr "Conversa inteira"
+
+msgctxt "Say"
+msgid "Digital seal (OpenPGP)"
+msgstr "Selo digital (OpenPGP)"
+
+msgctxt "Say"
+msgid "Key fingerprint"
+msgstr "Impressão digital da chave"
+
+msgctxt "Say"
+msgid "Adds a sheet with a code signed by your address's key. Any OpenPGP app can check it."
+msgstr "Adiciona uma folha com um código assinado pela chave do seu endereço. Qualquer app OpenPGP pode verificá-lo."
+
+msgctxt "Say"
+msgid "Public key"
+msgstr "Chave pública"
+
+msgctxt "Say"
+msgid "The message is longer than one code. The rest of its text is in these codes, which Proton Mail Light reads."
+msgstr "A mensagem é mais longa que um código. O resto do texto está nestes códigos, que o Proton Mail Light lê."
+
+msgctxt "Say"
+msgid "The first code holds this message with an OpenPGP signature. Scan it, check it in any OpenPGP app with the public key below, then compare its text with the letter on paper."
+msgstr "O primeiro código contém esta mensagem com uma assinatura OpenPGP. Escaneie-o, verifique-o em qualquer app OpenPGP com a chave pública abaixo e compare o texto com a carta em papel."
+
+msgctxt "Say"
+msgid "Digital seal"
+msgstr "Selo digital"
+
+msgctxt "Say"
+msgid "Move marks down, mm"
+msgstr "Deslocar marcas para baixo, mm"
+
+msgctxt "Say"
+msgid "Size"
+msgstr "Tamanho"
+
+msgctxt "Say"
+msgid "Paper size, orientation and scale are set in the system's print dialog. To place marks exactly, print a test sheet and compare it with a ruler."
+msgstr "O tamanho do papel, a orientação e a escala são definidos na janela de impressão do sistema. Para posicionar as marcas com exatidão, imprima uma folha de teste e compare-a com uma régua."
+
+msgctxt "Say"
+msgid "Technical details"
+msgstr "Detalhes técnicos"
+
+msgctxt "Say"
+msgid "Encryption, size, message ID and sender checks."
+msgstr "Criptografia, tamanho, ID da mensagem e verificações do remetente."
+
+msgctxt "Say"
+msgid "Test sheet"
+msgstr "Folha de teste"
+
+msgctxt "Say"
+msgid "Lay a ruler against the numbers on the left. If they are off, enter the difference in the shift field."
+msgstr "Coloque uma régua junto aos números à esquerda. Se não coincidirem, informe a diferença no campo de deslocamento."
+
+msgctxt "Say"
+msgid "This message is too long for a digital seal."
+msgstr "Esta mensagem é longa demais para um selo digital."
+
+msgctxt "Say"
+msgid "Too many messages at once. Print at most {{limit}}."
+msgstr "Mensagens demais de uma vez. Imprima no máximo {{limit}}."
+
+msgctxt "Say"
+msgid "What to print"
+msgstr "O que imprimir"
+
+msgctxt "Say"
+msgid "Load a scan or a photo of the sheets. The app reads their codes, checks the signature, and shows the sealed text beside the paper."
+msgstr "Carregue um scan ou uma foto das folhas. O app lê os códigos, verifica a assinatura e mostra o texto selado ao lado do papel."
+
+msgctxt "Say"
+msgid "Check"
+msgstr "Verificar"
+
+msgctxt "Say"
+msgid "A signature cannot see the paper. Compare the sheet with the sealed text: any difference means the paper was changed."
+msgstr "Uma assinatura não vê o papel. Compare a folha com o texto selado: qualquer diferença significa que o papel foi alterado."
+
+msgctxt "Say"
+msgid "The codes do not fit together: they are damaged, or from different seals."
+msgstr "Os códigos não combinam: estão danificados ou são de selos diferentes."
+
+msgctxt "Say"
+msgid "The code does not match: the message changed after printing, or the code is false"
+msgstr "O código não confere: a mensagem mudou após a impressão ou o código é falso"
+
+msgctxt "Say"
+msgid "The signature is not from {{signer}}. Do not trust this sheet."
+msgstr "A assinatura não é de {{signer}}. Não confie nesta folha."
+
+msgctxt "Say"
+msgid "Genuine signature by {{signer}}"
+msgstr "Assinatura autêntica de {{signer}}"
+
+msgctxt "Say"
+msgid "Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."
+msgstr "Parte do texto não pôde ser lida: {{have}} de {{need}} códigos. Carregue outro scan ou cole o que um celular leu dos códigos."
+
+msgctxt "Say"
+msgid "The code is genuine, and the message is unchanged"
+msgstr "O código é autêntico, e a mensagem não foi alterada"
+
+msgctxt "Say"
+msgid "Proton has no public key for {{signer}}, so the signature cannot be checked."
+msgstr "O Proton não tem uma chave pública para {{signer}}, por isso a assinatura não pode ser verificada."
+
+msgctxt "Say"
+msgid "The code with the signature could not be read, so nothing can be confirmed. Load a better scan, or paste what a phone read from it."
+msgstr "O código com a assinatura não pôde ser lido, por isso nada pode ser confirmado. Carregue um scan melhor ou cole o que um celular leu dele."
+
+msgctxt "Say"
+msgid "No check codes were found."
+msgstr "Nenhum código de verificação encontrado."
+
+msgctxt "Say"
+msgid "Or paste what a phone read from the codes"
+msgstr "Ou cole o que um celular leu dos códigos"
+
+msgctxt "Say"
+msgid "On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."
+msgstr "No celular: escaneie o primeiro código e verifique o texto em qualquer app OpenPGP, com a chave pública impressa na folha."
+
+msgctxt "Say"
+msgid "Reading…"
+msgstr "Lendo…"
+
+msgctxt "Say"
+msgid "Load scans"
+msgstr "Carregar scans"
+
+msgctxt "Say"
+msgid "This account holds no such message."
+msgstr "Não existe essa mensagem nesta conta."
+
+msgctxt "Say"
+msgid "This file could not be read. PNG, JPEG and PDF scans work."
+msgstr "Este arquivo não pôde ser lido. São aceitos scans em PNG, JPEG e PDF."
+
+msgctxt "Say"
+msgid "Dark web monitoring"
+msgstr "Monitoramento da dark web"
+
+msgctxt "Say"
+msgid "Proton tells you when your address appears in a leak."
+msgstr "O Proton avisa quando seu endereço aparece em um vazamento."
+
+msgctxt "Say"
+msgid "Send crash reports"
+msgstr "Enviar relatórios de falhas"
+
+msgctxt "Say"
+msgid "Applies to Proton's own apps. This client sends none."
+msgstr "Aplica-se aos apps do próprio Proton. Este cliente não envia nenhum."
+
+msgctxt "Say"
+msgid "Point at the email or phone number to see it."
+msgstr "Aponte para o e-mail ou o telefone para vê-lo."
+
+msgctxt "Say"
+msgid "Point at the payment details to see them."
+msgstr "Aponte para os dados de pagamento para vê-los."
+
+msgctxt "Say"
+msgid "Share usage statistics"
+msgstr "Compartilhar dados de uso"
+
+msgctxt "Say"
+msgid "Data shared with Proton"
+msgstr "Dados para o Proton"
+
+msgctxt "Say"
+msgid "Download"
+msgstr "Baixar"
+
+msgctxt "Say"
+msgid "The system's web engine stopped each time it drew this mail, so it is not shown. Open the mail again to try once more."
+msgstr "O mecanismo web do sistema parou toda vez que exibiu este e-mail, por isso ele não é mostrado. Abra o e-mail de novo para tentar mais uma vez."
+
+msgctxt "Say"
+msgid "Could not open this file"
+msgstr "Não foi possível abrir o arquivo"
+
+msgctxt "Say"
+msgid "Reset the password by email"
+msgstr "Redefinir a senha por e-mail"
+
+msgctxt "Say"
+msgid "Reset the password by phone"
+msgstr "Redefinir a senha por telefone"
+
+msgctxt "Say"
+msgid "Change"
+msgstr "Alterar"
+
+msgctxt "Say"
+msgid "Device backup"
+msgstr "Backup no dispositivo"
+
+msgctxt "Say"
+msgid "Recovery is changed on Proton's website, where it asks for your password."
+msgstr "A recuperação é alterada no site do Proton, onde sua senha é solicitada."
+
+msgctxt "Say"
+msgid "On"
+msgstr "Ativado"
+
+msgctxt "Say"
+msgid "Recovery phone"
+msgstr "Telefone de recuperação"
+
+msgctxt "Say"
+msgid "Recovery phrase"
+msgstr "Frase de recuperação"
+
+msgctxt "Say"
+msgid "Outdated, set a new one"
+msgstr "Desatualizada, defina uma nova"
+
+msgctxt "Say"
+msgid "Set"
+msgstr "Definida"
+
+msgctxt "Say"
+msgid "Invite friends to Proton. When they subscribe, you both get credit."
+msgstr "Convide amigos para o Proton. Quando eles assinarem, vocês dois recebem crédito."
+
+msgctxt "Say"
+msgid "Copied"
+msgstr "Copiado"
+
+msgctxt "Say"
+msgid "Copy"
+msgstr "Copiar"
+
+msgctxt "Say"
+msgid "Free months earned"
+msgstr "Meses gratuitos ganhos"
+
+msgctxt "Say"
+msgid "{{months}} of {{limit}}"
+msgstr "{{months}} de {{limit}}"
+
+msgctxt "Say"
+msgid "Invitations by mail left"
+msgstr "Convites por e-mail restantes"
+
+msgctxt "Say"
+msgid "Your invitation link"
+msgstr "Seu link de convite"
+
+msgctxt "Say"
+msgid "Nobody has joined through your link yet."
+msgstr "Ninguém entrou pelo seu link ainda."
+
+msgctxt "Say"
+msgid "Invited people"
+msgstr "Convidados"
+
+msgctxt "Say"
+msgid "You get {{you}} for each friend, up to {{most}}. They get {{friend}}."
+msgstr "Você recebe {{you}} por amigo, até {{most}}. O amigo recebe {{friend}}."
+
+msgctxt "Say"
+msgid "Joined by link"
+msgstr "Entrou pelo link"
+
+msgctxt "Say"
+msgid "Subscribed"
+msgstr "Assinante"
+
+msgctxt "Say"
+msgid "Rewarded"
+msgstr "Premiado"
+
+msgctxt "Say"
+msgid "Signed up"
+msgstr "Cadastrado"
+
+msgctxt "Say"
+msgid "On trial"
+msgstr "Período de teste"
+
+msgctxt "Say"
+msgid "Invitations are not available for this account."
+msgstr "Os convites não estão disponíveis para esta conta."
+
+msgctxt "Say"
+msgid "Two-factor authentication"
+msgstr "Autenticação de dois fatores"
+
+msgctxt "Say"
+msgid "App and security key"
+msgstr "App e chave de segurança"
+
+msgctxt "Say"
+msgid "Security key"
+msgstr "Chave de segurança"
+
+msgctxt "Say"
+msgid "Authenticator app"
+msgstr "App autenticador"
+
+msgctxt "Say"
+msgid "Sign-in log"
+msgstr "Histórico de logins"
+
+msgctxt "Say"
+msgid "Advanced"
+msgstr "Avançado"
+
+msgctxt "Say"
+msgid "Basic"
+msgstr "Básico"
+
+msgctxt "Say"
+msgid "Clear the log"
+msgstr "Limpar histórico"
+
+msgctxt "Say"
+msgid "The entries are gone for good."
+msgstr "As entradas são apagadas de vez."
+
+msgctxt "Say"
+msgid "Entries: {{count}}"
+msgstr "Entradas: {{count}}"
+
+msgctxt "Say"
+msgid "Change your password, two-factor and recovery at"
+msgstr "Altere sua senha, os dois fatores e a recuperação em"
+
+msgctxt "Say"
+msgid "Mail from these addresses and domains goes where you say, whatever the filters decide."
+msgstr "Os e-mails destes endereços e domínios vão para onde você indicar, seja qual for a decisão dos filtros."
+
+msgctxt "Say"
+msgid "Add"
+msgstr "Adicionar"
+
+msgctxt "Say"
+msgid "Allowed"
+msgstr "Permitidos"
+
+msgctxt "Say"
+msgid "Blocked"
+msgstr "Bloqueados"
+
+msgctxt "Say"
+msgid "Nothing here."
+msgstr "Não há nada aqui."
+
+msgctxt "Say"
+msgid "List"
+msgstr "Lista"
+
+msgctxt "Say"
+msgid "And {{count}} more. Search to narrow them down."
+msgstr "E mais {{count}}. Refine a busca."
+
+msgctxt "Say"
+msgid "Address or domain"
+msgstr "Endereço ou domínio"
+
+msgctxt "Say"
+msgid "Remove"
+msgstr "Remover"
+
+msgctxt "Say"
+msgid "Search the lists"
+msgstr "Buscar nas listas"
+
+msgctxt "Say"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "Say"
+msgid "Spam"
+msgstr "Spam"
+
+msgctxt "Say"
+msgid "Blocked and allowed senders"
+msgstr "Remetentes bloqueados e permitidos"
+
+msgctxt "Say"
+msgid "Stronger protection against account takeover, reviewed by Proton's security team."
+msgstr "Proteção mais forte contra o roubo da conta, com análise da equipe de segurança do Proton."
+
+msgctxt "Say"
+msgid "Proton Sentinel"
+msgstr "Proton Sentinel"
+
+msgctxt "Say"
+msgid "This session"
+msgstr "Esta sessão"
+
+msgctxt "Say"
+msgid "End"
+msgstr "Encerrar"
+
+msgctxt "Say"
+msgid "End all other sessions"
+msgstr "Encerrar as outras"
+
+msgctxt "Say"
+msgid "Every device but this one will be signed out."
+msgstr "Todos os dispositivos, exceto este, sairão da conta."
+
+msgctxt "Say"
+msgid "Active sessions"
+msgstr "Sessões ativas"
+
+msgctxt "Say"
+msgid "Address saved"
+msgstr "Endereço salvo"
+
+msgctxt "Say"
+msgid "The default address is used for new messages. You can change it in each message."
+msgstr "O endereço padrão é usado em novas mensagens. Você pode alterá-lo em cada mensagem."
+
+msgctxt "Say"
+msgid "Auto-delete from Spam and Trash"
+msgstr "Excluir automaticamente de Spam e Lixeira"
+
+msgctxt "Say"
+msgid "Mail is deleted after 30 days. Available on paid plans."
+msgstr "Os e-mails são excluídos após 30 dias. Disponível em planos pagos."
+
+msgctxt "Say"
+msgid "Auto-reply"
+msgstr "Resposta automática"
+
+msgctxt "Say"
+msgid "Between dates"
+msgstr "Entre datas"
+
+msgctxt "Say"
+msgid "Reply text"
+msgstr "Texto da resposta"
+
+msgctxt "Say"
+msgid "Reply automatically"
+msgstr "Responder automaticamente"
+
+msgctxt "Say"
+msgid "Until turned off"
+msgstr "Até ser desativada"
+
+msgctxt "Say"
+msgid "Auto-reply saved"
+msgstr "Resposta automática salva"
+
+msgctxt "Say"
+msgid "Until"
+msgstr "Até"
+
+msgctxt "Say"
+msgid "Save new recipients to contacts"
+msgstr "Salvar novos destinatários nos contatos"
+
+msgctxt "Say"
+msgid "Start when you sign in to your computer"
+msgstr "Iniciar ao entrar no computador"
+
+msgctxt "Say"
+msgid "The app starts in the tray, so that notifications arrive right away."
+msgstr "O app inicia na bandeja, para que as notificações cheguem na hora."
+
+msgctxt "Say"
+msgid "Ask before opening links"
+msgstr "Perguntar antes de abrir links"
+
+msgctxt "Say"
+msgid "Shows the full address, which makes phishing easier to spot."
+msgstr "Mostra o endereço completo, o que facilita perceber phishing."
+
+msgctxt "Say"
+msgid "Display name"
+msgstr "Nome de exibição"
+
+msgctxt "Say"
+msgid "Add filter"
+msgstr "Adicionar filtro"
+
+msgctxt "Say"
+msgid "contains"
+msgstr "contém"
+
+msgctxt "Say"
+msgid "Sender"
+msgstr "Remetente"
+
+msgctxt "Say"
+msgid "If"
+msgstr "Se"
+
+msgctxt "Say"
+msgid "Don't move"
+msgstr "Não mover"
+
+msgctxt "Say"
+msgid "Mark as read"
+msgstr "Marcar como lido"
+
+msgctxt "Say"
+msgid "Simple"
+msgstr "Simples"
+
+msgctxt "Say"
+msgid "No filters yet"
+msgstr "Ainda não há filtros"
+
+msgctxt "Say"
+msgid "Filter added"
+msgstr "Filtro adicionado"
+
+msgctxt "Say"
+msgid "Star"
+msgstr "Marcar com estrela"
+
+msgctxt "Say"
+msgid "Move to"
+msgstr "Mover para"
+
+msgctxt "Say"
+msgid "Recipient"
+msgstr "Destinatário"
+
+msgctxt "Say"
+msgid "Filters"
+msgstr "Filtros"
+
+msgctxt "Say"
+msgid "Hide remote images"
+msgstr "Ocultar imagens remotas"
+
+msgctxt "Say"
+msgid "Images always go through Proton's proxy, so senders never see your address."
+msgstr "As imagens sempre passam pelo proxy do Proton, por isso os remetentes nunca veem seu endereço."
+
+msgctxt "Say"
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgctxt "Say"
+msgid "Language"
+msgstr "Idioma"
+
+msgctxt "Say"
+msgid "Make default"
+msgstr "Tornar padrão"
+
+msgctxt "Say"
+msgid "Going to folders"
+msgstr "Ir para pastas"
+
+msgctxt "Say"
+msgid "Open the next message after moving one"
+msgstr "Abrir a próxima mensagem depois de mover uma"
+
+msgctxt "Say"
+msgid "New mail notifications"
+msgstr "Notificações de novos e-mails"
+
+msgctxt "Say"
+msgid "When the window is in the background. Message text never appears in them."
+msgstr "Quando a janela está em segundo plano. O texto das mensagens nunca aparece nelas."
+
+msgctxt "Say"
+msgid "Reading"
+msgstr "Leitura"
+
+msgctxt "Say"
+msgid "Sign out"
+msgstr "Sair"
+
+msgctxt "Say"
+msgid "Signature"
+msgstr "Assinatura"
+
+msgctxt "Say"
+msgid "Theme"
+msgstr "Tema"
+
+msgctxt "Say"
+msgid "Dark"
+msgstr "Escuro"
+
+msgctxt "Say"
+msgid "Light"
+msgstr "Claro"
+
+msgctxt "Say"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "Say"
+msgid "{{count}} s"
+msgstr "{{count}} s"
+
+msgctxt "Say"
+msgid "Time to undo sending"
+msgstr "Tempo para desfazer o envio"
+
+msgctxt "Say"
+msgid "Writing"
+msgstr "Escrita"
+
+msgctxt "Say"
+msgid "Save draft (in the composer)"
+msgstr "Salvar rascunho (no editor)"
+
+msgctxt "Say"
+msgid "Send (in the composer)"
+msgstr "Enviar (no editor)"
+
+msgctxt "Say"
+msgid "Lets other services and devices send mail from your custom domain through Proton."
+msgstr "Permite que outros serviços e dispositivos enviem e-mails do seu domínio personalizado pelo Proton."
+
+msgctxt "Say"
+msgid "Email address"
+msgstr "Endereço de e-mail"
+
+msgctxt "Say"
+msgid "Your mail is encrypted, so other apps reach it through Proton Mail Bridge, which runs on your computer."
+msgstr "Seus e-mails são criptografados, por isso outros apps os acessam pelo Proton Mail Bridge, que roda no seu computador."
+
+msgctxt "Say"
+msgid "IMAP and SMTP in other mail apps"
+msgstr "IMAP e SMTP em outros apps de e-mail"
+
+msgctxt "Say"
+msgid "Generate token"
+msgstr "Gerar token"
+
+msgctxt "Say"
+msgid "Whatever uses it will stop sending."
+msgstr "O que o utiliza deixará de enviar."
+
+msgctxt "Say"
+msgid "Delete token “{{name}}”?"
+msgstr "Excluir o token “{{name}}”?"
+
+msgctxt "Say"
+msgid "Token name"
+msgstr "Nome do token"
+
+msgctxt "Say"
+msgid "Never used"
+msgstr "Nunca usado"
+
+msgctxt "Say"
+msgid "A token needs an active address on a custom domain."
+msgstr "Um token precisa de um endereço ativo em um domínio personalizado."
+
+msgctxt "Say"
+msgid "No tokens yet."
+msgstr "Ainda não há tokens."
+
+msgctxt "Say"
+msgid "Copy the token now. It will not be shown again."
+msgstr "Copie o token agora. Ele não será mostrado novamente."
+
+msgctxt "Say"
+msgid "SMTP port"
+msgstr "Porta SMTP"
+
+msgctxt "Say"
+msgid "SMTP server"
+msgstr "Servidor SMTP"
+
+msgctxt "Say"
+msgid "SMTP submission"
+msgstr "Envio por SMTP"
+
+msgctxt "Say"
+msgid "SMTP token"
+msgstr "Token SMTP"
+
+msgctxt "Say"
+msgid "Last used {{when}}"
+msgstr "Último uso: {{when}}"
+
+msgctxt "Say"
+msgid "SMTP username"
+msgstr "Nome de usuário SMTP"
+
+msgctxt "Say"
+msgid "About"
+msgstr "Sobre"
+
+msgctxt "Say"
+msgid "Account and password"
+msgstr "Conta e senha"
+
+msgctxt "Say"
+msgid "Appearance"
+msgstr "Aparência"
+
+msgctxt "Say"
+msgid "Application"
+msgstr "Aplicativo"
+
+msgctxt "Say"
+msgid "Get the apps"
+msgstr "Obter os apps"
+
+msgctxt "Say"
+msgid "Back to mail"
+msgstr "Voltar aos e-mails"
+
+msgctxt "Say"
+msgid "Backup and export"
+msgstr "Backup e exportação"
+
+msgctxt "Say"
+msgid "Connection"
+msgstr "Conexão"
+
+msgctxt "Say"
+msgid "Domain names"
+msgstr "Nomes de domínio"
+
+msgctxt "Say"
+msgid "Encryption and keys"
+msgstr "Criptografia e chaves"
+
+msgctxt "Say"
+msgid "Folders and labels"
+msgstr "Pastas e marcadores"
+
+msgctxt "Say"
+msgid "Forwarding and auto-reply"
+msgstr "Encaminhamento e resposta automática"
+
+msgctxt "Say"
+msgid "Account"
+msgstr "Conta"
+
+msgctxt "Say"
+msgid "This app"
+msgstr "Este app"
+
+msgctxt "Say"
+msgid "Proton Mail"
+msgstr "Proton Mail"
+
+msgctxt "Say"
+msgid "Organization"
+msgstr "Organização"
+
+msgctxt "Say"
+msgid "Identity and addresses"
+msgstr "Identidade e endereços"
+
+msgctxt "Say"
+msgid "IMAP/SMTP"
+msgstr "IMAP/SMTP"
+
+msgctxt "Say"
+msgid "Import with Easy Switch"
+msgstr "Importar com o Easy Switch"
+
+msgctxt "Say"
+msgid "Journal"
+msgstr "Registro"
+
+msgctxt "Say"
+msgid "Language and time"
+msgstr "Idioma e horário"
+
+msgctxt "Say"
+msgid "Messages and composing"
+msgstr "Mensagens e escrita"
+
+msgctxt "Say"
+msgid "Multi-user support"
+msgstr "Suporte a vários usuários"
+
+msgctxt "Say"
+msgid "Open on Proton's website"
+msgstr "Abrir no site do Proton"
+
+msgctxt "Say"
+msgid "Overview"
+msgstr "Visão geral"
+
+msgctxt "Say"
+msgid "Check a printout"
+msgstr "Verificar impresso"
+
+msgctxt "Say"
+msgid "Email privacy"
+msgstr "Privacidade do e-mail"
+
+msgctxt "Say"
+msgid "Recovery"
+msgstr "Recuperação"
+
+msgctxt "Say"
+msgid "Refer a friend"
+msgstr "Indicar um amigo"
+
+msgctxt "Say"
+msgid "Search settings"
+msgstr "Buscar configurações"
+
+msgctxt "Say"
+msgid "Security and privacy"
+msgstr "Segurança e privacidade"
+
+msgctxt "Say"
+msgid "Subscription"
+msgstr "Assinatura"
+
+msgctxt "Say"
+msgid "This part lives on Proton's website. It opens in your browser, where you sign in to Proton."
+msgstr "Esta parte fica no site do Proton. Ela abre no seu navegador, onde você entra no Proton."
+
+msgctxt "Say"
+msgid "As in the language"
+msgstr "Conforme o idioma"
+
+msgctxt "Say"
+msgid "Time format"
+msgstr "Formato da hora"
+
+msgctxt "Say"
+msgid "Date format"
+msgstr "Formato da data"
+
+msgctxt "Say"
+msgid "Monday"
+msgstr "Segunda-feira"
+
+msgctxt "Say"
+msgid "Tuesday"
+msgstr "Terça-feira"
+
+msgctxt "Say"
+msgid "Wednesday"
+msgstr "Quarta-feira"
+
+msgctxt "Say"
+msgid "Thursday"
+msgstr "Quinta-feira"
+
+msgctxt "Say"
+msgid "Friday"
+msgstr "Sexta-feira"
+
+msgctxt "Say"
+msgid "Saturday"
+msgstr "Sábado"
+
+msgctxt "Say"
+msgid "Sunday"
+msgstr "Domingo"
+
+msgctxt "Say"
+msgid "12 hours"
+msgstr "12 horas"
+
+msgctxt "Say"
+msgid "24 hours"
+msgstr "24 horas"
+
+msgctxt "Say"
+msgid "Now: {{time}}"
+msgstr "Agora: {{time}}"
+
+msgctxt "Say"
+msgid "Date and time"
+msgstr "Data e hora"
+
+msgctxt "Say"
+msgid "First day of the week"
+msgstr "Primeiro dia da semana"
+
+msgctxt "Say"
+msgid "Formats and the first day of the week are kept in your Proton account, the time zone is chosen for this computer. The first day of the week sets when “next week” begins for snoozed mail."
+msgstr "Os formatos e o primeiro dia da semana ficam na sua conta Proton; o fuso horário é escolhido para este computador. O primeiro dia da semana define quando começa a “próxima semana” para e-mails adiados."
+
+msgctxt "Say"
+msgid "Time zone"
+msgstr "Fuso horário"
+
+msgctxt "Say"
+msgid "As in the system ({{zone}})"
+msgstr "Conforme o sistema ({{zone}})"
+
+msgctxt "Say"
+msgid "Save these recovery codes now. Each works once, and they will not be shown again."
+msgstr "Salve estes códigos de recuperação agora. Cada um funciona uma vez, e eles não serão mostrados novamente."
+
+msgctxt "Say"
+msgid "Turn off"
+msgstr "Desativar"
+
+msgctxt "Say"
+msgid "I saved them"
+msgstr "Já salvei"
+
+msgctxt "Say"
+msgid "Turn on"
+msgstr "Ativar"
+
+msgctxt "Say"
+msgid "Key"
+msgstr "Chave"
+
+msgctxt "Say"
+msgid "Scan this with an authenticator app, or enter the key by hand. Then type the code it shows."
+msgstr "Escaneie isto com um app autenticador ou digite a chave manualmente. Depois, digite o código que ele mostrar."
+
+msgctxt "Say"
+msgid "B,KB,MB,GB,TB"
+msgstr "B,KB,MB,GB,TB"
+
+msgctxt "Say"
+msgid "The system's web engine stopped each time it showed Proton's check. Open the page in your browser instead."
+msgstr "O mecanismo web do sistema parou toda vez que exibiu a verificação do Proton. Abra a página no seu navegador."
+
+msgctxt "Say"
+msgid "The web engine behind Proton's check stopped, so the check was loaded again. Any progress in it may be lost."
+msgstr "O mecanismo web por trás da verificação do Proton parou, por isso ela foi carregada de novo. O progresso feito nela pode ter se perdido."
+
+msgctxt "InfoWindow"
+msgid "Message"
+msgstr "Mensagem"
+
+msgctxt "InfoWindow"
+msgid "Sender checks"
+msgstr "Verificações do remetente"
+
+msgctxt "InfoWindow"
+msgid "Headers"
+msgstr "Cabeçalhos"
+
+msgctxt "InfoWindow"
+msgid "Trackers"
+msgstr "Rastreadores"
+
+msgctxt "InfoWindow"
+msgid "External images"
+msgstr "Imagens externas"
+
+msgctxt "InfoWindow"
+msgid "Cleaned links"
+msgstr "Links limpos"
+
+msgctxt "InfoWindow"
+msgid "Removed elements"
+msgstr "Elementos removidos"
+
+msgctxt "InfoWindow"
+msgid "Valid"
+msgstr "Válida"
+
+msgctxt "InfoWindow"
+msgid "Invalid"
+msgstr "Inválida"
+
+msgctxt "InfoWindow"
+msgid "Unknown"
+msgstr "Não verificável"
+
+msgctxt "InfoWindow"
+msgid "Unsigned"
+msgstr "Não assinada"
+
+msgctxt "InfoWindow"
+msgid "Signature"
+msgstr "Assinatura"
+
+msgctxt "InfoWindow"
+msgid "Encryption"
+msgstr "Criptografia"
+
+msgctxt "InfoWindow"
+msgid "Size"
+msgstr "Tamanho"
+
+msgctxt "InfoWindow"
+msgid "Message ID"
+msgstr "ID da mensagem"
+
+msgctxt "InfoWindow"
+msgid "What was blocked in this message"
+msgstr "O que foi bloqueado nesta mensagem"
+
+msgctxt "InfoWindow"
+msgid "Nothing was blocked in this message."
+msgstr "Nada foi bloqueado nesta mensagem."
+
+msgctxt "InfoWindow"
+msgid "End-to-end encrypted"
+msgstr "Criptografada de ponta a ponta"
+
+msgctxt "InfoWindow"
+msgid "Encrypted when written"
+msgstr "Criptografada ao escrever"
+
+msgctxt "InfoWindow"
+msgid "Encrypted on delivery"
+msgstr "Criptografada na entrega"
+
+msgctxt "InfoWindow"
+msgid "Encrypted on import"
+msgstr "Criptografada na importação"
+
+msgctxt "InfoWindow"
+msgid "Stored encrypted"
+msgstr "Armazenada com criptografia"
+
+msgctxt "App"
+msgid "The system's web engine did not start, so this cannot be shown. On Windows it is the WebView2 Runtime."
+msgstr "O mecanismo web do sistema não iniciou, por isso não é possível exibir isto. No Windows, ele é o WebView2 Runtime."
+
+msgctxt "Say"
+msgid "Tor"
+msgstr "Tor"
+
+msgctxt "Say"
+msgid "Tor sends the app's connections through three relays run by volunteers, so that Proton and your network cannot see your address."
+msgstr "O Tor envia as conexões do app por três relays mantidos por voluntários, para que o Proton e sua rede não possam ver seu endereço."
+
+msgctxt "Say"
+msgid "Use Tor"
+msgstr "Usar o Tor"
+
+msgctxt "Say"
+msgid "The app starts again to change this."
+msgstr "O app é reiniciado para alterar isto."
+
+msgctxt "Say"
+msgid "Route"
+msgstr "Rota"
+
+msgctxt "Say"
+msgid "Proton's onion site"
+msgstr "Site onion do Proton"
+
+msgctxt "Say"
+msgid "Through an exit relay"
+msgstr "Por um relay de saída"
+
+msgctxt "Say"
+msgid "New circuits"
+msgstr "Novos circuitos"
+
+msgctxt "Say"
+msgid "New circuits are used from now on."
+msgstr "A partir de agora, são usados novos circuitos."
+
+msgctxt "Say"
+msgid "Start the app again?"
+msgstr "Reiniciar o app?"
+
+msgctxt "Say"
+msgid "How the app connects changes only at a start, so that nothing of the old way is still under way."
+msgstr "A forma de conexão do app só muda ao iniciar, para que nada continue passando pelo caminho antigo."
+
+msgctxt "Say"
+msgid "Start again"
+msgstr "Reiniciar"
+
+msgctxt "Say"
+msgid "Tor · connecting {{percent}}%"
+msgstr "Tor · conectando {{percent}}%"
+
+msgctxt "Say"
+msgid "Tor · {{path}}"
+msgstr "Tor · {{path}}"
+
+msgctxt "Say"
+msgid "Tor · connected"
+msgstr "Tor · conectado"
+
+msgctxt "Say"
+msgid "Tor could not connect. Nothing goes out until it does."
+msgstr "O Tor não conseguiu se conectar. Nada sai até que ele consiga."
+
+msgctxt "Say"
+msgid "Open outside Tor?"
+msgstr "Abrir fora do Tor?"
+
+msgctxt "Say"
+msgid "The link opens in your browser, which does not go through Tor. The site will see your address."
+msgstr "O link abre no seu navegador, que não passa pelo Tor. O site verá seu endereço."
+
+msgctxt "App"
+msgid "Connect through Tor?"
+msgstr "Conectar pelo Tor?"
+
+msgctxt "App"
+msgid "Tor sends the app's connections through three relays run by volunteers around the world. Proton and your network then cannot see your address, and no one on the way sees both who you are and where you connect."
+msgstr "O Tor envia as conexões do app por três relays mantidos por voluntários no mundo todo. Assim, o Proton e sua rede não podem ver seu endereço, e ninguém no caminho vê ao mesmo tempo quem você é e aonde se conecta."
+
+msgctxt "App"
+msgid "It is slower, and Proton may ask more often that you show you are a person. Links in mail still open in your browser, outside Tor, and the app asks before each one."
+msgstr "É mais lento, e o Proton pode pedir com mais frequência que você mostre que é uma pessoa. Os links dos e-mails continuam abrindo no seu navegador, fora do Tor, e o app pergunta antes de cada um."
+
+msgctxt "App"
+msgid "Route"
+msgstr "Rota"
+
+msgctxt "App"
+msgid "Proton's onion site"
+msgstr "Site onion do Proton"
+
+msgctxt "App"
+msgid "Through an exit relay"
+msgstr "Por um relay de saída"
+
+msgctxt "App"
+msgid "Recommended. The connection never leaves Tor, and Proton's own onion address proves the other end is Proton."
+msgstr "Recomendado. A conexão nunca sai do Tor, e o próprio endereço onion do Proton prova que do outro lado está o Proton."
+
+msgctxt "App"
+msgid "Leaves Tor at an exit relay for Proton's usual address, where Proton's pinned keys still guard the session."
+msgstr "Sai do Tor por um relay de saída para o endereço comum do Proton, onde as chaves fixadas do Proton ainda protegem a sessão."
+
+msgctxt "App"
+msgid "Use Tor"
+msgstr "Usar o Tor"
+
+msgctxt "App"
+msgid "Connect directly"
+msgstr "Conexão direta"
+
+msgctxt "App"
+msgid "You can change this at any time in Settings, under Connection."
+msgstr "Você pode alterar isso a qualquer momento em Configurações, na seção Conexão."
+
+msgctxt "Say"
+msgid "Proton's server"
+msgstr "Servidor Proton"
+
+msgctxt "Say"
+msgid "This computer. Only the entry relay sees its address, and the app does not ask anyone for it."
+msgstr "Este computador. Só o relay de entrada vê o endereço dele, e o app não o pergunta a ninguém."
+
+msgctxt "Say"
+msgid "Entry relay"
+msgstr "Relay de entrada"
+
+msgctxt "Say"
+msgid "Sees your address, not where you go."
+msgstr "Vê seu endereço, mas não aonde você vai."
+
+msgctxt "Say"
+msgid "Middle relay"
+msgstr "Relay do meio"
+
+msgctxt "Say"
+msgid "Sees neither you nor Proton."
+msgstr "Não vê nem você nem o Proton."
+
+msgctxt "Say"
+msgid "Meeting point"
+msgstr "Ponto de encontro"
+
+msgctxt "Say"
+msgid "Your circuit meets Proton's here. It sees neither side."
+msgstr "Aqui seu circuito encontra o do Proton. Este relay não vê nenhum dos dois lados."
+
+msgctxt "Say"
+msgid "Exit relay"
+msgstr "Relay de saída"
+
+msgctxt "Say"
+msgid "Sees that Proton is reached, not by whom. What is sent stays encrypted."
+msgstr "Vê que o Proton é acessado, mas não por quem. O que é enviado continua criptografado."
+
+msgctxt "Say"
+msgid "Proton's relays"
+msgstr "Relays do Proton"
+
+msgctxt "Say"
+msgid "Hidden: an onion site does not show its circuit, nor where its server is."
+msgstr "Ocultos: um site onion não mostra seu circuito nem onde está seu servidor."
+
+msgctxt "Say"
+msgid "Reached by name: the exit relay looks the address up itself and does not pass it back."
+msgstr "Acessado pelo nome: o próprio relay de saída consulta o endereço e não o repassa de volta."
+
+msgctxt "Say"
+msgid "Tor settings and the circuit"
+msgstr "Configurações do Tor e circuito"
+
+msgctxt "Say"
+msgid "Connection and response times"
+msgstr "Conexão e tempos de resposta"
+
+msgctxt "Say"
+msgid "License"
+msgstr "Licença"
+
+msgctxt "Say"
+msgid "Free software under the GNU Affero General Public License, version 3, with additional terms: every copy and every changed version keeps the author's name and the link to this repository, and a changed version says that it is changed. It comes with no warranty."
+msgstr "Software livre sob a GNU Affero General Public License, versão 3, com termos adicionais: toda cópia e toda versão modificada mantém o nome do autor e o link para este repositório, e uma versão modificada informa que foi modificada. Não oferece nenhuma garantia."
+
+msgctxt "Say"
+msgid "Read the license"
+msgstr "Ler a licença"
+
+msgctxt "Say"
+msgid "Components"
+msgstr "Componentes"
+
+msgctxt "Say"
+msgid "Built from {{count}} open-source components. Their licenses allow this use, and their texts come with the program."
+msgstr "Feito com componentes de código aberto: {{count}}. As licenças deles permitem este uso, e os textos delas acompanham o programa."
+
+msgctxt "Say"
+msgid "Search by name or license"
+msgstr "Buscar por nome ou licença"
+
+msgctxt "Say"
+msgid "Read the licenses of the components"
+msgstr "Ler as licenças dos componentes"
+
+msgctxt "Say"
+msgid "{{count}} more: search to find them."
+msgstr "Mais {{count}}: use a busca para encontrar."
+
+msgctxt "Say"
+msgid "Nothing found."
+msgstr "Nada encontrado."
+
+msgctxt "AuthScreen"
+msgid "Trying to reconnect…"
+msgstr "Tentando reconectar…"
+
+msgctxt "AuthScreen"
+msgid "No connection to Proton yet. You are still signed in."
+msgstr "Ainda sem conexão com o Proton. Você continua na sua conta."
+
+msgctxt "Auth"
+msgid "Connect without Tor?"
+msgstr "Conectar sem o Tor?"
+
+msgctxt "Auth"
+msgid "Proton and your network will then see your computer's address, and your network will see that you use Proton. The app starts again without Tor, and you can turn it back on in Settings."
+msgstr "Com isso, o Proton e sua rede verão o endereço do seu computador, e sua rede verá que você usa o Proton. O app é reiniciado sem o Tor, e você pode reativá-lo em Configurações."
+
+msgctxt "Auth"
+msgid "Connect without Tor"
+msgstr "Conectar sem o Tor"
+
+msgctxt "AccountPanel"
+msgid "Your account"
+msgstr "Sua conta"
+
+msgctxt "AccountPanel"
+msgid "Account settings"
+msgstr "Configurações da conta"
+
+msgctxt "AccountPanel"
+msgid "Lock the app"
+msgstr "Bloquear o app"
+
+msgctxt "AccountPanel"
+msgid "Sign out"
+msgstr "Sair"
+
+msgctxt "Say"
+msgid "Tour"
+msgstr "Tour"
+
+msgctxt "Say"
+msgid "A short look at where things are in the window."
+msgstr "Uma visão rápida de onde fica cada coisa na janela."
+
+msgctxt "Say"
+msgid "Take the tour"
+msgstr "Fazer o tour"
+
+msgctxt "App"
+msgid "Skip"
+msgstr "Pular"
+
+msgctxt "App"
+msgid "Back"
+msgstr "Voltar"
+
+msgctxt "App"
+msgid "Next"
+msgstr "Avançar"
+
+msgctxt "App"
+msgid "Show me around"
+msgstr "Fazer o tour"
+
+msgctxt "App"
+msgid "Start"
+msgstr "Começar"
+
+msgctxt "App"
+msgid "Folders and labels"
+msgstr "Pastas e marcadores"
+
+msgctxt "App"
+msgid "Inbox, drafts, sent mail and the rest, with your own folders and labels below them. A number is the mail not yet read."
+msgstr "Caixa de entrada, rascunhos, enviados e o resto, com suas próprias pastas e marcadores abaixo. O número indica os e-mails ainda não lidos."
+
+msgctxt "App"
+msgid "How things stand"
+msgstr "Como estão as coisas"
+
+msgctxt "App"
+msgid "Whether Tor is on and through which countries, when mail last came in, and how much memory the app takes. Click the Tor line for its settings."
+msgstr "Se o Tor está ativado e por quais países passa, quando chegaram e-mails pela última vez e quanta memória o app usa. Clique na linha do Tor para ver as configurações dele."
+
+msgctxt "App"
+msgid "Search"
+msgstr "Busca"
+
+msgctxt "App"
+msgid "Type to search your mail. The button at its right builds a search by sender, date, attachments and more. Command K, or Control K on Windows, finds any command by its name."
+msgstr "Digite para buscar nos seus e-mails. O botão à direita monta uma busca por remetente, data, anexos e mais. Command K, ou Control K no Windows, encontra qualquer comando pelo nome."
+
+msgctxt "App"
+msgid "Your mail"
+msgstr "Seus e-mails"
+
+msgctxt "App"
+msgid "The pen writes a new message, and the arrows look for new mail now: it also comes by itself every 30 seconds. The buttons below show only unread mail, or mail with attachments."
+msgstr "A caneta escreve uma nova mensagem, e as setas buscam novos e-mails agora: eles também chegam sozinhos a cada 30 segundos. Os botões abaixo mostram só os e-mails não lidos ou os que têm anexos."
+
+msgctxt "App"
+msgid "Settings and contacts"
+msgstr "Configurações e contatos"
+
+msgctxt "App"
+msgid "Settings hold your account, your mail, Tor and this app. Contacts are your address book. The question mark at the bottom lists the keyboard shortcuts."
+msgstr "As Configurações reúnem sua conta, seus e-mails, o Tor e este app. Os Contatos são seu catálogo de endereços. O ponto de interrogação na parte inferior lista os atalhos de teclado."
+
+msgctxt "App"
+msgid "Your account"
+msgstr "Sua conta"
+
+msgctxt "App"
+msgid "Your plan and the space you use, locking the app, and signing out."
+msgstr "Seu plano e o espaço que você usa, o bloqueio do app e a saída da conta."
+
+msgctxt "App"
+msgid "That is all"
+msgstr "Isso é tudo"
+
+msgctxt "App"
+msgid "You can take this tour again in Settings, under Application."
+msgstr "Você pode refazer este tour em Configurações, na seção Aplicativo."
+
+msgctxt "App"
+msgid "Welcome to Proton Mail Light"
+msgstr "Boas-vindas ao Proton Mail Light"
+
+msgctxt "App"
+msgid "A short look at where things are. It takes a minute, and you can leave it at any step."
+msgstr "Uma visão rápida de onde fica cada coisa. Leva um minuto, e você pode sair em qualquer etapa."
+
+msgctxt "Say"
+msgid "Tor is off"
+msgstr "Tor desativado"
+
+msgctxt "Say"
+msgid "Privacy on screen"
+msgstr "Privacidade na tela"
+
+msgctxt "Say"
+msgid "Cover private details"
+msgstr "Encobrir dados privados"
+
+msgctxt "Say"
+msgid "Addresses, IP addresses and the like stay covered until you point at them, for a screen others can see."
+msgstr "Endereços, endereços IP e similares ficam encobertos até você apontar para eles, para telas que outras pessoas podem ver."
+
+msgctxt "Say"
+msgid "Off"
+msgstr "Desativado"
+
+msgctxt "Say"
+msgid "Paid"
+msgstr "Pago"
+
+msgctxt "Say"
+msgid "Default"
+msgstr "Padrão"
+
+msgctxt "Say"
+msgid "From"
+msgstr "De"
+
+msgctxt "Say"
+msgid "Done"
+msgstr "Pronto"
+
+msgctxt "Say"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "Say"
+msgid "Print"
+msgstr "Imprimir"
+
+msgctxt "Say"
+msgid "Recovery email"
+msgstr "E-mail de recuperação"
+
+msgctxt "Say"
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgctxt "Say"
+msgid "Not set"
+msgstr "Não definido"
+
+msgctxt "recovery.phraseOff"
+msgid "Off"
+msgstr "Desativada"
+
+msgctxt "security.2faOff"
+msgid "Off"
+msgstr "Desativada"
+
+msgctxt "security.logOff"
+msgid "Off"
+msgstr "Desativado"
+
+msgctxt "settings.undoOff"
+msgid "Off"
+msgstr "Não"
+
+msgctxt "billing.paid"
+msgid "Paid"
+msgstr "Paga"
+
+msgctxt "mail.asDefault"
+msgid "Default"
+msgstr "Padrão"
+
+msgctxt "settings.autoReplyFrom"
+msgid "From"
+msgstr "De"
+
+msgctxt "smtp.done"
+msgid "Done"
+msgstr "Pronto"
+
+msgctxt "mail.composerPopup"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "reader.print"
+msgid "Print"
+msgstr "Imprimir"
+
+msgctxt "App"
+msgid "Messages that have been in the trash and spam for more than 30 days are deleted by themselves."
+msgstr "As mensagens que estão na lixeira e no spam há mais de 30 dias são excluídas automaticamente."
+
+msgctxt "MailItem"
+msgid "<1 d"
+msgstr "<1 d"
+
+msgctxt "MailItem"
+msgid "{} d"
+msgstr "{} d"
+
+msgctxt "App"
+msgid "Add"
+msgstr "Adicionar"
+
+msgctxt "App"
+msgid "Clear the selection"
+msgstr "Limpar seleção"
+
+msgctxt "App"
+msgid "Close"
+msgstr "Fechar"
+
+msgctxt "App"
+msgid "Contacts"
+msgstr "Contatos"
+
+msgctxt "App"
+msgid "Delete for good"
+msgstr "Excluir de vez"
+
+msgctxt "App"
+msgid "Edit the draft"
+msgstr "Editar rascunho"
+
+msgctxt "App"
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgctxt "App"
+msgid "Mark as unread"
+msgstr "Marcar como não lido"
+
+msgctxt "App"
+msgid "More"
+msgstr "Mais"
+
+msgctxt "App"
+msgid "Move to folder"
+msgstr "Mover para uma pasta"
+
+msgctxt "App"
+msgid "Move to spam"
+msgstr "Mover para o spam"
+
+msgctxt "App"
+msgid "Move to trash"
+msgstr "Mover para a lixeira"
+
+msgctxt "App"
+msgid "Not spam"
+msgstr "Não é spam"
+
+msgctxt "App"
+msgid "Remove the star"
+msgstr "Remover estrela"
+
+msgctxt "App"
+msgid "Save"
+msgstr "Salvar"
+
+msgctxt "App"
+msgid "Search options"
+msgstr "Opções de busca"
+
+msgctxt "App"
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+msgctxt "App"
+msgid "Settings"
+msgstr "Configurações"
+
+msgctxt "App"
+msgid "Snooze"
+msgstr "Adiar"
+
+msgctxt "App"
+msgid "Star"
+msgstr "Marcar com estrela"
+
+msgctxt "App"
+msgid "Wake it now"
+msgstr "Trazer de volta agora"
+
+msgctxt "SideItem"
+msgid "Remove"
+msgstr "Remover"
+
+msgctxt "SideItem"
+msgid "Rename"
+msgstr "Renomear"
+
+msgctxt "App"
+msgid "This message is deleted by itself on {}."
+msgstr "Será excluída automaticamente em {}."
+
+msgctxt "Say"
+msgid "Icon in the menu bar"
+msgstr "Ícone na barra de menus"
+
+msgctxt "Say"
+msgid "Shows the mail not yet read, and opens the app. The Dock does both too."
+msgstr "Mostra os e-mails ainda não lidos e abre o app. O Dock também faz as duas coisas."
+
+msgctxt "Say"
+msgid "The system does not allow this app notifications, so neither they nor the count on its icon are shown. Only you can allow them, in the system's settings."
+msgstr "O sistema não permite notificações deste app, por isso nem elas nem o número no ícone são exibidos. Só você pode permiti-las, nas configurações do sistema."
+
+msgctxt "Say"
+msgid "Open the system's notification settings"
+msgstr "Abrir as configurações de notificação do sistema"
+
+msgctxt "Say"
+msgid "Pictures from Gravatar"
+msgstr "Imagens do Gravatar"
+
+msgctxt "Say"
+msgid "For senders with no logo. Gravatar learns, in coded form, who writes to you."
+msgstr "Para remetentes sem logotipo. O Gravatar fica sabendo, em forma codificada, quem escreve para você."
+
+msgctxt "Say"
+msgid "Ask Gravatar for pictures?"
+msgstr "Pedir imagens ao Gravatar?"
+
+msgctxt "Say"
+msgid "For each sender without a logo, the app asks Gravatar, a service of Automattic, for a picture. The request goes through Proton, so Gravatar does not see your address, but it gets each sender's address in coded form, which is enough to tell who you write with. Proton sees the requests too."
+msgstr "Para cada remetente sem logotipo, o app pede uma imagem ao Gravatar, um serviço da Automattic. O pedido passa pelo Proton, por isso o Gravatar não vê seu endereço, mas recebe o endereço de cada remetente em forma codificada, o que basta para saber com quem você troca e-mails. O Proton também vê os pedidos."
+
+msgctxt "Say"
+msgid "Ask Gravatar"
+msgstr "Pedir"
+
+msgctxt "Say"
+msgid "Mail in a folder"
+msgstr "E-mails em uma pasta"
+
+msgctxt "Say"
+msgid "One long list"
+msgstr "Uma lista longa"
+
+msgctxt "Say"
+msgid "Pages"
+msgstr "Páginas"
+
+msgctxt "Pager"
+msgid "Newer mail"
+msgstr "E-mails mais novos"
+
+msgctxt "Pager"
+msgid "Older mail"
+msgstr "E-mails mais antigos"
+
+msgctxt "Option"
+msgid "Like Proton's own client"
+msgstr "Como no cliente do próprio Proton"
+
+msgctxt "ListChoice"
+msgid "How should a folder be shown?"
+msgstr "Como uma pasta deve ser exibida?"
+
+msgctxt "ListChoice"
+msgid "Pages"
+msgstr "Páginas"
+
+msgctxt "ListChoice"
+msgid "A page of mail at a time. The arrows beside the folder's name turn the pages, and the number between them opens a list of them."
+msgstr "Uma página de e-mails por vez. As setas ao lado do nome da pasta mudam de página, e o número entre elas abre a lista de páginas."
+
+msgctxt "ListChoice"
+msgid "One long list"
+msgstr "Uma lista longa"
+
+msgctxt "ListChoice"
+msgid "Older mail comes as you scroll down, with no pages to turn."
+msgstr "E-mails mais antigos aparecem conforme você rola para baixo, sem páginas para virar."
+
+msgctxt "ListChoice"
+msgid "You can change this at any time in Settings, under Appearance."
+msgstr "Você pode alterar isso a qualquer momento em Configurações, na seção Aparência."
+
+msgctxt "App"
+msgid "Picture of the mail copied"
+msgstr "Imagem do e-mail copiada"
+
+msgctxt "App"
+msgid "The mail is long: the picture holds its beginning"
+msgstr "O e-mail é longo: a imagem contém o início"
+
+msgctxt "App"
+msgid "Copy as a picture"
+msgstr "Copiar como imagem"
+
+msgctxt "App"
+msgid "Share…"
+msgstr "Compartilhar…"
+
+msgctxt "Say"
+msgid "Make the picture"
+msgstr "Criar imagem"
+
+msgctxt "Say"
+msgid "A picture of a mail is no longer encrypted. Whoever gets it, and the app it goes through, can read it. This is said only once."
+msgstr "A imagem de um e-mail não é mais criptografada. Quem a receber e o app por onde ela passar podem lê-la. Este aviso aparece uma única vez."
+
+msgctxt "Say"
+msgid "The picture leaves Proton's encryption"
+msgstr "A imagem sai da criptografia do Proton"
+
+msgctxt "Categories"
+msgid "Primary"
+msgstr "Principal"
+
+msgctxt "Categories"
+msgid "Social"
+msgstr "Social"
+
+msgctxt "Categories"
+msgid "Promotions"
+msgstr "Promoções"
+
+msgctxt "Categories"
+msgid "Newsletters"
+msgstr "Newsletters"
+
+msgctxt "Categories"
+msgid "Transactions"
+msgstr "Transações"
+
+msgctxt "Categories"
+msgid "Updates"
+msgstr "Atualizações"
+
+msgctxt "Say"
+msgid "One category besides Primary always keeps its tab. To see the inbox as one list, turn email categories off."
+msgstr "Uma categoria além da Principal sempre mantém sua aba. Para ver a caixa de entrada como uma única lista, desative as categorias de e-mail."
+
+msgctxt "Say"
+msgid "Categories"
+msgstr "Categorias"
+
+msgctxt "Say"
+msgid "News and other mail that sells nothing"
+msgstr "Notícias e outros e-mails que não vendem nada"
+
+msgctxt "Say"
+msgid "Your organization does not use email categories, so the inbox is one list."
+msgstr "Sua organização não usa categorias de e-mail, por isso a caixa de entrada é uma única lista."
+
+msgctxt "Say"
+msgid "What needs your attention, and the mail of every hidden category"
+msgstr "O que precisa da sua atenção e os e-mails de todas as categorias ocultas"
+
+msgctxt "Say"
+msgid "Deals, offers and advertising"
+msgstr "Descontos, ofertas e publicidade"
+
+msgctxt "Say"
+msgid "What social networks send"
+msgstr "O que as redes sociais enviam"
+
+msgctxt "Say"
+msgid "Bookings, bills and orders"
+msgstr "Reservas, contas e pedidos"
+
+msgctxt "Say"
+msgid "Automatic confirmations and alerts"
+msgstr "Confirmações e alertas automáticos"
+
+msgctxt "Say"
+msgid "Use email categories"
+msgstr "Usar categorias de e-mail"
+
+msgctxt "Say"
+msgid "Proton sorts the mail in the inbox into categories, and each has a tab above the list."
+msgstr "O Proton separa os e-mails da caixa de entrada em categorias, e cada uma tem uma aba acima da lista."
+
+msgctxt "Say"
+msgid "Email categories"
+msgstr "Categorias de e-mail"
+
+msgctxt "Say"
+msgid "Mail is drawn by"
+msgstr "E-mails exibidos por"
+
+msgctxt "Say"
+msgid "Blitz, built in"
+msgstr "Blitz, integrado"
+
+msgctxt "Say"
+msgid "Blitz draws mail inside the app, with no web engine running and no script. It is new: the tables of some newsletters look different, and screen readers do not reach the mail it draws yet."
+msgstr "O Blitz desenha os e-mails dentro do app, sem mecanismo web em execução e sem scripts. É novo: as tabelas de algumas newsletters ficam diferentes, e os leitores de tela ainda não alcançam os e-mails que ele desenha."
+
+msgctxt "Say"
+msgid "The system's web view"
+msgstr "A visualização web do sistema"
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
+msgstr "Sem resposta do Proton. O resto da rede responde, portanto um firewall, uma VPN ou um programa de segurança pode estar bloqueando o Proton, ou o Proton está fora do ar."
+
+msgctxt "AuthScreen"
+msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app."
+msgstr "Sem resposta de {} (DNS), a quem o app pergunta o endereço do Proton. O computador pode estar offline, ou um firewall, uma VPN ou um programa de segurança pode estar bloqueando esse servidor ou o app."
+
+msgctxt "AuthScreen"
+msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
+msgstr "Sem resposta do Proton pelo Tor. O Tor pode estar bloqueado nesta rede ou precisar de mais um minuto para se conectar."
+
+msgctxt "Say"
+msgid "Copy the journal"
+msgstr "Copiar registro"
+
+msgctxt "Say"
+msgid "Open the journal"
+msgstr "Abrir registro"
+
+msgctxt "Say"
+msgid "What the app did, newest last. It holds no passwords, addresses or mail, but please read it before you give it to anyone."
+msgstr "O que o app fez, com o mais recente por último. Não contém senhas, endereços nem e-mails, mas leia antes de entregá-lo a alguém."
+
+msgctxt "Say"
+msgid "Open in a window"
+msgstr "Abrir em uma janela"
+
+msgctxt "Say"
+msgid "Journal copied"
+msgstr "Registro copiado"
+
+msgctxt "Say"
+msgid "The app asks this server for the address of Proton. Whichever you choose, Proton's own keys are checked, so a false answer can only break the connection. Your choice is used until you change it: the app never moves to another server by itself."
+msgstr "O app pergunta a este servidor o endereço do Proton. Seja qual for sua escolha, as chaves do próprio Proton são verificadas, portanto uma resposta falsa só pode impedir a conexão. Sua escolha vale até você alterá-la: o app nunca passa para outro servidor sozinho."
+
+msgctxt "Say"
+msgid "Use and restart"
+msgstr "Usar e reiniciar"
+
+msgctxt "Say"
+msgid "Enter an IP address, or a link that begins with https://."
+msgstr "Digite um endereço IP ou um link que comece com https://."
+
+msgctxt "Say"
+msgid "Enter the address of your server."
+msgstr "Digite o endereço do seu servidor."
+
+msgctxt "Say"
+msgid "This link cannot be used. It must begin with https:// and hold no user name or password."
+msgstr "Este link não pode ser usado. Ele deve começar com https:// e não conter nome de usuário nem senha."
+
+msgctxt "Say"
+msgid "Encrypted. A company in the United States sees the names looked up."
+msgstr "Criptografado. Uma empresa dos Estados Unidos vê os nomes consultados."
+
+msgctxt "Say"
+msgid "Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."
+msgstr "Criptografado, mas não conhecido por respeitar a privacidade: o Google vê os nomes consultados e o endereço deste computador."
+
+msgctxt "Say"
+msgid "DNS server…"
+msgstr "Servidor DNS…"
+
+msgctxt "Say"
+msgid "Encrypted, but not known for respecting privacy: Cisco sees the names looked up and the address of this computer."
+msgstr "Criptografado, mas não conhecido por respeitar a privacidade: a Cisco vê os nomes consultados e o endereço deste computador."
+
+msgctxt "Say"
+msgid "Your own server"
+msgstr "Servidor próprio"
+
+msgctxt "Say"
+msgid "A link to DNS over HTTPS, encrypted. Or an IP address for plain DNS, which the network can read and change."
+msgstr "Um link para DNS sobre HTTPS, criptografado. Ou um endereço IP para DNS simples, que a rede pode ler e alterar."
+
+msgctxt "Say"
+msgid "Encrypted. A non-profit foundation in Switzerland. The app's own choice."
+msgstr "Criptografado. Uma fundação sem fins lucrativos na Suíça. A escolha do próprio app."
+
+msgctxt "Say"
+msgid "The system's DNS"
+msgstr "O DNS do sistema"
+
+msgctxt "Say"
+msgid "Whatever this computer or its network is set to. The network can usually read and change it, and checks of domain records do not work."
+msgstr "O que estiver definido neste computador ou na rede dele. A rede geralmente pode lê-lo e alterá-lo, e as verificações de registros de domínio não funcionam."
+
+msgctxt "Say"
+msgid "DNS server"
+msgstr "Servidor DNS"
+
+msgctxt "Say"
+msgid "Names are looked up by"
+msgstr "Nomes consultados por"
+
+msgctxt "Say"
+msgid "DNS answer"
+msgstr "Resposta do DNS"
+
+msgctxt "Say"
+msgid "Spanish"
+msgstr "Español"
+
+msgctxt "Say"
+msgid "French"
+msgstr "Français"
+
+msgctxt "Say"
+msgid "Japanese"
+msgstr "日本語"
+
+msgctxt "Say"
+msgid "Portuguese (Brazil)"
+msgstr "Português (Brasil)"

@@ -49,7 +49,7 @@ docs/      this, the protocol, security, and what has not been seen working yet.
 ## Words
 
 `app/ui/say.slint` holds every text of the interface in English, by key, and Rust asks for text through it. The other
-languages are `app/lang/{ru,de}/LC_MESSAGES/proton-mail-light.po`, which Slint compiles in. A new key goes into
+languages are `app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/proton-mail-light.po`, which Slint compiles in. A new key goes into
 `say.slint` and both files. `app/tests/words.rs` fails on a text with no translation, an empty one, placeholders that
 differ, and a key the code asks for that does not exist. `app/tests/english_only.rs` keeps every other file English.
 

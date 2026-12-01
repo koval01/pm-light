@@ -421,6 +421,47 @@ fn failures_offer_the_journal(app: &App, shoot_at: &mut impl FnMut(&str, u32, u3
     app.set_link(0);
 }
 
+/// The smallest window in the languages drawn with the app's own font: a mail with the categories' tabs above its list,
+/// and the longest text a sign-in can end with. Japanese is drawn by the system's font, so its pictures are no test:
+/// `ALSO=ja UPDATE_SCREENS=1` writes them to be looked at.
+fn other_languages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    for language in std::env::var("ALSO").into_iter().chain(["es", "fr", "pt"].map(String::from)) {
+        slint::select_bundled_translation(&language).expect("a language of the app");
+        app.global::<Theme>().set_japanese(language == "ja");
+        mailbox(app);
+        categories(app, "26");
+        open_mail(app);
+        shoot_at(&format!("mail-small-{language}"), 900, 580, 1.0);
+        app.set_has_mail(false);
+        app.set_category(SharedString::default());
+        app.set_toast(12);
+        shoot_at(&format!("toast-longest-small-{language}"), 900, 580, 1.0);
+        app.set_toast(0);
+        app.set_account_open(true);
+        shoot_at(&format!("account-panel-{language}"), 900, 580, 1.0);
+        app.set_account_open(false);
+        app.set_asking_tor(true);
+        shoot_at(&format!("tor-question-{language}"), 900, 580, 1.0);
+        app.set_asking_tor(false);
+        app.set_tour_step(2);
+        shoot_at(&format!("tour-folders-{language}"), 900, 580, 1.0);
+        app.set_tour_step(0);
+        let auth = app.global::<Auth>();
+        auth.set_step(1);
+        auth.set_username("ann@example.com".into());
+        auth.set_dns_name("Quad9".into());
+        auth.set_error(7);
+        auth.set_session_ended(true);
+        shoot_at(&format!("sign-in-longest-small-{language}"), 900, 580, 1.0);
+        auth.set_session_ended(false);
+        auth.set_error(0);
+        auth.set_username(SharedString::default());
+        auth.set_step(0);
+    }
+    app.global::<Theme>().set_japanese(false);
+    slint::select_bundled_translation("en").expect("English");
+}
+
 /// The journal in a window of its own, at its usual size and its smallest.
 fn journal_window(window: &MinimalSoftwareWindow) -> Vec<String> {
     let mut problems = Vec::new();
@@ -547,8 +588,12 @@ fn the_window_looks_as_it_did() {
     shoot_at("account-panel", 1280, 820, 1.0);
     app.set_account_open(false);
 
-    app.set_tour_step(2);
-    shoot_at("tour-folders", 900, 580, 1.0);
+    // Every part a step lights, on the rail and beside a whole sidebar: the frame holds it, and nothing else.
+    for (step, part) in [(2, "folders"), (3, "state"), (4, "search"), (5, "mail"), (6, "tools"), (7, "account")] {
+        app.set_tour_step(step);
+        shoot_at(&format!("tour-{part}"), 900, 580, 1.0);
+        shoot_at(&format!("tour-{part}-large"), 1280, 820, 1.0);
+    }
     app.set_tour_step(0);
 
     app.set_has_mail(false);
@@ -575,6 +620,8 @@ fn the_window_looks_as_it_did() {
     shoot_at("settings-large", 1280, 820, 1.0);
     shoot_at("settings-4k-200", 1920, 1080, 2.0);
     app.global::<Settings>().set_open(false);
+
+    other_languages(&app, &mut shoot_at);
 
     // Last, since the one window of this test now draws another: the journal in its own.
     app.hide().expect("hidden");

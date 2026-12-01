@@ -234,6 +234,7 @@ fn choose_zone(ctx: &Ctx, app: &App) {
 pub fn choose_language(app: &App, code: &str) {
     preferences::change(|preferences| preferences.language = code.to_string());
     look::apply_language();
+    look::apply(app);
     menu::install(app);
     tray::install(app);
 }

@@ -6,6 +6,20 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- The interface in Spanish, French, Portuguese (Brazil) and Japanese. No native speaker has checked these translations
+  yet. Japanese takes the system's own font; on Linux that is Noto Sans CJK, a package of its own.
+
+### Changed
+
+- The language is chosen from a list.
+
+### Fixed
+
+- The tour's frame follows what it shows: its corners let the window through, it cut the last labels off, and in a narrow
+  window the folders stood out of their column.
+
 ## [0.2.0] - 2026-12-01
 
 Like 0.1.0, the builds are not signed by Apple or Microsoft, and the macOS one is not notarized.

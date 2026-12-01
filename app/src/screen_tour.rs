@@ -42,7 +42,7 @@ const LOOKS: [(&str, i32, i32); 9] = [
     ("light", 1, 0),
 ];
 const ZOOMS: [(&str, u32); 3] = [("zoom-125", 125), ("zoom-150", 150), ("zoom-100", 100)];
-const LANGUAGES: [&str; 2] = ["ru", "de"];
+const LANGUAGES: [&str; 6] = ["de", "es", "fr", "ja", "pt", "ru"];
 
 #[derive(Clone, Debug, PartialEq)]
 enum Step {
