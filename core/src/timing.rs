@@ -9,7 +9,7 @@ use jiff::{
 };
 use parking_lot::RwLock;
 use serde::Deserialize;
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicU8, Ordering};
 
 const SEND_MORNING_HOUR: i8 = 8;
 const SNOOZE_MORNING_HOUR: i8 = 9;
@@ -42,8 +42,42 @@ static WEEK_CHOSEN: AtomicU8 = AtomicU8::new(0);
 /// In Proton's numbering, where 0 leaves both to the language.
 static CLOCK: AtomicU8 = AtomicU8::new(0);
 static DATES: AtomicU8 = AtomicU8::new(0);
-/// English has its own 12 hours and month first, and the other languages here agree with each other.
-static ENGLISH: AtomicBool = AtomicBool::new(false);
+static LANGUAGE: AtomicU8 = AtomicU8::new(Language::Dotted as u8);
+
+/// How a language writes dates. English has its own 12 hours and month first; the others agree on 24 hours.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+enum Language {
+    English,
+    /// German and Russian: day first, with dots.
+    Dotted,
+    /// Spanish, French and Portuguese: day first, with strokes.
+    Stroked,
+    /// Japanese: year first, with strokes.
+    Japanese,
+}
+
+impl Language {
+    fn of(code: &str) -> Self {
+        match code {
+            "en" => Self::English,
+            "es" | "fr" | "pt" => Self::Stroked,
+            "ja" => Self::Japanese,
+            _ => Self::Dotted,
+        }
+    }
+
+    fn now() -> Self {
+        Self::kept(LANGUAGE.load(Ordering::Relaxed))
+    }
+
+    fn kept(stored: u8) -> Self {
+        [Self::English, Self::Stroked, Self::Japanese]
+            .into_iter()
+            .find(|language| *language as u8 == stored)
+            .unwrap_or(Self::Dotted)
+    }
+}
 
 /// Every zone a person can choose, by its IANA name, in order: from the system's database, or from the copy built
 /// into the program where the system keeps none, as on Windows.
@@ -86,7 +120,7 @@ pub fn set_date_format(format: u8) {
 }
 
 pub fn set_language(language: &str) {
-    ENGLISH.store(language == "en", Ordering::Relaxed);
+    LANGUAGE.store(Language::of(language) as u8, Ordering::Relaxed);
 }
 
 /// The zone times are shown in: the one chosen, or the system's.
@@ -110,15 +144,15 @@ pub fn clock_text(seconds: i64, format: &str) -> String {
 /// in the zone the account shows.
 #[must_use]
 pub fn precise_text(milliseconds: i64) -> String {
-    let (clock, dates, english) = formats();
-    let format = precise_format(clock, dates, english);
+    let (clock, dates, language) = formats();
+    let format = precise_format(clock, dates, language);
     Timestamp::from_millisecond(milliseconds)
         .map_or_else(|_| String::new(), |at| written(&at.to_zoned_datetime(zone()), &format))
 }
 
-fn precise_format(clock: u8, dates: u8, english: bool) -> String {
-    let twelve = clock == H12 || (clock != H24 && english);
-    format!("{} {}", date_pattern(dates, english), if twelve { "%I:%M:%S%.3f %p" } else { "%H:%M:%S%.3f" })
+fn precise_format(clock: u8, dates: u8, language: Language) -> String {
+    let twelve = clock == H12 || (clock != H24 && matches!(language, Language::English));
+    format!("{} {}", date_pattern(dates, language), if twelve { "%I:%M:%S%.3f %p" } else { "%H:%M:%S%.3f" })
 }
 
 /// A format from a dictionary, and a bad one must not panic while being written out.
@@ -144,56 +178,63 @@ fn group(now: &ZonedDateTime, seconds: i64) -> i32 {
     }
 }
 
-const fn clock_pattern(clock: u8, english: bool) -> &'static str {
-    if clock == H12 || (clock != H24 && english) { TWELVE_HOURS } else { "%H:%M" }
+const fn clock_pattern(clock: u8, language: Language) -> &'static str {
+    if clock == H12 || (clock != H24 && matches!(language, Language::English)) { TWELVE_HOURS } else { "%H:%M" }
 }
 
-const fn date_pattern(dates: u8, english: bool) -> &'static str {
+const fn date_pattern(dates: u8, language: Language) -> &'static str {
     match dates {
         DAY_FIRST => "%d/%m/%Y",
         MONTH_FIRST => "%m/%d/%Y",
         YEAR_FIRST => "%Y-%m-%d",
-        _ if english => "%m/%d/%Y",
-        _ => "%d.%m.%Y",
+        _ => match language {
+            Language::English => "%m/%d/%Y",
+            Language::Dotted => "%d.%m.%Y",
+            Language::Stroked => "%d/%m/%Y",
+            Language::Japanese => "%Y/%m/%d",
+        },
     }
 }
 
 /// The hour today, and the date before that. A date in the order chosen is always whole.
-const fn list_pattern(age: i32, clock: u8, dates: u8, english: bool) -> &'static str {
-    match (age, dates, english) {
-        (1, ..) => clock_pattern(clock, english),
-        (_, DAY_FIRST | MONTH_FIRST | YEAR_FIRST, _) => date_pattern(dates, english),
-        (2 | 3, _, true) => "%m/%d",
-        (2 | 3, _, false) => "%d.%m",
-        (_, _, true) => "%m/%d/%y",
-        (_, _, false) => "%d.%m.%y",
+const fn list_pattern(age: i32, clock: u8, dates: u8, language: Language) -> &'static str {
+    match (age, dates, language) {
+        (1, ..) => clock_pattern(clock, language),
+        (_, DAY_FIRST | MONTH_FIRST | YEAR_FIRST, _) => date_pattern(dates, language),
+        (2 | 3, _, Language::English | Language::Japanese) => "%m/%d",
+        (2 | 3, _, Language::Dotted) => "%d.%m",
+        (2 | 3, _, Language::Stroked) => "%d/%m",
+        (_, _, Language::English) => "%m/%d/%y",
+        (_, _, Language::Dotted) => "%d.%m.%y",
+        (_, _, Language::Stroked) => "%d/%m/%y",
+        (_, _, Language::Japanese) => "%y/%m/%d",
     }
 }
 
-fn formats() -> (u8, u8, bool) {
-    (CLOCK.load(Ordering::Relaxed), DATES.load(Ordering::Relaxed), ENGLISH.load(Ordering::Relaxed))
+fn formats() -> (u8, u8, Language) {
+    (CLOCK.load(Ordering::Relaxed), DATES.load(Ordering::Relaxed), Language::now())
 }
 
 /// A time on a list: numbers need no translation.
 #[must_use]
 pub fn list_time(seconds: i64) -> String {
-    let (clock, dates, english) = formats();
-    clock_text(seconds, list_pattern(age_group(seconds), clock, dates, english))
+    let (clock, dates, language) = formats();
+    clock_text(seconds, list_pattern(age_group(seconds), clock, dates, language))
 }
 
-/// Where a calendar's week starts. English begins on Sunday, unlike the others here.
+/// Where a calendar's week starts. English and Japanese begin on Sunday, unlike the others here.
 pub fn first_day_of_week() -> u8 {
-    match (WEEK_CHOSEN.load(Ordering::Relaxed), ENGLISH.load(Ordering::Relaxed)) {
+    match (WEEK_CHOSEN.load(Ordering::Relaxed), Language::now()) {
         (day @ 1..=7, _) => day,
-        (_, true) => SUNDAY,
-        (_, false) => MONDAY,
+        (_, Language::English | Language::Japanese) => SUNDAY,
+        _ => MONDAY,
     }
 }
 
 #[must_use]
 pub fn uses_twelve_hours() -> bool {
-    let (clock, _, english) = formats();
-    clock_pattern(clock, english) == TWELVE_HOURS
+    let (clock, _, language) = formats();
+    clock_pattern(clock, language) == TWELVE_HOURS
 }
 
 /// How long until Proton deletes a mail by itself, as the web client words it.
@@ -233,28 +274,28 @@ pub fn today() -> Date {
 /// A moment that is still only being chosen, and so belongs to no zone yet.
 #[must_use]
 pub fn wall_text(moment: DateTime, with_time: bool) -> String {
-    let (clock, dates, english) = formats();
-    let date = date_pattern(dates, english);
-    let format = if with_time { format!("{date} {}", clock_pattern(clock, english)) } else { date.to_string() };
+    let (clock, dates, language) = formats();
+    let date = date_pattern(dates, language);
+    let format = if with_time { format!("{date} {}", clock_pattern(clock, language)) } else { date.to_string() };
     strtime::format(&format, moment).unwrap_or_else(|_| moment.to_string())
 }
 
 #[must_use]
 pub fn hour_text(seconds: i64) -> String {
-    let (clock, _, english) = formats();
-    clock_text(seconds, clock_pattern(clock, english))
+    let (clock, _, language) = formats();
+    clock_text(seconds, clock_pattern(clock, language))
 }
 
 #[must_use]
 pub fn day_text(seconds: i64) -> String {
-    let (_, dates, english) = formats();
-    clock_text(seconds, date_pattern(dates, english))
+    let (_, dates, language) = formats();
+    clock_text(seconds, date_pattern(dates, language))
 }
 
 #[must_use]
 pub fn moment_text(seconds: i64) -> String {
-    let (clock, dates, english) = formats();
-    clock_text(seconds, &format!("{} {}", date_pattern(dates, english), clock_pattern(clock, english)))
+    let (clock, dates, language) = formats();
+    clock_text(seconds, &format!("{} {}", date_pattern(dates, language), clock_pattern(clock, language)))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]

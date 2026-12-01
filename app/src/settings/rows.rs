@@ -306,8 +306,8 @@ fn money_in(language: &str, cents: i64, currency: &str) -> String {
     let sign = if cents < 0 { "-" } else { "" };
     let (whole, part) = (cents.unsigned_abs() / 100, cents.unsigned_abs() % 100);
     let (group, point) = match language {
-        "en" => (",", "."),
-        "de" => (".", ","),
+        "en" | "ja" => (",", "."),
+        "de" | "es" | "pt" => (".", ","),
         _ => ("\u{a0}", ","),
     };
     let digits = whole.to_string();
@@ -321,8 +321,9 @@ fn money_in(language: &str, cents: i64, currency: &str) -> String {
     }
     let number = format!("{grouped}{point}{part:02}");
     match language {
-        "en" if symbol == currency => format!("{sign}{symbol}\u{a0}{number}"),
-        "en" => format!("{sign}{symbol}{number}"),
+        "en" | "ja" if symbol == currency => format!("{sign}{symbol}\u{a0}{number}"),
+        "en" | "ja" => format!("{sign}{symbol}{number}"),
+        "pt" => format!("{sign}{symbol}\u{a0}{number}"),
         _ => format!("{sign}{number}\u{a0}{symbol}"),
     }
 }

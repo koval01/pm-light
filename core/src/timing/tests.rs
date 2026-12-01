@@ -36,8 +36,8 @@ fn days_left_are_counted_to_the_end_of_the_day() {
 #[test]
 fn the_journal_shows_seconds_and_milliseconds() {
     let at = Timestamp::from_millisecond(1_700_000_000_123).unwrap().to_zoned_datetime(TimeZone::UTC);
-    assert_eq!(written(&at, &precise_format(H24, DAY_FIRST, false)), "14/11/2023 22:13:20.123");
-    assert!(written(&at, &precise_format(H12, DAY_FIRST, true)).ends_with("10:13:20.123 PM"));
+    assert_eq!(written(&at, &precise_format(H24, DAY_FIRST, Language::Dotted)), "14/11/2023 22:13:20.123");
+    assert!(written(&at, &precise_format(H12, DAY_FIRST, Language::English)).ends_with("10:13:20.123 PM"));
 }
 
 /// Every pattern the app writes, on a day and an hour that need their leading zeros.
@@ -45,16 +45,16 @@ fn the_journal_shows_seconds_and_milliseconds() {
 fn every_pattern_writes_as_people_read_it() {
     let morning = date(2026, 3, 5).at(9, 7, 0, 0).to_zoned_datetime(berlin()).unwrap();
     let written = |format: &str| written(&morning, format);
-    assert_eq!(written(clock_pattern(H24, true)), "09:07");
-    assert_eq!(written(clock_pattern(H12, false)), "09:07 AM");
-    assert_eq!(written(date_pattern(DAY_FIRST, true)), "05/03/2026");
-    assert_eq!(written(date_pattern(MONTH_FIRST, false)), "03/05/2026");
-    assert_eq!(written(date_pattern(YEAR_FIRST, false)), "2026-03-05");
-    assert_eq!(written(date_pattern(0, false)), "05.03.2026");
-    assert_eq!(written(list_pattern(3, 0, 0, true)), "03/05");
-    assert_eq!(written(list_pattern(3, 0, 0, false)), "05.03");
-    assert_eq!(written(list_pattern(4, 0, 0, true)), "03/05/26");
-    assert_eq!(written(list_pattern(4, 0, 0, false)), "05.03.26");
+    assert_eq!(written(clock_pattern(H24, Language::English)), "09:07");
+    assert_eq!(written(clock_pattern(H12, Language::Dotted)), "09:07 AM");
+    assert_eq!(written(date_pattern(DAY_FIRST, Language::English)), "05/03/2026");
+    assert_eq!(written(date_pattern(MONTH_FIRST, Language::Dotted)), "03/05/2026");
+    assert_eq!(written(date_pattern(YEAR_FIRST, Language::Dotted)), "2026-03-05");
+    assert_eq!(written(date_pattern(0, Language::Dotted)), "05.03.2026");
+    assert_eq!(written(list_pattern(3, 0, 0, Language::English)), "03/05");
+    assert_eq!(written(list_pattern(3, 0, 0, Language::Dotted)), "05.03");
+    assert_eq!(written(list_pattern(4, 0, 0, Language::English)), "03/05/26");
+    assert_eq!(written(list_pattern(4, 0, 0, Language::Dotted)), "05.03.26");
     assert_eq!(written(FIELD_FORMAT), "2026-03-05T09:07");
     assert_eq!(written("%d.%m.%Y %H:%M"), "05.03.2026 09:07", "the printed date, as the German dictionary has it");
 }
@@ -208,24 +208,56 @@ fn an_empty_or_unknown_zone_is_the_systems() {
 
 #[test]
 fn the_language_decides_until_a_format_is_chosen() {
-    assert_eq!(clock_pattern(0, false), "%H:%M");
-    assert_eq!(clock_pattern(0, true), "%I:%M %p");
-    assert_eq!(date_pattern(0, false), "%d.%m.%Y");
-    assert_eq!(date_pattern(0, true), "%m/%d/%Y");
+    assert_eq!(clock_pattern(0, Language::Dotted), "%H:%M");
+    assert_eq!(clock_pattern(0, Language::English), "%I:%M %p");
+    assert_eq!(date_pattern(0, Language::Dotted), "%d.%m.%Y");
+    assert_eq!(date_pattern(0, Language::English), "%m/%d/%Y");
 }
 
 #[test]
 fn a_chosen_format_beats_the_language() {
-    assert_eq!(clock_pattern(H24, true), "%H:%M");
-    assert_eq!(clock_pattern(H12, false), "%I:%M %p");
-    assert_eq!(date_pattern(YEAR_FIRST, true), "%Y-%m-%d");
-    assert_eq!(date_pattern(DAY_FIRST, false), "%d/%m/%Y");
+    assert_eq!(clock_pattern(H24, Language::English), "%H:%M");
+    assert_eq!(clock_pattern(H12, Language::Dotted), "%I:%M %p");
+    assert_eq!(date_pattern(YEAR_FIRST, Language::English), "%Y-%m-%d");
+    assert_eq!(date_pattern(DAY_FIRST, Language::Dotted), "%d/%m/%Y");
 }
 
 #[test]
 fn a_list_shortens_a_date_only_when_the_order_is_the_language_s() {
-    assert_eq!(list_pattern(1, H12, YEAR_FIRST, false), "%I:%M %p");
-    assert_eq!(list_pattern(3, 0, 0, false), "%d.%m");
-    assert_eq!(list_pattern(4, 0, 0, true), "%m/%d/%y");
-    assert_eq!(list_pattern(3, 0, YEAR_FIRST, false), "%Y-%m-%d");
+    assert_eq!(list_pattern(1, H12, YEAR_FIRST, Language::Dotted), "%I:%M %p");
+    assert_eq!(list_pattern(3, 0, 0, Language::Dotted), "%d.%m");
+    assert_eq!(list_pattern(4, 0, 0, Language::English), "%m/%d/%y");
+    assert_eq!(list_pattern(3, 0, YEAR_FIRST, Language::Dotted), "%Y-%m-%d");
+}
+
+#[test]
+fn every_language_of_the_app_writes_its_own_dates() {
+    let written = |code: &str| {
+        let language = Language::of(code);
+        (date_pattern(0, language), list_pattern(3, 0, 0, language), list_pattern(4, 0, 0, language))
+    };
+    assert_eq!(written("en"), ("%m/%d/%Y", "%m/%d", "%m/%d/%y"));
+    for code in ["de", "ru"] {
+        assert_eq!(written(code), ("%d.%m.%Y", "%d.%m", "%d.%m.%y"), "{code}");
+    }
+    for code in ["es", "fr", "pt"] {
+        assert_eq!(written(code), ("%d/%m/%Y", "%d/%m", "%d/%m/%y"), "{code}");
+    }
+    assert_eq!(written("ja"), ("%Y/%m/%d", "%m/%d", "%y/%m/%d"));
+}
+
+#[test]
+fn only_english_counts_twelve_hours_by_itself() {
+    for code in ["de", "es", "fr", "ja", "pt", "ru", "", "xx"] {
+        assert_eq!(clock_pattern(0, Language::of(code)), "%H:%M", "{code}");
+    }
+    assert_eq!(clock_pattern(0, Language::of("en")), TWELVE_HOURS);
+}
+
+#[test]
+fn a_language_kept_is_the_language_read_back() {
+    for language in [Language::English, Language::Dotted, Language::Stroked, Language::Japanese] {
+        assert_eq!(Language::kept(language as u8), language);
+    }
+    assert_eq!(Language::kept(u8::MAX), Language::Dotted);
 }

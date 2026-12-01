@@ -13,7 +13,17 @@ use proton_core::{
     timing,
 };
 
-pub const LANGUAGES: [(&str, &str); 3] = [("ru", "language.ru"), ("en", "language.en"), ("de", "language.de")];
+/// In the order of their own names, with those of other scripts last. Portuguese is Brazil's.
+pub const LANGUAGES: [(&str, &str); 7] = [
+    ("de", "language.de"),
+    ("en", "language.en"),
+    ("es", "language.es"),
+    ("fr", "language.fr"),
+    ("pt", "language.pt"),
+    ("ru", "language.ru"),
+    ("ja", "language.ja"),
+];
+
 const THEMES: [&str; 3] = ["settings.themeSystem", "settings.themeLight", "settings.themeDark"];
 const PALETTES: [&str; 6] = ["look.blue", "look.graphite", "look.forest", "look.plum", "look.sand", "look.contrast"];
 const DENSITIES: [&str; 2] = ["look.comfortable", "look.compact"];
@@ -162,8 +172,7 @@ pub fn language(ctx: &Ctx) {
     let service = ctx.service.clone();
     ctx.load(async move { service.time_settings().await }, |ctx, settings: TimeSettings| {
         let current = look::language();
-        let selected = LANGUAGES.iter().position(|(code, _)| *code == current).unwrap_or(1);
-        let names = LANGUAGES.map(|(_, key)| ctx.say(key)).to_vec();
+        let shown = LANGUAGES.iter().find(|(code, _)| *code == current).map_or("language.en", |(_, key)| key);
         let pick = |options: Vec<String>, chosen: u8| options.get(usize::from(chosen)).cloned().unwrap_or_default();
         let zone = preferences::get().time_zone;
         let zone = if zone.is_empty() {
@@ -172,7 +181,7 @@ pub fn language(ctx: &Ctx) {
             zone.replace('_', " ")
         };
         ctx.show(vec![
-            plain(vec![segmented("language", &ctx.say("settings.language"), names, selected)]),
+            plain(vec![rows::choice("language", &ctx.say("settings.language"), &ctx.say(shown))]),
             section(
                 "",
                 &ctx.say("time.title"),
@@ -229,10 +238,16 @@ pub fn choose_language(app: &App, code: &str) {
     tray::install(app);
 }
 
-fn pick_language(ctx: &Ctx, app: &App, value: i32) {
-    choose_language(app, LANGUAGES.get(index(value)).map_or("en", |(code, _)| code));
-    super::language_changed(ctx);
-    language(ctx);
+fn pick_language(ctx: &Ctx, app: &App) {
+    let current = look::language();
+    let marked = LANGUAGES.iter().position(|(code, _)| *code == current);
+    let names: Vec<String> = LANGUAGES.map(|(_, key)| ctx.say(key)).to_vec();
+    let ctx = ctx.clone();
+    tray::choose_marked(app, &names, marked, move |app, chosen| {
+        choose_language(app, LANGUAGES.get(chosen).map_or("en", |(code, _)| code));
+        super::language_changed(&ctx);
+        language(&ctx);
+    });
 }
 
 pub fn application(ctx: &Ctx) {
@@ -404,7 +419,7 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
         "theme" | "palette" | "zoom" | "density" | "mail-text" | "layout" | "close-to-tray" | "menu-bar-icon" => {
             apply_look(ctx, &app, id, value);
         }
-        "language" => pick_language(ctx, &app, value),
+        "language" => pick_language(ctx, &app),
         "clock" => change_time(ctx, &app, TimeSetting::TimeFormat, &words(ctx, &CLOCKS)),
         "date" => change_time(ctx, &app, TimeSetting::DateFormat, &date_options(ctx)),
         "week" => change_time(ctx, &app, TimeSetting::WeekStart, &words(ctx, &WEEK_DAYS)),
