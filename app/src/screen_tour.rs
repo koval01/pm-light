@@ -249,7 +249,7 @@ fn show(service: &Arc<Service>, app: &App, rows: &[MessageMeta], step: &Step) {
     match step {
         Step::Mail(index) => {
             if let Some(row) = rows.get(*index) {
-                view::open_mail(service, &app.as_weak(), row.id.clone());
+                view::open_mail(service, &app.as_weak(), &row.id);
             }
         }
         Step::Category(id) => app.invoke_category_chosen((*id).into()),
@@ -264,7 +264,7 @@ fn show(service: &Arc<Service>, app: &App, rows: &[MessageMeta], step: &Step) {
         Step::Smallest => {
             window.set_size(SMALLEST);
             if let Some(row) = rows.first() {
-                view::open_mail(service, &app.as_weak(), row.id.clone());
+                view::open_mail(service, &app.as_weak(), &row.id);
             }
         }
         Step::Maximised => window.set_maximized(true),

@@ -244,3 +244,14 @@ fn every_webview_is_placed_through_one_function() {
     }
     assert!(elsewhere.is_empty(), "a webview is placed past webviews::place_at: {elsewhere:?}");
 }
+
+/// What a row opens is settled by `row_opens`, and only `message_at` reads it: a row's own id put in the place of a
+/// conversation that could not be read is refused by Proton.
+#[test]
+fn a_mail_opens_only_at_what_its_row_settled() -> io::Result<()> {
+    let view = fs::read_to_string(root().join("app/src/view.rs"))?;
+    let body = view.split("pub fn open_mail(").nth(1).and_then(|rest| rest.split("\n}\n").next()).unwrap_or_default();
+    assert!(body.contains("service.message_at(target)"), "opening a mail goes around message_at");
+    assert!(!body.contains("service.message("), "opening a mail reads an id of its own");
+    Ok(())
+}

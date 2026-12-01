@@ -147,7 +147,7 @@ fn connect_mail(service: &Arc<Service>, app: &App) {
         tokio::spawn(async move { service.view_open(&id).await });
     });
     let (mails, weak) = (service.clone(), app.as_weak());
-    app.on_open_mail(move |id| open_mail(&mails, &weak, id.to_string()));
+    app.on_open_mail(move |id| open_mail(&mails, &weak, &id));
     let (closing, weak) = (service.clone(), app.as_weak());
     app.on_close_mail(move || close_mail(&closing, &weak));
     let (stepping, weak) = (service.clone(), app.as_weak());
