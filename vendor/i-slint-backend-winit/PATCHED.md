@@ -1,4 +1,4 @@
-# i-slint-backend-winit 1.18.1, patched
+# i-slint-backend-winit 1.19.1, patched
 
 The crate as published on crates.io, with these changes:
 

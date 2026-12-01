@@ -9,7 +9,7 @@
 pub mod pictures;
 mod reach;
 
-use anyrender::{PaintScene as _, render_to_buffer};
+use anyrender::{AntiAliasing, PaintScene as _, render_to_buffer};
 use anyrender_vello_cpu::VelloCpuImageRenderer;
 use blitz_dom::{BaseDocument, DocumentConfig, FontContext, NodeData, StyleThreading, local_name};
 use blitz_html::HtmlDocument;
@@ -216,7 +216,7 @@ impl Page {
         let rgba = render_to_buffer::<VelloCpuImageRenderer, _>(
             |scene| {
                 let all = Rect::new(0.0, 0.0, f64::from(width), f64::from(rows));
-                scene.fill(Fill::NonZero, peniko::kurbo::Affine::IDENTITY, WHITE, None, &all);
+                scene.fill(Fill::NonZero, peniko::kurbo::Affine::IDENTITY, WHITE, None, &all, AntiAliasing::default());
                 blitz_paint::paint_scene(scene, document, scale, width, rows, 0, 0);
             },
             width,

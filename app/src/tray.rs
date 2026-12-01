@@ -164,13 +164,15 @@ pub fn install(app: &App) {
     if menu.append_items(&[&open, &compose, &sync, &PredefinedMenuItem::separator(), &quit]).is_err() {
         return;
     }
-    let mut builder = TrayIconBuilder::new()
-        .with_menu(Box::new(menu))
-        .with_menu_on_left_click(false)
-        .with_icon_as_template(cfg!(target_os = "macos"))
-        .with_tooltip(NAME);
+    let mut builder =
+        TrayIconBuilder::new().with_menu(Box::new(menu)).with_menu_on_left_click(false).with_tooltip(NAME);
     if let Some(icon) = icon() {
-        builder = builder.with_icon(icon);
+        // On macOS the menu bar colours the icon itself, light or dark.
+        #[cfg(target_os = "macos")]
+        let with_icon = builder.with_icon_templated(icon);
+        #[cfg(not(target_os = "macos"))]
+        let with_icon = builder.with_icon(icon);
+        builder = with_icon;
     }
     match builder.build() {
         Ok(tray) => TRAY.set(Some(tray)),

@@ -29,24 +29,24 @@ ammonia = "4"
 argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
 # The mail's page drawn in Rust, with no script and nothing fetched (page.rs, docs/BLITZ.md). Only what the reader
 # needs: no networking crate, no window, no GPU, no SVG, which could read pictures from the disk.
-blitz-dom = { version = "=0.3.0-beta.4", default-features = false, features = ["system-fonts", "floats"] }
-blitz-html = { version = "=0.3.0-beta.4", default-features = false }
-blitz-paint = { version = "=0.3.0-beta.4", default-features = false }
-blitz-traits = { version = "=0.3.0-beta.4", default-features = false }
-anyrender = "0.14"
-anyrender_vello_cpu = { version = "0.18", default-features = false }
+blitz-dom = { version = "=0.3.0-beta.6", default-features = false, features = ["system-fonts", "floats"] }
+blitz-html = { version = "=0.3.0-beta.6", default-features = false }
+blitz-paint = { version = "=0.3.0-beta.6", default-features = false }
+blitz-traits = { version = "=0.3.0-beta.6", default-features = false }
+anyrender = "0.15"
+anyrender_vello_cpu = { version = "0.19", default-features = false }
 # Apple's colour emoji are PNG glyphs, which the CPU renderer draws only with `png`; anyrender_vello_cpu leaves it out.
-vello_cpu = { version = "0.3", default-features = false, features = ["std", "text", "u8_pipeline", "png"] }
+vello_cpu = { version = "0.4", default-features = false, features = ["std", "text", "u8_pipeline", "png"] }
 peniko = "0.6"
-parley = { version = "0.12", default-features = false, features = ["system"] }
+parley = { version = "0.13", default-features = false, features = ["system"] }
 # On Linux, fontconfig is opened at run time: a build needs no headers, and a system without it has no fonts, not a
 # failed start.
-fontique = { version = "0.12", default-features = false, features = ["fontconfig-dlopen"] }
+fontique = { version = "0.13", default-features = false, features = ["fontconfig-dlopen"] }
 log = { version = "0.4", features = ["std"] }
 base64 = "0.23"
 # Dates and time zones. The system's zone database where there is one, and a copy built in for where there is none:
 # Windows, or a Linux without tzdata.
-jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
+jiff = { version = "1.0.3", features = ["tzdb-bundle-always"] }
 chacha20poly1305 = "0.11"
 cssparser = "0.37"
 encoding_rs = "0.8"
@@ -59,7 +59,7 @@ infer = "0.22.0"
 lol_html = "2"
 parking_lot = "0.12"
 proton-crypto-account = { git = "https://github.com/ProtonMail/proton-crypto-rs", rev = "c468e282625206eda9b48d539949e6183b1da32a", default-features = false, features = ["rustpgp"] }
-qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 rand = "0.10"
 rqrr = "0.11"
 rxing = { version = "0.9", default-features = false, features = ["decoders", "encoding_rs", "multi_barcode_readers", "qrcode"] }

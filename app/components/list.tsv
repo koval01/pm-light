@@ -18,8 +18,8 @@ amplify_num	0.5.4	Apache-2.0	https://github.com/rust-amplify/amplify-num	mwl
 amplify_syn	2.0.1	Apache-2.0	https://github.com/rust-amplify/amplify-derive	mwl
 annotate-snippets	0.12.17	MIT OR Apache-2.0	https://github.com/rust-lang/annotate-snippets-rs	mwl
 anstyle	1.0.14	MIT OR Apache-2.0	https://github.com/rust-cli/anstyle.git	mwl
-anyrender	0.14.0	MIT OR Apache-2.0	https://github.com/dioxuslabs/anyrender	mwl
-anyrender_vello_cpu	0.18.0	MIT OR Apache-2.0	https://github.com/dioxuslabs/anyrender	mwl
+anyrender	0.15.1	MIT OR Apache-2.0	https://github.com/dioxuslabs/anyrender	mwl
+anyrender_vello_cpu	0.19.0	MIT OR Apache-2.0	https://github.com/dioxuslabs/anyrender	mwl
 app_units	0.7.8	MPL-2.0	https://github.com/servo/app_units	mwl
 arboard	3.7.0	MIT OR Apache-2.0	https://github.com/1Password/arboard	mwl
 argon2	0.5.3	MIT OR Apache-2.0	https://github.com/RustCrypto/password-hashes/tree/master/argon2	mwl
@@ -69,10 +69,10 @@ bitvec	1.1.1	MIT	https://github.com/bitvecto-rs/bitvec	mwl
 blake2	0.10.6	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes	mwl
 blake2	0.11.0	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes	mwl
 blanket	0.3.0	MIT	https://github.com/althonos/blanket	mwl
-blitz-dom	0.3.0-beta.4	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
-blitz-html	0.3.0-beta.4	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
-blitz-paint	0.3.0-beta.4	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
-blitz-traits	0.3.0-beta.4	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
+blitz-dom	0.3.0-beta.6	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
+blitz-html	0.3.0-beta.6	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
+blitz-paint	0.3.0-beta.6	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
+blitz-traits	0.3.0-beta.6	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
 block-buffer	0.10.4	MIT OR Apache-2.0	https://github.com/RustCrypto/utils	mwl
 block-buffer	0.12.1	MIT OR Apache-2.0	https://github.com/RustCrypto/utils	mwl
 block-padding	0.3.3	MIT OR Apache-2.0	https://github.com/RustCrypto/utils	mwl
@@ -95,6 +95,7 @@ cairo-sys-rs	0.18.2	MIT	https://github.com/gtk-rs/gtk-rs-core	l
 calloop	0.13.0	MIT	https://github.com/Smithay/calloop	l
 calloop	0.14.5	MIT	https://github.com/Smithay/calloop	l
 calloop-wayland-source	0.3.0	MIT	https://github.com/smithay/calloop-wayland-source	l
+calloop-wayland-source	0.4.1	MIT	https://github.com/smithay/calloop-wayland-source	l
 camellia	0.1.0	MIT OR Apache-2.0	https://github.com/RustCrypto/block-ciphers	mwl
 caret	0.11.1	MIT OR Apache-2.0	https://gitlab.torproject.org/tpo/core/arti.git/	mwl
 cast5	0.11.1	MIT OR Apache-2.0	https://github.com/RustCrypto/block-ciphers	mwl
@@ -249,13 +250,13 @@ fallible-iterator	0.3.0	MIT/Apache-2.0	https://github.com/sfackler/rust-fallible
 fallible-streaming-iterator	0.1.9	MIT/Apache-2.0	https://github.com/sfackler/fallible-streaming-iterator	mwl
 fastrand	2.5.0	Apache-2.0 OR MIT	https://github.com/smol-rs/fastrand	mwl
 fdeflate	0.3.7	MIT OR Apache-2.0	https://github.com/image-rs/fdeflate	mwl
-fearless_simd	0.7.0	Apache-2.0 OR MIT	https://github.com/linebender/fearless_simd	mwl
+fearless_simd	1.3.0	Apache-2.0 OR MIT	https://github.com/linebender/fearless_simd	mwl
+fearless_simd_macros	0.1.0	Apache-2.0 OR MIT	https://github.com/linebender/fearless_simd	mwl
 ff	0.13.1	MIT/Apache-2.0	https://github.com/zkcrypto/ff	mwl
 field-offset	0.3.6	MIT OR Apache-2.0	https://github.com/Diggsey/rust-field-offset	mwl
 figment	0.10.19	MIT OR Apache-2.0	https://github.com/SergioBenitez/Figment	mwl
 filetime	0.2.29	MIT/Apache-2.0	https://github.com/alexcrichton/filetime	mwl
 fixed_decimal	0.7.3	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-fixedbitset	0.5.7	MIT OR Apache-2.0	https://github.com/petgraph/fixedbitset	l
 flate2	1.1.11	MIT OR Apache-2.0	https://github.com/rust-lang/flate2-rs	mwl
 float-cmp	0.9.0	MIT	https://github.com/mikedilger/float-cmp	mwl
 fluid-let	1.0.0	MIT	https://github.com/ilammy/fluid-let	mwl
@@ -264,8 +265,8 @@ foldhash	0.1.5	Zlib	https://github.com/orlp/foldhash	mwl
 foldhash	0.2.0	Zlib	https://github.com/orlp/foldhash	mwl
 font-types	0.12.7	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 fontdb	0.24.0	MIT	https://github.com/RazrFalcon/fontdb	mwl
-fontique	0.11.1	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
 fontique	0.12.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
+fontique	0.13.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
 foreign-types	0.5.0	MIT/Apache-2.0	https://github.com/sfackler/foreign-types	m
 foreign-types-macros	0.2.4	MIT/Apache-2.0	https://github.com/sfackler/foreign-types	m
 foreign-types-shared	0.3.1	MIT/Apache-2.0	https://github.com/sfackler/foreign-types	m
@@ -306,7 +307,7 @@ gio-sys	0.18.1	MIT	https://github.com/gtk-rs/gtk-rs-core	l
 glib	0.18.5	MIT	https://github.com/gtk-rs/gtk-rs-core	l
 glib-macros	0.18.5	MIT	https://github.com/gtk-rs/gtk-rs-core	l
 glib-sys	0.18.1	MIT	https://github.com/gtk-rs/gtk-rs-core	l
-glifo	0.4.0	Apache-2.0 OR MIT	https://github.com/linebender/vello	mwl
+glifo	0.5.0	Apache-2.0 OR MIT	https://github.com/linebender/vello	mwl
 glob-match	0.2.1	MIT		mwl
 glow	0.18.0	MIT OR Apache-2.0 OR Zlib	https://github.com/grovesNL/glow	mwl
 glutin	0.32.3	Apache-2.0	https://github.com/rust-windowing/glutin	mwl
@@ -316,7 +317,6 @@ glutin_glx_sys	0.6.1	Apache-2.0	https://github.com/rust-windowing/glutin	l
 glutin_wgl_sys	0.6.1	Apache-2.0	https://github.com/rust-windowing/glutin	w
 gobject-sys	0.18.0	MIT	https://github.com/gtk-rs/gtk-rs-core	l
 gpu-allocator	0.28.0	MIT OR Apache-2.0	https://github.com/Traverse-Research/gpu-allocator	mwl
-grid	1.0.1	MIT	https://github.com/becheran/grid	mwl
 group	0.13.0	MIT/Apache-2.0	https://github.com/zkcrypto/group	mwl
 gtk	0.18.2	MIT	https://github.com/gtk-rs/gtk3-rs	l
 gtk-sys	0.18.2	MIT	https://github.com/gtk-rs/gtk3-rs	l
@@ -325,6 +325,7 @@ guillotiere	0.7.0	MIT/Apache-2.0	https://github.com/nical/guillotiere	mwl
 h2	0.4.20	MIT	https://github.com/hyperium/h2	mwl
 half	2.7.1	MIT OR Apache-2.0	https://github.com/VoidStarKat/half-rs	mwl
 harfrust	0.12.0	MIT	https://github.com/harfbuzz/harfrust	mwl
+harfrust	0.15.0	MIT	https://github.com/harfbuzz/harfrust	mwl
 hashbrown	0.12.3	MIT OR Apache-2.0	https://github.com/rust-lang/hashbrown	mwl
 hashbrown	0.14.5	MIT OR Apache-2.0	https://github.com/rust-lang/hashbrown	mwl
 hashbrown	0.15.5	MIT OR Apache-2.0	https://github.com/rust-lang/hashbrown	mwl
@@ -356,38 +357,39 @@ hybrid-array	0.4.15	MIT OR Apache-2.0	https://github.com/RustCrypto/hybrid-array
 hyper	1.12.0	MIT	https://github.com/hyperium/hyper	mwl
 hyper-rustls	0.27.10	Apache-2.0 OR ISC OR MIT	https://github.com/rustls/hyper-rustls	mwl
 hyper-util	0.1.21	MIT	https://github.com/hyperium/hyper-util	mwl
-i-slint-backend-linuxkms	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	l
-i-slint-backend-selector	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-i-slint-backend-testing	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-i-slint-backend-winit	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-i-slint-common	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-i-slint-compiler	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-i-slint-core	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-i-slint-core-macros	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-i-slint-renderer-skia	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-i-slint-renderer-software	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-backend-linuxkms	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	l
+i-slint-backend-selector	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-backend-testing	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-backend-winit	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-common	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-compiler	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-core	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-core-macros	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-renderer-skia	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+i-slint-renderer-software	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
 iana-time-zone	0.1.65	MIT OR Apache-2.0	https://github.com/strawlab/iana-time-zone	mwl
-icu_collections	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_decimal	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_decimal_data	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_collections	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_decimal	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_decimal_data	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 icu_locale_core	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_locale_fallback	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_locale_fallback_data	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_normalizer	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_normalizer_data	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_plurals	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_plurals_data	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_properties	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_properties_data	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_locale_fallback	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_locale_fallback_data	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_normalizer	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_normalizer_data	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_plurals	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_plurals_data	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_properties	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_properties_data	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 icu_provider	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_segmenter	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-icu_segmenter_data	2.4.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_segmenter	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+icu_segmenter_data	2.3.0	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 idea	0.5.1	MIT OR Apache-2.0	https://github.com/RustCrypto/block-ciphers	mwl
 ident_case	1.0.1	MIT/Apache-2.0	https://github.com/TedDriggs/ident_case	mwl
 idna	1.1.0	MIT OR Apache-2.0	https://github.com/servo/rust-url/	mwl
 idna_adapter	1.2.2	Apache-2.0 OR MIT	https://github.com/hsivonen/idna_adapter	mwl
 image	0.25.10	MIT OR Apache-2.0	https://github.com/image-rs/image	mwl
 image-webp	0.2.4	MIT OR Apache-2.0	https://github.com/image-rs/image-webp	mwl
+image_filters_types	0.1.0	MIT OR Apache-2.0	https://github.com/dioxuslabs/anyrender	mwl
 imagesize	0.15.0	MIT	https://github.com/Roughsketch/imagesize	mwl
 imara-diff	0.2.0	Apache-2.0	https://github.com/pascalkuthe/imara-diff	mwl
 imgref	1.12.3	CC0-1.0 OR Apache-2.0	https://github.com/kornelski/imgref	mwl
@@ -413,16 +415,19 @@ itertools	0.15.0	MIT OR Apache-2.0	https://github.com/rust-itertools/itertools	m
 itoa	1.0.18	MIT OR Apache-2.0	https://github.com/dtolnay/itoa	mwl
 javascriptcore-rs	1.1.2	MIT	https://github.com/tauri-apps/javascriptcore-rs	l
 javascriptcore-rs-sys	1.1.1	MIT	https://github.com/tauri-apps/javascriptcore-rs	l
-jiff	0.2.44	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff	0.2.46	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff	1.0.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
 jiff-core	0.1.8	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
-jiff-static	0.2.44	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
-jiff-tzdb	0.1.10	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff-core	1.0.2	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff-static	1.0.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff-tzdb	0.1.10	Unlicense OR MIT	https://github.com/BurntSushi/jiff	w
+jiff-tzdb	1.0.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
 jiff-tzdb-platform	0.1.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	w
+jiff-tzdb-platform	1.0.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff	w
 k256	0.13.4	Apache-2.0 OR MIT	https://github.com/RustCrypto/elliptic-curves/tree/master/k256	mwl
 keccak	0.1.6	Apache-2.0 OR MIT	https://github.com/RustCrypto/sponges/tree/master/keccak	mwl
 keccak	0.2.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/sponges	mwl
 kem	0.3.0-pre.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/traits/tree/master/kem	mwl
-keyboard-types	0.7.0	MIT OR Apache-2.0	https://github.com/pyfisch/keyboard-types	mwl
 keyboard-types	0.8.3	MIT OR Apache-2.0	https://github.com/rust-windowing/keyboard-types	mwl
 keyring	3.6.3	MIT OR Apache-2.0	https://github.com/hwchen/keyring-rs.git	mwl
 kqueue	1.2.1	MIT	https://gitlab.com/rust-kqueue/rust-kqueue	m
@@ -443,8 +448,6 @@ libseat	0.2.4	MIT	https://github.com/PolyMeilex/libseat-rs	l
 libseat-sys	0.2.0	MIT	https://github.com/PolyMeilex/libseat-rs	l
 libsqlite3-sys	0.38.2	MIT	https://github.com/rusqlite/rusqlite	mwl
 libudev-sys	0.1.4	MIT	https://github.com/dcuddeback/libudev-sys	l
-libxdo	0.6.0	MIT	https://github.com/crumblingstatue/rust-libxdo	l
-libxdo-sys	0.11.0	MIT	https://github.com/crumblingstatue/rust-libxdo-sys	l
 linebender_resource_handle	0.1.1	Apache-2.0 OR MIT	https://github.com/linebender/raw_resource_handle	mwl
 linux-raw-sys	0.12.1	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	https://github.com/sunfishcode/linux-raw-sys	l
 linux-raw-sys	0.4.15	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	https://github.com/sunfishcode/linux-raw-sys	l
@@ -479,7 +482,7 @@ mio	1.2.4	MIT	https://github.com/tokio-rs/mio	mwl
 ml-dsa	0.0.4	Apache-2.0 OR MIT	https://github.com/RustCrypto/signatures	mwl
 ml-kem	0.2.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/KEMs	mwl
 moxcms	0.8.1	BSD-3-Clause OR Apache-2.0	https://github.com/awxkee/moxcms.git	mwl
-muda	0.19.3	Apache-2.0 OR MIT	https://github.com/tauri-apps/muda	mwl
+muda	0.21.2	Apache-2.0 OR MIT	https://github.com/tauri-apps/muda	mwl
 multiversion_no_op	1.0.0	Apache-2.0 OR MIT	https://github.com/hsivonen/multiversion_no_op	mwl
 naga	30.0.1	MIT OR Apache-2.0	https://github.com/gfx-rs/wgpu	mwl
 naga-types	30.0.1	MIT OR Apache-2.0	https://github.com/gfx-rs/wgpu	mwl
@@ -542,7 +545,6 @@ ordered-float	2.10.1	MIT	https://github.com/reem/rust-ordered-float	mwl
 ordered-float	5.5.1	MIT	https://github.com/reem/rust-ordered-float	mwl
 ordered-stream	0.2.0	MIT OR Apache-2.0	https://github.com/danieldg/ordered-stream	l
 os_info	3.15.0	MIT	https://github.com/stanislav-tkach/os_info	mwl
-os_pipe	1.2.3	MIT	https://github.com/oconnor663/os_pipe.rs	l
 os_str_bytes	6.6.1	MIT OR Apache-2.0	https://github.com/dylni/os_str_bytes	mwl
 owned_ttf_parser	0.25.1	Apache-2.0	https://github.com/alexheretic/owned-ttf-parser	l
 p256	0.13.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/elliptic-curves/tree/master/p256	mwl
@@ -556,19 +558,20 @@ parking_lot	0.12.5	MIT OR Apache-2.0	https://github.com/Amanieu/parking_lot	mwl
 parking_lot_core	0.8.6	Apache-2.0/MIT	https://github.com/Amanieu/parking_lot	mwl
 parking_lot_core	0.9.12	MIT OR Apache-2.0	https://github.com/Amanieu/parking_lot	mwl
 parlance	0.1.1	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
-parley	0.11.1	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
 parley	0.12.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
-parley_data	0.11.1	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
+parley	0.13.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
 parley_data	0.12.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
+parley_data	0.13.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
 parley_emoji	0.12.0	MIT	https://github.com/linebender/parley	mwl
+parley_emoji	0.13.0	MIT	https://github.com/linebender/parley	mwl
 parley_engine	0.12.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
+parley_engine	0.13.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
 password-hash	0.5.0	MIT OR Apache-2.0	https://github.com/RustCrypto/traits/tree/master/password-hash	mwl
 password-hash	0.6.1	MIT OR Apache-2.0	https://github.com/RustCrypto/traits	mwl
 paste	1.0.15	MIT OR Apache-2.0	https://github.com/dtolnay/paste	mwl
 pem-rfc7468	0.7.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/pem-rfc7468	mwl
 peniko	0.6.1	Apache-2.0 OR MIT	https://github.com/linebender/peniko	mwl
 percent-encoding	2.3.2	MIT OR Apache-2.0	https://github.com/servo/rust-url/	mwl
-petgraph	0.8.3	MIT OR Apache-2.0	https://github.com/petgraph/petgraph	l
 pgp	0.21.0	MIT OR Apache-2.0	https://github.com/rpgp/rpgp	mwl
 phc	0.6.1	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
 phf	0.13.1	MIT	https://github.com/rust-phf/rust-phf	mwl
@@ -618,7 +621,7 @@ proton-srp	0.8.4	MIT		mwl
 pulldown-cmark	0.13.6	MIT	https://github.com/raphlinus/pulldown-cmark	mwl
 pwd-grp	1.0.2	MIT	https://gitlab.torproject.org/tpo/core/rust-pwd-grp	ml
 pxfm	0.1.30	BSD-3-Clause OR Apache-2.0	https://github.com/awxkee/pxfm	mwl
-qrcode	0.14.1	MIT OR Apache-2.0	https://github.com/kennytm/qrcode-rust	mwl
+qrcode	0.15.0	MIT OR Apache-2.0	https://github.com/kennytm/qrcode-rust	mwl
 quick-error	2.0.1	MIT/Apache-2.0	http://github.com/tailhook/quick-error	mwl
 quick-xml	0.41.0	MIT	https://github.com/tafia/quick-xml	l
 quinn	0.11.12	MIT OR Apache-2.0	https://github.com/quinn-rs/quinn	mwl
@@ -645,6 +648,7 @@ rayon	1.12.0	MIT OR Apache-2.0	https://github.com/rayon-rs/rayon	mwl
 rayon-core	1.13.0	MIT OR Apache-2.0	https://github.com/rayon-rs/rayon	mwl
 rdrand	0.9.0	ISC	https://github.com/nagisa/rust_rdrand/	mwl
 read-fonts	0.41.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
+read-fonts	0.46.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 recvmsg	1.0.0	0BSD		w
 reed-solomon-erasure	6.0.0	MIT	https://github.com/darrenldl/reed-solomon-erasure	mwl
 ref-cast	1.0.27	MIT OR Apache-2.0	https://github.com/dtolnay/ref-cast	mwl
@@ -656,7 +660,7 @@ renderdoc-sys	1.1.0	MIT OR Apache-2.0	https://github.com/ebkalderon/renderdoc-rs
 replace_with	0.1.8	MIT OR Apache-2.0	https://github.com/alecmocatta/replace_with	mwl
 reqwest	0.12.28	MIT OR Apache-2.0	https://github.com/seanmonstar/reqwest	mwl
 reseeding_rng	0.10.7	Apache-2.0	https://github.com/LiosK/reseeding_rng-rs	mwl
-resvg	0.48.1	Apache-2.0 OR MIT	https://github.com/linebender/resvg	mwl
+resvg	0.49.0	Apache-2.0 OR MIT	https://github.com/linebender/resvg	mwl
 retry-error	0.14.1	MIT OR Apache-2.0	https://gitlab.torproject.org/tpo/core/arti.git/	mwl
 rfc6979	0.4.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/signatures/tree/master/rfc6979	mwl
 rfd	0.15.4	MIT	https://github.com/PolyMeilex/rfd	mwl
@@ -695,7 +699,7 @@ secret-service	4.0.0	MIT OR Apache-2.0	https://github.com/hwchen/secret-service-
 security-framework	3.7.0	MIT OR Apache-2.0	https://github.com/kornelski/rust-security-framework	m
 security-framework-sys	2.17.0	MIT OR Apache-2.0	https://github.com/kornelski/rust-security-framework	m
 selectors	0.37.0	MPL-2.0	https://github.com/servo/stylo	mwl
-selectors	0.41.0	MPL-2.0	https://github.com/servo/stylo	mwl
+selectors	0.43.0	MPL-2.0	https://github.com/servo/stylo	mwl
 serde	1.0.229	MIT OR Apache-2.0	https://github.com/serde-rs/serde	mwl
 serde-value	0.7.0	MIT	https://github.com/arcnmx/serde-value	mwl
 serde_core	1.0.229	MIT OR Apache-2.0	https://github.com/serde-rs/serde	mwl
@@ -711,7 +715,7 @@ serde_with_macros	3.24.0	MIT OR Apache-2.0	https://github.com/jonasbb/serde_with
 serdect	0.2.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/serdect	mwl
 serdect	0.3.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
 servo_arc	0.4.3	MIT OR Apache-2.0	https://github.com/servo/stylo	mwl
-servo_arc	0.5.0	MIT OR Apache-2.0	https://github.com/servo/stylo	mwl
+servo_arc	0.6.0	MIT OR Apache-2.0	https://github.com/servo/stylo	mwl
 sha1	0.10.7	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes	mwl
 sha1	0.11.0	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes	mwl
 sha1-checked	0.10.0	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes	mwl
@@ -728,19 +732,22 @@ simd-adler32	0.3.10	MIT	https://github.com/mcountryman/simd-adler32	mwl
 simdutf8	0.1.5	MIT OR Apache-2.0	https://github.com/rusticstuff/simdutf8	mwl
 simplecss	0.2.2	Apache-2.0 OR MIT	https://github.com/linebender/simplecss	mwl
 siphasher	1.0.4	MIT OR Apache-2.0	https://github.com/jedisct1/rust-siphash	mwl
-skia-bindings	0.153.3	MIT	https://github.com/rust-skia/rust-skia	mwl
-skia-safe	0.153.3	MIT	https://github.com/rust-skia/rust-skia	mwl
+skia-bindings	0.157.0	MIT	https://github.com/rust-skia/rust-skia	mwl
+skia-safe	0.157.0	MIT	https://github.com/rust-skia/rust-skia	mwl
 skrifa	0.44.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
+skrifa	0.49.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 slab	0.4.12	MIT	https://github.com/tokio-rs/slab	mwl
 slh-dsa	0.0.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/signatures	mwl
-slint	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
-slint-macros	1.18.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+slint	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
+slint-macros	1.19.1	GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0	https://github.com/slint-ui/slint	mwl
 slotmap	1.1.1	Zlib	https://github.com/orlp/slotmap	mwl
 slotmap-careful	0.9.1	MIT OR Apache-2.0	https://gitlab.torproject.org/tpo/core/arti.git/	mwl
 smallbitvec	2.6.1	MIT OR Apache-2.0	https://github.com/servo/smallbitvec	mwl
 smallvec	1.16.4	MIT OR Apache-2.0	https://github.com/servo/rust-smallvec	mwl
 smappservice-rs	0.1.3	MIT	https://github.com/gethopp/smappservice-rs	m
 smithay-client-toolkit	0.19.2	MIT	https://github.com/smithay/client-toolkit	l
+smithay-client-toolkit	0.20.0	MIT	https://github.com/smithay/client-toolkit	l
+smithay-clipboard	0.7.3	MIT	https://github.com/smithay/smithay-clipboard	l
 smol_str	0.2.2	MIT OR Apache-2.0	https://github.com/rust-analyzer/smol_str	mwl
 smol_str	0.3.7	MIT OR Apache-2.0	https://github.com/rust-lang/rust-analyzer/tree/master/lib/smol_str	mwl
 snafu	0.8.9	MIT OR Apache-2.0	https://github.com/shepmaster/snafu	mwl
@@ -769,14 +776,14 @@ strsim	0.10.0	MIT	https://github.com/dguo/strsim-rs	mwl
 strsim	0.11.1	MIT	https://github.com/rapidfuzz/strsim-rs	mwl
 strum	0.28.0	MIT	https://github.com/Peternator7/strum	mwl
 strum_macros	0.28.0	MIT	https://github.com/Peternator7/strum	mwl
-stylo	0.22.0	MPL-2.0	https://github.com/servo/stylo	mwl
-stylo_atoms	0.22.0	MPL-2.0	https://github.com/servo/stylo	mwl
-stylo_derive	0.22.0	MPL-2.0	https://github.com/servo/stylo	mwl
-stylo_dom	0.22.0	MPL-2.0	https://github.com/servo/stylo	mwl
-stylo_malloc_size_of	0.22.0	MIT OR Apache-2.0	https://github.com/servo/stylo	mwl
-stylo_static_prefs	0.22.0	MPL-2.0	https://github.com/servo/stylo	mwl
-stylo_taffy	0.3.0-beta.4	MIT OR Apache-2.0 OR MPL-2.0	https://github.com/dioxuslabs/blitz	mwl
-stylo_traits	0.22.0	MPL-2.0	https://github.com/servo/stylo	mwl
+stylo	0.24.0	MPL-2.0	https://github.com/servo/stylo	mwl
+stylo_atoms	0.24.0	MPL-2.0	https://github.com/servo/stylo	mwl
+stylo_derive	0.24.0	MPL-2.0	https://github.com/servo/stylo	mwl
+stylo_dom	0.24.0	MPL-2.0	https://github.com/servo/stylo	mwl
+stylo_malloc_size_of	0.24.0	MIT OR Apache-2.0	https://github.com/servo/stylo	mwl
+stylo_static_prefs	0.24.0	MPL-2.0	https://github.com/servo/stylo	mwl
+stylo_taffy	0.3.0-beta.6	MIT OR Apache-2.0 OR MPL-2.0	https://github.com/dioxuslabs/blitz	mwl
+stylo_traits	0.24.0	MPL-2.0	https://github.com/servo/stylo	mwl
 subtle	2.6.1	BSD-3-Clause	https://github.com/dalek-cryptography/subtle	mwl
 svgtypes	0.16.1	Apache-2.0 OR MIT	https://github.com/linebender/svgtypes	mwl
 swash	0.2.10	Apache-2.0 OR MIT	https://github.com/dfrg/swash	mwl
@@ -788,8 +795,8 @@ synstructure	0.13.2	MIT	https://github.com/mystor/synstructure	mwl
 synstructure	0.14.0	MIT	https://github.com/mystor/synstructure	mwl
 sys-locale	0.3.2	MIT OR Apache-2.0	https://github.com/1Password/sys-locale	mwl
 sysinfo	0.38.4	MIT	https://github.com/GuillaumeGomez/sysinfo	mwl
-taffy	0.10.1	MIT	https://github.com/DioxusLabs/taffy	mwl
 taffy	0.15.1	MIT	https://github.com/DioxusLabs/taffy	mwl
+taffy	0.16.1	MIT	https://github.com/DioxusLabs/taffy	mwl
 tap	1.0.1	MIT	https://github.com/myrrlyn/tap	mwl
 tauri-winrt-notification	0.8.1	MIT OR Apache-2.0	https://github.com/tauri-apps/winrt-notification	w
 tempfile	3.27.0	MIT OR Apache-2.0	https://github.com/Stebalien/tempfile	mwl
@@ -811,8 +818,8 @@ tiny-skia-path	0.12.0	BSD-3-Clause	https://github.com/linebender/tiny-skia/tree/
 tiny-xlib	0.2.5	MIT OR Apache-2.0 OR Zlib	https://github.com/rust-windowing/tiny-xlib	l
 tinystr	0.8.5	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 tinyvec	1.13.3	Zlib OR Apache-2.0 OR MIT	https://github.com/Lokathor/tinyvec	mwl
-to_shmem	0.6.0	MPL-2.0	https://github.com/servo/stylo	mwl
-to_shmem_derive	0.2.0	MPL-2.0	https://github.com/servo/stylo	mwl
+to_shmem	0.8.0	MPL-2.0	https://github.com/servo/stylo	mwl
+to_shmem_derive	0.3.0	MPL-2.0	https://github.com/servo/stylo	mwl
 tokio	1.54.1	MIT	https://github.com/tokio-rs/tokio	mwl
 tokio-macros	2.7.2	MIT	https://github.com/tokio-rs/tokio	mwl
 tokio-rustls	0.26.6	MIT OR Apache-2.0	https://github.com/rustls/tokio-rustls	mwl
@@ -870,8 +877,7 @@ tower-service	0.3.3	MIT	https://github.com/tower-rs/tower	mwl
 tracing	0.1.44	MIT	https://github.com/tokio-rs/tracing	mwl
 tracing-attributes	0.1.31	MIT	https://github.com/tokio-rs/tracing	mwl
 tracing-core	0.1.36	MIT	https://github.com/tokio-rs/tracing	mwl
-tray-icon	0.24.2	MIT OR Apache-2.0	https://github.com/tauri-apps/tray-icon	mwl
-tree_magic_mini	3.2.2	MIT	https://github.com/mbrubeck/tree_magic/	l
+tray-icon	0.26.1	MIT OR Apache-2.0	https://github.com/tauri-apps/tray-icon	mwl
 try-lock	0.2.5	MIT	https://github.com/seanmonstar/try-lock	mwl
 ttf-parser	0.25.1	MIT OR Apache-2.0	https://github.com/harfbuzz/ttf-parser	l
 twofish	0.7.1	MIT OR Apache-2.0	https://github.com/RustCrypto/block-ciphers	mwl
@@ -896,16 +902,16 @@ untrusted	0.9.0	ISC	https://github.com/briansmith/untrusted	mwl
 unty	0.0.4	MIT OR Apache-2.0	https://github.com/bincode-org/unty	mwl
 url	2.5.9	MIT OR Apache-2.0	https://github.com/servo/rust-url	mwl
 urlencoding	2.1.3	MIT	https://github.com/kornelski/rust_urlencoding	l
-usvg	0.48.1	Apache-2.0 OR MIT	https://github.com/linebender/resvg	mwl
+usvg	0.49.0	Apache-2.0 OR MIT	https://github.com/linebender/resvg	mwl
 utf8_iter	1.1.0	Apache-2.0 OR MIT	https://github.com/hsivonen/utf8_iter	mwl
 utf_types	1.0.0	Apache-2.0 OR MIT	https://github.com/hsivonen/utf_types	mwl
 uuid	1.29.0	Apache-2.0 OR MIT	https://github.com/uuid-rs/uuid	mwl
-vello_common	0.3.0	Apache-2.0 OR MIT	https://github.com/linebender/vello	mwl
-vello_cpu	0.3.0	Apache-2.0 OR MIT	https://github.com/linebender/vello	mwl
+vello_common	0.4.0	Apache-2.0 OR MIT	https://github.com/linebender/vello	mwl
+vello_cpu	0.4.0	Apache-2.0 OR MIT	https://github.com/linebender/vello	mwl
 visibility	0.1.1	Zlib OR MIT OR Apache-2.0	https://github.com/danielhenrymantilla/visibility.rs	mwl
 void	1.0.2	MIT	https://github.com/reem/rust-void.git	mwl
-vtable	0.5.0	MIT OR Apache-2.0	https://github.com/slint-ui/slint	mwl
-vtable-macro	0.5.0	MIT OR Apache-2.0	https://github.com/slint-ui/slint	mwl
+vtable	0.5.1	MIT OR Apache-2.0	https://github.com/slint-ui/slint	mwl
+vtable-macro	0.5.1	MIT OR Apache-2.0	https://github.com/slint-ui/slint	mwl
 walkdir	2.5.0	Unlicense/MIT	https://github.com/BurntSushi/walkdir	mwl
 want	0.3.2	MIT	https://github.com/seanmonstar/want	mwl
 wayland-backend	0.3.17	MIT	https://github.com/smithay/wayland-rs	l
@@ -913,6 +919,8 @@ wayland-client	0.31.15	MIT	https://github.com/smithay/wayland-rs	l
 wayland-csd-frame	0.3.0	MIT	https://github.com/rust-windowing/wayland-csd-frame	l
 wayland-cursor	0.31.14	MIT	https://github.com/smithay/wayland-rs	l
 wayland-protocols	0.32.13	MIT	https://github.com/smithay/wayland-rs	l
+wayland-protocols-experimental	20250721.0.1	MIT	https://github.com/smithay/wayland-rs	l
+wayland-protocols-misc	0.3.12	MIT	https://github.com/smithay/wayland-rs	l
 wayland-protocols-plasma	0.3.12	MIT	https://github.com/smithay/wayland-rs	l
 wayland-protocols-wlr	0.3.12	MIT	https://github.com/smithay/wayland-rs	l
 wayland-scanner	0.31.11	MIT	https://github.com/smithay/wayland-rs	l
@@ -963,7 +971,6 @@ windows_x86_64_msvc	0.53.1	MIT OR Apache-2.0	https://github.com/microsoft/window
 winit	0.30.13	Apache-2.0	https://github.com/rust-windowing/winit	mwl
 winnow	0.5.40	MIT	https://github.com/winnow-rs/winnow	mwl
 winnow	1.0.4	MIT	https://github.com/winnow-rs/winnow	mwl
-wl-clipboard-rs	0.9.5	MIT OR Apache-2.0	https://github.com/YaLTeR/wl-clipboard-rs	l
 write-fonts	0.50.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	m
 writeable	0.6.4	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 wry	0.57.3	Apache-2.0 OR MIT	https://github.com/tauri-apps/wry	mwl

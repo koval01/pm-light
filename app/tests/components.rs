@@ -106,3 +106,23 @@ fn the_check_sees_a_change_of_version_a_new_crate_and_a_gone_one() {
     let (_, bad) = accounted("a\t1.0.0\t\t\t\n", "");
     assert_eq!(bad.len(), 1);
 }
+
+fn versions_in_the_lock(name: &str) -> usize {
+    let lock = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../Cargo.lock")).expect("the lock");
+    lock.matches(&format!("\nname = \"{name}\"\n")).count()
+}
+
+/// Two versions register one Objective-C class, which corrupts memory on macOS: Slint's and the tray's must be one.
+#[test]
+fn there_is_one_muda() {
+    assert_eq!(versions_in_the_lock("muda"), 1);
+}
+
+/// PNG glyphs, as Apple's emoji were, are drawn only with a feature core turns on. With two versions it would be on in
+/// the one Blitz does not draw with, and nothing else would say so.
+#[test]
+fn there_is_one_vello_cpu() {
+    assert_eq!(versions_in_the_lock("vello_cpu"), 1);
+    let core = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../core/Cargo.toml")).expect("core's");
+    assert!(core.lines().any(|line| line.starts_with("vello_cpu =") && line.contains("\"png\"")));
+}
