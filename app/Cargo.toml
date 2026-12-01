@@ -1,6 +1,6 @@
 [package]
 name = "proton-mail-light"
-version = "0.1.0"
+version = "0.2.0"
 description = "The unofficial Proton Mail Light client. Not affiliated with Proton AG."
 authors = ["Yaroslav Koval"]
 repository = "https://github.com/koval01/pm-light"
