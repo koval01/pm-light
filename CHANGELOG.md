@@ -9,7 +9,8 @@ A fixed vulnerability is always listed, with its advisory.
 ### Added
 
 - The interface in Spanish, French, Portuguese (Brazil) and Japanese. No native speaker has checked these translations
-  yet. Japanese takes the system's own font; on Linux that is Noto Sans CJK, a package of its own.
+  yet. Japanese takes the system's own font, and on Linux it is offered only where one is installed, such as Noto
+  Sans CJK.
 
 ### Changed
 

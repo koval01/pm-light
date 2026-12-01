@@ -421,13 +421,15 @@ fn failures_offer_the_journal(app: &App, shoot_at: &mut impl FnMut(&str, u32, u3
     app.set_link(0);
 }
 
+const JAPANESE: &str = if cfg!(target_os = "macos") { "Hiragino Sans" } else { "Noto Sans CJK JP" };
+
 /// The smallest window in the languages drawn with the app's own font: a mail with the categories' tabs above its list,
 /// and the longest text a sign-in can end with. Japanese is drawn by the system's font, so its pictures are no test:
 /// `ALSO=ja UPDATE_SCREENS=1` writes them to be looked at.
 fn other_languages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     for language in std::env::var("ALSO").into_iter().chain(["es", "fr", "pt"].map(String::from)) {
         slint::select_bundled_translation(&language).expect("a language of the app");
-        app.global::<Theme>().set_japanese(language == "ja");
+        app.global::<Theme>().set_other_font(if language == "ja" { JAPANESE.into() } else { SharedString::default() });
         mailbox(app);
         categories(app, "26");
         open_mail(app);
@@ -458,7 +460,7 @@ fn other_languages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
         auth.set_username(SharedString::default());
         auth.set_step(0);
     }
-    app.global::<Theme>().set_japanese(false);
+    app.global::<Theme>().set_other_font(SharedString::default());
     slint::select_bundled_translation("en").expect("English");
 }
 

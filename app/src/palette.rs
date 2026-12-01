@@ -122,7 +122,7 @@ fn settings_commands(app: &App) -> Vec<Command> {
     list.push(command(say("palette.themeLight"), "", Run::Theme(1)));
     list.push(command(say("palette.themeDark"), "", Run::Theme(2)));
     list.push(command(say("palette.themeSystem"), "", Run::Theme(0)));
-    for (code, key) in settings::LANGUAGES {
+    for (code, key) in settings::languages() {
         list.push(command(say("palette.language").replace("{name}", &say(key)), "", Run::Language(code)));
     }
     list

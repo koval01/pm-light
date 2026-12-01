@@ -266,9 +266,8 @@ fn every_language_names_its_five_sizes() {
 /// interface's own.
 #[test]
 fn the_languages_offered_are_those_translated() {
-    let pages = fs::read_to_string(app().join("src/settings/app_pages.rs")).expect("the settings");
-    let listed =
-        pages.split("pub const LANGUAGES").nth(1).and_then(|rest| rest.split("];\n").next()).unwrap_or_default();
+    let pages = fs::read_to_string(app().join("src/settings/languages.rs")).expect("the languages");
+    let listed = pages.split("const LANGUAGES").nth(1).and_then(|rest| rest.split("];\n").next()).unwrap_or_default();
     let mut offered: Vec<String> = quoted_after(listed, "(\"").into_iter().filter(|code| code != "en").collect();
     let mut folders: Vec<String> = fs::read_dir(app().join("lang"))
         .expect("the languages")

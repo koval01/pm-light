@@ -5,24 +5,13 @@ use super::{
     Ctx,
     rows::{self, ghost, hint, keys, note, plain, record, section, segmented, swatches, switch},
 };
-use crate::{App, guard, keyboard, look, menu, palette, preferences, startup, tray};
+use crate::{App, guard, keyboard, look, palette, preferences, startup, tray};
 use parking_lot::Mutex;
 use proton_core::{
     journal,
     model::{Latency, TimeSetting, TimeSettings},
     timing,
 };
-
-/// In the order of their own names, with those of other scripts last. Portuguese is Brazil's.
-pub const LANGUAGES: [(&str, &str); 7] = [
-    ("de", "language.de"),
-    ("en", "language.en"),
-    ("es", "language.es"),
-    ("fr", "language.fr"),
-    ("pt", "language.pt"),
-    ("ru", "language.ru"),
-    ("ja", "language.ja"),
-];
 
 const THEMES: [&str; 3] = ["settings.themeSystem", "settings.themeLight", "settings.themeDark"];
 const PALETTES: [&str; 6] = ["look.blue", "look.graphite", "look.forest", "look.plum", "look.sand", "look.contrast"];
@@ -172,7 +161,7 @@ pub fn language(ctx: &Ctx) {
     let service = ctx.service.clone();
     ctx.load(async move { service.time_settings().await }, |ctx, settings: TimeSettings| {
         let current = look::language();
-        let shown = LANGUAGES.iter().find(|(code, _)| *code == current).map_or("language.en", |(_, key)| key);
+        let shown = super::languages::name_of(&current);
         let pick = |options: Vec<String>, chosen: u8| options.get(usize::from(chosen)).cloned().unwrap_or_default();
         let zone = preferences::get().time_zone;
         let zone = if zone.is_empty() {
@@ -227,27 +216,6 @@ fn choose_zone(ctx: &Ctx, app: &App) {
         timing::set_zone(&zone);
         preferences::change(|preferences| preferences.time_zone = zone);
         times_changed(&ctx);
-    });
-}
-
-/// The menus are the system's, so they have to be made again in the new language.
-pub fn choose_language(app: &App, code: &str) {
-    preferences::change(|preferences| preferences.language = code.to_string());
-    look::apply_language();
-    look::apply(app);
-    menu::install(app);
-    tray::install(app);
-}
-
-fn pick_language(ctx: &Ctx, app: &App) {
-    let current = look::language();
-    let marked = LANGUAGES.iter().position(|(code, _)| *code == current);
-    let names: Vec<String> = LANGUAGES.map(|(_, key)| ctx.say(key)).to_vec();
-    let ctx = ctx.clone();
-    tray::choose_marked(app, &names, marked, move |app, chosen| {
-        choose_language(app, LANGUAGES.get(chosen).map_or("en", |(code, _)| code));
-        super::language_changed(&ctx);
-        language(&ctx);
     });
 }
 
@@ -420,7 +388,7 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
         "theme" | "palette" | "zoom" | "density" | "mail-text" | "layout" | "close-to-tray" | "menu-bar-icon" => {
             apply_look(ctx, &app, id, value);
         }
-        "language" => pick_language(ctx, &app),
+        "language" => super::languages::pick(ctx, &app),
         "clock" => change_time(ctx, &app, TimeSetting::TimeFormat, &words(ctx, &CLOCKS)),
         "date" => change_time(ctx, &app, TimeSetting::DateFormat, &date_options(ctx)),
         "week" => change_time(ctx, &app, TimeSetting::WeekStart, &words(ctx, &WEEK_DAYS)),

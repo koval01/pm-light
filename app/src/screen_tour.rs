@@ -99,7 +99,9 @@ fn steps(mails: usize, tabs: &[&'static str]) -> Vec<Step> {
     steps.extend(LOOKS.into_iter().map(|(name, choice, palette)| Step::Look(name, choice, palette)));
     steps.extend([Step::Rows(true), Step::Compact(true), Step::Rows(false), Step::Compact(false)]);
     steps.extend(ZOOMS.into_iter().map(|(name, zoom)| Step::Zoom(name, zoom)));
-    steps.extend(LANGUAGES.into_iter().map(Step::Language));
+    steps.extend(
+        LANGUAGES.into_iter().filter(|code| *code != "ja" || crate::japanese::font().is_some()).map(Step::Language),
+    );
     steps
 }
 

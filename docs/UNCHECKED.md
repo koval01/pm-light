@@ -31,7 +31,7 @@ affiliated with Proton AG.
   pixels.
 - **Spanish, French, Portuguese and Japanese:** read by no native speaker. Drawn headless on macOS only: the settings'
   list of languages, the menus and the tray in them have not been seen in the real window, nor Japanese with Yu Gothic UI
-  on Windows and Noto Sans CJK on Linux.
+  on Windows. With Noto Sans CJK on Linux it was drawn headless in Docker.
 - **System:** notifications, the tray's menu, autostart after a real login, Touch ID.
 - **A mail as a picture:** on Windows (DevTools' `captureBeyondViewport` on a webview out of sight, and the clipboard)
   not yet seen: CI draws a made-up mail with `--check-picture`. On Linux it was drawn (720 by 1929) and copied under a
