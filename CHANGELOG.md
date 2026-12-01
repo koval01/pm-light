@@ -23,6 +23,8 @@ A fixed vulnerability is always listed, with its advisory.
 ### Fixed
 
 - The bar beside a mail can be dragged with the mouse.
+- When the connection breaks while a conversation opens, as Tor's may, the app no longer asks Proton for it as if it
+  were a single message.
 - A mail longer than 65,535 pixels no longer stands still while it scrolls.
 - A mail wider than its pane is drawn smaller also when tables, flex boxes or inline blocks make it wide: such a
   newsletter lost its right side.

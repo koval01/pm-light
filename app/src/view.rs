@@ -423,7 +423,7 @@ fn drop_rows(app: &App, removed: &[String]) {
 /// After the open mail left: the next one if the account says so, otherwise nothing is open.
 fn follow(service: &Arc<Service>, app: &Weak<App>, next: Option<String>) {
     if let Some(id) = next {
-        open_mail(service, app, id);
+        open_mail(service, app, &id);
     } else {
         let_go_of_mail();
         mail_view::close();
@@ -1087,25 +1087,25 @@ fn step_to(service: &Arc<Service>, app: &Weak<App>, window: &App, id: String) {
         STEPPING.with(Timer::restart);
         return;
     }
-    open_mail(service, app, id);
+    open_mail(service, app, &id);
     let (service, app) = (service.clone(), app.clone());
     STEPPING.with(|timer| {
         timer.start(TimerMode::SingleShot, STEP_SETTLES, move || {
             if let Some(id) = PENDING.take() {
-                open_mail(&service, &app, id);
+                open_mail(&service, &app, &id);
             }
         });
     });
 }
 
 /// Opening a message reads it, as in any mail client, and Proton is told so.
-pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: String) {
+pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: &str) {
     // What the row opens is settled now, as it is shown: by the time it is read the person may be in another folder.
-    let opens = service.row_opens(&id);
+    let opens = service.row_opens(id);
     // A mail chosen inside a conversation leaves that conversation the open row.
-    let held = CURRENT.lock().clone().filter(|row| !service.has_row(&id) && service.is_conversation_row(row));
+    let held = CURRENT.lock().clone().filter(|row| !service.has_row(id) && service.is_conversation_row(row));
     let staying = held.is_some();
-    let row = held.unwrap_or_else(|| id.clone());
+    let row = held.unwrap_or_else(|| id.to_string());
     *CURRENT.lock() = Some(row.clone());
     if let Some(window) = app.upgrade() {
         select(&window, &row);
@@ -1126,8 +1126,7 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: String) {
                 let _ = service.view_select(Some(row)).await;
             });
         }
-        let id = target.unwrap_or(id);
-        let message = service.message(&id).await;
+        let message = service.message_at(target).await;
         let Ok(message) = message.inspect_err(|error| log::warn!("a message did not open: {}", error.kind())) else {
             if !open_if_current(&row, None) {
                 return; // the person has already moved on, and what they opened since stays
@@ -1149,7 +1148,7 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: String) {
             return; // the person has already moved on
         }
         LABELS.lock().clone_from(&message.meta.labels);
-        let known = KNOWN_TRACKERS.lock().get(&id).cloned();
+        let known = KNOWN_TRACKERS.lock().get(&message.meta.id).cloned();
         *TRACKERS.lock() = known.clone().unwrap_or_default();
         let side = pixels_for(READER_AVATAR);
         // Not known in time: it is looked for again once the mail is on screen.

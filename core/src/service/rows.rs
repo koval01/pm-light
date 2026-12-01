@@ -1,7 +1,7 @@
 //! What a row of the view opens: itself when it is a message, and one of its messages when it is a conversation,
 //! which only the view can tell while the row is in it.
 
-use super::{Error, Result, Service, api};
+use super::{Arc, Error, Message, Result, Service, api};
 
 /// A row as the view held it when asked: whether it was there at all, and the folder it was shown in when it is a
 /// conversation's, which chooses its message.
@@ -44,6 +44,12 @@ impl Service {
         let Some(folder) = row.conversation_in else { return Ok(row.id) };
         let thread = self.thread(&row.id).await?;
         api::message_to_open(&thread, &folder).ok_or_else(|| Error::other("An empty conversation"))
+    }
+
+    /// The message at what `message_of` answered. A conversation that could not be read has no message to open: its own
+    /// id, asked for as a message's, is refused by Proton, and on a broken connection every mail opened was asked so.
+    pub async fn message_at(&self, target: Result<String>) -> Result<Arc<Message>> {
+        self.message(&target?).await
     }
 
     pub fn is_conversation_row(&self, id: &str) -> bool {

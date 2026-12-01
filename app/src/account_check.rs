@@ -145,7 +145,7 @@ pub fn mailbox_opened(service: &Arc<Service>, app: &Weak<App>, folders: usize) {
 
 fn draw_first(service: &Arc<Service>, app: &App, id: String) {
     reached("opening the first mail");
-    crate::view::open_mail(service, &app.as_weak(), id.clone());
+    crate::view::open_mail(service, &app.as_weak(), &id);
     let (service, weak, labels) = (service.clone(), app.as_weak(), print_dialog::labels(app));
     tokio::spawn(async move {
         let _ = service.view_select(Some(id)).await;

@@ -430,7 +430,7 @@ fn close(service: &Arc<Service>, app: &App) {
     // The message being read comes back, not its row: the row may have left the list meanwhile, and a conversation's
     // id is no message's.
     if let Some(id) = view::open_message_id() {
-        view::open_mail(service, &app.as_weak(), id);
+        view::open_mail(service, &app.as_weak(), &id);
     }
 }
 

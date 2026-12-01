@@ -75,7 +75,7 @@ fn step() {
     });
     match next {
         Some(Some((service, app, id))) => {
-            view::open_mail(&service, &app, id);
+            view::open_mail(&service, &app, &id);
             after(BETWEEN, step);
         }
         Some(None) => after(RESTING, measure),

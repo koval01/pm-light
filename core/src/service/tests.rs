@@ -1077,6 +1077,39 @@ fn a_row_settled_while_shown_opens_its_conversation_after_the_person_left_the_fo
     assert!(!seen.iter().any(|path| path.starts_with("/mail/v4/messages/c0")), "{seen:?}");
 }
 
+/// As on a Tor stream that closes under the question: the conversation gets no usable answer.
+#[test]
+fn a_conversation_that_could_not_be_read_is_not_asked_for_as_a_message() {
+    let server = serve(|path, _| {
+        Some(if path.starts_with("/mail/v4/conversations/") { (500, "") } else { a_conversation_answer(path) })
+    });
+    let (service, _) = mailbox_at(&server.base);
+    shows_a_conversation(&service, "inbox", "c0");
+    let row = service.row_opens("c0");
+    let failed = finishes(async move {
+        let target = service.message_of(row).await;
+        service.message_at(target).await.is_err()
+    });
+    assert!(failed);
+    let seen = server.seen.lock().clone();
+    assert!(seen.iter().any(|path| path.starts_with("/mail/v4/conversations/c0")), "{seen:?}");
+    assert!(!seen.iter().any(|path| path.starts_with("/mail/v4/messages/")), "{seen:?}");
+}
+
+#[test]
+fn a_conversation_that_was_read_opens_its_message() {
+    let server = serve(|path, _| Some(a_conversation_answer(path)));
+    let (service, _) = mailbox_at(&server.base);
+    shows_a_conversation(&service, "inbox", "c0");
+    let row = service.row_opens("c0");
+    finishes(async move {
+        let target = service.message_of(row).await;
+        let _ = service.message_at(target).await;
+    });
+    let seen = server.seen.lock().clone();
+    assert!(seen.iter().any(|path| path.starts_with("/mail/v4/messages/m0")), "{seen:?}");
+}
+
 #[test]
 fn a_message_row_opens_itself_without_asking() {
     let server = script(&[]);
