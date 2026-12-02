@@ -21,6 +21,14 @@ A fixed vulnerability is always listed, with its advisory.
 - The tour's frame follows what it shows: its corners let the window through, it cut the last labels off, and in a narrow
   window the folders stood out of their column.
 
+### Security
+
+- No vulnerability was found, but the tests of the code that guards something had gaps: 145 ways to break it went
+  unnoticed. Each now has a test, or a stated reason why none can tell it from the code. Among them: a server that
+  cannot prove it knows the account password, which the settings it guards were refusing without a test that said so.
+  On every pull request and every week, cargo-mutants breaks that code to find such gaps, and DNS answers, the door
+  to Tor and the sealed session are fuzzed.
+
 ## [0.2.0] - 2026-12-01
 
 Like 0.1.0, the builds are not signed by Apple or Microsoft, and the macOS one is not notarized.

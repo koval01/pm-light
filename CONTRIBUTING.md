@@ -11,6 +11,8 @@ short version.
 
 ## The rules that are never bent
 
+- **Security comes first**, before speed and memory, which the app cares about a great deal. The ten rules are in
+  [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#security-comes-first), and a release waits until all of them hold.
 - **Only Rust.** Everything the app runs is Rust. Scripts around it (checks, builds, bundling) may be shell or Python.
 - **English only** in code, comments, logs, tests, documentation and commit messages. Other languages live only in
   the translation files, `app/lang`. `app/tests/english_only.rs` enforces it.
@@ -28,13 +30,14 @@ short version.
 scripts/check.sh       # dependencies, lints with warnings as errors, every test
 scripts/platforms.sh   # Linux tests, Linux and Windows lints, in Docker
 scripts/attacks.sh     # hostile input, in Docker only
+scripts/mutants.sh     # whether the tests notice guarding code broken, in Docker
 ```
 
 - Every change comes with tests: the normal path, the edges, hostile input and failure. Prove a new test by breaking
   the code and watching it fail.
 - A change to the window is looked at at 900 by 580 and at full screen. If it is meant to be seen, write the screen
   pictures anew with `UPDATE_SCREENS=1 cargo test -p proton-mail-light --test screens`, look at them, and commit them.
-- A new interface text goes into `app/ui/say.slint` and both `app/lang/{ru,de}` files.
+- A new interface text goes into `app/ui/say.slint` and every `app/lang` file.
 - A new dependency means running `scripts/components.py`.
 - A new call to Proton's API is checked against Proton's own sources and recorded in `docs/PROTOCOL.md`; a change to
   security is recorded in `docs/SECURITY.md`.

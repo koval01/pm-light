@@ -239,7 +239,19 @@ Beside them, on every push and on a timetable, all in CI:
 - **Sanitizers and Miri** (`sanitizers.yml`): AddressSanitizer over the core's tests with LeakSanitizer, and over the
   app's tests that strike its `unsafe` calls; Miri over the core's pure code; and `scripts/attacks.sh`, the hostile
   input above, sealed in a container.
-- **Fuzzing** of what strangers send (`fuzz/`), a minute a target on every push and ten minutes daily.
+- **Fuzzing** of what strangers send (`fuzz/`), a minute a target on every push and ten minutes daily: mail and its
+  MIME, HTML and CSS, links, attachments, search, seal codes, DNS answers, what other programs send to the door to Tor,
+  and the sealed session and count of wrong passwords on disk. The last three reach code that is not public through
+  the `fuzzing` feature of the core, which only the fuzz workspace turns on.
+- **Mutants** (`mutants.yml`, `scripts/mutants.sh`): cargo-mutants breaks the code that guards something, one place
+  at a time, and fails if no test notices: TLS, the vault, DNS and its servers, the door to Tor, file names and kinds,
+  the HTML and CSS cleaners, `mailto:`, the mail store, the client's kept answers and connections, the app password and
+  the settings guarded by the account password. It breaks the lines a pull request changes, and every line weekly. It
+  finds tests that are missing, not vulnerabilities. Its first run over these files left 145 of 726 changes unnoticed;
+  each now has a test, or a reason in `.cargo/mutants.toml` why no test can tell it from the code. Among them: a server
+  that answered the password's proof wrongly was refused, but nothing proved it; a removal Proton refused could have
+  been reported done; a picture too large to decode, a name only an extension, text called a picture, and a CSS
+  string at the top level had no test at their edges.
 - **The long run** (`long-run.yml`), an hour of random use of the real app on the test account: memory that keeps
   growing, the program's own or with its webviews', a flood of requests, repeated ones and requests for a mail that is
   not there fail it, and on Linux every connection the app and its webviews' processes make is traced. Directly only

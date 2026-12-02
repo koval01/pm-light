@@ -7,6 +7,10 @@ Proton Mail Light handles decrypted mail and a Proton session, so security probl
 
 Only the newest release is supported. A fix is released as a new version, not as a patch to an older one.
 
+A release waits until every rule of
+[Security comes first](../docs/DEVELOPMENT.md#security-comes-first) holds. A known vulnerability that can be fixed is
+fixed before anything else is merged.
+
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report it privately through
