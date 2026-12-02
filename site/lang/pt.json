@@ -1,8 +1,8 @@
 {
  "name": "Português (Brasil)",
- "title": "PM Light: app não oficial do Proton Mail para desktop",
+ "title": "PM Light: app de desktop não oficial para o Proton Mail",
  "description": "Cliente de desktop não oficial e de código aberto para o Proton Mail no macOS, Windows e Linux, escrito em Rust. Sem Electron nem Bridge. Com Tor, DNS criptografado e bloqueio.",
- "tagline": "Um cliente leve do Proton Mail para o desktop",
+ "tagline": "Um cliente de desktop leve para o Proton Mail",
  "lead": "De código aberto e escrito em Rust, para macOS, Windows e Linux. Ele fala diretamente com o Proton e descriptografa seus e-mails no seu computador.",
  "unofficial": "Não oficial. Sem afiliação, endosso ou suporte da Proton AG.",
  "download": "Baixar",
@@ -34,5 +34,7 @@
  "q4": "O que falta?",
  "a4": "Criptografia PGP para destinatários fora do Proton, imagens dentro de uma mensagem que você escreve, Calendar e Drive. Só o macOS foi usado no dia a dia; Windows e Linux são testados automaticamente.",
  "trademark": "Proton e Proton Mail são marcas da Proton AG.",
- "languages": "Idiomas"
+ "languages": "Idiomas",
+ "lost": "Esta página não existe.",
+ "home": "Voltar à página inicial"
 }
