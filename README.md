@@ -9,7 +9,7 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 [![Rust 1.100](https://img.shields.io/badge/rust-1.100-orange?logo=rust)](rust-toolchain.toml)
 ![macOS | Windows | Linux](https://img.shields.io/badge/systems-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
-![Unofficial](https://img.shields.io/badge/Proton-unofficial%20client-555)
+![Unofficial client for Proton Mail](https://img.shields.io/badge/unofficial%20client%20for-Proton%20Mail-555)
 
 An unofficial, lightweight desktop client for Proton Mail, written in Rust from end to end. The window is drawn by
 [Slint](https://slint.dev); a system webview shows only what is HTML. Up to version 0.2 it was called Proton Mail Light.

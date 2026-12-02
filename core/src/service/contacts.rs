@@ -7,7 +7,7 @@ impl Service {
         let mut uid = [0u8; 16];
         rand::fill(&mut uid);
         let uid = crate::hex(&uid);
-        let data = vcard::contact_card(name, email, &format!("proton-mail-light-{uid}"));
+        let data = vcard::contact_card(name, email, &format!("pm-light-{uid}"));
         let signature = self.crypto.sign_with_user_key(&data)?;
         let body = json!({
             "Contacts": [{"Cards": [{"Type": CARD_SIGNED, "Data": data, "Signature": signature}]}],

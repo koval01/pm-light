@@ -3923,8 +3923,8 @@ msgid "This app"
 msgstr "Diese App"
 
 msgctxt "Say"
-msgid "Proton Mail"
-msgstr "Proton Mail"
+msgid "Mail"
+msgstr "E-Mail"
 
 msgctxt "Say"
 msgid "Organization"

@@ -3920,8 +3920,8 @@ msgid "This app"
 msgstr "このアプリ"
 
 msgctxt "Say"
-msgid "Proton Mail"
-msgstr "Proton Mail"
+msgid "Mail"
+msgstr "メール"
 
 msgctxt "Say"
 msgid "Organization"

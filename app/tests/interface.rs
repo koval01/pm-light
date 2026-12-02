@@ -171,3 +171,44 @@ fn the_inbox_count_is_set_in_one_place() {
     let body = counts.get(at..).and_then(|rest| rest.split("\n}\n").next()).unwrap_or_default();
     assert!(body.contains("set_inbox_unread(") && body.contains("show_unread("), "{body}");
 }
+
+/// Every screen of the window, with its file's name.
+fn screens() -> Vec<(String, String)> {
+    let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui");
+    let mut found: Vec<(String, String)> = fs::read_dir(&folder)
+        .expect("the screens")
+        .map(|entry| entry.expect("a screen").path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "slint"))
+        .map(|path| {
+            let name = path.file_name().map_or_else(String::new, |name| name.to_string_lossy().into_owned());
+            (name, fs::read_to_string(&path).expect("a screen's source"))
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+/// Texts drawn as they are written that begin with Proton's name: the app's own name once was such a text, split
+/// in two, and a search for the whole name missed it. Proton is named only inside a sentence, which goes through
+/// `say.slint`.
+fn drawn_as_a_name(source: &str) -> Vec<usize> {
+    source.lines().enumerate().filter(|(_, line)| line.contains("text: \"Proton")).map(|(index, _)| index + 1).collect()
+}
+
+#[test]
+fn no_screen_draws_protons_name_as_the_apps() {
+    let screens = screens();
+    assert!(screens.iter().any(|(name, _)| name == "app.slint"), "the screens are read");
+    let found: Vec<String> = screens
+        .iter()
+        .flat_map(|(name, source)| drawn_as_a_name(source).into_iter().map(move |line| format!("{name}:{line}")))
+        .collect();
+    assert!(found.is_empty(), "{found:#?}");
+}
+
+#[test]
+fn the_check_finds_the_former_name_split_in_two() {
+    let source = "HorizontalLayout {\n    Text { text: \"Proton Mail\"; }\n    Text { text: \"Light\"; }\n}\n";
+    assert_eq!(drawn_as_a_name(source), [2]);
+    assert!(drawn_as_a_name("Text { text: \"PM\"; }\nText { text: Say.t(\"tabs.groupMail\"); }\n").is_empty());
+}
