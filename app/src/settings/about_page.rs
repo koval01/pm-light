@@ -77,7 +77,7 @@ pub fn page(ctx: &Ctx) {
     let count = components().count().to_string();
     ctx.show(vec![
         plain(vec![
-            note(&format!("Proton Mail Light v{version}. {}", ctx.say("login.unofficial"))),
+            note(&format!("PM Light v{version}. {}", ctx.say("login.unofficial"))),
             note(COPYRIGHT),
             ghost("repository", REPOSITORY, true),
         ]),

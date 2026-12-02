@@ -3,7 +3,10 @@
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use std::path::{Path, PathBuf};
 
-const NAME: &str = "Proton Mail Light";
+const NAME: &str = "PM Light";
+/// The name login items had before the app was renamed. One left under it would start the program from where it was,
+/// and settings would say the app does not start with the system.
+const FORMER_NAME: &str = "Proton Mail Light";
 /// Passed by the login item, so that the app starts in the tray.
 const HIDDEN: &str = "--hidden";
 
@@ -26,8 +29,12 @@ fn place() -> Option<PathBuf> {
 }
 
 fn launcher(path: &Path) -> Option<AutoLaunch> {
+    launcher_named(NAME, path)
+}
+
+fn launcher_named(name: &str, path: &Path) -> Option<AutoLaunch> {
     let mut builder = AutoLaunchBuilder::new();
-    builder.set_app_name(NAME).set_app_path(&path.to_string_lossy()).set_args(&[HIDDEN]);
+    builder.set_app_name(name).set_app_path(&path.to_string_lossy()).set_args(&[HIDDEN]);
     #[cfg(target_os = "macos")]
     builder.set_macos_launch_mode(auto_launch::MacOSLaunchMode::LaunchAgent);
     builder.build().ok()
@@ -64,6 +71,65 @@ pub fn set(on: bool) -> bool {
         return false;
     }
     launcher(&path).is_some_and(|launcher| if on { launcher.enable() } else { launcher.disable() }.is_ok())
+}
+
+/// A login item, as far as carrying one over needs it.
+trait Item {
+    fn is_on(&self) -> bool;
+    fn take_away(&self) -> bool;
+}
+
+impl Item for AutoLaunch {
+    fn is_on(&self) -> bool {
+        self.is_enabled().unwrap_or(false)
+    }
+
+    fn take_away(&self) -> bool {
+        self.disable().is_ok()
+    }
+}
+
+/// What became of a login item under the former name.
+#[derive(Debug, PartialEq, Eq)]
+enum Carried {
+    /// There was none: nothing changes.
+    Nothing,
+    /// It went, and one under the current name starts the program from where it is now.
+    Moved,
+    /// It went, and the current one could not be made: the app no longer starts with the system.
+    Dropped,
+    /// It could not be taken away: both are left as they were.
+    Stuck,
+}
+
+/// The former item goes first, so that the system never starts two copies, and the current one is made only once it
+/// is gone.
+fn carry(former: &impl Item, make_current: impl FnOnce() -> bool) -> Carried {
+    if !former.is_on() {
+        return Carried::Nothing;
+    }
+    if !former.take_away() {
+        return Carried::Stuck;
+    }
+    if make_current() { Carried::Moved } else { Carried::Dropped }
+}
+
+/// Moves a login item made under the former name to the current one, at start and off the window's thread.
+pub fn carry_over() {
+    let spawned = std::thread::Builder::new().name("login item".to_string()).spawn(|| {
+        crate::guard::contain("login item", || {
+            let Some(former) = place().and_then(|path| launcher_named(FORMER_NAME, &path)) else { return };
+            match carry(&former, || set(true)) {
+                Carried::Nothing => {}
+                Carried::Moved => log::info!("the login item of the former name was moved to the current one"),
+                Carried::Dropped => log::warn!("the login item of the former name went, and no new one was made"),
+                Carried::Stuck => log::warn!("the login item of the former name could not be taken away"),
+            }
+        });
+    });
+    if spawned.is_err() {
+        log::warn!("the login item was not looked at: no thread");
+    }
 }
 
 #[cfg(test)]

@@ -61,6 +61,7 @@ export global Auth {
     callback repository-requested();
     callback journal-requested();
     callback dns-requested();
+    callback tor-requested();
 }
 
 component LoginField {
@@ -236,10 +237,10 @@ export component AuthScreen {
     pure function error-text() -> string {
         if Auth.error == 1 { return @tr("Something failed inside the app. The details are in the journal."); }
         if Auth.error == 2 { return @tr("This connection failed its security check, so nothing was sent. Someone on the network may be interfering, your computer's clock may be wrong, or the app needs an update."); }
-        if Auth.error == 3 { return @tr("No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."); }
+        if Auth.error == 3 { return @tr("No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down. Tor, below, may get through."); }
         if Auth.error == 4 { return @tr("Wrong password"); }
         if Auth.error == 5 { return @tr("Proton is not available right now. Try again in a minute."); }
-        if Auth.error == 7 { return @tr("No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app.", Auth.dns-name); }
+        if Auth.error == 7 { return @tr("No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app. Another DNS server or Tor, below, may get through.", Auth.dns-name); }
         if Auth.error == 8 { return @tr("No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."); }
         return Auth.error-text;
     }
@@ -254,7 +255,8 @@ export component AuthScreen {
         return @tr("No connection to Proton yet. You are still signed in.");
     }
 
-    // Where a blocked DNS server stops a person: at the start of a sign-in, and while waiting for the network.
+    // Where a blocked DNS server or Proton stops a person: at the start of a sign-in, and while waiting for the
+    // network. Another DNS server and Tor are offered there, unless this start already goes through Tor.
     property <bool> dns-offered: !Auth.through-tor && (Auth.step == 1 || Auth.step == 5);
     property <bool> journal-offered: Auth.step == 1 || Auth.step == 2 || Auth.step == 3 || Auth.step == 5;
 
@@ -479,6 +481,11 @@ export component AuthScreen {
                         text: Say.text("dns.open");
                         clicked => { Auth.dns-requested(); }
                     }
+                    if root.dns-offered: JournalLink {
+                        size: 13px;
+                        text: Say.text("tor.open");
+                        clicked => { Auth.tor-requested(); }
+                    }
                 }
             }
         }
@@ -513,6 +520,11 @@ export component AuthScreen {
             tint: Theme.faint;
             text: Say.text("dns.open");
             clicked => { Auth.dns-requested(); }
+        }
+        if root.dns-offered: JournalLink {
+            tint: Theme.faint;
+            text: Say.text("tor.open");
+            clicked => { Auth.tor-requested(); }
         }
     }
 

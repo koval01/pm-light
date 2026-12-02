@@ -71,7 +71,7 @@ mod windows {
         UI::Shell::SetCurrentProcessExplicitAppUserModelID,
     };
 
-    const NAME: &str = "Proton Mail Light";
+    const NAME: &str = "PM Light";
     const DONE: u32 = 0;
 
     fn wide(text: &str) -> Vec<u16> {

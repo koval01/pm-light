@@ -1,7 +1,7 @@
 [package]
 name = "proton-core"
 version = "0.2.0"
-description = "Everything behind the window of Proton Mail Light: the API, keys, mail, cleaning and sending."
+description = "Everything behind the window of PM Light: the API, keys, mail, cleaning and sending."
 authors = ["Yaroslav Koval"]
 repository = "https://github.com/koval01/pm-light"
 # With the additional terms of section 7 in NOTICE: the author's name and the link to the repository stay.

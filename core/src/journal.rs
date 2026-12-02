@@ -38,7 +38,10 @@ const NONCE_BYTES: usize = 24;
 const LENGTH_BYTES: usize = 4;
 const CONTEXT: &[u8] = b"proton-mail-light journal 1";
 const EXTENSION: &str = "journal";
+/// The first part of the core's targets and of the app's fixed words.
 const OWN_CODE: &str = "proton_";
+/// The program's own targets, named for the product.
+const PROGRAM: &str = "pm_light";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Record {
@@ -119,21 +122,27 @@ fn is_tors(target: &str) -> bool {
     target.starts_with("tor_") || target.starts_with("arti")
 }
 
+/// The program's own module path, after its name: empty for its root. A crate whose name only starts the same is not
+/// the program's.
+fn in_program(target: &str) -> Option<&str> {
+    let rest = target.strip_prefix(PROGRAM)?;
+    if rest.is_empty() { Some(rest) } else { rest.strip_prefix("::") }
+}
+
 /// Everything of the app's own; of Tor's, what it says at `info` and above, which is its life without the noise.
 fn wanted(target: &str, level: log::Level) -> bool {
-    target.starts_with(OWN_CODE) || (is_tors(target) && level <= Level::Info)
+    target.starts_with(OWN_CODE) || in_program(target).is_some() || (is_tors(target) && level <= Level::Info)
 }
 
 fn area_of(target: &str) -> &str {
     if is_tors(target) {
         return target.split("::").next().unwrap_or(target);
     }
-    let own = target.strip_prefix(OWN_CODE).unwrap_or(target);
-    match own.split_once("::") {
-        Some((_, inner)) => inner,
-        None if own == "mail_light" => "app",
-        None => own,
+    if let Some(inner) = in_program(target) {
+        return if inner.is_empty() { "app" } else { inner };
     }
+    let own = target.strip_prefix(OWN_CODE).unwrap_or(target);
+    own.split_once("::").map_or(own, |(_, inner)| inner)
 }
 
 impl Log for Logger {

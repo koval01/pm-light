@@ -73,7 +73,7 @@ def page(code, texts):
         {
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
-            "name": "Proton Mail Light",
+            "name": "PM Light",
             "description": texts[code]["description"],
             "url": address(code),
             "inLanguage": tag(code),
@@ -113,7 +113,7 @@ def page(code, texts):
 </head>
 <body>
 <header>
-<a class="brand" href="{address(code)}"><img src="{up}logo.svg" alt="" width="32" height="32">Proton Mail <span>Light</span></a>
+<a class="brand" href="{address(code)}"><img src="{up}logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
 <a href="{CODE}">GitHub</a>
 </header>
 <main>

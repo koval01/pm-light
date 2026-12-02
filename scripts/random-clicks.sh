@@ -18,7 +18,7 @@ clicks=0
 pressed=0
 end=$((SECONDS + minutes * 60))
 while [ "$SECONDS" -lt "$end" ]; do
-    window=$(xdotool search --onlyvisible --name "Proton Mail Light" 2>/dev/null | head -n 1 || true)
+    window=$(xdotool search --onlyvisible --name "PM Light" 2>/dev/null | head -n 1 || true)
     if [ -n "$window" ]; then
         eval "$(xdotool getwindowgeometry --shell "$window")"
         if [ $((RANDOM % 3)) -eq 0 ]; then

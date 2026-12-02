@@ -1,4 +1,4 @@
-# Proton Mail Light
+# PM Light
 
 [![Build](https://github.com/koval01/pm-light/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/koval01/pm-light/actions/workflows/build.yml)
 [![Security](https://github.com/koval01/pm-light/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/koval01/pm-light/actions/workflows/security.yml)
@@ -11,8 +11,8 @@
 ![macOS | Windows | Linux](https://img.shields.io/badge/systems-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 ![Unofficial](https://img.shields.io/badge/Proton-unofficial%20client-555)
 
-Unofficial lightweight Proton Mail desktop client, written in Rust from end to end. The window is drawn by
-[Slint](https://slint.dev); a system webview shows only what is HTML.
+An unofficial, lightweight desktop client for Proton Mail, written in Rust from end to end. The window is drawn by
+[Slint](https://slint.dev); a system webview shows only what is HTML. Up to version 0.2 it was called Proton Mail Light.
 
 > **This is an independent project. It is not an official Proton client, is not affiliated with Proton AG,
 > and is neither endorsed nor supported by that company.** Proton and Proton Mail are trademarks of Proton AG.
@@ -41,10 +41,10 @@ Linux (x64), built by CI from the tagged commit, with `SHA256SUMS` and a provena
 `gh attestation verify <file> --repo koval01/pm-light` checks. The programs are not signed by Apple or Microsoft, and
 the macOS one is not notarized, so the system stops the first start:
 
-- **macOS:** open System Settings, Privacy & Security, and choose Open Anyway for Proton Mail Light. Or take the
-  download's quarantine mark off: `xattr -dr com.apple.quarantine "/Applications/Proton Mail Light.app"`.
+- **macOS:** open System Settings, Privacy & Security, and choose Open Anyway for PM Light. Or take the
+  download's quarantine mark off: `xattr -dr com.apple.quarantine "/Applications/PM Light.app"`.
 - **Windows:** SmartScreen warns of an unknown publisher: More info, then Run anyway.
-- **Linux:** unpack, and start `proton-mail-light`; the libraries it needs are listed below.
+- **Linux:** unpack, and start `pm-light`; the libraries it needs are listed below.
 
 If a program will not start on your system, build it from source as below: it is the same code.
 
@@ -138,7 +138,7 @@ with additional terms under its section 7, written out in [NOTICE](NOTICE):
 - every copy and every changed version keeps the author's name and the link to https://github.com/koval01/pm-light,
   in the source and on its About page;
 - a changed version says that it is changed, by whom, and where its source is;
-- the terms give no right to the names "Proton Mail Light" or "Proton".
+- the terms give no right to the names "PM Light" or "Proton".
 
 Anyone who passes on the program, changed or not, or runs a changed version for others, gives its source under the
 same license and terms. It comes with no warranty.

@@ -116,7 +116,7 @@ jobs:
             # journal and the clicks.
             sudo -E strace -u "$USER" -f -q -tt -Y -s 0 -e trace=connect,sendto,sendmsg,getsockname \
               -o target/debug/connections.trace \
-              env HOME="$HOME" target/debug/proton-mail-light "--check-account=$note" "--soak-minutes=$MINUTES" \
+              env HOME="$HOME" target/debug/pm-light "--check-account=$note" "--soak-minutes=$MINUTES" \
               "--soak-seed=$seed" "--soak-link-port=$link" $tor > target/debug/account.log 2>&1 &
             app=$!
             for _ in $(seq 1 600); do [ -f "$note.txt" ] && break; sleep 1; done
@@ -125,7 +125,7 @@ jobs:
               for _ in $(seq 1 120); do [ -s "$note.link" ] && break; sleep 1; done
               if [ -s "$note.link" ] && ! grep -qx nowhere "$note.link"; then
                 read -r across down < "$note.link"
-                window=$(xdotool search --onlyvisible --name "Proton Mail Light" | head -n 1)
+                window=$(xdotool search --onlyvisible --name "PM Light" | head -n 1)
                 eval "$(xdotool getwindowgeometry --shell "$window")"
                 # The screen as the pointer finds it, with the point it presses ringed, and the screen after.
                 import -window root target/debug/link-before.png || true
@@ -159,7 +159,7 @@ jobs:
             echo "trace: $(wc -l < target/debug/connections.trace 2>/dev/null || echo no) lines, $(grep -c "connect(" target/debug/connections.trace 2>/dev/null || echo 0) connects"
             # The app runs as this user, and strace, which started it, as root. Only a command line that starts with
             # the program is the app: this script and strace name it too, further on, and a looser pattern ends them.
-            pkill -f "^target/debug/proton-mail-light " || true
+            pkill -f "^target/debug/pm-light " || true
             sudo kill "$app" 2>/dev/null || true
             wait "$app" 2>/dev/null || true
             test -f "$note.soak" || { echo "::error::no report of the long run"; cat "$note.txt" 2>/dev/null; exit 1; }
@@ -227,7 +227,7 @@ jobs:
           echo "seed $seed"
           pressure=()
           [ "$RUNNER_OS" = macOS ] && pressure=(--soak-pressure)
-          target/debug/proton-mail-light "--check-account=$note" "--soak-minutes=$MINUTES" "--soak-seed=$seed" \
+          target/debug/pm-light "--check-account=$note" "--soak-minutes=$MINUTES" "--soak-seed=$seed" \
             "${pressure[@]}" > target/debug/account.log 2>&1 &
           app=$!
           for _ in $(seq 1 $(((MINUTES + 25) * 60))); do

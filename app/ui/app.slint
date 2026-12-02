@@ -137,12 +137,12 @@ export { Auth, Categories, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCel
 
 // What the menu bar says. The menu is the system's, so its words travel through Rust.
 export global Menus {
-    out property <string> about: @tr("About Proton Mail Light");
+    out property <string> about: @tr("About PM Light");
     out property <string> services: @tr("Services");
-    out property <string> hide: @tr("Hide Proton Mail Light");
+    out property <string> hide: @tr("Hide PM Light");
     out property <string> hide-others: @tr("Hide Others");
     out property <string> show-all: @tr("Show All");
-    out property <string> quit: @tr("Quit Proton Mail Light");
+    out property <string> quit: @tr("Quit PM Light");
     out property <string> file: @tr("File");
     out property <string> compose: @tr("New Message");
     out property <string> close-window: @tr("Close Window");
@@ -678,7 +678,7 @@ export component App inherits Window {
         }
         return {
             x: 0, y: 0, width: 0, height: 0,
-            title: @tr("Welcome to Proton Mail Light"),
+            title: @tr("Welcome to PM Light"),
             text: @tr("A short look at where things are. It takes a minute, and you can leave it at any step."),
         };
     }
@@ -944,7 +944,7 @@ export component App inherits Window {
         return root.updated == "" ? "" : @tr("Updated {}", root.updated);
     }
 
-    title: "Proton Mail Light";
+    title: "PM Light";
     preferred-width: 1280px;
     preferred-height: 820px;
     // Below this the toolbar no longer fits beside the list. This is a desktop app.
@@ -2213,6 +2213,16 @@ export component App inherits Window {
                 color: root.tor-state == 3 ? Theme.danger : Theme.faint;
                 font-size: 12px;
                 horizontal-alignment: center;
+            }
+            // Tor that could not start keeps the sign-in from beginning, and with it the waiting screen's way out:
+            // the same way out is offered here, after the same warning.
+            if root.tor-state == 3: HorizontalLayout {
+                alignment: center;
+                SmallButton {
+                    text: Auth.word-leave-tor;
+                    large: true;
+                    clicked => { Auth.leave-tor(); }
+                }
             }
         }
     }

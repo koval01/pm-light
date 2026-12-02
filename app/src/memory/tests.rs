@@ -15,11 +15,11 @@ fn megabytes_are_rounded() {
 fn webview2_under_the_program_is_counted_and_nothing_else() {
     let webview = |name: &str| name.eq_ignore_ascii_case("msedgewebview2.exe");
     let processes = [
-        (10, 1, "proton-mail-light.exe".to_string()),
+        (10, 1, "pm-light.exe".to_string()),
         (20, 10, "msedgewebview2.exe".to_string()),
         (21, 20, "msedgewebview2.exe".to_string()),
         (22, 20, "MSEDGEWEBVIEW2.EXE".to_string()),
-        (30, 10, "proton-mail-light.exe".to_string()),
+        (30, 10, "pm-light.exe".to_string()),
         (40, 99, "msedgewebview2.exe".to_string()),
         (41, 40, "msedgewebview2.exe".to_string()),
         (50, 21, "notepad.exe".to_string()),

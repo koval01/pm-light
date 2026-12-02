@@ -9,7 +9,7 @@
 set -euo pipefail
 
 : "${LIVE_SESSION:?the session to put in place}"
-app=${1:-target/debug/proton-mail-light}
+app=${1:-target/debug/pm-light}
 if [ "$(uname -s)" = Darwin ]; then
     keychain="${RUNNER_TEMP:?the runner gives a folder of its own}/live.keychain-db"
     password=$(openssl rand -hex 24)

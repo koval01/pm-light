@@ -14,7 +14,7 @@ fn the_programs_own_name_is_never_a_switch() {
 #[test]
 fn a_start_with_nothing_given_has_no_arguments() {
     assert_eq!(given(&[]), [] as [String; 0]);
-    assert_eq!(given(&["/Applications/Proton Mail Light.app/Contents/MacOS/proton-mail-light"]), [] as [String; 0]);
+    assert_eq!(given(&["/Applications/PM Light.app/Contents/MacOS/pm-light"]), [] as [String; 0]);
 }
 
 #[test]
