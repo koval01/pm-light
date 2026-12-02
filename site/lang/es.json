@@ -34,5 +34,7 @@
  "q4": "¿Qué falta?",
  "a4": "El cifrado PGP a destinatarios fuera de Proton, las imágenes dentro de un mensaje que escribes, Calendar y Drive. Solo macOS se ha usado a diario; Windows y Linux se prueban automáticamente.",
  "trademark": "Proton y Proton Mail son marcas de Proton AG.",
- "languages": "Idiomas"
+ "languages": "Idiomas",
+ "lost": "Esta página no existe.",
+ "home": "Volver a la página de inicio"
 }

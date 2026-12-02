@@ -34,5 +34,7 @@
  "q4": "まだできないことは？",
  "a4": "Proton以外の宛先へのPGP暗号化、作成するメールへの画像の埋め込み、Calendar、Driveです。日常的に使われたのはmacOSだけで、WindowsとLinuxは自動でテストしています。",
  "trademark": "ProtonおよびProton MailはProton AGの商標です。",
- "languages": "言語"
+ "languages": "言語",
+ "lost": "このページは存在しません。",
+ "home": "ホームページに戻る"
 }

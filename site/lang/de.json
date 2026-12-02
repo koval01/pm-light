@@ -34,5 +34,7 @@
  "q4": "Was fehlt?",
  "a4": "PGP-Verschlüsselung an Empfänger außerhalb von Proton, Bilder in selbst geschriebenen Nachrichten, Kalender und Drive. Nur macOS wurde täglich genutzt; Windows und Linux werden automatisch getestet.",
  "trademark": "Proton und Proton Mail sind Marken der Proton AG.",
- "languages": "Sprachen"
+ "languages": "Sprachen",
+ "lost": "Diese Seite gibt es nicht.",
+ "home": "Zurück zur Startseite"
 }

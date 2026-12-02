@@ -24,5 +24,7 @@
  "q3": "What does it cost?", "a3": "Nothing. It is free software under the AGPL-3.0.",
  "q4": "What is missing?", "a4": "Encryption with PGP to recipients outside Proton, images inside a message you write, Calendar and Drive. Only macOS has been used daily; Windows and Linux are tested automatically.",
  "trademark": "Proton and Proton Mail are trademarks of Proton AG.",
- "languages": "Languages"
+ "languages": "Languages",
+ "lost": "This page does not exist.",
+ "home": "Back to the home page"
 }

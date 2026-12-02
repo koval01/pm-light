@@ -103,6 +103,7 @@ cargo run -p proton-mail-light                       # the app, built for debugg
 scripts/platforms.sh                                 # Linux tests and lints, Windows lints, in Docker
 scripts/attacks.sh                                   # hostile input, in Docker only
 scripts/mutants.sh                                   # whether the tests notice guarding code broken, in Docker
+python3 -I scripts/site.py                           # the site, in target/site; --check only reads its languages
 ```
 
 `scripts/check.sh` runs `cargo deny` (`deny.toml`), clippy over everything with warnings as errors, and every test.
@@ -123,6 +124,12 @@ the `window-*.png`, `picture.png` and the screens after a change that touches th
 A release is a tag `v<version>` (`release.yml`). `main` is protected by `.github/rulesets/main.json`, applied with
 `gh api -X POST repos/koval01/pm-light/rulesets --input .github/rulesets/main.json`: changes come through pull
 requests that pass these checks, and only an admin may bypass it.
+
+The site, https://pm.koval-dev.org/, is written by `scripts/site.py` from `site/lang`, one file for each of the app's
+languages, and has no script and asks no one else for anything. `site.yml` checks and builds it on every pull request
+that touches it and publishes main's to Cloudflare Pages, the project `pm-light`. Only that job holds the token, in the
+`cloudflare-pages` environment, which takes it from main alone; the token may edit Cloudflare Pages and nothing else.
+`_headers` sets the page policy for Cloudflare and keeps the project's `pm-light.pages.dev` address out of search.
 
 ## Checking
 
