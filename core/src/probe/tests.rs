@@ -111,3 +111,57 @@ fn one_of_a_kind_in_five_minutes() {
     assert!(!take_turn(&mut last, "a", now + APART.saturating_sub(Duration::from_secs(1))));
     assert!(take_turn(&mut last, "a", now + APART) && !take_turn(&mut last, "a", now + APART));
 }
+
+/// A TLS server on this machine with a certificate made for `HOST`, and a client that trusts only that certificate.
+fn real_tls() -> (SocketAddr, ClientConfig) {
+    let made = rcgen::generate_simple_self_signed(vec![HOST.to_string()]).unwrap();
+    let certificate = made.cert.der().clone();
+    let key = rustls::pki_types::PrivateKeyDer::try_from(made.signing_key.serialize_der()).unwrap();
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let server_config = Arc::new(
+        rustls::ServerConfig::builder_with_provider(provider.clone())
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(vec![certificate.clone()], key)
+            .unwrap(),
+    );
+    let place = server(move |mut stream| {
+        let mut session = rustls::ServerConnection::new(server_config.clone()).unwrap();
+        let _ = session.complete_io(&mut stream);
+    });
+    let mut roots = rustls::RootCertStore::empty();
+    roots.add(certificate).unwrap();
+    let client = ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+    (place, client)
+}
+
+/// A server that completes the handshake is told as reached, with the version agreed on: the step that worked is said
+/// as plainly as the one that failed.
+#[test]
+fn a_whole_handshake_is_told_with_its_version() {
+    let (place, client) = real_tls();
+    let line = look(&Target { tls: Some(client), ..target(place) }, STEP).concat();
+    assert!(line.contains("TCP connected") && line.contains("TLS agreed on TLSv1_3"), "{line}");
+}
+
+/// The same server, under a certificate the client does not trust: someone in the middle, not a lost connection.
+#[test]
+fn a_certificate_from_another_issuer_is_told_as_one() {
+    let (place, _) = real_tls();
+    let line = look(&target(place), STEP).concat();
+    assert!(line.contains("TCP connected") && line.contains("its issuer is not trusted"), "{line}");
+}
+
+/// A name TLS cannot carry is said so, and nothing is sent.
+#[test]
+fn a_name_tls_cannot_carry_is_said_so() {
+    let (place, client) = real_tls();
+    let odd = Target { host: Some("no such name".to_string()), tls: Some(client), ..target(place) };
+    let line = look(&odd, QUICK).concat();
+    assert!(line.contains("the name is not one TLS knows"), "{line}");
+}

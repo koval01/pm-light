@@ -377,3 +377,126 @@ fn an_answer_is_kept_only_until_its_time_runs_out() {
     let past = now.checked_sub(Duration::from_secs(1)).unwrap();
     assert!(!still_kept(past));
 }
+
+/// Under Tor a connection that tried to look a name up here fails, whatever the name.
+#[tokio::test]
+async fn nothing_is_looked_up_outside_tor() {
+    use std::str::FromStr as _;
+    for name in ["mail-api.proton.me", "localhost", "example.com"] {
+        assert!(NoLookups.resolve(HostName::from_str(name).unwrap()).await.is_err(), "{name}");
+    }
+}
+
+/// A connection is given the addresses with no port of their own, and a name with none is a failure, not an empty list.
+#[tokio::test]
+async fn a_connection_gets_addresses_or_a_failure() {
+    use std::str::FromStr as _;
+    let (dns, _) = fake(|kind| match kind {
+        RecordType::A => (ResponseCode::NoError, vec![v4()]),
+        _ => (ResponseCode::NoError, vec![]),
+    })
+    .await;
+    let found: Vec<SocketAddr> = dns.resolve(HostName::from_str("example.com").unwrap()).await.unwrap().collect();
+    assert_eq!(found, [SocketAddr::new(IpAddr::from([192, 0, 2, 1]), 0)]);
+    let (empty, _) = fake(|_| (ResponseCode::NXDomain, vec![])).await;
+    assert!(empty.resolve(HostName::from_str("example.com").unwrap()).await.is_err());
+}
+
+/// A server that fails both questions is a failure for a connection too, and is not kept as an empty answer.
+#[tokio::test]
+async fn a_failing_server_is_not_kept_as_an_answer() {
+    let (dns, asked) = fake(|_| (ResponseCode::ServFail, vec![])).await;
+    assert!(dns.addresses("example.com").await.is_err());
+    assert!(dns.addresses("example.com").await.is_err());
+    assert_eq!(asked.lock().len(), 4, "a failure was kept and not asked again");
+}
+
+/// A failed lookup of mail hosts is an error, and never taken for a domain that takes no mail.
+#[tokio::test]
+async fn a_failed_lookup_is_not_a_domain_without_mail() {
+    let (dns, _) = fake(|_| (ResponseCode::ServFail, vec![])).await;
+    assert!(dns.accepts_mail("example.com").await.is_err());
+    assert!(dns.cname("example.com").await.is_err());
+    assert!(dns.txt("example.com").await.is_err());
+}
+
+/// A page where a DNS message should be, as a block page sends one, is no answer.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_page_in_place_of_an_answer_is_refused() {
+    for page in ["<html>blocked</html>", "{\"Status\": 0}", ""] {
+        let server = crate::test_server::serve(move |_, _| Some((200, page)));
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let refused = over_https(&http, &server.base, "example.com", RecordType::A).await;
+        assert!(refused.is_err(), "{page:?} was taken for an answer");
+    }
+}
+
+/// A server on this machine that answers every question with `status` and `body`, byte for byte.
+fn raw_server(status: u16, body: Vec<u8>) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let _ = stream.read(&mut [0; 4096]);
+            let _ = write!(stream, "HTTP/1.1 {status} X\r\nContent-Length: {}\r\n\r\n", body.len());
+            let _ = stream.write_all(&body);
+        }
+    });
+    base
+}
+
+/// A true answer under any status but a success (2xx) is not read: a server that says it failed has failed.
+#[tokio::test(flavor = "multi_thread")]
+async fn only_a_success_is_read() {
+    let true_answer = reply(ResponseCode::NoError, vec![answer(v4(), 60)]);
+    let http = reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).build().unwrap();
+    let read = over_https(&http, &raw_server(200, true_answer.clone()), "example.com", RecordType::A).await;
+    assert_eq!(read.unwrap().1.len(), 1, "the same answer under 200 is read");
+    for status in [302, 304, 400, 403, 404, 429, 500, 503] {
+        let base = raw_server(status, true_answer.clone());
+        let answer = over_https(&http, &base, "example.com", RecordType::A).await;
+        assert!(matches!(answer, Err(Error::Network(_))), "HTTP {status}: {answer:?}");
+    }
+}
+
+/// Every public service can be set up, each at its own built-in addresses and nowhere else.
+#[test]
+fn every_public_service_is_set_up() {
+    for service in [&QUAD9, &CLOUDFLARE, &GOOGLE, &OPENDNS] {
+        let dns = Dns::new(&Server::Public(service)).unwrap();
+        assert_eq!(dns.label, service.name);
+        assert!(matches!(&dns.road, Road::Https { endpoint, .. } if *endpoint == service.endpoint()));
+    }
+}
+
+/// A server of the person's own that does not answer is a failure: nothing else is asked in its place.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_own_server_that_does_not_answer_is_a_failure() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    drop(listener);
+    let own = Own::parse(&format!("https://{address}/dns-query")).unwrap();
+    let dns = Dns::new(&Server::Own(own)).unwrap();
+    assert_eq!(dns.label, "the person's own server");
+    assert!(matches!(dns.addresses("localhost").await, Err(Error::Network(_))));
+    assert!(dns.ping().await.is_err());
+}
+
+/// A server of the person's own over HTTPS is held to a trusted certificate: one made up on the spot is refused.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_own_server_with_a_false_certificate_is_refused() {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    std::thread::spawn(move || {
+        // Not TLS at all: a server that answers HTTPS with plain HTTP is no server to trust.
+        for mut stream in listener.incoming().flatten() {
+            let _ = stream.read(&mut [0; 4096]);
+            let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n");
+        }
+    });
+    let own = Own::parse(&format!("https://{address}/dns-query")).unwrap();
+    let dns = Dns::new(&Server::Own(own)).unwrap();
+    assert!(dns.addresses("localhost").await.is_err(), "an answer came from a server that is not TLS");
+}
