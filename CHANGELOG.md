@@ -22,6 +22,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- When Tor cannot start at all, the splash offers to connect without it, after the same warning as the waiting screen.
+  The app stood on the splash with no way out.
 - The tour's frame follows what it shows: its corners let the window through, it cut the last labels off, and in a narrow
   window the folders stood out of their column.
 

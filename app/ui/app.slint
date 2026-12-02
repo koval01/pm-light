@@ -2214,6 +2214,16 @@ export component App inherits Window {
                 font-size: 12px;
                 horizontal-alignment: center;
             }
+            // Tor that could not start keeps the sign-in from beginning, and with it the waiting screen's way out:
+            // the same way out is offered here, after the same warning.
+            if root.tor-state == 3: HorizontalLayout {
+                alignment: center;
+                SmallButton {
+                    text: Auth.word-leave-tor;
+                    large: true;
+                    clicked => { Auth.leave-tor(); }
+                }
+            }
         }
     }
 
