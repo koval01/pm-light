@@ -1,0 +1,16 @@
+# cargo-mutants (scripts/mutants.sh). Each change it would make here is one no test can tell from the code as written;
+# the reason stands beside it. Anything else it finds unnoticed is a missing test, and is not listed here.
+exclude_re = [
+    # An answer exactly as old as its limit: the clock never lands on the same instant twice.
+    'replace > with >= in still_kept',
+    'replace > with >= in is_old',
+    'replace > with >= in Client::kept_answer',
+    # Words for the journal and nothing else: whether a proxy in the environment was passed over, and looking at a
+    # server that gave no answer (probe.rs), which a test cannot see without the journal of the whole run.
+    'replace && with \|\| in http_client_with',
+    'replace Road::look with \(\)',
+    # The URL parser refuses an empty host for https before this guard is reached; it stays as the second look.
+    'replace match guard !name.is_empty\(\) with true in link',
+    # Built only for the fuzzer (the fuzzing feature), which the tests are not: what it reads is tested on its own.
+    'replace read_for_fuzzing with \(\)',
+]
