@@ -254,6 +254,18 @@ pub(super) fn signed_in_at(base: &str) -> Arc<Service> {
     service
 }
 
+/// Signed in against `base`, with names asked of a DNS server on this machine that is not there: a test that times
+/// Proton never waits on a real DNS service, whose speed is the network's and not the code's.
+pub(super) fn signed_in_offline(base: &str) -> Arc<Service> {
+    let service = signed_in_at(base);
+    let gone = std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+    let way = crate::dns::server::Server::Own(crate::dns::server::Own::Plain(gone));
+    let fresh = Service::undecided(base, Arc::new(Memory::default()), Box::new(|_| {}));
+    fresh.choose_way(&crate::client::Way::Direct(way)).unwrap();
+    fresh.client.set_session(service.client.session());
+    fresh
+}
+
 const REFUSED: &str = r#"{"Code":10013,"Error":"Invalid refresh token"}"#;
 
 /// Every request meets an expired token, and Proton refuses to renew it.
@@ -774,9 +786,9 @@ fn the_inbox_is_read_ahead_only_from_the_top() {
 
 #[test]
 fn latency_says_nothing_rather_than_a_time_for_no_answer() {
-    let (service, _) = signed_in();
-    let latency = runtime().block_on(service.latency());
-    assert_eq!(latency.proton, None);
+    let service = signed_in_offline("http://127.0.0.1:9");
+    let latency = finishes(async move { service.latency().await });
+    assert_eq!((latency.proton, latency.dns), (None, None));
 }
 
 #[test]
