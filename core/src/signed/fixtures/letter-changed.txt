@@ -1,0 +1,2 @@
+A letter to be signed.
+It has two lines, and one was changed.

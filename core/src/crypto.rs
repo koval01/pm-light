@@ -1,6 +1,8 @@
 //! All OpenPGP work, on Proton's own Rust crates. Key objects never leave this file: callers name
 //! an address and pass bytes, which also keeps private keys out of every other module.
 
+pub mod certified;
+
 use crate::error::{Error, Result};
 use parking_lot::RwLock;
 use proton_crypto_account::{

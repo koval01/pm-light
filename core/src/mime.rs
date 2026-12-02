@@ -47,7 +47,7 @@ pub(crate) static FOLDED: BytesPattern = BytesPattern::new(r"\r?\n[ \t]+");
 pub(crate) static BLANK_LINE: BytesPattern = BytesPattern::new(r"\r?\n\r?\n");
 pub(crate) static EXTENDED: Pattern = Pattern::new(r"(?i)filename\*\s*=\s*([^']*)'[^']*'([^;\s]+)");
 
-fn parse_headers(block: &[u8]) -> HashMap<String, String> {
+pub(crate) fn parse_headers(block: &[u8]) -> HashMap<String, String> {
     let unfolded = FOLDED.replace_all(block, &b" "[..]);
     String::from_utf8_lossy(&unfolded)
         .lines()
@@ -58,13 +58,13 @@ fn parse_headers(block: &[u8]) -> HashMap<String, String> {
         .collect()
 }
 
-fn split_header_body(raw: &[u8]) -> (&[u8], &[u8]) {
+pub(crate) fn split_header_body(raw: &[u8]) -> (&[u8], &[u8]) {
     BLANK_LINE.find(raw).map_or((raw, &[]), |blank| {
         (raw.get(..blank.start()).unwrap_or_default(), raw.get(blank.end()..).unwrap_or_default())
     })
 }
 
-fn header_param(value: &str, name: &str) -> Option<String> {
+pub(crate) fn header_param(value: &str, name: &str) -> Option<String> {
     let pattern = format!(r#"(?i)(?:^|;)\s*{}\s*=\s*(?:"([^"]*)"|([^;\s]+))"#, regex::escape(name));
     let captures = Regex::new(&pattern).ok()?.captures(value)?;
     captures.get(1).or_else(|| captures.get(2)).map(|m| m.as_str().to_string())
@@ -109,7 +109,7 @@ fn decode_base64(text: &[u8]) -> Vec<u8> {
     STANDARD.decode(clean).unwrap_or_default()
 }
 
-fn decode_transfer(body: &[u8], encoding: Option<&str>) -> Vec<u8> {
+pub(crate) fn decode_transfer(body: &[u8], encoding: Option<&str>) -> Vec<u8> {
     match encoding.unwrap_or_default().to_lowercase().as_str() {
         "base64" => decode_base64(body),
         "quoted-printable" => decode_quoted_printable(body),
