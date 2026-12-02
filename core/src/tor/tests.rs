@@ -466,7 +466,7 @@ async fn hostile_input_at_the_door_is_turned_away_in_time() {
 #[test]
 fn bytes_that_differ_in_pairs_are_not_the_same() {
     // Differences that cancel out under an exclusive or must still count.
-    assert!(!same(b"ab", b"ba"));
+    assert!(!same(b"xy", b"yx"));
     assert!(!same(b"AAAA", b"BBBB"));
 }
 
