@@ -31,6 +31,8 @@ const MESSAGE_TYPE: &str = "application/dns-message";
 /// The longest a DNS message can be.
 const LONGEST_ANSWER: usize = 65_535;
 const TIMEOUT: Duration = Duration::from_secs(10);
+/// Through Tor a circuit is built first, and the question then has its usual time.
+const THROUGH_TOR: Duration = Duration::from_secs(crate::tor::CONNECT_TIMEOUT.as_secs() + TIMEOUT.as_secs());
 const MIN_CACHE_SECONDS: u32 = 30;
 const MAX_CACHE_SECONDS: u32 = 300;
 
@@ -234,7 +236,7 @@ impl Dns {
                 .https_only(true)
                 .redirect(reqwest::redirect::Policy::none())
                 .connect_timeout(crate::tor::CONNECT_TIMEOUT)
-                .timeout(crate::tor::CONNECT_TIMEOUT + TIMEOUT)
+                .timeout(THROUGH_TOR)
                 .build()?)
         })?;
         Ok(Self {
@@ -302,7 +304,7 @@ impl Dns {
 
     async fn addresses_of(road: Road, label: &'static str, cache: Cache, name: String) -> Result<Vec<IpAddr>> {
         if let Some((known, until)) = cache.lock().get(&name)
-            && *until > Instant::now()
+            && still_kept(*until)
         {
             let left = until.saturating_duration_since(Instant::now()).as_secs();
             log::debug!("{label} not asked: the answer is kept for {left} s more");
@@ -325,6 +327,15 @@ impl Dns {
         cache.lock().insert(name, (found.clone(), until));
         Ok(found)
     }
+}
+
+fn still_kept(until: Instant) -> bool {
+    until > Instant::now()
+}
+
+/// A block page is one: text where a DNS message should be.
+fn looks_like_text(bytes: &[u8]) -> bool {
+    bytes.first().is_some_and(|first| *first == b'<' || *first == b'{')
 }
 
 async fn over_https(
@@ -355,9 +366,7 @@ async fn over_https(
     }
     let decoded = decode(&bytes);
     if decoded.is_err() {
-        // A block page is one: text where a DNS message should be.
-        let is_text = bytes.first().is_some_and(|first| *first == b'<' || *first == b'{');
-        log::warn!("the DNS server's answer is of no use: {} bytes, text: {is_text}", bytes.len());
+        log::warn!("the DNS server's answer is of no use: {} bytes, text: {}", bytes.len(), looks_like_text(&bytes));
     }
     decoded
 }
@@ -369,13 +378,17 @@ async fn from_the_system(name: &str, kind: RecordType) -> Result<(ResponseCode, 
     }
     let owner = Name::from_utf8(name).map_err(|_| Error::InvalidAddress(name.to_string()))?;
     let found = plain::system(name).await?;
-    let records = found.into_iter().filter_map(|address| match (address, kind) {
+    let records = of_kind(found, kind).map(|data| Record::from_rdata(owner.clone(), MIN_CACHE_SECONDS, data)).collect();
+    Ok((ResponseCode::NoError, records))
+}
+
+/// The system gives addresses of both kinds at once, and a question is for one of them.
+fn of_kind(found: Vec<IpAddr>, kind: RecordType) -> impl Iterator<Item = RData> {
+    found.into_iter().filter_map(move |address| match (address, kind) {
         (IpAddr::V4(v4), RecordType::A) => Some(RData::A(v4.into())),
         (IpAddr::V6(v6), RecordType::AAAA) => Some(RData::AAAA(v6.into())),
         _ => None,
-    });
-    let records = records.map(|data| Record::from_rdata(owner.clone(), MIN_CACHE_SECONDS, data)).collect();
-    Ok((ResponseCode::NoError, records))
+    })
 }
 
 impl Resolve for Dns {
@@ -390,6 +403,17 @@ impl Resolve for Dns {
             Ok(addresses)
         })
     }
+}
+
+/// For the fuzzer (fuzz/): an answer from any server, read as every way of asking reads one.
+#[cfg(feature = "fuzzing")]
+pub(crate) fn read_for_fuzzing(bytes: &[u8]) {
+    if let Ok((_, records)) = decode(bytes) {
+        let hosts = mail_hosts(&records);
+        let _ = (addresses(&records), texts(&records), aliases(&records), seconds_to_keep(&records));
+        let _ = (summary(&records, true), summary(&records, false), takes_mail(&hosts, true));
+    }
+    plain::read_for_fuzzing(bytes);
 }
 
 #[cfg(test)]

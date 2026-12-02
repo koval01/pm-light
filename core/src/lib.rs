@@ -18,6 +18,8 @@ pub mod eml;
 pub mod error;
 pub mod failure;
 pub mod file_kind;
+#[cfg(feature = "fuzzing")]
+pub mod fuzzing;
 pub mod html;
 pub mod image_metadata;
 pub mod import;

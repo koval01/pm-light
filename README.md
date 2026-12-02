@@ -60,6 +60,7 @@ scripts/bundle-macos.sh                              # then the macOS bundle, in
 cargo test --workspace                               # every test
 cargo clippy --workspace --all-targets
 scripts/attacks.sh                                   # hostile input, in Docker only
+scripts/mutants.sh                                   # whether the tests notice guarding code broken, in Docker
 ```
 
 The window looks the same everywhere. Mail is drawn by WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.

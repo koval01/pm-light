@@ -33,7 +33,7 @@ fn progress_steps_serialise_for_the_interface() {
 }
 
 #[derive(Default)]
-struct Memory(Mutex<Option<String>>, Mutex<Option<String>>);
+pub(super) struct Memory(Mutex<Option<String>>, Mutex<Option<String>>);
 
 impl SessionStore for Memory {
     fn load(&self) -> Option<String> {
@@ -56,7 +56,7 @@ impl SessionStore for Memory {
     }
 }
 
-fn signed_in() -> (Arc<Service>, Arc<Memory>) {
+pub(super) fn signed_in() -> (Arc<Service>, Arc<Memory>) {
     let store = Arc::new(Memory::default());
     let service = Service::new("http://127.0.0.1:9", store.clone(), Box::new(|_| {})).unwrap();
     *service.key_secret.lock() = Some(Zeroizing::new(b"key secret".to_vec()));
@@ -69,7 +69,7 @@ fn signed_in() -> (Arc<Service>, Arc<Memory>) {
     (service, store)
 }
 
-fn runtime() -> tokio::runtime::Runtime {
+pub(super) fn runtime() -> tokio::runtime::Runtime {
     tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap()
 }
 

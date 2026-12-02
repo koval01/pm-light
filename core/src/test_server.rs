@@ -99,3 +99,21 @@ pub fn script(replies: &[(u16, &'static str)]) -> Server {
     let replies = replies.to_vec();
     serve(move |_, index| replies.get(index).copied())
 }
+
+/// A server that sends every request on to `/elsewhere` of `then`, which records whether anyone followed.
+pub fn redirecting(then: &Server) -> Server {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let (log, location) = (seen.clone(), format!("{}/elsewhere", then.base));
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            log.lock().push(read_request(&mut stream));
+            let _ = write!(
+                stream,
+                "HTTP/1.1 307 X\r\nLocation: {location}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+            );
+        }
+    });
+    Server { base, seen }
+}

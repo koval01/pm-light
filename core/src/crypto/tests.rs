@@ -12,7 +12,7 @@ const LOCKED_USER_KEY: &str = include_str!("test_key.asc");
 const USER_KEY_ID: &str = "aTdvCsWuv2V_YQQ5nLKsWPkHWMrlHfUxL9aTWakz6blhwI0q_j4MKnxO29xMQ4slCRvo3lFLE8ljb3kvMP2PQQ==";
 const USER_KEY_SALT: &str = "6bIzN4A8bOwmsiEuCPj74g==";
 const PASSWORD: &str = "password";
-const ADDRESS: &str = "address-1";
+pub const ADDRESS: &str = "address-1";
 
 fn locked_user_key() -> LockedKey {
     LockedKey {
@@ -43,6 +43,13 @@ struct Fixture {
 /// A user key from Proton's example, with a fresh address key locked to it as the server would.
 fn fixture() -> Fixture {
     let crypto = engine();
+    let public_key = unlock_example(&*crypto);
+    Fixture { crypto, public_key }
+}
+
+/// Unlocks Proton's example user key in `crypto`, and a fresh address key of `ADDRESS` under it. Gives that key's
+/// public half.
+pub fn unlock_example(crypto: &dyn Crypto) -> String {
     let secret = crypto.key_secret(PASSWORD, &[locked_user_key()], &salts()).unwrap();
     let pgp = new_pgp_provider();
     let users = UserKeys::new(vec![locked_user_key()]).unlock(&pgp, &KeySecret::new(secret.clone())).unlocked_keys;
@@ -75,7 +82,7 @@ fn fixture() -> Fixture {
     crypto
         .unlock(vec![locked_user_key()], vec![AddressInput { id: ADDRESS.into(), keys: vec![locked] }], &secret)
         .unwrap();
-    Fixture { crypto, public_key }
+    public_key
 }
 
 fn other_public_key() -> String {

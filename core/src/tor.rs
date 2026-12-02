@@ -19,6 +19,29 @@ pub use connections::Connections;
 
 use socks::{Entry, Purpose};
 
+/// For the fuzzer (fuzz/): what a program on this machine sends to the door, read as the door reads it, with or
+/// without passwords asked for.
+#[cfg(feature = "fuzzing")]
+pub(crate) fn door_for_fuzzing(bytes: &[u8], with_passwords: bool) {
+    use tokio::io::AsyncWriteExt;
+    let entry = if with_passwords {
+        Entry::Passwords(vec![("p".to_string(), "word".to_string(), Purpose::Proton)])
+    } else {
+        Entry::Open(Purpose::Page)
+    };
+    let Ok(runtime) = tokio::runtime::Builder::new_current_thread().enable_time().build() else { return };
+    runtime.block_on(async {
+        let (mut client, mut door) = tokio::io::duplex(64 * 1024);
+        if client.write_all(bytes).await.is_err() || client.shutdown().await.is_err() {
+            return;
+        }
+        let read = tokio::time::timeout(std::time::Duration::from_secs(1), socks::handshake(&mut door, &entry)).await;
+        if let Ok(Ok(Some((purpose, target, port)))) = read {
+            let _ = socks::may_go(purpose, &target, port);
+        }
+    });
+}
+
 #[cfg(test)]
 mod tests;
 

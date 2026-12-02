@@ -99,3 +99,12 @@ fn public_services_are_asked_over_https_at_built_in_addresses() {
         assert_eq!(service.tls().unwrap().alpn_protocols, [b"h2".to_vec()]);
     }
 }
+
+#[test]
+fn an_own_address_at_the_length_limit_is_taken() {
+    let head = "https://dns.example/";
+    let typed = format!("{head}{}", "a".repeat(LONGEST_OWN - head.len()));
+    assert_eq!(typed.len(), LONGEST_OWN);
+    assert!(matches!(Own::parse(&typed), Ok(Own::Https(_))));
+    assert_eq!(Own::parse(&format!("{typed}a")), Err(Unusable::NotAnAddress));
+}

@@ -41,3 +41,6 @@ pub fn http_client_with(
     };
     Ok(builder.build()?)
 }
+
+#[cfg(test)]
+mod tests;

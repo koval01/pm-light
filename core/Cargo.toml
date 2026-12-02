@@ -10,6 +10,10 @@ edition = "2024"
 publish = false
 rust-version = "1.100.0"
 
+[features]
+# Ways in for the fuzz targets (fuzz/) to code that is not public. Nothing else turns it on.
+fuzzing = []
+
 [dependencies]
 # Tor, by the Tor Project's own Rust implementation. Onion services with vanguards, countries of relays.
 arti-client = { version = "0.48", default-features = false, features = ["tokio", "rustls", "compression", "onion-service-client", "vanguards", "geoip", "experimental-api", "static-sqlite"] }

@@ -13,9 +13,13 @@ use std::{
     time::Duration,
 };
 use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt},
+    io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
     net::{TcpListener, TcpStream},
 };
+
+/// What a client talks over: a connection, or bytes in memory for the fuzzer.
+pub(super) trait Wire: AsyncRead + AsyncWrite + Unpin {}
+impl<T: AsyncRead + AsyncWrite + Unpin> Wire for T {}
 
 const VERSION: u8 = 5;
 const NO_AUTHENTICATION: u8 = 0;
@@ -158,7 +162,7 @@ pub(super) async fn handle(mut stream: TcpStream, tor: &Weak<Tor>, entry: &Entry
 }
 
 /// The greeting, the password if one is asked for, and the request. `None` when the client was turned away.
-pub(super) async fn handshake(stream: &mut TcpStream, entry: &Entry) -> Result<Option<(Purpose, Target, u16)>> {
+pub(super) async fn handshake(stream: &mut impl Wire, entry: &Entry) -> Result<Option<(Purpose, Target, u16)>> {
     let [version, count] = read_array::<2>(stream).await?;
     if version != VERSION {
         return Ok(None);
@@ -226,13 +230,13 @@ pub(super) async fn handshake(stream: &mut TcpStream, entry: &Entry) -> Result<O
     Ok(Some((purpose, target, port)))
 }
 
-async fn read_array<const N: usize>(stream: &mut TcpStream) -> Result<[u8; N]> {
+async fn read_array<const N: usize>(stream: &mut impl Wire) -> Result<[u8; N]> {
     let mut bytes = [0u8; N];
     stream.read_exact(&mut bytes).await?;
     Ok(bytes)
 }
 
-async fn read_vec(stream: &mut TcpStream, length: usize) -> Result<Vec<u8>> {
+async fn read_vec(stream: &mut impl Wire, length: usize) -> Result<Vec<u8>> {
     let mut bytes = vec![0u8; length];
     stream.read_exact(&mut bytes).await?;
     Ok(bytes)
@@ -247,7 +251,7 @@ pub(super) fn same(given: &[u8], expected: &[u8]) -> bool {
 }
 
 /// A reply with no bound address: the client has no use for one.
-async fn reply(stream: &mut TcpStream, code: u8) -> Result<()> {
+async fn reply(stream: &mut impl Wire, code: u8) -> Result<()> {
     stream.write_all(&[VERSION, code, 0, IPV4, 0, 0, 0, 0, 0, 0]).await?;
     Ok(())
 }

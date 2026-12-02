@@ -460,4 +460,4 @@ pub fn engine() -> Arc<dyn Crypto> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

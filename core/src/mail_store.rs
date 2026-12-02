@@ -107,6 +107,10 @@ impl MailStore {
 
     /// Drops what has aged out, then the oldest until the whole fits.
     pub fn prune(&self) {
+        self.prune_to(MOST_BYTES);
+    }
+
+    fn prune_to(&self, most_bytes: u64) {
         let Ok(entries) = fs::read_dir(&self.dir) else { return };
         let mut files: Vec<(SystemTime, u64, PathBuf)> = entries
             .flatten()
@@ -119,12 +123,16 @@ impl MailStore {
         let mut total = 0;
         for (modified, size, path) in files {
             total += size;
-            let old = modified.elapsed().is_ok_and(|age| age > MOST_AGE);
-            if old || total > MOST_BYTES {
+            if is_old(modified) || total > most_bytes {
                 let _ = fs::remove_file(path);
             }
         }
     }
+}
+
+/// Past its month. A file dated in the future is not old.
+fn is_old(modified: SystemTime) -> bool {
+    modified.elapsed().is_ok_and(|age| age > MOST_AGE)
 }
 
 pub fn erase(dir: &Path) {
