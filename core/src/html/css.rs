@@ -184,3 +184,6 @@ pub fn clean_css(css: &str) -> String {
     walk_css(&mut parser, &mut out, 0);
     out
 }
+
+#[cfg(test)]
+mod tests;

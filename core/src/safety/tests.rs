@@ -105,3 +105,129 @@ fn an_svg_has_its_own_small_limit() {
     assert!(is_displayable_image("image/svg+xml", b"<svg/>"));
     assert!(!is_displayable_image("image/svg+xml", &vec![b' '; MAX_SVG_BYTES + 1]));
 }
+
+fn padded_png(length: usize) -> Vec<u8> {
+    let mut data = png_header(10, 10);
+    data.resize(length, 0);
+    data
+}
+
+#[test]
+fn an_image_at_the_size_limit_passes_and_one_byte_more_does_not() {
+    assert!(is_displayable_image("image/png", &padded_png(MAX_IMAGE_BYTES)));
+    assert!(!is_displayable_image("image/png", &padded_png(MAX_IMAGE_BYTES + 1)));
+}
+
+#[test]
+fn the_image_limits_leave_room_for_real_photos_and_drawings() {
+    assert!(is_displayable_image("image/png", &padded_png(12 * 1024 * 1024)));
+    let drawing = format!("<svg>{}</svg>", " ".repeat(900 * 1024));
+    assert!(is_displayable_image("image/svg+xml", drawing.as_bytes()));
+}
+
+#[test]
+fn a_name_keeps_only_its_last_part() {
+    assert_eq!(safe_file_name("../../.ssh/config"), "config");
+    assert_eq!(safe_file_name("..\\..\\Windows\\win.ini"), "win.ini");
+    assert_eq!(safe_file_name("/etc/passwd"), "passwd");
+    assert_eq!(safe_file_name("report.pdf"), "report.pdf");
+}
+
+#[test]
+fn characters_a_file_system_or_a_shell_reads_are_dropped() {
+    assert_eq!(safe_file_name("a:b*c?d\"e<f>g|h.txt"), "abcdefgh.txt");
+    assert_eq!(safe_file_name("tab\there\nnew.txt"), "tabherenew.txt");
+}
+
+#[test]
+fn every_invisible_or_reordering_character_is_dropped() {
+    for c in [
+        '\u{ad}', '\u{61c}', '\u{180e}', '\u{200b}', '\u{200f}', '\u{2028}', '\u{202e}', '\u{2060}', '\u{2069}',
+        '\u{feff}',
+    ] {
+        assert_eq!(safe_file_name(&format!("invoice{c}fdp.exe")), "invoicefdp.exe", "U+{:04X}", u32::from(c));
+    }
+}
+
+#[test]
+fn ordinary_letters_of_any_script_stay() {
+    for name in [
+        "\u{41e}\u{442}\u{447}\u{451}\u{442}.pdf",
+        "\u{5831}\u{544a}\u{66f8}.pdf",
+        "r\u{e9}sum\u{e9}.docx",
+        "a-b_c (1).txt",
+        "na\u{ef}ve 2.png",
+    ] {
+        assert_eq!(safe_file_name(name), name);
+    }
+}
+
+#[test]
+fn trailing_dots_and_spaces_cannot_hide_an_extension() {
+    assert_eq!(safe_file_name("a.exe ."), "a.exe");
+    assert_eq!(safe_file_name("  .hidden  "), "hidden");
+    assert_eq!(safe_file_name("a   b.txt"), "a b.txt");
+}
+
+#[test]
+fn a_name_with_nothing_left_falls_back() {
+    for name in ["", "...", "   ", "../", "\u{202e}", "?*:"] {
+        assert_eq!(safe_file_name(name), FALLBACK, "{name:?}");
+    }
+}
+
+#[test]
+fn reserved_windows_names_are_prefixed_in_any_case_and_with_any_extension() {
+    assert_eq!(safe_file_name("CON"), "_CON");
+    assert_eq!(safe_file_name("com1.txt"), "_com1.txt");
+    assert_eq!(safe_file_name("Lpt9.tar.gz"), "_Lpt9.tar.gz");
+    assert_eq!(safe_file_name("console.txt"), "console.txt");
+}
+
+#[test]
+fn a_name_at_the_limit_is_left_whole() {
+    let name = format!("{}.pdf", "a".repeat(MAX_NAME_CHARS - 4));
+    assert_eq!(safe_file_name(&name), name);
+}
+
+#[test]
+fn a_long_name_loses_its_middle_and_keeps_its_extension() {
+    let name = safe_file_name(&format!("{}.exe", "a".repeat(500)));
+    assert_eq!(name.chars().count(), MAX_NAME_CHARS);
+    assert_eq!(name, format!("{}.exe", "a".repeat(MAX_NAME_CHARS - 4)));
+}
+
+#[test]
+fn a_long_name_counts_characters_not_bytes() {
+    let name = safe_file_name(&format!("{}.pdf", "\u{436}".repeat(300)));
+    assert_eq!(name.chars().count(), MAX_NAME_CHARS);
+    assert!(std::path::Path::new(&name).extension().is_some_and(|end| end == "pdf"));
+}
+
+#[test]
+fn a_long_name_without_an_extension_is_cut() {
+    let name = safe_file_name(&"b".repeat(500));
+    assert_eq!(name, "b".repeat(MAX_NAME_CHARS));
+}
+
+#[test]
+fn an_overlong_extension_is_not_kept_at_the_cost_of_the_name() {
+    let extension = "x".repeat(MAX_EXTENSION_CHARS + 1);
+    let name = safe_file_name(&format!("{}.{extension}", "c".repeat(300)));
+    assert_eq!(name, "c".repeat(MAX_NAME_CHARS));
+}
+
+#[test]
+fn the_longest_extension_kept_is_kept_whole() {
+    let extension = "y".repeat(MAX_EXTENSION_CHARS);
+    let name = safe_file_name(&format!("{}.{extension}", "d".repeat(300)));
+    assert_eq!(name.chars().count(), MAX_NAME_CHARS);
+    assert!(name.ends_with(&format!(".{extension}")));
+}
+
+#[test]
+fn a_shortened_stem_does_not_end_in_a_space_before_the_extension() {
+    let stem = format!("{} {}", "e".repeat(MAX_NAME_CHARS - 5), "f".repeat(100));
+    let name = safe_file_name(&format!("{stem}.exe"));
+    assert_eq!(name, format!("{}.exe", "e".repeat(MAX_NAME_CHARS - 5)));
+}

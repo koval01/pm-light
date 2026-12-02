@@ -462,3 +462,38 @@ async fn hostile_input_at_the_door_is_turned_away_in_time() {
     assert!(ended.is_ok_and(|result| result.is_err()), "a slow client kept the door");
     assert!(waited.elapsed() < std::time::Duration::from_secs(12));
 }
+
+#[test]
+fn bytes_that_differ_in_pairs_are_not_the_same() {
+    // Differences that cancel out under an exclusive or must still count.
+    assert!(!same(b"ab", b"ba"));
+    assert!(!same(b"AAAA", b"BBBB"));
+}
+
+#[tokio::test]
+async fn an_address_of_either_kind_is_read() {
+    let mut v4 = vec![5, 1, 0, 5, 1, 0, 1, 192, 0, 2, 1];
+    v4.extend_from_slice(&443u16.to_be_bytes());
+    let read = asked(v4, Entry::Open(Purpose::Page)).await;
+    assert_eq!(read, Some((Purpose::Page, Target::Address("192.0.2.1".parse().unwrap()), 443)));
+    let mut v6 = vec![5, 1, 0, 5, 1, 0, 4];
+    v6.extend_from_slice(&"2001:db8::1".parse::<std::net::Ipv6Addr>().unwrap().octets());
+    v6.extend_from_slice(&443u16.to_be_bytes());
+    let read = asked(v6, Entry::Open(Purpose::Page)).await;
+    assert_eq!(read, Some((Purpose::Page, Target::Address("2001:db8::1".parse().unwrap()), 443)));
+}
+
+/// The door as the app runs it: a connection from this machine is answered, here with a failure, as no Tor is behind it.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_running_door_answers_this_machine() {
+    let (address, listener) = super::socks::listen_now().unwrap();
+    let door = tokio::spawn(super::socks::serve(listener, std::sync::Weak::new(), Entry::Open(Purpose::Page)));
+    let mut stream = TcpStream::connect(address).await.unwrap();
+    let mut asking = vec![5, 1, 0];
+    asking.extend(request("verify.proton.me", 443));
+    stream.write_all(&asking).await.unwrap();
+    let mut answer = [0u8; 4];
+    tokio::time::timeout(std::time::Duration::from_secs(5), stream.read_exact(&mut answer)).await.unwrap().unwrap();
+    assert_eq!(answer, [5, 0, 5, 1], "the greeting accepted, then a failure: Tor is not there");
+    door.abort();
+}

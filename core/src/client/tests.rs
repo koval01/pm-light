@@ -8,7 +8,7 @@ const NEW_TOKENS: &str = r#"{"Code":1000,"AccessToken":"new-access","RefreshToke
 const FINE: &str = r#"{"Code":1000}"#;
 
 /// A client holding a session, and a record of what it reported about it.
-fn holding_a_session(base: &str) -> (Arc<Client>, Arc<Mutex<Vec<String>>>) {
+pub(super) fn holding_a_session(base: &str) -> (Arc<Client>, Arc<Mutex<Vec<String>>>) {
     let client = Arc::new(Client::new(base).unwrap());
     client.set_session(Some(Session {
         uid: "uid".into(),

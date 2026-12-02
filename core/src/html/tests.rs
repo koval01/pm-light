@@ -428,3 +428,64 @@ fn a_mail_with_a_thousand_shadows_keeps_four() {
     let html = protect(&format!(r#"<div style="box-shadow:{}">x</div>"#, layers.join(","))).html;
     assert_eq!(html.matches("blue").count(), 4, "{html}");
 }
+
+#[test]
+fn only_web_addresses_count_as_remote_pictures() {
+    for src in ["ftp://evil.example/a.png", "file:///etc/passwd", "gopher://evil.example/"] {
+        assert!(protect(&format!(r#"<img src="{src}">"#)).protection.images.is_empty(), "{src}");
+    }
+}
+
+#[test]
+fn data_is_allowed_only_as_a_picture_s_source() {
+    let html =
+        protect(r#"<img src="data:image/png;base64,AA" alt="data:text/html,x"><a href="data:text/html,x">a</a>"#).html;
+    assert!(html.contains("data:image/png") && !html.contains("data:text"), "{html}");
+}
+
+#[test]
+fn a_mail_at_every_limit_is_still_html() {
+    let bytes = format!("<p>{}</p>", "a".repeat(MAX_HTML_BYTES - 7));
+    let tags = "<b>x</b>".repeat(MAX_TAGS / 2);
+    let depth = format!("{}x", "<div>".repeat(MAX_DEPTH));
+    for html in [bytes, tags, depth] {
+        assert!(protect(&html).protection.removed.is_empty(), "{} bytes", html.len());
+    }
+}
+
+#[test]
+fn a_mail_one_past_any_limit_becomes_plain_text() {
+    let bytes = format!("<p>{}</p>", "a".repeat(MAX_HTML_BYTES - 6));
+    let tags = format!("{}<br>", "<b>x</b>".repeat(MAX_TAGS / 2));
+    let depth = format!("{}x", "<div>".repeat(MAX_DEPTH + 1));
+    for html in [bytes, tags, depth] {
+        assert_eq!(protect(&html).protection.removed, ["oversized"], "{} bytes", html.len());
+    }
+}
+
+#[test]
+fn a_signature_keeps_its_formatting_and_loses_what_runs() {
+    let clean =
+        clean_signature(r#"<p onclick="x()">Best,<br><b>Me</b></p><script>alert(1)</script><style>p{}</style>"#);
+    assert!(clean.contains("<b>Me</b>") && clean.contains("Best,"), "{clean}");
+    for word in ["script", "alert", "onclick", "<style"] {
+        assert!(!clean.contains(word), "{word} left in {clean}");
+    }
+}
+
+#[test]
+fn an_oversized_mail_counts_as_a_threat() {
+    let protected = protect(&"<p>abc</p>".repeat(MAX_TAGS));
+    assert_eq!(protected.protection.threats, 1);
+    assert_eq!(protect("<p>abc</p>").protection.threats, 0);
+}
+
+#[test]
+fn only_http_and_https_images_are_fetched() {
+    for src in ["ftp://example.com/a.png", "file:///etc/passwd", "javascript:alert(1)", "gopher://example.com/a"] {
+        assert!(matches!(image_source(src), ImageSource::Unusable), "{src}");
+    }
+    for src in ["http://example.com/a.png", "HTTPS://example.com/a.png", "//example.com/a.png"] {
+        assert!(is_remote(src), "{src}");
+    }
+}

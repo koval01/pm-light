@@ -94,3 +94,57 @@ fn every_store_key_is_new_and_none_is_zero() {
     assert_eq!(keys.len(), 100);
     assert!(!keys.contains(&[0; KEY_BYTES]));
 }
+
+fn aged(store: &MailStore, id: &str, age: Duration) -> PathBuf {
+    store.put("mail", id, &"x".repeat(100));
+    let path = store.path(&store.name("mail", id));
+    let file = fs::File::options().write(true).open(&path).unwrap();
+    file.set_modified(SystemTime::now().checked_sub(age).unwrap()).unwrap();
+    path
+}
+
+#[test]
+fn a_forgotten_mail_is_gone_from_disk() {
+    let dir = folder("forget");
+    let store = MailStore::open(&dir, new_key()).unwrap();
+    store.put("mail", "a", &1);
+    store.put("mail", "b", &2);
+    store.forget("mail", "a");
+    assert!(store.get::<u32>("mail", "a").is_none());
+    assert_eq!(store.get::<u32>("mail", "b"), Some(2));
+    assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+    erase(&dir);
+}
+
+#[test]
+fn a_mail_past_its_age_goes_and_a_fresh_one_stays() {
+    let dir = folder("age");
+    let store = MailStore::open(&dir, new_key()).unwrap();
+    let old = aged(&store, "old", MOST_AGE + Duration::from_hours(1));
+    let fresh = aged(&store, "fresh", MOST_AGE.checked_sub(Duration::from_hours(1)).unwrap());
+    store.prune();
+    assert!(!old.exists() && fresh.exists());
+    erase(&dir);
+}
+
+#[test]
+fn the_oldest_go_first_until_the_rest_fits() {
+    let dir = folder("size");
+    let store = MailStore::open(&dir, new_key()).unwrap();
+    let paths: Vec<PathBuf> =
+        (1..=3).map(|day| aged(&store, &format!("m{day}"), Duration::from_hours(day * 24))).collect();
+    let one = fs::metadata(&paths[0]).unwrap().len();
+    store.prune_to(3 * one);
+    assert!(paths.iter().all(|path| path.exists()), "the whole fits exactly");
+    store.prune_to(2 * one + 1);
+    assert!(paths[0].exists() && paths[1].exists() && !paths[2].exists());
+    store.prune_to(one);
+    assert!(paths[0].exists() && !paths[1].exists());
+    erase(&dir);
+}
+
+#[test]
+fn the_store_holds_a_quarter_of_a_gigabyte_for_a_month() {
+    assert_eq!(MOST_BYTES, 256 << 20);
+    assert_eq!(MOST_AGE, Duration::from_hours(30 * 24));
+}

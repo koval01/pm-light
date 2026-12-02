@@ -40,3 +40,17 @@ fn a_huge_link_is_refused() {
     let link = format!("mailto:a@x.io?body={}", "x".repeat(LONGEST));
     assert_eq!(parse(&link), None);
 }
+
+#[test]
+fn a_link_at_the_limit_is_read_and_one_byte_more_is_not() {
+    let head = "mailto:a@x.io?body=";
+    let at_limit = format!("{head}{}", "x".repeat(LONGEST - head.len()));
+    assert_eq!(parse(&at_limit).map(|mailto| mailto.body.len()), Some(LONGEST - head.len()));
+    assert_eq!(parse(&format!("{at_limit}x")), None);
+}
+
+#[test]
+fn a_long_letter_from_a_real_page_still_fits() {
+    let link = format!("mailto:a@x.io?body={}", "x".repeat(32 * 1024));
+    assert!(parse(&link).is_some());
+}
