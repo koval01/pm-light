@@ -67,21 +67,26 @@ fi
 
 run() {
     docker run --rm "${@:2}" -v "$SOURCE":/source:ro -v "$OUT":/out -v pml-mutants-cargo:/cargo \
-        -v pml-mutants-work:/work -e CARGO_HOME=/cargo -e PATH=/cargo/bin:/usr/local/cargo/bin:/usr/bin:/bin \
-        -e CARGO_TARGET_DIR=/work/target -e CARGO_PROFILE_DEV_DEBUG=0 -e CARGO_PROFILE_TEST_DEBUG=0 \
+        -v pml-mutants-work:/work -e CARGO_HOME=/cargo -e HOME=/work \
+        -e PATH=/cargo/bin:/usr/local/cargo/bin:/usr/bin:/bin -e CARGO_TARGET_DIR=/work/target \
+        -e CARGO_PROFILE_DEV_DEBUG=0 -e CARGO_PROFILE_TEST_DEBUG=0 \
         "$IMAGE" bash -euc "$1"
 }
 
 # A fresh copy of the source, so the tool may break it in place, and the build of the last run is reused. The image
 # holds the pinned toolchain: without the file that pins it, rustup asks for nothing it would fetch with no network.
+# The volumes then pass to this computer's user, who breaks the code: root with no capabilities may not write the
+# output folder, which belongs to that user.
 run "test -x /cargo/bin/cargo-mutants || cargo install --locked --quiet cargo-mutants --version $MUTANTS_VERSION
     rm -rf /work/src && mkdir -p /work/src && cd /source
     cp -r Cargo.toml Cargo.lock LICENSE NOTICE .cargo core app vendor /work/src
-    cd /work/src && cargo fetch --locked --quiet"
+    cd /work/src && cargo fetch --locked --quiet
+    chown -R $(id -u):$(id -g) /cargo /work"
 
 files="${FILES[*]/#/--file }"
 run "cd /work/src && CARGO_NET_OFFLINE=true cargo mutants -p proton-core $files ${limits[*]:-} --in-place \
-    --no-shuffle --timeout 120 --output /out -- --lib" --network none --cap-drop ALL --security-opt no-new-privileges ||
+    --no-shuffle --timeout 120 --output /out -- --lib" --network none --cap-drop ALL --security-opt no-new-privileges \
+    --user "$(id -u):$(id -g)" ||
     status=$?
 
 # 0: every change was caught; 2: some were not; 3: some ran out of time; 4: the tests fail on the code as it is.
