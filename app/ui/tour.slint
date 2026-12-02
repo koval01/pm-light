@@ -39,6 +39,27 @@ component TourButton {
     }
 }
 
+// One corner of the dimming: a quarter of a ring whose hole has the frame's own rounding.
+component Corner {
+    in property <length> ring-x;
+    in property <length> ring-y;
+    in property <brush> tint;
+    width: 10px;
+    height: 10px;
+    Rectangle {
+        clip: true;
+        Rectangle {
+            x: root.ring-x - 6px;
+            y: root.ring-y - 6px;
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            border-width: 6px;
+            border-color: root.tint;
+        }
+    }
+}
+
 export component Tour {
     in property <TourSpot> spot;
     in property <int> step;
@@ -98,6 +119,35 @@ export component Tour {
         width: max(0, root.width - self.x);
         height: root.spot.height + 8px;
         background: root.dim;
+    }
+    // The frame is rounded, so the dimming fills what its corners leave of the square.
+    if root.lit: Corner {
+        x: root.spot.x - 4px;
+        y: root.spot.y - 4px;
+        ring-x: 0px;
+        ring-y: 0px;
+        tint: root.dim;
+    }
+    if root.lit: Corner {
+        x: root.spot.x + root.spot.width + 4px - self.width;
+        y: root.spot.y - 4px;
+        ring-x: -10px;
+        ring-y: 0px;
+        tint: root.dim;
+    }
+    if root.lit: Corner {
+        x: root.spot.x - 4px;
+        y: root.spot.y + root.spot.height + 4px - self.height;
+        ring-x: 0px;
+        ring-y: -10px;
+        tint: root.dim;
+    }
+    if root.lit: Corner {
+        x: root.spot.x + root.spot.width + 4px - self.width;
+        y: root.spot.y + root.spot.height + 4px - self.height;
+        ring-x: -10px;
+        ring-y: -10px;
+        tint: root.dim;
     }
     if root.lit: Rectangle {
         x: root.spot.x - 4px;

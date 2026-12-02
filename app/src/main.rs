@@ -22,6 +22,7 @@ mod folder_names;
 mod gtk_loop;
 mod guard;
 mod incoming;
+mod japanese;
 mod journal_window;
 mod keyboard;
 mod link_check;

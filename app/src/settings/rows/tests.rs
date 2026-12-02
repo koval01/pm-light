@@ -45,6 +45,11 @@ fn money_is_written_as_the_language_writes_it() {
     assert_eq!(money_in("en", 500, "CHF"), "CHF\u{a0}5.00");
     assert_eq!(money_in("en", -205, "EUR"), "-€2.05");
     assert_eq!(money_in("de", 0, "EUR"), "0,00\u{a0}€");
+    assert_eq!(money_in("es", 1_234_567, "EUR"), "12.345,67\u{a0}€");
+    assert_eq!(money_in("fr", 1_234_567, "EUR"), "12\u{a0}345,67\u{a0}€");
+    assert_eq!(money_in("pt", 1_234_567, "EUR"), "€\u{a0}12.345,67");
+    assert_eq!(money_in("ja", 1_234_567, "USD"), "$12,345.67");
+    assert_eq!(money_in("ja", 500, "CHF"), "CHF\u{a0}5.00");
 }
 
 #[test]

@@ -5046,3 +5046,19 @@ msgstr "Namen werden abgefragt bei"
 msgctxt "Say"
 msgid "DNS answer"
 msgstr "DNS-Antwort"
+
+msgctxt "Say"
+msgid "Spanish"
+msgstr "Español"
+
+msgctxt "Say"
+msgid "French"
+msgstr "Français"
+
+msgctxt "Say"
+msgid "Japanese"
+msgstr "日本語"
+
+msgctxt "Say"
+msgid "Portuguese (Brazil)"
+msgstr "Português (Brasil)"

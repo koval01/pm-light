@@ -121,7 +121,7 @@ export component ContactsWindow inherits Window {
     min-width: 400px;
     min-height: 400px;
     background: Theme.panel;
-    default-font-family: "Inter Variable";
+    default-font-family: Theme.font;
 
     forward-focus: scope;
     scope := FocusScope {
@@ -314,7 +314,7 @@ export component PaletteWindow inherits Window {
     min-width: 400px;
     min-height: 300px;
     background: Theme.panel;
-    default-font-family: "Inter Variable";
+    default-font-family: Theme.font;
 
     VerticalLayout {
         padding: 10px;

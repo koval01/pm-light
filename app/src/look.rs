@@ -50,6 +50,11 @@ pub fn dress(theme: &Theme<'_>) {
     theme.set_rows(chosen.rows);
     theme.set_mail_text(mail_text());
     theme.set_reveal_private(!chosen.hide_private);
+    theme.set_other_font(if language() == "ja" {
+        crate::japanese::font().unwrap_or_default().into()
+    } else {
+        slint::SharedString::default()
+    });
 }
 
 /// Sheets, menus and the window's own buttons are the system's, so it has to be told as well.
@@ -129,7 +134,12 @@ pub fn apply(app: &App) {
     tell_the_system(app);
 }
 
+/// The language the window speaks: the one chosen, or the system's, unless this computer cannot draw it.
 pub fn language() -> String {
+    crate::japanese::speakable(wanted_language())
+}
+
+fn wanted_language() -> String {
     let chosen = preferences::get().language;
     if !chosen.is_empty() {
         return chosen;

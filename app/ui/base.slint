@@ -19,6 +19,10 @@ struct Colors {
 
 export global Theme {
     out property <string> mono: Platform.os == OperatingSystemType.windows ? "Consolas" : Platform.os == OperatingSystemType.macos ? "Menlo" : "DejaVu Sans Mono";
+    // The font of a language Inter cannot draw, which is Japanese: Rust knows which one this system has. Left to
+    // itself, the fallback takes kana from one font and kanji from another, which may hold their Chinese forms.
+    in property <string> other-font;
+    out property <string> font: root.other-font != "" ? root.other-font : "Inter Variable";
     // 0 follows the system, 1 is light, 2 is dark.
     in property <int> choice;
     in property <int> palette;

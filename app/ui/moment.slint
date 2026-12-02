@@ -114,7 +114,7 @@ export component MomentWindow inherits Window {
     preferred-height: root.with-time ? 584px : 460px;
     min-height: root.with-time ? 584px : 460px;
     background: Theme.panel;
-    default-font-family: "Inter Variable";
+    default-font-family: Theme.font;
 
     keys := FocusScope {
         key-pressed(event) => {

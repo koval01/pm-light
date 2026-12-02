@@ -89,7 +89,8 @@ new-mail notifications, formatting editor, auto-reply, filters with a Sieve edit
 from mailing lists, "Not spam", password-protected and expiring mail, read receipts, snoozed mail, contacts, active
 sessions, plan, sign-in log, message details, printing, a report of what was blocked, contact autocomplete, spam,
 trash, permanent deletion, settings, full keyboard control (`Ctrl/⌘+K` opens every command, `?` shows the keys).
-Light and dark themes; English, Russian and German.
+Light and dark themes; English, German, Spanish, French, Portuguese (Brazil), Russian and Japanese. No native speaker
+has checked the Spanish, French, Portuguese and Japanese yet.
 
 New mail appears by itself: a Rust thread compares folder counters every 30 seconds, also while the window is hidden.
 

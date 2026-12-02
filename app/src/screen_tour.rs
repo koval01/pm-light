@@ -42,7 +42,7 @@ const LOOKS: [(&str, i32, i32); 9] = [
     ("light", 1, 0),
 ];
 const ZOOMS: [(&str, u32); 3] = [("zoom-125", 125), ("zoom-150", 150), ("zoom-100", 100)];
-const LANGUAGES: [&str; 2] = ["ru", "de"];
+const LANGUAGES: [&str; 6] = ["de", "es", "fr", "ja", "pt", "ru"];
 
 #[derive(Clone, Debug, PartialEq)]
 enum Step {
@@ -99,7 +99,9 @@ fn steps(mails: usize, tabs: &[&'static str]) -> Vec<Step> {
     steps.extend(LOOKS.into_iter().map(|(name, choice, palette)| Step::Look(name, choice, palette)));
     steps.extend([Step::Rows(true), Step::Compact(true), Step::Rows(false), Step::Compact(false)]);
     steps.extend(ZOOMS.into_iter().map(|(name, zoom)| Step::Zoom(name, zoom)));
-    steps.extend(LANGUAGES.into_iter().map(Step::Language));
+    steps.extend(
+        LANGUAGES.into_iter().filter(|code| *code != "ja" || crate::japanese::font().is_some()).map(Step::Language),
+    );
     steps
 }
 

@@ -8,6 +8,7 @@ mod app_pages;
 mod category_page;
 mod filter_pages;
 mod guarded_pages;
+mod languages;
 mod lock_page;
 mod mail_pages;
 mod print_check;
@@ -22,7 +23,7 @@ use slint::{ComponentHandle, Model, ModelRc, VecModel, Weak};
 use std::{cell::Cell, future::Future, rc::Rc, sync::Arc};
 
 pub const FIRST_TAB: &str = "overview";
-pub use app_pages::{LANGUAGES, choose_language};
+pub use languages::{choose_language, languages};
 
 thread_local! {
     /// A page that was left must not draw itself when its answer comes in.

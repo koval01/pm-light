@@ -9,7 +9,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const LANGUAGES: [&str; 2] = ["ru", "de"];
+const LANGUAGES: [&str; 6] = ["de", "es", "fr", "ja", "pt", "ru"];
 const SIZE_UNITS: usize = 5;
 
 fn app() -> PathBuf {
@@ -259,5 +259,33 @@ fn every_language_names_its_five_sizes() {
     for language in LANGUAGES {
         let key = ("Say".to_string(), english.clone());
         assert_eq!(translations(language)[&key].split(',').count(), SIZE_UNITS, "{language}");
+    }
+}
+
+/// A language the app offers has a file, and a file without a place in the list could never be chosen. English is the
+/// interface's own.
+#[test]
+fn the_languages_offered_are_those_translated() {
+    let pages = fs::read_to_string(app().join("src/settings/languages.rs")).expect("the languages");
+    let listed = pages.split("const LANGUAGES").nth(1).and_then(|rest| rest.split("];\n").next()).unwrap_or_default();
+    let mut offered: Vec<String> = quoted_after(listed, "(\"").into_iter().filter(|code| code != "en").collect();
+    let mut folders: Vec<String> = fs::read_dir(app().join("lang"))
+        .expect("the languages")
+        .flatten()
+        .filter(|entry| entry.path().is_dir())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    offered.sort();
+    folders.sort();
+    assert_eq!(offered, folders);
+    assert_eq!(folders, LANGUAGES);
+}
+
+/// The window's font follows the language: a window that names Inter itself draws Japanese with whatever is left.
+#[test]
+fn every_window_takes_its_font_from_the_theme() {
+    for path in files(&app().join("ui"), "slint") {
+        let text = fs::read_to_string(&path).expect("an interface file");
+        assert!(!text.contains("default-font-family: \""), "{path:?} names a font of its own");
     }
 }
