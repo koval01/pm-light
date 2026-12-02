@@ -1,6 +1,6 @@
 use crate::service::{
     Service,
-    tests::{Memory, finishes, runtime, signed_in, signed_in_at},
+    tests::{Memory, finishes, runtime, signed_in, signed_in_at, signed_in_offline},
 };
 
 #[test]
@@ -50,10 +50,11 @@ fn with_the_refresh_forbidden_a_refused_token_is_not_renewed() {
 #[test]
 fn a_proton_that_answers_has_a_time_and_one_that_does_not_has_none() {
     let server = crate::test_server::serve(|_, _| Some((200, r#"{"Code":1000}"#)));
-    let service = signed_in_at(&server.base);
+    let service = signed_in_offline(&server.base);
     let latency = finishes(async move { service.latency().await });
     assert!(latency.proton.is_some());
-    let silent = signed_in_at("http://127.0.0.1:9");
+    assert_eq!(latency.dns, None, "a DNS server that is not there was timed");
+    let silent = signed_in_offline("http://127.0.0.1:9");
     assert_eq!(finishes(async move { silent.latency().await }).proton, None);
 }
 
