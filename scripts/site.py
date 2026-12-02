@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Writes the project's site into target/site: one page for each file of site/lang, with no script, no font and no
+request to anyone else. `--check` writes nothing and only says what is wrong with the languages.
+
+English is at the root, every other language in a folder of its own. Each text is escaped: none of them is HTML.
+"""
+
+import html
+import json
+import pathlib
+import shutil
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "target" / "site"
+HOME = "https://koval01.github.io/pm-light/"
+CODE = "https://github.com/koval01/pm-light"
+FEATURES = 6
+QUESTIONS = 4
+# The longest title and description a search engine shows whole, with some room.
+MOST_TITLE, MOST_DESCRIPTION = 70, 180
+
+
+def languages():
+    return {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in sorted((ROOT / "site/lang").glob("*.json"))}
+
+
+def problems(texts):
+    """The site speaks the app's languages, each says everything, and what a search shows is not cut."""
+    found = []
+    app = {path.name for path in (ROOT / "app/lang").iterdir() if path.is_dir()} | {"en"}
+    if set(texts) != app:
+        found.append(f"the site speaks {sorted(texts)}, the app {sorted(app)}")
+    for code, words in texts.items():
+        if list(words) != list(texts["en"]):
+            found.append(f"{code}: not the same texts as English, in the same order")
+        found += [f"{code}: {key} is empty" for key, text in words.items() if not text.strip()]
+        for key, most in (("title", MOST_TITLE), ("description", MOST_DESCRIPTION)):
+            if len(words.get(key, "")) > most:
+                found.append(f"{code}: {key} has {len(words[key])} characters, at most {most}")
+        if "Proton AG" not in words.get("unofficial", ""):
+            found.append(f"{code}: does not say that it is not Proton AG's")
+    return found
+
+
+def address(code):
+    return HOME if code == "en" else f"{HOME}{code}/"
+
+
+def tag(code):
+    return "pt-BR" if code == "pt" else code
+
+
+def page(code, texts):
+    words = {key: html.escape(text) for key, text in texts[code].items()}
+    up = "" if code == "en" else "../"
+    alternates = "\n".join(
+        f'<link rel="alternate" hreflang="{tag(other)}" href="{address(other)}">' for other in texts
+    )
+    features = "\n".join(
+        f'<div class="card"><h3>{words[f"f{n}"]}</h3><p>{words[f"f{n}t"]}</p></div>' for n in range(1, FEATURES + 1)
+    )
+    questions = "\n".join(
+        f'<dt>{words[f"q{n}"]}</dt><dd>{words[f"a{n}"]}</dd>' for n in range(1, QUESTIONS + 1)
+    )
+    nav = "\n".join(
+        f'<a href="{address(other)}" lang="{tag(other)}" hreflang="{tag(other)}"'
+        + (' aria-current="page"' if other == code else "")
+        + f'>{html.escape(texts[other]["name"])}</a>'
+        for other in texts
+    )
+    about = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Proton Mail Light",
+            "description": texts[code]["description"],
+            "url": address(code),
+            "inLanguage": tag(code),
+            "applicationCategory": "CommunicationApplication",
+            "operatingSystem": "macOS, Windows 10, Windows 11, Linux",
+            "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+            "downloadUrl": f"{CODE}/releases",
+            "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+            "author": {"@type": "Person", "name": "Yaroslav Koval", "url": "https://github.com/koval01"},
+        },
+        ensure_ascii=False,
+    ).replace("<", "\\u003c")
+    return f"""<!DOCTYPE html>
+<html lang="{tag(code)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{words["title"]}</title>
+<meta name="description" content="{words["description"]}">
+<link rel="canonical" href="{address(code)}">
+{alternates}
+<link rel="alternate" hreflang="x-default" href="{HOME}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{words["title"]}">
+<meta property="og:description" content="{words["description"]}">
+<meta property="og:url" content="{address(code)}">
+<meta property="og:image" content="{HOME}preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{up}logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{up}style.css">
+<script type="application/ld+json">{about}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="{address(code)}"><img src="{up}logo.svg" alt="" width="32" height="32">Proton Mail <span>Light</span></a>
+<a href="{CODE}">GitHub</a>
+</header>
+<main>
+<h1>{words["tagline"]}</h1>
+<p class="lead">{words["lead"]}</p>
+<p class="unofficial">{words["unofficial"]}</p>
+<div class="buttons"><a class="button strong" href="{CODE}/releases">{words["download"]}</a><a class="button" href="{CODE}">{words["source"]}</a></div>
+<img class="shot" src="{up}window.png" width="1800" height="1160" alt="{words["shot"]}">
+<h2>{words["features"]}</h2>
+<div class="grid">
+{features}
+</div>
+<h2>{words["get"]}</h2>
+<p>{words["gett"]}</p>
+<p>{words["unsigned"]}</p>
+<p><a class="button strong" href="{CODE}/releases">{words["download"]}</a> <a class="button" href="{CODE}#downloads">README</a></p>
+<h2>{words["faq"]}</h2>
+<dl>
+{questions}
+</dl>
+</main>
+<footer>
+<nav aria-label="{words["languages"]}">
+{nav}
+</nav>
+<p>{words["unofficial"]} {words["trademark"]}</p>
+<p>© 2026 Yaroslav Koval. <a href="{CODE}/blob/main/LICENSE">AGPL-3.0</a></p>
+</footer>
+</body>
+</html>
+"""
+
+
+def sitemap(texts):
+    links = "".join(
+        f'<xhtml:link rel="alternate" hreflang="{tag(code)}" href="{address(code)}"/>' for code in texts
+    )
+    entries = "".join(f"<url><loc>{address(code)}</loc>{links}</url>\n" for code in texts)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{entries}</urlset>\n'
+    )
+
+
+def main():
+    texts = languages()
+    found = problems(texts)
+    if found:
+        sys.exit("\n".join(found))
+    if "--check" in sys.argv[1:]:
+        return
+    shutil.rmtree(OUT, ignore_errors=True)
+    for code in texts:
+        folder = OUT if code == "en" else OUT / code
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(page(code, texts), encoding="utf-8")
+    (OUT / "sitemap.xml").write_text(sitemap(texts), encoding="utf-8")
+    (OUT / ".nojekyll").touch()
+    for source, name in (
+        ("site/style.css", "style.css"),
+        ("app/ui/logo/source/logo.svg", "logo.svg"),
+        ("app/tests/screens/mail-small-200.png", "window.png"),
+        ("docs/social/preview.png", "preview.png"),
+    ):
+        shutil.copy(ROOT / source, OUT / name)
+    print(f"{len(texts)} pages in {OUT}")
+
+
+if __name__ == "__main__":
+    main()
