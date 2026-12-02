@@ -52,3 +52,6 @@ impl Connections {
         current.1.clone()
     }
 }
+
+#[cfg(test)]
+mod tests;

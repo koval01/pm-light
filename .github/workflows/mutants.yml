@@ -1,0 +1,75 @@
+# Whether the tests of the code that guards something would notice it broken (scripts/mutants.sh, cargo-mutants).
+# A pull request has the lines it changes broken one at a time; once a week, and when started by hand, every line of
+# those files is, in eight parts side by side. Each part breaks code and runs the tests in a container with no
+# network. A change no test notices fails the run: write the test, or say in .cargo/mutants.toml why none can.
+name: Mutants
+
+on:
+  pull_request:
+    paths:
+      - "core/src/**"
+      - ".cargo/mutants.toml"
+      - "scripts/mutants.sh"
+      - ".github/workflows/mutants.yml"
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutants-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changed:
+    name: Lines a pull request changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: The change
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git diff "$BASE" HEAD -- core/src > "$RUNNER_TEMP/changes.diff"
+      - name: Mutants
+        env:
+          MUTANTS_DIFF: ${{ runner.temp }}/changes.diff
+        run: scripts/mutants.sh
+      - name: What was found
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants
+          path: target/mutants/mutants.out/*.txt
+          retention-days: 7
+
+  whole:
+    name: Every line, part ${{ matrix.shard }} of 8
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Mutants
+        env:
+          MUTANTS_SHARD: ${{ matrix.shard }}/8
+        run: scripts/mutants.sh
+      - name: What was found
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: target/mutants/mutants.out/*.txt
+          retention-days: 7

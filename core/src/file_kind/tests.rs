@@ -119,3 +119,88 @@ fn a_thumbnail_comes_out_the_way_up_it_was_taken() {
     let thumb = thumbnail("a.jpg", "", &turned).unwrap();
     assert!(image::load_from_memory(&thumb).is_ok());
 }
+
+#[test]
+fn a_name_that_is_only_an_extension_has_none() {
+    for name in ["pdf", "png", "zip", "."] {
+        assert_eq!(by_name(name, ""), FileKind::Other, "{name}");
+    }
+}
+
+#[test]
+fn with_no_known_name_the_sender_s_type_picks_the_icon() {
+    assert_eq!(by_name("noname", "VIDEO/mp4"), FileKind::Video);
+    assert_eq!(by_name("noname", "audio/ogg"), FileKind::Audio);
+    assert_eq!(by_name("noname", "text/plain"), FileKind::Text);
+    assert_eq!(by_name("noname", "application/zip"), FileKind::Other);
+}
+
+#[test]
+fn every_kind_has_the_number_of_its_icon() {
+    let kinds = [
+        (FileKind::Other, 0),
+        (FileKind::Picture, 1),
+        (FileKind::Video, 2),
+        (FileKind::Audio, 3),
+        (FileKind::Pdf, 4),
+        (FileKind::Text, 5),
+        (FileKind::Document, 6),
+        (FileKind::Sheet, 7),
+        (FileKind::Slides, 8),
+        (FileKind::Archive, 9),
+        (FileKind::Program, 10),
+    ];
+    for (kind, number) in kinds {
+        assert_eq!(kind.number(), number, "{kind:?}");
+    }
+}
+
+#[test]
+fn only_what_the_viewer_draws_is_tried_in_it() {
+    for kind in [FileKind::Picture, FileKind::Video, FileKind::Audio, FileKind::Pdf, FileKind::Text] {
+        assert!(may_be_viewable(kind), "{kind:?}");
+    }
+    for kind in
+        [FileKind::Document, FileKind::Sheet, FileKind::Slides, FileKind::Archive, FileKind::Program, FileKind::Other]
+    {
+        assert!(!may_be_viewable(kind), "{kind:?}");
+    }
+}
+
+#[test]
+fn an_archive_is_known_by_its_bytes() {
+    let zip = b"PK\x03\x04\x14\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+    assert_eq!(found_in(zip).map(|(kind, _)| kind), Some(FileKind::Archive));
+}
+
+#[test]
+fn text_called_a_picture_is_never_drawn_as_a_drawing() {
+    let markup = br#"<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>"#;
+    for name in ["photo.png", "photo.jpg"] {
+        let found = examine(name, "", markup);
+        assert_eq!(found.shown, None, "{name}");
+        assert_eq!(found.warning, Some(Warning::NotWhatItClaims), "{name}");
+    }
+}
+
+#[test]
+fn honest_text_raises_no_warning() {
+    for (name, mime) in [("notes.txt", ""), ("notes.md", "text/markdown"), ("noname", "text/plain")] {
+        assert_eq!(examine(name, mime, b"plain words"), Examined { shown: Some(Shown::Text), warning: None }, "{name}");
+    }
+}
+
+#[test]
+fn a_picture_too_large_to_decode_is_not_shown() {
+    let mut bomb = encoded(ImageFormat::Png, 4, 4);
+    bomb[16..20].copy_from_slice(&100_000u32.to_be_bytes());
+    bomb[20..24].copy_from_slice(&100_000u32.to_be_bytes());
+    assert_eq!(examine("bomb.png", "", &bomb).shown, None);
+    assert_eq!(thumbnail("bomb.png", "", &bomb), None);
+}
+
+#[test]
+fn a_phone_s_photo_gets_a_thumbnail_and_a_huge_picture_does_not() {
+    const MEGABYTE: u64 = 1024 * 1024;
+    const { assert!(THUMBNAIL_MOST_BYTES >= 6 * MEGABYTE && THUMBNAIL_MOST_BYTES <= 10 * MEGABYTE) };
+}

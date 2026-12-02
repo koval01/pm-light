@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [mime, html, search, links, attachment, seal_codes]
+        target: [mime, html, search, links, attachment, seal_codes, dns_answer, tor_door, sealed_session]
     env:
       SECONDS_EACH: ${{ github.event_name == 'schedule' && '600' || '60' }}
     steps:

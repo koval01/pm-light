@@ -175,3 +175,6 @@ impl Service {
         self.client.session().is_some() && self.key_secret.lock().is_some()
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -213,3 +213,167 @@ async fn a_server_that_refuses_is_silence_and_not_an_answer() {
     let refused = over_https(&http, &server.base, "example.com", RecordType::A).await;
     assert!(matches!(refused, Err(Error::Network(_))));
 }
+
+/// A plain DNS server on this machine. It answers each kind of question as `answer` says, and counts the questions.
+async fn fake(
+    answer: impl Fn(RecordType) -> (ResponseCode, Vec<RData>) + Send + 'static,
+) -> (Dns, Arc<Mutex<Vec<RecordType>>>) {
+    let socket = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let address = socket.local_addr().unwrap();
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let seen = asked.clone();
+    tokio::spawn(async move {
+        let mut room = vec![0; 4096];
+        while let Ok((length, from)) = socket.recv_from(&mut room).await {
+            let question = Message::from_vec(&room[..length]).unwrap();
+            let query = question.queries[0].clone();
+            seen.lock().push(query.query_type());
+            let (code, data) = answer(query.query_type());
+            let mut message = Message::response(question.metadata.id, OpCode::Query);
+            message.metadata.response_code = code;
+            message.add_query(query.clone());
+            message.add_answers(data.into_iter().map(|data| Record::from_rdata(query.name().clone(), 60, data)));
+            socket.send_to(&message.to_vec().unwrap(), from).await.unwrap();
+        }
+    });
+    (Dns::new(&Server::Own(Own::Plain(address))).unwrap(), asked)
+}
+
+fn v4() -> RData {
+    RData::A(A::new(192, 0, 2, 1))
+}
+
+fn v6() -> RData {
+    RData::AAAA(hickory_proto::rr::rdata::AAAA::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1))
+}
+
+fn mail_host(host: &str) -> RData {
+    RData::MX(MX::new(10, Name::from_ascii(host).unwrap()))
+}
+
+#[tokio::test]
+async fn both_kinds_of_address_are_found() {
+    let (dns, _) = fake(|kind| match kind {
+        RecordType::A => (ResponseCode::NoError, vec![v4()]),
+        RecordType::AAAA => (ResponseCode::NoError, vec![v6()]),
+        _ => (ResponseCode::NoError, vec![]),
+    })
+    .await;
+    let mut found = dns.addresses("example.com").await.unwrap();
+    found.sort();
+    assert_eq!(found, ["192.0.2.1".parse::<IpAddr>().unwrap(), "2001:db8::1".parse().unwrap()]);
+}
+
+#[tokio::test]
+async fn an_answer_is_kept_for_its_time_and_not_asked_again() {
+    let (dns, asked) = fake(|_| (ResponseCode::NoError, vec![v4()])).await;
+    let first = dns.addresses("example.com").await.unwrap();
+    let questions = asked.lock().len();
+    assert_eq!(dns.addresses("example.com").await.unwrap(), first);
+    assert_eq!(asked.lock().len(), questions, "a kept answer was asked for again");
+    dns.addresses("example.org").await.unwrap();
+    assert!(asked.lock().len() > questions, "another name was answered from what was kept");
+}
+
+#[tokio::test]
+async fn a_failure_of_one_kind_of_address_leaves_the_other() {
+    let (dns, _) = fake(|kind| match kind {
+        RecordType::A => (ResponseCode::NoError, vec![v4()]),
+        _ => (ResponseCode::ServFail, vec![]),
+    })
+    .await;
+    assert_eq!(dns.addresses("example.com").await.unwrap(), ["192.0.2.1".parse::<IpAddr>().unwrap()]);
+    let (failing, _) = fake(|_| (ResponseCode::ServFail, vec![])).await;
+    assert!(failing.addresses("example.com").await.is_err());
+}
+
+#[tokio::test]
+async fn a_ping_is_a_real_question_and_fails_with_it() {
+    let (dns, asked) = fake(|_| (ResponseCode::ServFail, vec![])).await;
+    assert!(dns.ping().await.is_err());
+    assert_eq!(*asked.lock(), [RecordType::A]);
+    let (answering, _) = fake(|_| (ResponseCode::NoError, vec![v4()])).await;
+    answering.ping().await.unwrap();
+}
+
+#[tokio::test]
+async fn a_domain_with_mail_hosts_takes_mail_and_its_address_is_not_asked() {
+    let (dns, asked) = fake(|kind| match kind {
+        RecordType::MX => (ResponseCode::NoError, vec![mail_host("mx.example.com.")]),
+        _ => (ResponseCode::ServFail, vec![]),
+    })
+    .await;
+    assert!(dns.accepts_mail("example.com").await.unwrap());
+    assert_eq!(*asked.lock(), [RecordType::MX]);
+}
+
+#[tokio::test]
+async fn a_domain_without_mail_hosts_takes_mail_only_at_an_address() {
+    let (with_address, _) = fake(|kind| match kind {
+        RecordType::A => (ResponseCode::NoError, vec![v4()]),
+        _ => (ResponseCode::NoError, vec![]),
+    })
+    .await;
+    assert!(with_address.accepts_mail("example.com").await.unwrap());
+    let (nothing, _) = fake(|_| (ResponseCode::NXDomain, vec![])).await;
+    assert!(!nothing.accepts_mail("example.com").await.unwrap());
+    let (refusing, _) = fake(|kind| match kind {
+        RecordType::MX => (ResponseCode::NoError, vec![mail_host(".")]),
+        _ => (ResponseCode::NoError, vec![v4()]),
+    })
+    .await;
+    assert!(!refusing.accepts_mail("example.com").await.unwrap(), "an MX of . says no mail");
+}
+
+#[tokio::test]
+async fn an_alias_is_read() {
+    let (dns, _) = fake(|kind| match kind {
+        RecordType::CNAME => {
+            (ResponseCode::NoError, vec![RData::CNAME(CNAME(Name::from_ascii("real.example.").unwrap()))])
+        }
+        _ => (ResponseCode::NoError, vec![]),
+    })
+    .await;
+    let aliases = dns.cname("www.example.com").await.unwrap();
+    assert_eq!(aliases.len(), 1);
+    assert!(aliases[0].starts_with("real.example"), "{aliases:?}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_answer_at_the_length_limit_is_read_and_a_short_one_too() {
+    for length in [12, LONGEST_ANSWER] {
+        let server = crate::test_server::serve(move |_, _| Some((200, "a".repeat(length))));
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let read = over_https(&http, &server.base, "example.com", RecordType::A).await;
+        assert!(matches!(&read, Err(Error::Other(text)) if text.contains("broken")), "{length}: {read:?}");
+    }
+}
+
+#[test]
+fn the_system_s_addresses_are_sorted_by_kind() {
+    let found: Vec<IpAddr> = vec!["192.0.2.1".parse().unwrap(), "2001:db8::1".parse().unwrap()];
+    let v4_only: Vec<RData> = of_kind(found.clone(), RecordType::A).collect();
+    let v6_only: Vec<RData> = of_kind(found.clone(), RecordType::AAAA).collect();
+    assert_eq!(v4_only, [v4()]);
+    assert_eq!(v6_only, [v6()]);
+    assert_eq!(of_kind(found, RecordType::MX).count(), 0);
+}
+
+#[test]
+fn through_tor_a_question_has_its_usual_time_after_the_circuit() {
+    assert_eq!(THROUGH_TOR, crate::tor::CONNECT_TIMEOUT + TIMEOUT);
+}
+
+#[test]
+fn a_block_page_is_told_from_a_broken_answer() {
+    assert!(looks_like_text(b"<html>blocked</html>") && looks_like_text(br#"{"error":1}"#));
+    assert!(!looks_like_text(b"\0\0\x81\x80") && !looks_like_text(b""));
+}
+
+#[test]
+fn an_answer_is_kept_only_until_its_time_runs_out() {
+    let now = Instant::now();
+    assert!(still_kept(now + Duration::from_secs(60)));
+    let past = now.checked_sub(Duration::from_secs(1)).unwrap();
+    assert!(!still_kept(past));
+}

@@ -25,7 +25,7 @@ const PASSES: u32 = if cfg!(test) { 1 } else { APP_PASSES };
 const FREE_ATTEMPTS: u32 = 4;
 /// Each further wrong password, in seconds. The last one repeats.
 const FREEZES: [u64; 5] = [30, 60, 300, 900, 3600];
-const LONGEST_FREEZE: u64 = 3600;
+pub const LONGEST_FREEZE: u64 = 3600;
 
 pub type VaultKey = Zeroizing<[u8; KEY_BYTES]>;
 

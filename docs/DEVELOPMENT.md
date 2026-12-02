@@ -8,6 +8,34 @@ How the project is laid out, built and checked, and what it has learned the hard
 Write anything in this project only in English: documentation, comments, error messages, logs, test text, commit
 messages. Other languages exist only in the translation files (`app/lang`). `app/tests/english_only.rs` enforces this.
 
+## Security comes first
+
+Little memory and speed are what the app is for, and security is what it may never pay for them with. Where the two
+meet, security decides; a slower way that is safe is taken, then made fast. These hold for every change, whoever
+writes it, and a release waits until all of them do:
+
+1. **No check is switched off to get a build through.** An exception names what it lets pass, why that cannot be
+   reached, and when it goes, in the file of the tool that asked. A known vulnerability with a fix is fixed before
+   anything else is merged.
+2. **What a stranger sends is hostile**: mail, names, links, files, and every answer of a server. New code that reads it
+   has a limit on size, depth and time, a test for each limit, and a fuzz target in `fuzz/`.
+3. **Code that guards something is tested from both sides**: what it lets in and what it refuses. Each test is seen
+   failing on broken code, and `cargo-mutants` finds nothing it can change there unnoticed. The files are those
+   `scripts/mutants.sh` names; a new one that guards something is added to it. A change no test can tell from the code
+   is listed in `.cargo/mutants.toml`, with the reason.
+4. **Secrets** (passwords, keys, tokens, decrypted mail) are in types that erase themselves, never in a log, an error, an
+   argument, a file name or a URL, and on disk only sealed. They leave the process only for Proton.
+5. **No new way out.** A new connection, process, file outside the app's folder, or page that may reach the network is
+   listed in its test (`network_paths.rs`, `structure.rs`) and in `docs/SECURITY.md`, with who could abuse it.
+6. **It fails closed.** A check that cannot be made refuses. There is no fallback to something weaker, and no silent one.
+7. **`unsafe` only where it has been read**, with a `Safety` comment that names every condition, and run under a
+   sanitizer. The core has none outside its tests, and `forbid(unsafe_code)` keeps it so.
+8. **A dependency is an attacker's way in.** A new one needs a reason the standard library or what is already here cannot
+   answer, no build script that was not read, and an owner who still answers. Less is better.
+9. **Every fixed vulnerability** leaves a test that fails without the fix, an entry in `docs/SECURITY.md`, and one in the
+   changelog.
+10. **A measurement of memory or speed** that would loosen any of these is no reason to loosen it.
+
 ## Layout
 
 - `core` (`proton-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning, composing,
@@ -74,6 +102,7 @@ scripts/bundle-macos.sh                              # check, build and bundle i
 cargo run -p proton-mail-light                       # the app, built for debugging
 scripts/platforms.sh                                 # Linux tests and lints, Windows lints, in Docker
 scripts/attacks.sh                                   # hostile input, in Docker only
+scripts/mutants.sh                                   # whether the tests notice guarding code broken, in Docker
 ```
 
 `scripts/check.sh` runs `cargo deny` (`deny.toml`), clippy over everything with warnings as errors, and every test.
