@@ -1,4 +1,5 @@
-# Fuzzing the code that reads what strangers send: mail, its HTML and CSS, links, attachments, pictures, pasted codes.
+# Fuzzing the code that reads what strangers send: mail, its HTML and CSS, links, attachments, pictures, pasted codes,
+# DNS answers, what other programs send to the door to Tor, and what lies on disk under the app password.
 # A workspace of its own, built only by cargo-fuzz on a nightly compiler: `cargo +nightly fuzz run <target>` from the
 # repository's root. CI runs every target on every push and longer once a day (.github/workflows/fuzz.yml).
 # It keeps no Cargo.lock: the fuzzers build on the newest versions the requirements allow, and the app's own lock
@@ -15,7 +16,8 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-proton-core = { path = "../core" }
+proton-core = { path = "../core", features = ["fuzzing"] }
+serde_json = "1"
 
 [workspace]
 members = ["."]
@@ -61,6 +63,27 @@ bench = false
 [[bin]]
 name = "seal_codes"
 path = "fuzz_targets/seal_codes.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dns_answer"
+path = "fuzz_targets/dns_answer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tor_door"
+path = "fuzz_targets/tor_door.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sealed_session"
+path = "fuzz_targets/sealed_session.rs"
 test = false
 doc = false
 bench = false

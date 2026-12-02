@@ -145,5 +145,13 @@ impl Resolve for SystemNames {
     }
 }
 
+/// For the fuzzer: a datagram that claims to answer a question of ours.
+#[cfg(feature = "fuzzing")]
+pub(super) fn read_for_fuzzing(bytes: &[u8]) {
+    if let Ok((asked, _)) = question("mail-api.proton.me", RecordType::A) {
+        let _ = answers(&asked, bytes);
+    }
+}
+
 #[cfg(test)]
 mod tests;

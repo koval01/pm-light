@@ -21,6 +21,8 @@ cargo fmt --check
 
 echo "== lints"
 cargo clippy --workspace --all-targets --locked -- -D warnings
+# The ways in that only the fuzz targets build.
+cargo clippy -p proton-core --features fuzzing --lib --locked -- -D warnings
 
 echo "== tests"
 cargo test --workspace --locked
