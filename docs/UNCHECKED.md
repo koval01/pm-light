@@ -25,6 +25,10 @@ affiliated with Proton AG.
   Pictures of seal sheets are not shown.
 - **The choice of a DNS server:** in the real window, with a restart into each, and a sign-in on a network that blocks
   Quad9. The servers themselves were asked live (`live_every_service_resolves_through_doh`, `live_other_servers`).
+- **Tor from the sign-in screen:** the link opening the question in the real window, the restart into Tor after Use
+  Tor, and Connect directly leaving everything as it was. The link and Use Tor were pressed on the waiting screen, with
+  the network off, and the app started again through Tor; Connect directly was not pressed. The splash's Connect
+  without Tor, when Tor cannot start, was drawn headless only (`splash-tor-failed.png`).
 - **The journal's window:** opening from each error, staying beside a sheet (a letter, a folder's name) and going when
   the app locks; Copy onto the real clipboard. It was drawn headless only (`app/tests/screens/journal-window*.png`).
 - **The mail's scroll bar:** dragged headless only, not in the real window over a real mail, nor on a page past 65,535

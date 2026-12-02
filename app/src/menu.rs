@@ -97,14 +97,14 @@ pub fn install(app: &App) {
     let words = app.global::<Menus>();
     let text = |word: slint::SharedString| Some(word.to_string());
     let about = AboutMetadata {
-        name: Some("Proton Mail Light".to_string()),
+        name: Some("PM Light".to_string()),
         version: Some(env!("CARGO_PKG_VERSION").to_string()),
         authors: Some(vec!["Yaroslav Koval".to_string()]),
         website: Some(proton_core::REPOSITORY.to_string()),
         comments: Some("Unofficial client. Not affiliated with Proton AG.".to_string()),
         ..Default::default()
     };
-    let application = Submenu::new("Proton Mail Light", true);
+    let application = Submenu::new("PM Light", true);
     let file = Submenu::new(words.get_file(), true);
     let edit = Submenu::new(words.get_edit(), true);
     let view = Submenu::new(words.get_view(), true);

@@ -313,7 +313,7 @@ pub fn set_label(label: String, on: bool) {
 #[cfg(target_os = "macos")]
 fn mark_as_downloaded(path: &Path) {
     let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let marked = xattr::set(path, "com.apple.quarantine", format!("0081;{seconds:x};Proton Mail Light;").as_bytes());
+    let marked = xattr::set(path, "com.apple.quarantine", format!("0081;{seconds:x};PM Light;").as_bytes());
     if let Err(error) = marked {
         log::warn!("a saved file was not marked as downloaded: {:?}", error.kind());
     }

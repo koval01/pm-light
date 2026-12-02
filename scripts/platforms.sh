@@ -60,7 +60,7 @@ docker run --rm \
         echo "== Linux: start"
         if cargo build -p proton-mail-light > /tmp/start-build.log 2>&1; then
             PML_JOURNAL_ECHO=1 RUST_BACKTRACE=1 xvfb-run -a -s "-screen 0 1440x900x24" \
-                timeout 30 /target/debug/proton-mail-light --check-picture=/tmp/picture.png > /tmp/start.log 2>&1
+                timeout 30 /target/debug/pm-light --check-picture=/tmp/picture.png > /tmp/start.log 2>&1
             code=$?
             if [ "$code" -eq 124 ]; then echo "ran for 30 seconds"; else echo "-- quit by itself with $code"; failed=1; fi
             cat /tmp/picture.png.txt 2>/dev/null || { echo "-- no picture check"; failed=1; }

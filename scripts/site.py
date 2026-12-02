@@ -107,7 +107,7 @@ def page(code, texts):
         {
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
-            "name": "Proton Mail Light",
+            "name": "PM Light",
             "description": texts[code]["description"],
             "url": address(code),
             "inLanguage": tag(code),
@@ -130,7 +130,7 @@ def page(code, texts):
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{HOME}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Proton Mail Light">
+<meta property="og:site_name" content="PM Light">
 <meta property="og:locale" content="{LOCALES[code]}">
 {locales}
 <meta property="og:title" content="{words["title"]}">
@@ -145,7 +145,7 @@ def page(code, texts):
 </head>
 <body>
 <header>
-<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">Proton Mail <span>Light</span></a>
+<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
 <a href="{CODE}">GitHub</a>
 </header>
 <main>
@@ -184,7 +184,7 @@ def lost(code, texts):
 </head>
 <body>
 <header>
-<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">Proton Mail <span>Light</span></a>
+<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
 <a href="{CODE}">GitHub</a>
 </header>
 <main>

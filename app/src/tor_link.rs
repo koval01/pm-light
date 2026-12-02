@@ -3,8 +3,11 @@
 //!
 //! Nothing goes to Proton before the way is chosen. With Tor on, sign-in begins at once and its first request waits
 //! for Tor; if Tor cannot start, the app stays offline and says so, and never reaches Proton another way.
+//!
+//! The question comes back from the sign-in screen, for someone who answered no and then finds their network blocks
+//! the DNS server or Proton: a way is chosen once for each start, so a yes then starts the app again through Tor.
 
-use crate::{App, auth, guard, preferences, settings};
+use crate::{App, Auth, auth, guard, preferences, settings};
 use proton_core::{
     Service,
     client::Way,
@@ -43,12 +46,29 @@ pub fn begin(service: &Arc<Service>, app: &App) {
     app.on_answer_tor(move |on, onion| {
         let route = if onion { Route::Onion } else { Route::Exit };
         let choice = preferences::TorChoice { on, route };
-        preferences::change(|preferences| preferences.tor = Some(choice));
         log::info!("the question about Tor: {}", if on { "on" } else { "off" });
         if let Some(app) = weak.upgrade() {
             app.set_asking_tor(false);
         }
-        go(&answering, &weak, choice);
+        match answered(WAY_CHOSEN.load(Ordering::Relaxed), choice) {
+            Answer::Go => {
+                preferences::change(|preferences| preferences.tor = Some(choice));
+                go(&answering, &weak, choice);
+            }
+            Answer::StartAgain => {
+                preferences::change(|preferences| preferences.tor = Some(choice));
+                log::info!("Tor chosen before signing in: the app starts again through it");
+                guard::relaunch();
+            }
+            Answer::Keep => {}
+        }
+    });
+    let weak = app.as_weak();
+    app.global::<Auth>().on_tor_requested(move || {
+        log::info!("the question about Tor asked again before signing in");
+        if let Some(app) = weak.upgrade() {
+            app.set_asking_tor(true);
+        }
     });
     if let Some(choice) = preferences::get().tor {
         go(service, &app.as_weak(), choice);
@@ -62,7 +82,30 @@ pub fn begin(service: &Arc<Service>, app: &App) {
     }
 }
 
+/// Whether this start has taken its way to Proton: from then on, only a new start takes another.
+static WAY_CHOSEN: AtomicBool = AtomicBool::new(false);
+
+/// What an answer to the question does.
+#[derive(Debug, PartialEq, Eq)]
+enum Answer {
+    /// The first answer of this start: the way it goes.
+    Go,
+    /// Tor, asked for after this start went directly: kept, and the app started again through it.
+    StartAgain,
+    /// Directly, as this start already goes: nothing changes.
+    Keep,
+}
+
+const fn answered(way_chosen: bool, choice: preferences::TorChoice) -> Answer {
+    match (way_chosen, choice.on) {
+        (false, _) => Answer::Go,
+        (true, true) => Answer::StartAgain,
+        (true, false) => Answer::Keep,
+    }
+}
+
 fn go(service: &Arc<Service>, app: &Weak<App>, choice: preferences::TorChoice) {
+    WAY_CHOSEN.store(true, Ordering::Relaxed);
     if !choice.on {
         if let Err(error) = service.choose_way(&Way::Direct(crate::dns_window::chosen())) {
             log::error!("the way to Proton was not set: {}", error.kind());

@@ -67,7 +67,7 @@ jobs:
         run: |
           scripts/seed-session.sh
           unset LIVE_SESSION
-          app=target/debug/proton-mail-light
+          app=target/debug/pm-light
           note="$PWD/target/debug/account"
           if [ "$RUNNER_OS" = Windows ]; then
             # The runner opens Edge by itself at times, in front of everything: counted, then closed.
@@ -117,7 +117,7 @@ jobs:
             Xvfb :99 -screen 0 1440x900x24 -nolisten tcp > /dev/null 2>&1 &
             export DISPLAY=:99
             sleep 1
-            target/debug/proton-mail-light "--check-account=$note" > target/debug/account.log 2>&1 &
+            target/debug/pm-light "--check-account=$note" > target/debug/account.log 2>&1 &
             for _ in $(seq 1 150); do [ -f "$note.txt" ] && break; sleep 1; done
             if ! grep -qx "failed" "$note.txt" 2>/dev/null; then
               scripts/photograph-tour.sh "$note" target/debug/screens

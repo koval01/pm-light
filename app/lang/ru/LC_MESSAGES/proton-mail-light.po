@@ -432,16 +432,16 @@ msgid "Send"
 msgstr "Отправить"
 
 msgctxt "Menus"
-msgid "About Proton Mail Light"
-msgstr "О программе Proton Mail Light"
+msgid "About PM Light"
+msgstr "О программе PM Light"
 
 msgctxt "Menus"
 msgid "Services"
 msgstr "Службы"
 
 msgctxt "Menus"
-msgid "Hide Proton Mail Light"
-msgstr "Скрыть Proton Mail Light"
+msgid "Hide PM Light"
+msgstr "Скрыть PM Light"
 
 msgctxt "Menus"
 msgid "Hide Others"
@@ -452,8 +452,8 @@ msgid "Show All"
 msgstr "Показать все"
 
 msgctxt "Menus"
-msgid "Quit Proton Mail Light"
-msgstr "Завершить Proton Mail Light"
+msgid "Quit PM Light"
+msgstr "Завершить PM Light"
 
 msgctxt "Menus"
 msgid "File"
@@ -3195,8 +3195,8 @@ msgid "Public key"
 msgstr "Открытый ключ"
 
 msgctxt "Say"
-msgid "The message is longer than one code. The rest of its text is in these codes, which Proton Mail Light reads."
-msgstr "Письмо длиннее одного кода. Остальной текст в этих кодах, их читает Proton Mail Light."
+msgid "The message is longer than one code. The rest of its text is in these codes, which PM Light reads."
+msgstr "Письмо длиннее одного кода. Остальной текст в этих кодах, их читает PM Light."
 
 msgctxt "Say"
 msgid "The first code holds this message with an OpenPGP signature. Scan it, check it in any OpenPGP app with the public key below, then compare its text with the letter on paper."
@@ -4536,8 +4536,8 @@ msgid "You can take this tour again in Settings, under Application."
 msgstr "Пройти знакомство снова можно в настройках, в разделе «Приложение»."
 
 msgctxt "App"
-msgid "Welcome to Proton Mail Light"
-msgstr "Добро пожаловать в Proton Mail Light"
+msgid "Welcome to PM Light"
+msgstr "Добро пожаловать в PM Light"
 
 msgctxt "App"
 msgid "A short look at where things are. It takes a minute, and you can leave it at any step."
@@ -4948,12 +4948,12 @@ msgid "The system's web view"
 msgstr "Веб-просмотр системы"
 
 msgctxt "AuthScreen"
-msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
-msgstr "Proton не отвечает. Остальная сеть отвечает, поэтому Proton может блокировать файрвол, VPN или защитная программа, либо он недоступен."
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down. Tor, below, may get through."
+msgstr "Proton не отвечает. Остальная сеть отвечает, поэтому Proton может блокировать файрвол, VPN или защитная программа, либо он недоступен. Возможно, поможет Tor (ниже)."
 
 msgctxt "AuthScreen"
-msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app."
-msgstr "Не отвечает {} (DNS), у которого приложение узнаёт адрес Proton. Возможно, компьютер не в сети либо файрвол, VPN или защитная программа блокирует этот сервер или приложение."
+msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app. Another DNS server or Tor, below, may get through."
+msgstr "Не отвечает {} (DNS), у которого приложение узнаёт адрес Proton. Возможно, компьютер не в сети либо файрвол, VPN или защитная программа блокирует этот сервер или приложение. Возможно, поможет другой DNS-сервер или Tor (ниже)."
 
 msgctxt "AuthScreen"
 msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
@@ -5006,6 +5006,10 @@ msgstr "Шифруется. Запрошенные имена видит ком�
 msgctxt "Say"
 msgid "Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."
 msgstr "Шифруется, но уважением к приватности не славится: Google видит запрошенные имена и адрес этого компьютера."
+
+msgctxt "Say"
+msgid "Tor…"
+msgstr "Tor…"
 
 msgctxt "Say"
 msgid "DNS server…"

@@ -6,18 +6,30 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Changed
+
+- The app is now called PM Light, and Proton's name is used only to say what it works with. The program is `pm-light`,
+  the macOS bundle `PM Light.app`. The session, settings and saved mail stay where they were, a login item made under
+  the old name is moved to the new one, and printed seals of earlier versions are still read.
+
 ### Added
 
 - The interface in Spanish, French, Portuguese (Brazil) and Japanese. No native speaker has checked these translations
   yet. Japanese takes the system's own font, and on Linux it is offered only where one is installed, such as Noto
   Sans CJK.
+- Tor can be turned on from the sign-in screen, beside the DNS server, for someone who first chose to connect directly
+  and then found their network blocks the DNS server or Proton. The app starts again through Tor.
 
 ### Changed
 
 - The language is chosen from a list.
+- When the DNS server or Proton does not answer a sign-in, the message names the ways around it: another DNS server, or
+  Tor.
 
 ### Fixed
 
+- When Tor cannot start at all, the splash offers to connect without it, after the same warning as the waiting screen.
+  The app stood on the splash with no way out.
 - The tour's frame follows what it shows: its corners let the window through, it cut the last labels off, and in a narrow
   window the folders stood out of their column.
 

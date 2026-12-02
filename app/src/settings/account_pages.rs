@@ -143,7 +143,7 @@ pub fn subscription(ctx: &Ctx) {
 }
 
 fn session_row(ctx: &Ctx, session: &AccountSession) -> SettingsRow {
-    let name = if session.current { "Proton Mail Light" } else { &session.client };
+    let name = if session.current { "PM Light" } else { &session.client };
     let mut row = entry(&format!("revoke:{}", session.id), name, &rows::moment(session.created_at));
     if session.current {
         row.tag = ctx.say("sessions.current").into();

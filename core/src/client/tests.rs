@@ -266,7 +266,7 @@ fn endings_reach_the_page_by_name() {
 
 #[test]
 fn identifies_honestly() {
-    assert!(user_agent().starts_with("proton-mail-light/"));
+    assert!(user_agent().starts_with("pm-light/"));
     assert!(user_agent().contains("unofficial"));
     assert!(user_agent().contains("Yaroslav Koval"));
     assert_eq!(APP_VERSION, "Other");

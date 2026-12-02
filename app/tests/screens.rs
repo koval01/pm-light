@@ -503,6 +503,15 @@ fn dns_window(window: &MinimalSoftwareWindow) -> Vec<String> {
     problems
 }
 
+/// Tor that could not start: the splash offers the way out the waiting screen would.
+fn tor_failed(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    app.set_tor_state(3);
+    app.set_tor_text("Tor could not connect. Nothing goes out until it does.".into());
+    shoot_at("splash-tor-failed", 900, 580, 1.0);
+    app.set_tor_state(0);
+    app.set_tor_text("".into());
+}
+
 #[test]
 fn the_window_looks_as_it_did() {
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
@@ -519,6 +528,7 @@ fn the_window_looks_as_it_did() {
 
     app.set_stage(2);
     shoot_at("splash", 900, 580, 1.0);
+    tor_failed(&app, &mut shoot_at);
 
     mailbox(&app);
     shoot_at("mailbox-small", 900, 580, 1.0);

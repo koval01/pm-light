@@ -51,7 +51,7 @@ const REFUSAL_RECHECK: Duration = Duration::from_millis(if cfg!(test) { 200 } el
 #[must_use]
 pub fn user_agent() -> String {
     format!(
-        "proton-mail-light/{VERSION} (unofficial third-party Proton Mail client; \
+        "pm-light/{VERSION} (unofficial third-party client for Proton Mail; \
          author: Yaroslav Koval; https://github.com/koval01)"
     )
 }

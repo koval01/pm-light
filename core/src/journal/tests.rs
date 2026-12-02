@@ -198,12 +198,24 @@ fn long_text_is_cut_between_characters() {
 #[test]
 fn areas_are_short_and_third_parties_stay_out() {
     assert_eq!(area_of("proton_core::service::sign_in"), "service::sign_in");
-    assert_eq!(area_of("proton_mail_light::sync"), "sync");
+    assert_eq!(area_of("pm_light::sync"), "sync");
+    assert_eq!(area_of("pm_light::settings::about_page"), "settings::about_page");
     assert_eq!(area_of("proton_page"), "page");
-    assert_eq!(area_of("proton_mail_light"), "app");
+    assert_eq!(area_of("pm_light"), "app");
     let logger = Logger { queue: sync_channel(1).0 };
     assert!(logger.enabled(&Metadata::builder().target("proton_core::client").build()));
     assert!(!logger.enabled(&Metadata::builder().target("hyper::proto").build()));
+}
+
+/// The program is named `pm-light`, so its records come under `pm_light`. Kept, or the journal of a renamed program
+/// would hold the core alone; a crate whose name only starts the same stays out.
+#[test]
+fn the_programs_own_records_are_kept() {
+    let logger = Logger { queue: sync_channel(1).0 };
+    assert!(logger.enabled(&Metadata::builder().target("pm_light").build()));
+    assert!(logger.enabled(&Metadata::builder().target("pm_light::sync").build()));
+    assert!(!logger.enabled(&Metadata::builder().target("pm_lighting::x").build()));
+    assert!(!logger.enabled(&Metadata::builder().target("pm_lightx").build()));
 }
 
 #[test]
