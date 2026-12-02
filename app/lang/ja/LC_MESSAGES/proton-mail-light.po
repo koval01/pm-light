@@ -4944,12 +4944,12 @@ msgid "The system's web view"
 msgstr "システムのWebビュー"
 
 msgctxt "AuthScreen"
-msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
-msgstr "Protonから応答がありません。ネットワークのほかの部分は応答しているため、ファイアウォール、VPN、セキュリティソフトがProtonをブロックしているか、Protonが停止している可能性があります。"
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down. Tor, below, may get through."
+msgstr "Protonから応答がありません。ネットワークのほかの部分は応答しているため、ファイアウォール、VPN、セキュリティソフトがProtonをブロックしているか、Protonが停止している可能性があります。下のTorを使うと接続できる場合があります。"
 
 msgctxt "AuthScreen"
-msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app."
-msgstr "{}（DNS）から応答がありません。アプリはここにProtonのアドレスを問い合わせます。コンピューターがオフラインであるか、ファイアウォール、VPN、セキュリティソフトがこのサーバーまたはアプリをブロックしている可能性があります。"
+msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app. Another DNS server or Tor, below, may get through."
+msgstr "{}（DNS）から応答がありません。アプリはここにProtonのアドレスを問い合わせます。コンピューターがオフラインであるか、ファイアウォール、VPN、セキュリティソフトがこのサーバーまたはアプリをブロックしている可能性があります。下で別のDNSサーバーかTorを選ぶと接続できる場合があります。"
 
 msgctxt "AuthScreen"
 msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
@@ -5002,6 +5002,10 @@ msgstr "暗号化されます。米国の企業に、問い合わせた名前が
 msgctxt "Say"
 msgid "Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."
 msgstr "暗号化されますが、プライバシーを尊重することでは知られていません。Googleに、問い合わせた名前とこのコンピューターのIPアドレスが見えます。"
+
+msgctxt "Say"
+msgid "Tor…"
+msgstr "Tor…"
 
 msgctxt "Say"
 msgid "DNS server…"

@@ -4944,12 +4944,12 @@ msgid "The system's web view"
 msgstr "La vue web du système"
 
 msgctxt "AuthScreen"
-msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
-msgstr "Aucune réponse de Proton. Le reste du réseau répond : un pare-feu, un VPN ou un logiciel de sécurité bloque peut-être Proton, ou Proton est en panne."
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down. Tor, below, may get through."
+msgstr "Aucune réponse de Proton. Le reste du réseau répond : un pare-feu, un VPN ou un logiciel de sécurité bloque peut-être Proton, ou Proton est en panne. Tor (ci-dessous) permettra peut-être de passer."
 
 msgctxt "AuthScreen"
-msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app."
-msgstr "Aucune réponse de {} (DNS), à qui l’app demande l’adresse de Proton. L’ordinateur est peut-être hors ligne, ou un pare-feu, un VPN ou un logiciel de sécurité bloque peut-être ce serveur ou l’app."
+msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app. Another DNS server or Tor, below, may get through."
+msgstr "Aucune réponse de {} (DNS), à qui l’app demande l’adresse de Proton. L’ordinateur est peut-être hors ligne, ou un pare-feu, un VPN ou un logiciel de sécurité bloque peut-être ce serveur ou l’app. Un autre serveur DNS ou Tor (ci-dessous) permettra peut-être de passer."
 
 msgctxt "AuthScreen"
 msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
@@ -5002,6 +5002,10 @@ msgstr "Chiffré. Une entreprise aux États-Unis voit les noms recherchés."
 msgctxt "Say"
 msgid "Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."
 msgstr "Chiffré, mais pas connu pour respecter la vie privée : Google voit les noms recherchés et l’adresse de cet ordinateur."
+
+msgctxt "Say"
+msgid "Tor…"
+msgstr "Tor…"
 
 msgctxt "Say"
 msgid "DNS server…"

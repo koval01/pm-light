@@ -4948,12 +4948,12 @@ msgid "The system's web view"
 msgstr "Die Webansicht des Systems"
 
 msgctxt "AuthScreen"
-msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down."
-msgstr "Keine Antwort von Proton. Das übrige Netz antwortet: Eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert vielleicht Proton, oder Proton ist nicht erreichbar."
+msgid "No answer from Proton. The rest of the network answers, so a firewall, VPN or security program may be blocking Proton, or Proton is down. Tor, below, may get through."
+msgstr "Keine Antwort von Proton. Das übrige Netz antwortet: Eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert vielleicht Proton, oder Proton ist nicht erreichbar. Über Tor (unten) kommt die App vielleicht durch."
 
 msgctxt "AuthScreen"
-msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app."
-msgstr "Keine Antwort von {} (DNS), wo die App die Adresse von Proton erfragt. Der Computer ist vielleicht offline, oder eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert diesen Server oder die App."
+msgid "No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app. Another DNS server or Tor, below, may get through."
+msgstr "Keine Antwort von {} (DNS), wo die App die Adresse von Proton erfragt. Der Computer ist vielleicht offline, oder eine Firewall, ein VPN oder ein Sicherheitsprogramm blockiert diesen Server oder die App. Ein anderer DNS-Server oder Tor (unten) kommt vielleicht durch."
 
 msgctxt "AuthScreen"
 msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
@@ -5006,6 +5006,10 @@ msgstr "Verschlüsselt. Ein Unternehmen in den USA sieht die abgefragten Namen."
 msgctxt "Say"
 msgid "Encrypted, but not known for respecting privacy: Google sees the names looked up and the address of this computer."
 msgstr "Verschlüsselt, aber nicht für den Schutz der Privatsphäre bekannt: Google sieht die abgefragten Namen und die Adresse dieses Computers."
+
+msgctxt "Say"
+msgid "Tor…"
+msgstr "Tor…"
 
 msgctxt "Say"
 msgid "DNS server…"

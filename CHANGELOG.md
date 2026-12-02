@@ -11,10 +11,14 @@ A fixed vulnerability is always listed, with its advisory.
 - The interface in Spanish, French, Portuguese (Brazil) and Japanese. No native speaker has checked these translations
   yet. Japanese takes the system's own font, and on Linux it is offered only where one is installed, such as Noto
   Sans CJK.
+- Tor can be turned on from the sign-in screen, beside the DNS server, for someone who first chose to connect directly
+  and then found their network blocks the DNS server or Proton. The app starts again through Tor.
 
 ### Changed
 
 - The language is chosen from a list.
+- When the DNS server or Proton does not answer a sign-in, the message names the ways around it: another DNS server, or
+  Tor.
 
 ### Fixed
 

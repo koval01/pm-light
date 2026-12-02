@@ -73,3 +73,20 @@ fn a_relay_is_shown_by_country_and_address() {
     let unknown = proton_core::tor::Hop { country: "??".to_string(), address: String::new() };
     assert_eq!(super::hop_text(&unknown), "??");
 }
+
+#[test]
+fn the_first_answer_of_a_start_takes_its_way() {
+    for on in [true, false] {
+        assert_eq!(super::answered(false, TorChoice { on, route: Route::Onion }), super::Answer::Go);
+    }
+}
+
+#[test]
+fn tor_asked_for_after_a_direct_start_starts_the_app_again() {
+    assert_eq!(super::answered(true, TorChoice { on: true, route: Route::Exit }), super::Answer::StartAgain);
+}
+
+#[test]
+fn directly_again_changes_nothing() {
+    assert_eq!(super::answered(true, TorChoice { on: false, route: Route::Onion }), super::Answer::Keep);
+}
