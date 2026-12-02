@@ -297,6 +297,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         tray::install(&app);
         splash::prepare(&app);
         app.invoke_begin_splash();
+        startup::carry_over();
         // The login item starts the app in the tray: the window had to exist for what lives on it.
         if startup::started_hidden() {
             drop(app.hide());

@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for wanting to help. Proton Mail Light is an unofficial client: it is not affiliated with Proton AG, and
+Thank you for wanting to help. PM Light is an unofficial client: it is not affiliated with Proton AG, and
 nothing here is Proton's. [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) holds the project's full rules; this page is the
 short version.
 

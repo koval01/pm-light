@@ -82,7 +82,7 @@ jobs:
         if: runner.os == 'macOS' && inputs.release
         run: |
           scripts/bundle-macos.sh
-          ditto -c -k --keepParent "target/native/Proton Mail Light.app" "target/native/Proton-Mail-Light-macos.zip"
+          ditto -c -k --keepParent "target/native/PM Light.app" "target/native/PM-Light-macos.zip"
 
       # The journal goes to the terminal too (PML_JOURNAL_ECHO), and is kept: it holds nothing of a person.
       - name: Start on macOS
@@ -91,8 +91,8 @@ jobs:
           PML_JOURNAL_ECHO: "1"
           RUST_BACKTRACE: "1"
         run: |
-          program="$OUT/proton-mail-light"
-          if [ -d "$OUT/Proton Mail Light.app" ]; then program="$OUT/Proton Mail Light.app/Contents/MacOS/proton-mail-light"; fi
+          program="$OUT/pm-light"
+          if [ -d "$OUT/PM Light.app" ]; then program="$OUT/PM Light.app/Contents/MacOS/pm-light"; fi
           "$program" "--check-picture=$PWD/$OUT/picture.png" --check-window > "$OUT/started.log" 2>&1 & app=$!
           # The window as it opened, maximised, full screen and back, at the middle of each step of --check-window.
           sleep 8; screencapture -x "$OUT/window-1-opened.png"
@@ -120,7 +120,7 @@ jobs:
             [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
             $shot.Save((Join-Path $PWD "$out/$name.png"))
           }
-          $app = Start-Process -FilePath "$out/proton-mail-light.exe" -ArgumentList "--check-picture=$picture", "--check-window" `
+          $app = Start-Process -FilePath "$out/pm-light.exe" -ArgumentList "--check-picture=$picture", "--check-window" `
             -RedirectStandardOutput "$out/started.log" -RedirectStandardError "$out/started.err.log" -PassThru
           # The window as it opened, maximised, full screen and back, at the middle of each step of --check-window.
           Start-Sleep -Seconds 8; Shot "window-1-opened"
@@ -143,7 +143,7 @@ jobs:
         run: |
           # shellcheck disable=SC2016 # expanded by the inner shell, under the virtual screen
           xvfb-run --auto-servernum --server-args="-screen 0 1440x900x24" bash -c '
-            "$OUT/proton-mail-light" "--check-picture=$PWD/$OUT/picture.png" --check-window > "$OUT/started.log" 2>&1 & app=$!
+            "$OUT/pm-light" "--check-picture=$PWD/$OUT/picture.png" --check-window > "$OUT/started.log" 2>&1 & app=$!
             sleep 8; import -window root "$OUT/window-1-opened.png"
             sleep 4.5; import -window root "$OUT/window-2-maximised.png"
             sleep 5; import -window root "$OUT/window-3-full-screen.png"
@@ -172,13 +172,13 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: proton-mail-light-${{ runner.os }}
+          name: pm-light-${{ runner.os }}
           if-no-files-found: warn
           retention-days: 14
           path: |
-            ${{ env.OUT }}/proton-mail-light
-            ${{ env.OUT }}/proton-mail-light.exe
-            ${{ env.OUT }}/Proton-Mail-Light-macos.zip
+            ${{ env.OUT }}/pm-light
+            ${{ env.OUT }}/pm-light.exe
+            ${{ env.OUT }}/PM-Light-macos.zip
             ${{ env.OUT }}/started.png
             ${{ env.OUT }}/window-*.png
             target/screens/*.png
@@ -200,7 +200,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: built
-          pattern: proton-mail-light-*
+          pattern: pm-light-*
       - name: Pack
         env:
           RELEASE: ${{ inputs.release }}

@@ -1,4 +1,4 @@
-# Developing Proton Mail Light
+# Developing PM Light
 
 How the project is laid out, built and checked, and what it has learned the hard way.
 [`CONTRIBUTING.md`](../CONTRIBUTING.md) is the short version for a first change.
@@ -337,6 +337,14 @@ screen, and it never touches the real Keychain entries.
 - Check the protocol against Proton's sources (`gh search code`, `gh api`), never from assumption. The record is
   `docs/PROTOCOL.md`: update it with every new API call.
 - A failed sign-in is never retried by the app or by a script: failures can lock the account.
+- No one's trademarks, Proton's included, in the app's name, logo, icons, look, file and bundle names, the site or a
+  domain. Proton's name appears only to say what the app works with ("an unofficial client for Proton Mail"), always
+  beside the line that it is not affiliated with Proton AG. No Proton logo, product icon, purple, fonts or artwork,
+  and nothing that would let a person take the app for Proton's. A new name is checked first: TMview and USPTO for
+  live marks on software (classes 9 and 42), then GitHub and crates.io.
+- The internal names (`org.koval-dev.proton-mail-light`, the crates, the translation files) stay from before the
+  rename to PM Light: they hold the Keychain entry, the folders and the settings of every copy already installed, and
+  no person sees them.
 
 ## Code and design
 

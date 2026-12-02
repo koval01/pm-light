@@ -23,7 +23,9 @@ use std::{
     io::{Read, Write},
 };
 
-const TITLE: &str = "Printed mail, sealed by Proton Mail Light";
+const TITLE: &str = "Printed mail, sealed by PM Light";
+/// The title sheets carried before the app was renamed. They are still read: paper outlives a name.
+const FORMER_TITLE: &str = "Printed mail, sealed by Proton Mail Light";
 const SIGNED_START: &str = "-----BEGIN PGP SIGNED MESSAGE-----";
 const SIGNED_END: &str = "-----END PGP SIGNATURE-----";
 const TEXT_PREFIX: &str = "PMS1";
@@ -248,7 +250,7 @@ struct Statement<'a> {
 fn read_statement(verified: &str) -> Option<Statement<'_>> {
     let (head, text) = verified.split_once("\n\n").map_or_else(|| (verified.trim_end(), None), |(h, t)| (h, Some(t)));
     let mut lines = head.lines();
-    if lines.next()?.trim_end() != TITLE {
+    if ![TITLE, FORMER_TITLE].contains(&lines.next()?.trim_end()) {
         return None;
     }
     let fields = lines.filter_map(|line| line.split_once(": ")).collect();

@@ -97,7 +97,7 @@ The logo is drawn from `app/ui/logo/source` by `scripts/logo.sh`, which also mak
 ## Building and signing
 
 `cargo build --profile native -p proton-mail-light` builds the program, and `scripts/bundle-macos.sh` puts it into
-`target/native/Proton Mail Light.app` and signs it. macOS takes the menu bar's name and the Dock icon from the bundle, so
+`target/native/PM Light.app` and signs it. macOS takes the menu bar's name and the Dock icon from the bundle, so
 a bare binary shows its file name and no icon.
 
 `scripts/sign-local.sh` signs with an Apple Development certificate when there is one, and for no one otherwise. The

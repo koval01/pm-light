@@ -1,6 +1,6 @@
 # Support
 
-Proton Mail Light is an **unofficial** client, not affiliated with Proton AG. **Proton's support cannot help with
+PM Light is an **unofficial** client, not affiliated with Proton AG. **Proton's support cannot help with
 it**, and questions about it do not belong there.
 
 - **A bug or a missing feature in this client:** open an [issue](https://github.com/koval01/pm-light/issues/new/choose).

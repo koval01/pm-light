@@ -432,16 +432,16 @@ msgid "Send"
 msgstr "Senden"
 
 msgctxt "Menus"
-msgid "About Proton Mail Light"
-msgstr "Über Proton Mail Light"
+msgid "About PM Light"
+msgstr "Über PM Light"
 
 msgctxt "Menus"
 msgid "Services"
 msgstr "Dienste"
 
 msgctxt "Menus"
-msgid "Hide Proton Mail Light"
-msgstr "Proton Mail Light ausblenden"
+msgid "Hide PM Light"
+msgstr "PM Light ausblenden"
 
 msgctxt "Menus"
 msgid "Hide Others"
@@ -452,8 +452,8 @@ msgid "Show All"
 msgstr "Alle einblenden"
 
 msgctxt "Menus"
-msgid "Quit Proton Mail Light"
-msgstr "Proton Mail Light beenden"
+msgid "Quit PM Light"
+msgstr "PM Light beenden"
 
 msgctxt "Menus"
 msgid "File"
@@ -3195,8 +3195,8 @@ msgid "Public key"
 msgstr "Öffentlicher Schlüssel"
 
 msgctxt "Say"
-msgid "The message is longer than one code. The rest of its text is in these codes, which Proton Mail Light reads."
-msgstr "Die Nachricht ist länger als ein Code. Der übrige Text steht in diesen Codes, die Proton Mail Light liest."
+msgid "The message is longer than one code. The rest of its text is in these codes, which PM Light reads."
+msgstr "Die Nachricht ist länger als ein Code. Der übrige Text steht in diesen Codes, die PM Light liest."
 
 msgctxt "Say"
 msgid "The first code holds this message with an OpenPGP signature. Scan it, check it in any OpenPGP app with the public key below, then compare its text with the letter on paper."
@@ -4536,8 +4536,8 @@ msgid "You can take this tour again in Settings, under Application."
 msgstr "Du kannst den Rundgang in den Einstellungen unter Anwendung wiederholen."
 
 msgctxt "App"
-msgid "Welcome to Proton Mail Light"
-msgstr "Willkommen bei Proton Mail Light"
+msgid "Welcome to PM Light"
+msgstr "Willkommen bei PM Light"
 
 msgctxt "App"
 msgid "A short look at where things are. It takes a minute, and you can leave it at any step."

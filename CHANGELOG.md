@@ -6,6 +6,12 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Changed
+
+- The app is now called PM Light, and Proton's name is used only to say what it works with. The program is `pm-light`,
+  the macOS bundle `PM Light.app`. The session, settings and saved mail stay where they were, a login item made under
+  the old name is moved to the new one, and printed seals of earlier versions are still read.
+
 ### Added
 
 - The interface in Spanish, French, Portuguese (Brazil) and Japanese. No native speaker has checked these translations

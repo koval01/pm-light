@@ -208,3 +208,21 @@ fn sheets_printed_before_spare_codes_still_read() {
     let seal = pack(&mail(&noise(1500)), keep()).unwrap();
     assert!(matches!(assemble(&seal.statement, &codes), Assembly::Complete(_)));
 }
+
+/// Sheets printed before the rename carry the former title, and they are still read in full.
+#[test]
+fn a_sheet_printed_under_the_former_name_is_still_read() {
+    let seal = pack(&mail("Hello\nthere"), keep()).unwrap();
+    let former = seal.statement.replacen(TITLE, FORMER_TITLE, 1);
+    assert!(former.starts_with(FORMER_TITLE));
+    assert_eq!(assemble(&former, &[]), Assembly::Complete(Box::new(mail("Hello\nthere"))));
+}
+
+#[test]
+fn a_sheet_under_another_title_is_not_a_seal() {
+    let seal = pack(&mail("Hello"), keep()).unwrap();
+    for other in ["Printed mail, sealed by Proton Mail", "Printed mail, sealed by PM Light!", ""] {
+        let changed = seal.statement.replacen(TITLE, other, 1);
+        assert_eq!(assemble(&changed, &[]), Assembly::Damaged, "{other:?}");
+    }
+}

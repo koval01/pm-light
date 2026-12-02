@@ -22,7 +22,7 @@ const ICON: &[u8] =
     if cfg!(target_os = "macos") { include_bytes!("../icons/tray.png") } else { include_bytes!("../icons/32x32.png") };
 const OPEN: &str = "open";
 const QUIT: &str = "quit";
-const NAME: &str = "Proton Mail Light";
+const NAME: &str = "PM Light";
 /// Enough for a menu bar. Anything longer means "a lot".
 const MAX_SHOWN: u64 = 999;
 const DETAILS: &str = "details";

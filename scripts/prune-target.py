@@ -25,7 +25,7 @@ HASHED = re.compile(r"^(?P<name>[a-z0-9_]+)-(?P<hash>[0-9a-z]{13,16})(?:[.-]|$)"
 
 
 def own_names() -> set[str]:
-    names = {"proton_mail_light", "proton_core", "build_script_build"}
+    names = {"pm_light", "proton_mail_light", "proton_core", "build_script_build"}
     for folder in ("app/tests", "core/tests", "app/examples", "core/examples", "app/benches", "core/benches"):
         place = ROOT / folder
         if place.is_dir():

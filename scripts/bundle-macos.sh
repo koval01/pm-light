@@ -10,18 +10,18 @@ cargo build --profile native --locked -p proton-mail-light --manifest-path "$roo
 target="$root/target/native"
 
 # Only the system's own libraries may be linked: anything else is on no one else's Mac.
-foreign="$(otool -L "$target/proton-mail-light" | tail -n +2 | awk '{print $1}' | grep -v -e '^/System/' -e '^/usr/lib/' || true)"
+foreign="$(otool -L "$target/pm-light" | tail -n +2 | awk '{print $1}' | grep -v -e '^/System/' -e '^/usr/lib/' || true)"
 if [ -n "$foreign" ]; then
     echo "The program links libraries that are not the system's:" >&2
     echo "$foreign" >&2
     exit 1
 fi
-app="$target/Proton Mail Light.app"
+app="$target/PM Light.app"
 version="$(awk -F'"' '/^version/ { print $2; exit }' "$root/app/Cargo.toml")"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$target/proton-mail-light" "$app/Contents/MacOS/proton-mail-light"
+cp "$target/pm-light" "$app/Contents/MacOS/pm-light"
 cp "$root/app/icons/icon.icns" "$app/Contents/Resources/icon.icns"
 # The license, its additional terms and the components' own licenses travel with the program, as they require.
 cp "$root/LICENSE" "$root/NOTICE" "$app/Contents/Resources/"
@@ -32,12 +32,12 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleDisplayName</key><string>Proton Mail Light</string>
-    <key>CFBundleExecutable</key><string>proton-mail-light</string>
+    <key>CFBundleDisplayName</key><string>PM Light</string>
+    <key>CFBundleExecutable</key><string>pm-light</string>
     <key>CFBundleIconFile</key><string>icon</string>
     <key>CFBundleIdentifier</key><string>org.koval-dev.proton-mail-light</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleName</key><string>Proton Mail Light</string>
+    <key>CFBundleName</key><string>PM Light</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleURLTypes</key>
     <array>

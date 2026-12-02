@@ -37,7 +37,7 @@ const FILTER_NAME: &str = "Only Proton's own mail stays in the inbox";
 /// A draft with no recipient, for a check to open and draw when the account holds no other mail: it can go nowhere.
 const SAMPLE_SUBJECT: &str = "A sample mail";
 const SAMPLE_BODY: &str = "<h2 style=\"color:#2f62dc\">A sample mail</h2><p>This draft exists only for the checks of \
-Proton Mail Light to open and draw. Its text has <b>bold</b>, <i>italic</i> and <a href=\"https://example.com\">a link</a>.\
+PM Light to open and draw. Its text has <b>bold</b>, <i>italic</i> and <a href=\"https://example.com\">a link</a>.\
 </p><table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><td>Item 1</td><td>12.00</td></tr>\
 <tr><td>Item 2</td><td>24.00</td></tr></table><ol><li>A line.</li><li>Another line.</li><li>A third line.</li></ol>\
 <p style=\"background:#fff3c4;padding:8px\">The end of the sample.</p>";

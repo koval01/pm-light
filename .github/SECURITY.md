@@ -1,6 +1,6 @@
 # Security policy
 
-Proton Mail Light handles decrypted mail and a Proton session, so security problems are taken seriously.
+PM Light handles decrypted mail and a Proton session, so security problems are taken seriously.
 [`docs/SECURITY.md`](../docs/SECURITY.md) describes what the client defends against, how, and its known limits.
 
 ## Supported versions

@@ -40,7 +40,7 @@ fn outgoing(subject: &str, recipient: &str) -> Outgoing {
         cc: vec![],
         bcc: vec![],
         subject: subject.to_string(),
-        body: "<p>Proton Mail Light send check 😀</p>".to_string(),
+        body: "<p>PM Light send check 😀</p>".to_string(),
         mime: "text/html".to_string(),
         files: vec![],
         existing: vec![],
@@ -78,7 +78,7 @@ async fn run() -> Result<(), String> {
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs();
     let data: Vec<u8> = (0..=255u8).cycle().take(20_000).collect();
 
-    let subject = format!("Proton Mail Light test {stamp}");
+    let subject = format!("PM Light test {stamp}");
     let mut mail = outgoing(&subject, &allowed);
     let staged_id = service.stage_file(data.clone());
     mail.files = vec![OutgoingFile {
@@ -89,7 +89,7 @@ async fn run() -> Result<(), String> {
     }];
     say(&format!("plain mail with a file: sent {}", !send(&service, &mail, &allowed).await?.is_empty()));
 
-    let protected_subject = format!("Proton Mail Light protected test {stamp}");
+    let protected_subject = format!("PM Light protected test {stamp}");
     let mut protected = outgoing(&protected_subject, &allowed);
     protected.password = Some(format!("proton-mail-light-{stamp}"));
     protected.password_hint = Some("test".into());
