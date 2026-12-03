@@ -40,6 +40,7 @@ FILES=(
     core/src/signed/algorithm.rs
     core/src/signed/holder.rs
     core/src/signed/smime.rs
+    core/src/signed/pdf.rs
 )
 MUTANTS_VERSION=27.1.0
 

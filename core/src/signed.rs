@@ -1,8 +1,8 @@
 //! Files signed with X.509 certificates, as CMS (RFC 5652).
 //!
-//! A `.p7s` beside the file it signs, a `.p7m` that holds its file, and S/MIME mail (RFC 8551) of either shape. Each
-//! signer gets a verdict of its own, and the certificate
-//! it came with is read for the page.
+//! A `.p7s` beside the file it signs, a `.p7m` that holds its file, S/MIME mail (RFC 8551) of either shape, and the
+//! signatures inside a PDF (`pdf.rs`). Each signer gets a verdict of its own, and the certificate it came with is read
+//! for the page.
 //!
 //! A file says nothing of who stands behind a certificate: that needs an issuer the person trusts, which this
 //! module does not have. So "intact" means only that the file is what this certificate's key signed.
@@ -13,6 +13,7 @@
 mod algorithm;
 mod ber;
 pub mod holder;
+mod pdf;
 mod smime;
 
 use crate::crypto::certified::{self, Hash, Refused};
@@ -55,6 +56,21 @@ pub enum Unsupported {
     Key,
     /// The certificate of the signer is not in the file.
     NoCertificate,
+    /// A signature in a PDF whose place or contents cannot be read.
+    Unreadable,
+    /// A signature in a PDF that signs something of its own rather than the file: a time stamp, or the old form that
+    /// signs a SHA-1 digest of it.
+    NotOfFile,
+}
+
+/// Where a signer stands in a PDF.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct InPdf {
+    /// Which of the file's signatures this is, from 1, in the order they stand in the file.
+    pub number: usize,
+    pub of: usize,
+    /// The file goes on past what this signature covers: something was added after it, which it says nothing of.
+    pub added_after: bool,
 }
 
 /// What one signature says of the file.
@@ -76,6 +92,7 @@ pub struct Signer {
     /// When the signer says they signed, in seconds since 1970. Their own clock: not proof.
     pub signed_at: Option<i64>,
     pub hash: Option<Hash>,
+    pub in_pdf: Option<InPdf>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -107,8 +124,10 @@ pub enum Failure {
     NotSignedMail,
 }
 
-/// Checks a signature: CMS as DER, PEM or Base64, or a whole S/MIME mail. `content` is the file a detached
-/// signature signs; it is not needed when the signature holds its content.
+/// Checks a signature: CMS as DER, PEM or Base64, a whole S/MIME mail, or a PDF with the signatures it holds.
+///
+/// `content` is the file a detached signature signs; it is not needed when the signature holds its content, and a PDF
+/// is its own.
 ///
 /// # Errors
 /// When the input is not a signature that can be read; a signature that is read always gives a report, whatever it
@@ -119,6 +138,10 @@ pub fn check(signature: &[u8], content: Option<&[u8]>) -> Result<Report, Failure
     }
     if smime::is_mail(signature) {
         return smime::check(signature);
+    }
+    // A PDF holds its signatures and is its own content.
+    if pdf::is_pdf(signature) {
+        return pdf::check(signature);
     }
     read(&container(signature)?, content)
 }
@@ -132,7 +155,7 @@ pub fn is_mail(bytes: &[u8]) -> bool {
 /// Whether `bytes` look like a signature of their own, in any form `check` reads.
 #[must_use]
 pub fn is_signature(bytes: &[u8]) -> bool {
-    smime::is_mail(bytes) || container(bytes).is_ok_and(|der| der.first() == Some(&0x30))
+    smime::is_mail(bytes) || pdf::is_signed(bytes) || container(bytes).is_ok_and(|der| der.first() == Some(&0x30))
 }
 
 /// The DER inside DER, PEM or bare Base64.
@@ -206,7 +229,7 @@ fn check_signer(info: &SignerInfo, content: &[u8], content_type: Oid, certificat
         .and_then(holder::seconds);
     let hash = algorithm::digest(&info.digest_alg).ok();
     let verdict = verdict(info, content, content_type, certificate);
-    Signer { verdict, holder, signed_at, hash }
+    Signer { verdict, holder, signed_at, hash, in_pdf: None }
 }
 
 fn verdict(info: &SignerInfo, content: &[u8], content_type: Oid, certificate: Option<&Certificate>) -> Verdict {

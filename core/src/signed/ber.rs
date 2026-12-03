@@ -35,6 +35,18 @@ pub fn to_der(input: &[u8]) -> Result<Vec<u8>, Broken> {
     if used == input.len() { Ok(out) } else { Err(Broken::Trailing) }
 }
 
+/// The one value at the start of `input`, as DER, when all that follows it is zero bytes: a PDF keeps room for its
+/// signature and fills what the signature leaves with zeros.
+///
+/// # Errors
+/// When `input` does not start with a well-formed BER value, or anything but zeros follows it.
+pub fn to_der_padded(input: &[u8]) -> Result<Vec<u8>, Broken> {
+    let mut out = Vec::with_capacity(input.len());
+    let used = value(input, 0, &mut out)?;
+    let rest = input.get(used..).ok_or(Broken::Short)?;
+    if rest.iter().all(|byte| *byte == 0) { Ok(out) } else { Err(Broken::Trailing) }
+}
+
 /// Reads one value at the start of `input` and writes it to `out`; returns how many bytes it took.
 fn value(input: &[u8], depth: usize, out: &mut Vec<u8>) -> Result<usize, Broken> {
     if depth > MAX_DEPTH {

@@ -5293,3 +5293,23 @@ msgstr "このメールは S/MIME で署名されていません。"
 msgctxt "Say"
 msgid "A chosen file could not be read."
 msgstr "選択したファイルを読み取れませんでした。"
+
+msgctxt "Say"
+msgid "Signature in the file"
+msgstr "ファイル内の署名"
+
+msgctxt "Say"
+msgid "{{number}} of {{count}}"
+msgstr "{{count}} 件中 {{number}} 件目"
+
+msgctxt "Say"
+msgid "Something was added to the file after this signature, and the signature says nothing of it. A PDF viewer can show the version that was signed."
+msgstr "この署名の後にファイルへ追加されたものがあり、署名はそれについて何も示しません。PDFビューアで署名された版を表示できます。"
+
+msgctxt "Say"
+msgid "A signature in the file that cannot be read"
+msgstr "読み取れない署名がファイル内にあります"
+
+msgctxt "Say"
+msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
+msgstr "この署名はファイルそのものではなくタイムスタンプまたはファイルのダイジェストに対するもので、ここでは確認しません"

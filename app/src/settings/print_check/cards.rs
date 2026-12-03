@@ -130,6 +130,14 @@ fn signer_card(
         Verdict::Unsupported(why) => ("caution", say("check.notChecked"), say(unsupported_key(why))),
     };
     let mut facts = vec![file.clone()];
+    if let Some(place) = signer.in_pdf {
+        let (number, count) = (place.number.to_string(), place.of.to_string());
+        facts.push((
+            say("check.inPdf"),
+            fill(say("check.signatureOf"), &[("number", &number), ("count", &count)]),
+            false,
+        ));
+    }
     if let Some(holder) = holder {
         facts.extend(holder_facts(say, moment, holder));
     }
@@ -158,6 +166,8 @@ const fn unsupported_key(why: Unsupported) -> &'static str {
         Unsupported::Algorithm => "check.algorithm",
         Unsupported::Key => "check.keyKind",
         Unsupported::NoCertificate => "check.noCertificate",
+        Unsupported::Unreadable => "check.unreadableSignature",
+        Unsupported::NotOfFile => "check.notOfFile",
     }
 }
 
@@ -188,6 +198,9 @@ fn holder_facts(
 
 fn signer_notes(say: &impl Fn(&str) -> String, report: &Report, signer: &signed::Signer, now: i64) -> Vec<String> {
     let mut notes = Vec::new();
+    if signer.in_pdf.is_some_and(|place| place.added_after) {
+        notes.push(say("check.addedAfter"));
+    }
     let Some(holder) = &signer.holder else { return notes };
     match signer.signed_at {
         Some(at) if !holder.valid_at(at) => notes.push(say("check.notValidThen")),

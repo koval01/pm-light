@@ -5297,3 +5297,23 @@ msgstr "Это письмо не подписано S/MIME."
 msgctxt "Say"
 msgid "A chosen file could not be read."
 msgstr "Не удалось прочитать выбранный файл."
+
+msgctxt "Say"
+msgid "Signature in the file"
+msgstr "Подпись в файле"
+
+msgctxt "Say"
+msgid "{{number}} of {{count}}"
+msgstr "{{number}} из {{count}}"
+
+msgctxt "Say"
+msgid "Something was added to the file after this signature, and the signature says nothing of it. A PDF viewer can show the version that was signed."
+msgstr "После этой подписи в файл что-то добавили, и подпись об этом ничего не говорит. Программа для PDF может показать версию, которую подписали."
+
+msgctxt "Say"
+msgid "A signature in the file that cannot be read"
+msgstr "Подпись в файле, которую не удалось прочитать"
+
+msgctxt "Say"
+msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
+msgstr "Эта подпись подписывает метку времени или хеш файла, а не сам файл, и здесь не проверяется"

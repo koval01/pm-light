@@ -1,4 +1,4 @@
-use super::{Broken, to_der};
+use super::{Broken, to_der, to_der_padded};
 
 #[test]
 fn der_comes_out_as_it_went_in() {
@@ -112,4 +112,13 @@ fn nesting_past_the_limit_is_refused_without_running_out_of_stack() {
     assert!(to_der(&deep(48)).is_ok());
     assert_eq!(to_der(&deep(49)), Err(Broken::Deep));
     assert_eq!(to_der(&deep(100_000)), Err(Broken::Deep));
+}
+
+#[test]
+fn zeros_after_the_value_are_room_left_over_and_anything_else_is_refused() {
+    assert_eq!(to_der_padded(&[0x04, 0x01, 0xaa, 0, 0, 0]), Ok(vec![0x04, 0x01, 0xaa]));
+    assert_eq!(to_der_padded(&[0x04, 0x01, 0xaa]), Ok(vec![0x04, 0x01, 0xaa]));
+    assert_eq!(to_der_padded(&[0x04, 0x01, 0xaa, 0, 1]), Err(Broken::Trailing));
+    assert_eq!(to_der_padded(&[0x04, 0x02, 0xaa]), Err(Broken::Short));
+    assert_eq!(to_der_padded(&[]), Err(Broken::Short));
 }

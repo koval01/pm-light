@@ -135,11 +135,11 @@ component ChooseArea {
         }
         Formats {
             title: Say.text("check.signedFiles");
-            names: [".p7s + " + Say.text("check.theFile"), ".p7m", "S/MIME .eml"];
+            names: [Say.text("check.signedPdf"), ".p7s + " + Say.text("check.theFile"), ".p7m", "S/MIME .eml"];
         }
         Formats {
             title: Say.text("check.later");
-            names: [Say.text("check.signedPdf"), Say.text("check.qualified")];
+            names: [Say.text("check.qualified")];
             later: true;
         }
         HorizontalLayout {
