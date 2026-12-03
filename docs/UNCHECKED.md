@@ -153,4 +153,9 @@ verification page through Tor, and anything of Tor on Windows. Not done: bridges
 ## Not looked at yet
 
 - A link arriving while the app is locked, which is written to wait for the lock to open.
+- The lock after the minutes chosen with the window left in front and no one at the machine. The system's count of
+  time without input was read on macOS in a test; on Windows (`GetLastInputInfo`) it has not run, and on Linux only
+  the window's own input counts.
+- Proton's check with its report secret, on a real challenge: the captcha's frames must not hold the secret, and on
+  WebView2, which puts the script into every frame, the script must step aside in them.
 - Marking spam with unsubscribing on, and blocking with the question turned off.

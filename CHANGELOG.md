@@ -6,6 +6,16 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Security
+
+- The app lock now also comes after the minutes chosen with no key pressed and no pointer moved. Before, it came only
+  when the window lost focus or the machine slept, so a window left in front stayed open however long no one was there.
+- Saving a remote desktop file, an Excel add-in, a OneNote page, a ClickOnce application, a search connector and other
+  kinds that run when opened now warns first, as other programs did. So does a name changed in the save panel into
+  one of them.
+- Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
+- An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
+
 ### Changed
 
 - The app is now called PM Light, and Proton's name is used only to say what it works with. The program is `pm-light`,
