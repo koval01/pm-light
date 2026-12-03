@@ -100,6 +100,9 @@ fn the_parts_are_cut_where_the_standard_says() {
     assert_eq!(two_parts(b"--b\r\nonly\r\n--b--\r\n", "b"), None);
     assert_eq!(two_parts(b"", "b"), None);
     assert_eq!(two_parts(b"--b--b--b", "b"), None);
+    // Only the first two parts are taken, however many follow.
+    let three = b"--b\r\nfirst\r\n--b\r\nsecond\r\n--b\r\nthird\r\n--b--\r\n";
+    assert_eq!(two_parts(three, "b"), Some((&b"first"[..], &b"second"[..])));
     // Delimiters with nothing between them: no line ending to take off.
     assert_eq!(two_parts(b"--b\r\n--b\r\n--b--", "b"), None);
 }
@@ -119,7 +122,10 @@ fn a_mail_is_known_by_its_headers() {
     assert!(!is_mail(b"From: a\r\n\r\nx"));
     assert!(!is_mail(b" Content-Type: text/plain\r\n\r\nx"));
     assert!(!is_mail(b""));
-    // Headers past the first 16 KiB are not looked for.
+    // Headers within the first 16 KiB are looked for, and those past it are not.
+    let mut long = vec![b'X'; 15 * 1024];
+    long.extend(b": y\r\nContent-Type: text/plain\r\n\r\n");
+    assert!(is_mail(&long));
     let mut late = vec![b'X'; 17 * 1024];
     late.extend(b": y\r\nContent-Type: text/plain\r\n\r\n");
     assert!(!is_mail(&late));

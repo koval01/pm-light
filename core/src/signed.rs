@@ -143,8 +143,7 @@ fn container(bytes: &[u8]) -> Result<Vec<u8>, Failure> {
         return Ok(trimmed.to_vec());
     }
     let text = if trimmed.starts_with(b"-----BEGIN ") {
-        let body = trimmed.iter().position(|byte| *byte == b'\n').and_then(|at| trimmed.get(at + 1..));
-        let body = body.ok_or(Failure::Unreadable)?;
+        let body = trimmed.splitn(2, |byte| *byte == b'\n').nth(1).ok_or(Failure::Unreadable)?;
         let end = body.windows(8).position(|window| window == b"-----END").ok_or(Failure::Unreadable)?;
         body.get(..end).ok_or(Failure::Unreadable)?
     } else {

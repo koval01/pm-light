@@ -75,15 +75,17 @@ fn two_parts<'a>(body: &'a [u8], boundary: &str) -> Option<(&'a [u8], &'a [u8])>
     // Where each delimiter line starts, and where the line after it starts.
     let mut lines = Vec::with_capacity(3);
     let mut start = 0;
-    while lines.len() < 3 && start < body.len() {
-        let rest = body.get(start..)?;
-        let line_end = rest.windows(2).position(|pair| pair == b"\r\n").map_or(body.len(), |at| start + at);
-        let line = body.get(start..line_end)?;
+    // The body has CRLF line endings, so each piece but the last ends in a CR.
+    for piece in body.split(|byte| *byte == b'\n') {
+        let next = start + piece.len() + 1;
+        let line = piece.strip_suffix(b"\r").unwrap_or(piece);
         if is_delimiter(line, delimiter.as_bytes()) {
-            lines.push((start, (line_end + 2).min(body.len())));
+            lines.push((start, next.min(body.len())));
+            if lines.len() == 3 {
+                break;
+            }
         }
-        let end = line_end + 2;
-        start = end;
+        start = next;
     }
     let [(_, first), (second_line, second), (third_line, _)] = lines.as_slice() else { return None };
     let first_part = body.get(*first..second_line.checked_sub(2)?)?;

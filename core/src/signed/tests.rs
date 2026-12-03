@@ -170,7 +170,9 @@ fn too_large_is_refused_before_anything_is_read() {
     let large = vec![0x30; LARGEST + 1];
     assert_eq!(check(&large, None), Err(Failure::TooLarge));
     assert_eq!(check(&fixture("rsa-sha256.p7s"), Some(&large)), Err(Failure::TooLarge));
-    // At the limit itself, it is read.
+    // The limit is the 64 MiB the page promises, and a signature or a file at the limit itself is read.
+    assert_eq!(LARGEST, 64 << 20);
+    assert_eq!(check(&vec![b' '; LARGEST], None), Err(Failure::Unreadable));
     let at_limit = vec![0; LARGEST];
     assert_eq!(
         check(&fixture("rsa-sha256.p7s"), Some(&at_limit)).map(|report| verdicts(&report)),
@@ -374,6 +376,62 @@ fn the_issuer_in_the_file_is_checked_and_an_impostor_found_out() {
     assert_eq!(vouched("signers-8.p7s"), Vouched::ByItself);
     // The verdict on the letter does not depend on any of it.
     assert_eq!(verdicts(&detached("rsa-impostor-issuer.p7s")), [Verdict::Intact]);
+}
+
+/// The fixture with every certificate but the signer's changed by `edit`.
+fn with_issuer(name: &str, edit: impl Fn(&mut x509_cert::Certificate)) -> Vec<u8> {
+    let mut signed = signed_data(name);
+    let infos = signed.signer_infos.0.as_slice();
+    let SignerIdentifier::IssuerAndSerialNumber(id) = &infos.first().unwrap().sid else {
+        panic!("the fixture names its signer by issuer")
+    };
+    let serial = id.serial_number.clone();
+    let certificates = signed.certificates.take().unwrap().0.into_vec().into_iter().map(|choice| match choice {
+        CertificateChoices::Certificate(mut certificate) if certificate.tbs_certificate.serial_number != serial => {
+            edit(&mut certificate);
+            CertificateChoices::Certificate(certificate)
+        }
+        other => other,
+    });
+    signed.certificates = Some(CertificateSet(SetOfVec::try_from(certificates.collect::<Vec<_>>()).unwrap()));
+    wrapped(&signed)
+}
+
+#[test]
+fn an_issuer_whose_key_cannot_be_read_neither_vouches_nor_is_an_impostor() {
+    // A key of the right family that is not read might still have made the signature: nothing is said of it.
+    let unreadable = with_issuer("rsa-sha256.p7s", |issuer| {
+        issuer.tbs_certificate.subject_public_key_info.subject_public_key =
+            der::asn1::BitString::from_bytes(&[0]).unwrap();
+    });
+    let report = check(&unreadable, Some(&letter())).unwrap();
+    let signer = report.signers.first().unwrap();
+    assert_eq!(signer.holder.as_ref().unwrap().vouched, Vouched::Unknown);
+    assert_eq!(signer.verdict, Verdict::Intact);
+}
+
+#[test]
+fn a_signer_is_found_only_by_both_its_issuer_and_its_serial() {
+    for (issuer, serial) in [(false, true), (true, false)] {
+        let mut signed = signed_data("rsa-sha256.p7s");
+        let mut infos = signed.signer_infos.0.into_vec();
+        let info = infos.first_mut().unwrap();
+        let SignerIdentifier::IssuerAndSerialNumber(id) = &mut info.sid else {
+            panic!("the fixture names its signer by issuer")
+        };
+        if serial {
+            id.serial_number = x509_cert::serial_number::SerialNumber::new(&[0x7f, 0x01]).unwrap();
+        }
+        if issuer {
+            id.issuer = x509_cert::name::Name::default();
+        }
+        signed.signer_infos = SignerInfos(SetOfVec::try_from(infos).unwrap());
+        assert_eq!(
+            verdicts(&check(&wrapped(&signed), Some(&letter())).unwrap()),
+            [Verdict::Unsupported(Unsupported::NoCertificate)],
+            "issuer changed: {issuer}, serial changed: {serial}"
+        );
+    }
 }
 
 #[test]

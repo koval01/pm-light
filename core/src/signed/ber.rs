@@ -9,6 +9,8 @@
 const MAX_DEPTH: usize = 48;
 const OCTET_STRING: u8 = 0x04;
 const CONSTRUCTED: u8 = 0x20;
+/// An OCTET STRING sent in pieces: its tag with the constructed bit set.
+const OCTET_STRING_IN_PIECES: u8 = 0x24;
 
 /// Why the bytes are not BER the app can read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,7 +59,7 @@ fn value(input: &[u8], depth: usize, out: &mut Vec<u8>) -> Result<usize, Broken>
     let mut children = Vec::new();
     let mut joined = Vec::new();
     let mut at = 0;
-    let joins = first == (OCTET_STRING | CONSTRUCTED);
+    let joins = first == OCTET_STRING_IN_PIECES;
     loop {
         let left = if let Some(length) = length {
             let inside = body.get(..length).ok_or(Broken::Short)?;
@@ -74,7 +76,12 @@ fn value(input: &[u8], depth: usize, out: &mut Vec<u8>) -> Result<usize, Broken>
             left
         };
         let mut child = Vec::new();
+        let before = at;
         at += value(left, depth + 1, &mut child)?;
+        // A value takes at least its tag and its length: one that took nothing would be read again forever.
+        if at == before {
+            return Err(Broken::Length);
+        }
         if joins {
             // In DER an OCTET STRING is never in pieces, and each piece must be one itself.
             joined.extend_from_slice(primitive_content(&child, OCTET_STRING).ok_or(Broken::Length)?);
@@ -120,7 +127,7 @@ fn length(input: &[u8]) -> Result<(Option<usize>, usize), Broken> {
         return Err(Broken::Length);
     }
     let bytes = input.get(1..=count).ok_or(Broken::Short)?;
-    let length = bytes.iter().fold(0usize, |length, byte| length << 8 | usize::from(*byte));
+    let length = bytes.iter().fold(0usize, |length, byte| (length << 8) + usize::from(*byte));
     Ok((Some(length), 1 + count))
 }
 
@@ -133,7 +140,8 @@ fn write(out: &mut Vec<u8>, tag: &[u8], content: &[u8]) {
         let bytes = length.to_be_bytes();
         let skip = bytes.iter().take_while(|byte| **byte == 0).count();
         let used = bytes.get(skip..).unwrap_or_default();
-        out.push(0x80 | u8::try_from(used.len()).unwrap_or_default());
+        // At most eight bytes of length, so the count never reaches the bit that marks the long form.
+        out.push(0x80 + u8::try_from(used.len()).unwrap_or_default());
         out.extend_from_slice(used);
     }
     out.extend_from_slice(content);
