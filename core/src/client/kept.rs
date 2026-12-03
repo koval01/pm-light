@@ -102,7 +102,8 @@ impl Client {
             if !response.status().is_success() {
                 return;
             }
-            let Ok(body) = response.json::<Value>().await else { return };
+            let Ok(bytes) = super::connection::whole(response, super::LARGEST_ANSWER).await else { return };
+            let Ok(body) = serde_json::from_slice::<Value>(&bytes) else { return };
             // Emptied meanwhile means a change or a sign-out: this answer may be from before it.
             let mut kept = kept.lock();
             if let Some(answer) = kept.get_mut(&path) {

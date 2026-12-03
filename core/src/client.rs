@@ -44,6 +44,11 @@ const CODE_HUMAN_VERIFICATION: i64 = 9001;
 const DEFAULT_RETRY_SECONDS: f64 = 10.0;
 const MAX_RETRY_SECONDS: f64 = 30.0;
 const REFRESH_PATH: &str = "/auth/v4/refresh";
+/// Past this an answer is not one Proton's API gives: a message with its body is a few megabytes at most. Counted
+/// after it is unpacked, so a small compressed answer cannot grow without end either.
+const LARGEST_ANSWER: usize = if cfg!(test) { 64 * 1024 } else { 128 * 1024 * 1024 };
+/// The same for a file: Proton takes 25 MB in one message, and its encryption adds little.
+const LARGEST_FILE: usize = if cfg!(test) { 256 * 1024 } else { 512 * 1024 * 1024 };
 /// A refusal is asked again before anything is deleted, so that a slip on Proton's side costs a
 /// moment and not a sign-in.
 const REFUSAL_RECHECK: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10_000 });
@@ -413,7 +418,7 @@ impl Client {
 
     async fn finish(&self, response: Response, batch: bool) -> Result<Value> {
         let status = response.status().as_u16();
-        let bytes = response.bytes().await?;
+        let bytes = connection::whole(response, LARGEST_ANSWER).await?;
         let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
         check(status, &body, batch).inspect_err(|error| {
             let code =
@@ -485,7 +490,7 @@ impl Client {
             return Err(Error::Api { status: status.as_u16(), code: 0, message: format!("HTTP {}", status.as_u16()) });
         }
         let headers = response.headers().clone();
-        Ok((response.bytes().await?.to_vec(), headers))
+        Ok((connection::whole(response, LARGEST_FILE).await?, headers))
     }
 
     pub async fn upload<T: DeserializeOwned>(&self, path: &str, form: &(dyn Fn() -> Form + Send + Sync)) -> Result<T> {

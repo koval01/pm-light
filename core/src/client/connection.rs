@@ -1,8 +1,13 @@
 //! How the client reaches Proton: an HTTP client that looks names up through one DNS server, or through a proxy that
-//! looks up everything itself, with no redirects followed and dead connections found in seconds.
+//! looks up everything itself, with no redirects followed, dead connections found in seconds, and no answer read past
+//! a limit.
 
 use super::user_agent;
-use crate::{dns::Dns, error::Result};
+use crate::{
+    dns::Dns,
+    error::{Error, Result},
+};
+use reqwest::Response;
 use std::{sync::Arc, time::Duration};
 
 const KEEP_ALIVE: Duration = Duration::from_secs(25);
@@ -40,6 +45,19 @@ pub fn http_client_with(
             .connect_timeout(crate::tor::CONNECT_TIMEOUT),
     };
     Ok(builder.build()?)
+}
+
+/// The whole body of an answer, but no more than `most` bytes of it: a server that sends more is refused before the
+/// rest is read. Even a pinned server's answer is not trusted with the memory of the machine.
+pub(super) async fn whole(mut response: Response, most: usize) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await? {
+        if chunk.len() > most.saturating_sub(bytes.len()) {
+            return Err(Error::other("an answer larger than any Proton gives"));
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
 }
 
 #[cfg(test)]

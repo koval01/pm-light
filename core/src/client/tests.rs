@@ -643,3 +643,38 @@ async fn a_second_way_is_refused_and_the_first_kept() {
     assert!(client.decide(&Way::Direct(Server::default())).is_err());
     assert!(client.get::<Value>("/x").await.is_ok(), "the first way was lost");
 }
+
+/// A JSON answer padded with spaces to `length` bytes, which still reads as one.
+fn answer_of(length: usize) -> String {
+    let mut answer = FINE.to_string();
+    answer.push_str(&" ".repeat(length - FINE.len()));
+    answer
+}
+
+/// No answer is read past what Proton could send, whether the server says its length or not, and up to it every
+/// answer is read whole.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_answer_larger_than_any_proton_gives_is_refused() {
+    for (length, fits) in [(LARGEST_ANSWER, true), (LARGEST_ANSWER + 1, false)] {
+        let measured = serve(move |_, _| Some((200, answer_of(length))));
+        let unmeasured = crate::test_server::unmeasured(answer_of(length));
+        for server in [measured, unmeasured] {
+            let (client, _) = holding_a_session(&server.base);
+            let read = client.get::<Value>("/x").await;
+            assert_eq!(read.is_ok(), fits, "{length}: {read:?}");
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_file_larger_than_any_proton_gives_is_refused() {
+    for (length, fits) in [(LARGEST_FILE, true), (LARGEST_FILE + 1, false)] {
+        let measured = serve(move |_, _| Some((200, "f".repeat(length))));
+        let unmeasured = crate::test_server::unmeasured("f".repeat(length));
+        for server in [measured, unmeasured] {
+            let (client, _) = holding_a_session(&server.base);
+            let fetched = client.fetch("/mail/v4/attachments/x").await;
+            assert_eq!(fetched.as_ref().map(|(bytes, _)| bytes.len()).ok(), fits.then_some(length), "{length}");
+        }
+    }
+}
