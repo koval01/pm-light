@@ -302,7 +302,6 @@ fn hear(ctx: &Ctx, tab: &str, id: &str, part: i32, value: i32) {
         }
         "messages" | "privacy" | "identity" | "folders" | "forwarding" => mail_pages::heard(ctx, id, part, value),
         "filters" => filter_pages::heard(ctx, id, part, value),
-        "printCheck" => print_check::heard(ctx, id),
         "referral" | "apps" | "imap" | "backup" | "multiUser" => program_pages::heard(ctx, id),
         _ => {}
     }
@@ -317,7 +316,6 @@ fn typed(ctx: &Ctx, tab: &str, id: &str) {
         "journal" if id == "journal-search" => app_pages::journal(ctx),
         "about" if id == "about-search" => about_page::page(ctx),
         "filters" => filter_pages::typed(ctx, id),
-        "printCheck" => print_check::typed(ctx),
         "folders" => mail_pages::typed(ctx),
         "identity" => mail_pages::address_typed(ctx, id),
         "imap" => program_pages::typed(ctx),
@@ -465,6 +463,7 @@ pub fn connect(service: &Arc<Service>, app: &App) {
             hear(&hearing, &tab, &id, part, value);
         }
     });
+    print_check::connect(&ctx, app);
     let (typing, weak) = (ctx, app.as_weak());
     settings.on_edited(move |id| {
         if let Some(app) = weak.upgrade() {

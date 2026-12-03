@@ -235,7 +235,10 @@ fn a_shortened_stem_does_not_end_in_a_space_before_the_extension() {
 #[test]
 fn a_shown_line_keeps_ordinary_text_as_it_is() {
     assert_eq!(shown_line("Ann Example", 80), "Ann Example");
-    assert_eq!(shown_line("Анна Пример, ООО «Тест»", 80), "Анна Пример, ООО «Тест»");
+    assert_eq!(
+        shown_line("Zo\u{eb} M\u{fc}ller \u{2014} \u{ab}Ltd\u{bb}", 80),
+        "Zo\u{eb} M\u{fc}ller \u{2014} \u{ab}Ltd\u{bb}"
+    );
 }
 
 #[test]
@@ -251,5 +254,5 @@ fn a_shown_line_ends_with_an_ellipsis_at_its_limit() {
     assert_eq!(shown_line("abcdef", 6), "abcdef");
     assert_eq!(shown_line("abcdefg", 6), "abcde\u{2026}");
     assert_eq!(shown_line("abcd efg", 6), "abcd\u{2026}");
-    assert_eq!(shown_line(&"я".repeat(500), 10).chars().count(), 10);
+    assert_eq!(shown_line(&"\u{e9}".repeat(500), 10).chars().count(), 10);
 }

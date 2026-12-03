@@ -3243,9 +3243,6 @@ msgctxt "Say"
 msgid "What to print"
 msgstr "印刷する内容"
 
-msgctxt "Say"
-msgid "Load a scan or a photo of the sheets. The app reads their codes, checks the signature, and shows the sealed text beside the paper."
-msgstr "印刷物のスキャンまたは写真を読み込んでください。アプリがコードを読み取り、署名を検証して、シールの本文を紙面と並べて表示します。"
 
 msgctxt "Say"
 msgid "Check"
@@ -3291,9 +3288,6 @@ msgctxt "Say"
 msgid "No check codes were found."
 msgstr "検証コードが見つかりませんでした。"
 
-msgctxt "Say"
-msgid "Or paste what a phone read from the codes"
-msgstr "または、スマートフォンで読み取ったコードの内容を貼り付けてください"
 
 msgctxt "Say"
 msgid "On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."
@@ -3303,9 +3297,6 @@ msgctxt "Say"
 msgid "Reading…"
 msgstr "読み取り中…"
 
-msgctxt "Say"
-msgid "Load scans"
-msgstr "スキャンを読み込む"
 
 msgctxt "Say"
 msgid "This account holds no such message."
@@ -3964,8 +3955,8 @@ msgid "Overview"
 msgstr "概要"
 
 msgctxt "Say"
-msgid "Check a printout"
-msgstr "印刷物の検証"
+msgid "Check a signature"
+msgstr "署名を確認"
 
 msgctxt "Say"
 msgid "Email privacy"
@@ -5062,3 +5053,243 @@ msgstr "日本語"
 msgctxt "Say"
 msgid "Portuguese (Brazil)"
 msgstr "Português (Brasil)"
+
+msgctxt "Say"
+msgid "Check a printed mail by its codes, or a file signed with a certificate."
+msgstr "印刷したメールをコードで、または証明書で署名されたファイルを確認します。"
+
+msgctxt "Say"
+msgid "Choose files"
+msgstr "ファイルを選択"
+
+msgctxt "Say"
+msgid "A scan or photo of a printed mail, or a signed file. A signature kept apart goes with the file it signs: choose both."
+msgstr "印刷したメールのスキャンや写真、または署名されたファイル。別になった署名は、署名対象のファイルと一緒に両方選んでください。"
+
+msgctxt "Say"
+msgid "SCANS OF A PRINTOUT"
+msgstr "印刷物のスキャン"
+
+msgctxt "Say"
+msgid "SIGNED FILES"
+msgstr "署名されたファイル"
+
+msgctxt "Say"
+msgid "its file"
+msgstr "対象ファイル"
+
+msgctxt "Say"
+msgid "LATER"
+msgstr "今後対応"
+
+msgctxt "Say"
+msgid "Signed PDF"
+msgstr "署名付きPDF"
+
+msgctxt "Say"
+msgid "Qualified signatures"
+msgstr "適格電子署名"
+
+msgctxt "Say"
+msgid "Choose…"
+msgstr "選択…"
+
+msgctxt "Say"
+msgid "A PRINTED MAIL"
+msgstr "印刷したメール"
+
+msgctxt "Say"
+msgid "The check code ties the paper to the mail in your account."
+msgstr "確認コードは、紙とアカウント内のメールを結びつけます。"
+
+msgctxt "Say"
+msgid "The mail as it was printed."
+msgstr "印刷されたとおりのメール。"
+
+msgctxt "Say"
+msgid "Seal codes hold the signed text, six to a sheet."
+msgstr "封印コードには署名済みの本文が入り、1枚に6つ並びます。"
+
+msgctxt "Say"
+msgid "The fingerprint of the key that signed."
+msgstr "署名した鍵のフィンガープリント。"
+
+msgctxt "Say"
+msgid "Paste what a phone read from the codes"
+msgstr "スマートフォンでコードから読み取った内容を貼り付ける"
+
+msgctxt "Say"
+msgid "Hide the pasted codes"
+msgstr "貼り付けたコードを隠す"
+
+msgctxt "Say"
+msgid "One code per line, in any order."
+msgstr "1行に1つのコード。順序は問いません。"
+
+msgctxt "Say"
+msgid "Not checked"
+msgstr "未確認"
+
+msgctxt "Say"
+msgid "Intact"
+msgstr "改変なし"
+
+msgctxt "Say"
+msgid "Changed"
+msgstr "改変あり"
+
+msgctxt "Say"
+msgid "Not genuine"
+msgstr "真正ではありません"
+
+msgctxt "Say"
+msgid "Genuine"
+msgstr "真正"
+
+msgctxt "Say"
+msgid "Incomplete"
+msgstr "不完全"
+
+msgctxt "Say"
+msgid "Signed by {{signer}}"
+msgstr "{{signer}} による署名"
+
+msgctxt "Say"
+msgid "Changed after {{signer}} signed it"
+msgstr "{{signer}} の署名後に変更されています"
+
+msgctxt "Say"
+msgid "The signature does not match this file"
+msgstr "署名がこのファイルと一致しません"
+
+msgctxt "Say"
+msgid "an unnamed signer"
+msgstr "名前のない署名者"
+
+msgctxt "Say"
+msgid "Signed with SHA-1 or MD5, which can be forged"
+msgstr "偽造可能な SHA-1 または MD5 で署名されています"
+
+msgctxt "Say"
+msgid "Signed with a key shorter than 2048 bits"
+msgstr "2048ビット未満の鍵で署名されています"
+
+msgctxt "Say"
+msgid "Signed in a way the app does not check"
+msgstr "アプリが確認しない方式で署名されています"
+
+msgctxt "Say"
+msgid "Signed with a kind of key the app does not check"
+msgstr "アプリが確認しない種類の鍵で署名されています"
+
+msgctxt "Say"
+msgid "The signer's certificate is not in the file"
+msgstr "署名者の証明書がファイルに含まれていません"
+
+msgctxt "Say"
+msgid "File"
+msgstr "ファイル"
+
+msgctxt "Say"
+msgid "Signer"
+msgstr "署名者"
+
+msgctxt "Say"
+msgid "Address"
+msgstr "アドレス"
+
+msgctxt "Say"
+msgid "Issued by"
+msgstr "発行者"
+
+msgctxt "Say"
+msgid "Valid"
+msgstr "有効期間"
+
+msgctxt "Say"
+msgid "{{from}} to {{until}}"
+msgstr "{{from}} から {{until}} まで"
+
+msgctxt "Say"
+msgid "Signed on"
+msgstr "署名日時"
+
+msgctxt "Say"
+msgid "{{moment}}, by the signer's clock"
+msgstr "{{moment}}（署名者の時計による）"
+
+msgctxt "Say"
+msgid "Signing key"
+msgstr "署名鍵"
+
+msgctxt "Say"
+msgid "Fingerprint"
+msgstr "フィンガープリント"
+
+msgctxt "Say"
+msgid "Mail sender"
+msgstr "メールの送信者"
+
+msgctxt "Say"
+msgid "Who stands behind this certificate is not confirmed: the app does not yet check issuers you trust, revocation or qualified status."
+msgstr "この証明書の持ち主は確認されていません。アプリはまだ信頼する発行者、失効、適格性を確認しません。"
+
+msgctxt "Say"
+msgid "The certificate vouches only for itself."
+msgstr "この証明書は自分自身だけを保証しています。"
+
+msgctxt "Say"
+msgid "A certificate in the file claims to have issued this one, but did not sign it."
+msgstr "ファイル内の証明書がこの証明書の発行者を名乗っていますが、署名していません。"
+
+msgctxt "Say"
+msgid "The certificate was not valid when it signed."
+msgstr "署名した時点で証明書は有効ではありませんでした。"
+
+msgctxt "Say"
+msgid "The certificate is not valid now."
+msgstr "証明書は現在有効ではありません。"
+
+msgctxt "Say"
+msgid "The mail's sender is not the address in the certificate."
+msgstr "メールの送信者は証明書のアドレスと異なります。"
+
+msgctxt "Say"
+msgid "The file is larger than 64 MB."
+msgstr "ファイルが64 MBを超えています。"
+
+msgctxt "Say"
+msgid "This file could not be read as a signature."
+msgstr "このファイルは署名として読み取れませんでした。"
+
+msgctxt "Say"
+msgid "This file holds no signature."
+msgstr "このファイルには署名がありません。"
+
+msgctxt "Say"
+msgid "This file is encrypted, not signed. It opens in a mail program with its private key."
+msgstr "このファイルは署名ではなく暗号化されています。秘密鍵を持つメールソフトで開けます。"
+
+msgctxt "Say"
+msgid "This signature is kept apart from the file it signs. Choose both together."
+msgstr "この署名は署名対象のファイルと別になっています。両方を一緒に選んでください。"
+
+msgctxt "Say"
+msgid "The signature names no signer."
+msgstr "署名に署名者が含まれていません。"
+
+msgctxt "Say"
+msgid "More than 8 signers: this is not checked."
+msgstr "署名者が8人を超えるため確認しません。"
+
+msgctxt "Say"
+msgid "More than 16 certificates: this is not checked."
+msgstr "証明書が16個を超えるため確認しません。"
+
+msgctxt "Say"
+msgid "This mail is not signed with S/MIME."
+msgstr "このメールは S/MIME で署名されていません。"
+
+msgctxt "Say"
+msgid "A chosen file could not be read."
+msgstr "選択したファイルを読み取れませんでした。"

@@ -23,6 +23,9 @@ affiliated with Proton AG.
 - **Settings:** most pages were seen on a free test account. Account, security, sessions, keys, domains,
   recovery, subscription, forwarding, the app's own pages and the print check have not been used with a real account.
   Pictures of seal sheets are not shown.
+- **Signed files:** the check page with signatures made by mail programs (Outlook, Thunderbird, Apple Mail) and by
+  signing services, rather than by OpenSSL alone; a `.p7s` chosen together with its file in the real chooser on Windows
+  and Linux.
 - **The choice of a DNS server:** in the real window, with a restart into each, and a sign-in on a network that blocks
   Quad9. The servers themselves were asked live (`live_every_service_resolves_through_doh`, `live_other_servers`).
 - **Tor from the sign-in screen:** the link opening the question in the real window, the restart into Tor after Use
