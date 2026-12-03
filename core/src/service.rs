@@ -363,7 +363,7 @@ fn number(value: &Value, name: &str) -> u64 {
     value.get(name).and_then(Value::as_u64).unwrap_or(0)
 }
 
-pub use print::{PrintCheck, PrintScope, SealCheck, SheetReport};
+pub use print::{PrintCheck, PrintScope, SealCheck, SheetReport, SignedAnswer};
 pub use sensitive::{Confirmation, TotpSetup};
 
 #[cfg(test)]

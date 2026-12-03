@@ -231,3 +231,28 @@ fn a_shortened_stem_does_not_end_in_a_space_before_the_extension() {
     let name = safe_file_name(&format!("{stem}.exe"));
     assert_eq!(name, format!("{}.exe", "e".repeat(MAX_NAME_CHARS - 5)));
 }
+
+#[test]
+fn a_shown_line_keeps_ordinary_text_as_it_is() {
+    assert_eq!(shown_line("Ann Example", 80), "Ann Example");
+    assert_eq!(
+        shown_line("Zo\u{eb} M\u{fc}ller \u{2014} \u{ab}Ltd\u{bb}", 80),
+        "Zo\u{eb} M\u{fc}ller \u{2014} \u{ab}Ltd\u{bb}"
+    );
+}
+
+#[test]
+fn a_shown_line_has_no_breaks_controls_or_reordering() {
+    assert_eq!(shown_line("Ann\nExample\r\n\tLtd", 80), "Ann Example Ltd");
+    assert_eq!(shown_line("Ann\u{202e}cod.exe", 80), "Anncod.exe");
+    assert_eq!(shown_line("A\u{200b}n\u{feff}n\u{2066}", 80), "Ann");
+    assert_eq!(shown_line("  \u{0}  ", 80), "");
+}
+
+#[test]
+fn a_shown_line_ends_with_an_ellipsis_at_its_limit() {
+    assert_eq!(shown_line("abcdef", 6), "abcdef");
+    assert_eq!(shown_line("abcdefg", 6), "abcde\u{2026}");
+    assert_eq!(shown_line("abcd efg", 6), "abcd\u{2026}");
+    assert_eq!(shown_line(&"\u{e9}".repeat(500), 10).chars().count(), 10);
+}

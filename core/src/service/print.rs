@@ -8,6 +8,7 @@ use crate::{
     print::{self, PrintDocument, PrintItem, PrintLabels, PrintOptions, SealSheet},
     scan,
     seal::{self, Assembly, SealedMail},
+    signed,
 };
 
 /// A person printing more than this should export instead, and a mailbox must not be decrypted
@@ -40,6 +41,9 @@ pub enum PrintCheck {
     /// The message exists, and it no longer says what was printed.
     Differs { sender: String, subject: String, date: u64, text: String },
 }
+
+/// What one signed file says, or why it could not be read.
+pub type SignedAnswer = std::result::Result<signed::Report, signed::Failure>;
 
 /// What the codes on a sheet add up to. Only a signature that holds says anything about the data,
 /// and even then it speaks for the seal, and not for the paper next to it.
@@ -168,6 +172,31 @@ impl Service {
         let (codes, sheets) = read.await?;
         log::info!("read {} codes from {} scans", codes.len(), sheets.len());
         self.check_sheets(codes, sheets).await
+    }
+
+    /// Checks signed files on a worker: each a signature, with the file it signs when the two are kept apart. A file
+    /// that is no signature gets its failure; the others are checked all the same.
+    pub async fn check_signed(&self, files: Vec<(Vec<u8>, Option<Vec<u8>>)>) -> Result<Vec<SignedAnswer>> {
+        let answers = on_worker(move || {
+            Ok(files
+                .iter()
+                .map(|(signature, content)| signed::check(signature, content.as_deref()))
+                .collect::<Vec<_>>())
+        })
+        .await?;
+        let reports: Vec<_> = answers.iter().filter_map(|answer| answer.as_ref().ok()).collect();
+        let signers: usize = reports.iter().map(|report| report.signers.len()).sum();
+        let intact = reports
+            .iter()
+            .flat_map(|report| &report.signers)
+            .filter(|signer| signer.verdict == signed::Verdict::Intact)
+            .count();
+        log::info!(
+            "checked {} signed files: {} unreadable, {signers} signers, {intact} intact",
+            answers.len(),
+            answers.len() - reports.len()
+        );
+        Ok(answers)
     }
 
     /// Compares a code from paper with the message in the mailbox. A code cannot see what is written

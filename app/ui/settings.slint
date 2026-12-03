@@ -7,6 +7,10 @@ import { Theme, Icon, IconButton } from "base.slint";
 import { CodeField } from "auth.slint";
 import { JournalLink } from "journal_link.slint";
 import { Say } from "say.slint";
+import { SmallButton } from "buttons.slint";
+import { CheckPage } from "check.slint";
+
+export { SmallButton }
 
 // A run of text of one colour, of the kinds `code-colour` knows.
 export struct CodePiece {
@@ -102,51 +106,6 @@ component Small inherits Text {
     // Slint measures a scroller by single lines: a wrapped text says its real height itself.
     height: self.preferred-height;
     vertical-alignment: center;
-}
-
-export component SmallButton {
-    in property <string> text;
-    in property <bool> ghost: true;
-    in property <bool> enabled: true;
-    in property <bool> large;
-    in property <image> icon;
-    in property <bool> has-icon;
-    callback clicked;
-    height: root.large ? 38px : 30px;
-    Rectangle {
-        border-radius: self.height / 2;
-        border-width: root.ghost ? 1px : 0;
-        border-color: Theme.border;
-        background: !root.ghost ? Theme.strong : touch.has-hover && root.enabled ? Theme.hover : transparent;
-        opacity: !root.enabled ? 0.45 : !root.ghost && touch.has-hover ? 0.88 : 1;
-        animate background { duration: 120ms; }
-    }
-    HorizontalLayout {
-        padding-left: root.large ? 18px : 12px;
-        padding-right: self.padding-left;
-        spacing: 8px;
-        alignment: center;
-        if root.has-icon: Icon {
-            y: (parent.height - self.height) / 2;
-            width: 16px;
-            height: 16px;
-            source: root.icon;
-            tint: root.ghost ? Theme.foreground : Theme.on-strong;
-        }
-        Text {
-            text: root.text;
-            color: root.ghost ? Theme.foreground : Theme.on-strong;
-            font-size: root.large ? 14px : 13px;
-            font-weight: 600;
-            vertical-alignment: center;
-            opacity: root.enabled ? 1 : 0.45;
-        }
-    }
-    touch := TouchArea {
-        enabled: root.enabled;
-        mouse-cursor: pointer;
-        clicked => { root.clicked(); }
-    }
 }
 
 export component Segmented {
@@ -1172,6 +1131,7 @@ export component SettingsMode {
                             background: Theme.skeleton;
                         }
                     }
+                    if Settings.tab == "printCheck" && !Settings.loading: CheckPage { }
                     for section[index] in Settings.sections: SectionView {
                         section <=> section;
                         first: index == 0;

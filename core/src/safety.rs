@@ -203,6 +203,23 @@ const fn is_deceptive(c: char) -> bool {
     )
 }
 
+/// Text someone else wrote, as one line the window may show beside the app's own words.
+///
+/// A name in a certificate, say. Nothing invisible or reordering stays, runs of space become one, and it ends after `limit` characters.
+#[must_use]
+pub fn shown_line(text: &str, limit: usize) -> String {
+    let clean: String =
+        text.chars().map(|c| if c.is_control() { ' ' } else { c }).filter(|c| !is_deceptive(*c)).collect();
+    let line = clean.split_whitespace().collect::<Vec<_>>().join(" ");
+    if line.chars().count() <= limit {
+        return line;
+    }
+    let mut cut: String = line.chars().take(limit.saturating_sub(1)).collect();
+    cut.truncate(cut.trim_end().len());
+    cut.push('\u{2026}');
+    cut
+}
+
 /// A long name loses its middle, never the extension that decides what it does when opened.
 fn shortened(name: &str) -> String {
     if name.chars().count() <= MAX_NAME_CHARS {

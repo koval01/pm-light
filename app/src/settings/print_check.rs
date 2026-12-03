@@ -1,124 +1,179 @@
-//! Checking a printed mail against what signed it. A code
-//! knows nothing of the paper it is on, and the words say so.
+//! Checking a printed mail by its codes, or a file signed with a certificate. The page is drawn by `check.slint`;
+//! this file opens the chooser, sorts what was chosen, and hands the answers to the page as cards.
+//!
+//! Neither check knows who a person is: a seal knows the key Proton lists for an address, and a certificate is
+//! checked only against what comes in its file. The words on the page say so.
 
-use super::{
-    Ctx,
-    rows::{SettingsRow, area, button, error, ghost, note, plain, strong},
-};
-use crate::App;
-use proton_core::{
-    PrintCheck, SealCheck,
-    error::Error,
-    seal::{self, SealedMail},
-    service::SheetReport,
-};
-use slint::ComponentHandle;
+mod cards;
 
-const CODES: &str = "print-codes";
-const SCAN: &str = "print-scan";
-const CHECK: &str = "print-check";
-const RESULT: &str = "print-result";
+use super::{Ctx, rows};
+use crate::{App, Check, CheckCard, CheckFact};
+use cards::{Card, Chosen, Sorted};
+use proton_core::{SheetReport, error::Error, seal, signed};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use std::{path::Path, rc::Rc};
+
 const SCAN_TYPES: [&str; 5] = ["png", "jpg", "jpeg", "webp", "pdf"];
+const SIGNED_TYPES: [&str; 7] = ["p7s", "p7m", "p7c", "pem", "eml", "msg", "txt"];
 const LARGEST_SCAN: u64 = 32 * 1024 * 1024;
-const PASTE_LINES: i32 = 5;
+/// At most this many files at once: a signature and its file, or the sheets of a printout.
+const MOST_FILES: usize = 16;
 
 pub fn page(ctx: &Ctx) {
-    ctx.show(vec![
-        plain(vec![
-            note(&ctx.say("printCheck.about")),
-            button(SCAN, &ctx.say("printCheck.scan"), true),
-            area(CODES, &ctx.say("printCheck.paste"), "", PASTE_LINES),
-            ghost(CHECK, &ctx.say("printCheck.check"), false),
-        ]),
-        super::rows::section(RESULT, "", "", Vec::new()),
-        plain(vec![note(&ctx.say("printCheck.phone"))]),
-    ]);
+    ctx.show(Vec::new());
+    let Some(app) = ctx.app.upgrade() else { return };
+    let check = app.global::<Check>();
+    check.set_busy(false);
+    check.set_chosen(SharedString::new());
+    check.set_problem(SharedString::new());
+    check.set_cards(ModelRc::default());
 }
 
-fn original(ctx: &Ctx, mail: &SealedMail) -> Vec<SettingsRow> {
-    vec![
-        strong(&ctx.say_with("printCheck.genuine", &[("signer", &mail.signer)])),
-        note(&ctx.say("printCheck.compare")),
-        note(&format!("{} · {}", mail.sender, super::rows::moment(mail.date))),
-        note(&mail.subject),
-        note(&mail.text),
-    ]
+/// Wires the page's two actions, once, when the window is made.
+pub fn connect(ctx: &Ctx, app: &App) {
+    let check = app.global::<Check>();
+    let choosing = ctx.clone();
+    check.on_choose(move || choose(&choosing));
+    let pasting = ctx.clone();
+    check.on_check_codes(move || codes(&pasting));
 }
 
-fn seal_rows(ctx: &Ctx, check: &SealCheck) -> Vec<SettingsRow> {
-    match check {
-        SealCheck::Nothing => Vec::new(),
-        SealCheck::Incomplete { signer, have, need } => vec![
-            strong(&ctx.say_with("printCheck.genuine", &[("signer", signer)])),
-            note(&ctx.say_with("printCheck.incomplete", &[("have", &have.to_string()), ("need", &need.to_string())])),
-        ],
-        SealCheck::NoSignature { .. } => vec![strong(&ctx.say("printCheck.noSignature"))],
-        SealCheck::Damaged => vec![strong(&ctx.say("printCheck.damaged"))],
-        SealCheck::NoKey { signer } => vec![strong(&ctx.say_with("printCheck.noKey", &[("signer", signer)]))],
-        SealCheck::Forged { signer } => vec![error(&ctx.say_with("printCheck.forged", &[("signer", signer)]))],
-        SealCheck::Genuine { mail } => original(ctx, mail),
+fn say(ctx: &Ctx) -> impl Fn(&str) -> String + '_ {
+    |key| ctx.say(key)
+}
+
+fn begin(ctx: &Ctx, chosen: &str) {
+    if let Some(app) = ctx.app.upgrade() {
+        let check = app.global::<Check>();
+        check.set_busy(true);
+        check.set_chosen(chosen.into());
+        check.set_problem(SharedString::new());
+        check.set_cards(ModelRc::default());
     }
 }
 
-fn code_row(ctx: &Ctx, check: &PrintCheck) -> Option<SettingsRow> {
-    let key = match check {
-        PrintCheck::Unknown => "printCheck.unknown",
-        PrintCheck::Matches { .. } => "printCheck.matches",
-        PrintCheck::Differs { .. } => "printCheck.differs",
-        PrintCheck::Unreadable => return None,
-    };
-    Some(note(&ctx.say(key)))
+fn finish(ctx: &Ctx, cards: Vec<Card>) {
+    let Some(app) = ctx.app.upgrade() else { return };
+    let check = app.global::<Check>();
+    check.set_busy(false);
+    let drawn: Vec<CheckCard> = cards.into_iter().map(drawn).collect();
+    check.set_cards(ModelRc::from(Rc::new(VecModel::from(drawn))));
 }
 
-fn show_report(ctx: &Ctx, report: &SheetReport) {
-    let mut lines = seal_rows(ctx, &report.seal);
-    lines.extend(report.print.as_ref().and_then(|check| code_row(ctx, check)));
-    if lines.is_empty() {
-        lines.push(note(&ctx.say("printCheck.nothing")));
+fn problem(ctx: &Ctx, key: &str) {
+    if let Some(app) = ctx.app.upgrade() {
+        let check = app.global::<Check>();
+        check.set_busy(false);
+        check.set_cards(ModelRc::default());
+        check.set_problem(ctx.say(key).into());
     }
-    ctx.replace(RESULT, lines);
 }
 
-fn read_scans(parent: &App) -> Result<Option<Vec<Vec<u8>>>, Error> {
+fn drawn(card: Card) -> CheckCard {
+    let facts: Vec<CheckFact> = card
+        .facts
+        .into_iter()
+        .map(|(label, value, mono)| CheckFact { label: label.into(), value: value.into(), mono })
+        .collect();
+    let notes: Vec<SharedString> = card.notes.into_iter().map(SharedString::from).collect();
+    CheckCard {
+        tone: card.tone.into(),
+        badge: card.badge.into(),
+        headline: card.headline.into(),
+        facts: ModelRc::from(Rc::new(VecModel::from(facts))),
+        text: card.text.into(),
+        notes: ModelRc::from(Rc::new(VecModel::from(notes))),
+    }
+}
+
+/// The files chosen, read whole, or the key of the words that say why not.
+fn pick(app: &App) -> Result<Option<Vec<Chosen>>, &'static str> {
     let Some(dialog) = crate::actions::file_dialog() else { return Ok(None) };
-    let dialog = dialog.set_parent(&parent.window().window_handle()).add_filter("Scans", &SCAN_TYPES);
+    let mut both: Vec<&str> = SCAN_TYPES.to_vec();
+    both.extend(SIGNED_TYPES);
+    let dialog = dialog
+        .set_parent(&app.window().window_handle())
+        .add_filter(app.global::<crate::Say>().invoke_text("check.choose".into()).as_str(), &both)
+        .add_filter("*", &["*"]);
     let Some(picked) = dialog.pick_files() else { return Ok(None) };
-    let mut files = Vec::new();
+    if picked.len() > MOST_FILES {
+        return Err("check.unreadableFile");
+    }
+    let mut files = Vec::with_capacity(picked.len());
     for path in picked {
-        if std::fs::metadata(&path).map_or(u64::MAX, |meta| meta.len()) > LARGEST_SCAN {
-            return Err(Error::UnreadableScan);
+        let size = std::fs::metadata(&path).map_or(u64::MAX, |meta| meta.len());
+        if size > u64::try_from(signed::LARGEST).unwrap_or(u64::MAX) {
+            return Err("check.tooLarge");
         }
-        files.push(std::fs::read(&path).map_err(|_| Error::UnreadableScan)?);
+        let bytes = std::fs::read(&path).map_err(|_| "check.unreadableFile")?;
+        files.push(Chosen { name: file_name(&path), bytes });
     }
     Ok(Some(files))
 }
 
-fn scan(ctx: &Ctx) {
-    let Some(app) = ctx.app.upgrade() else { return };
-    match read_scans(&app) {
-        Ok(Some(files)) => {
-            let service = ctx.service.clone();
-            ctx.tell(&ctx.say("printCheck.reading"));
-            ctx.load(async move { service.check_scans(files).await }, |ctx, report| show_report(ctx, &report));
-        }
-        Ok(None) => {}
-        Err(failure) => ctx.report(&failure),
-    }
+fn file_name(path: &Path) -> String {
+    path.file_name().map_or_else(String::new, |name| name.to_string_lossy().into_owned())
 }
 
-pub fn heard(ctx: &Ctx, id: &str) {
-    match id {
-        SCAN => scan(ctx),
-        CHECK => {
-            let (service, codes) = (ctx.service.clone(), seal::pasted_codes(&ctx.text(CODES)));
-            ctx.load(async move { service.check_sheets(codes, Vec::new()).await }, |ctx, report| {
-                show_report(ctx, &report);
+fn choose(ctx: &Ctx) {
+    let Some(app) = ctx.app.upgrade() else { return };
+    let files = match pick(&app) {
+        Ok(Some(files)) if !files.is_empty() => files,
+        Ok(_) => return,
+        Err(key) => {
+            log::info!("signature check: chosen files refused, {key}");
+            problem(ctx, key);
+            return;
+        }
+    };
+    let names: Vec<String> = files.iter().map(|file| proton_core::safety::shown_line(&file.name, 80)).collect();
+    log::info!("signature check: {} files chosen", files.len());
+    match cards::sort(files) {
+        Sorted::Scans(scans) => {
+            if scans.iter().any(|scan| u64::try_from(scan.len()).unwrap_or(u64::MAX) > LARGEST_SCAN) {
+                problem(ctx, "printCheck.unreadableScan");
+                return;
+            }
+            begin(ctx, &names.join(" · "));
+            let service = ctx.service.clone();
+            // A failure is drawn on the page rather than said aloud, so that the page stops waiting.
+            ctx.load(async move { Ok(service.check_scans(scans).await) }, sheets);
+        }
+        Sorted::Signed(jobs) => {
+            begin(ctx, &names.join(" · "));
+            let service = ctx.service.clone();
+            let files: Vec<_> = jobs.iter().map(|job| (job.signature.clone(), job.content.clone())).collect();
+            ctx.load(async move { Ok(service.check_signed(files).await) }, move |ctx, answers| match answers {
+                Ok(answers) => {
+                    let now = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map_or(0, |since| i64::try_from(since.as_secs()).unwrap_or(i64::MAX));
+                    finish(ctx, cards::signed_cards(&say(ctx), &|at| rows::date_time(at), &jobs, &answers, now));
+                }
+                Err(error) => {
+                    problem(ctx, "check.unreadableFile");
+                    ctx.report(&error);
+                }
             });
         }
-        _ => {}
     }
 }
 
-pub fn typed(ctx: &Ctx) {
-    ctx.enable(CHECK, !ctx.text(CODES).trim().is_empty());
+fn codes(ctx: &Ctx) {
+    let Some(app) = ctx.app.upgrade() else { return };
+    let codes = seal::pasted_codes(&app.global::<Check>().get_codes());
+    begin(ctx, "");
+    let service = ctx.service.clone();
+    ctx.load(async move { Ok(service.check_sheets(codes, Vec::new()).await) }, sheets);
+}
+
+fn sheets(ctx: &Ctx, answer: Result<SheetReport, Error>) {
+    match answer {
+        Ok(report) => finish(ctx, cards::sheet_cards(&say(ctx), &|at| rows::moment(at), &report)),
+        Err(Error::UnreadableScan) => problem(ctx, "printCheck.unreadableScan"),
+        Err(error) => {
+            problem(ctx, "check.unreadableFile");
+            ctx.report(&error);
+        }
+    }
 }

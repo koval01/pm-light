@@ -254,6 +254,18 @@ pub(super) fn signed_in_at(base: &str) -> Arc<Service> {
     service
 }
 
+/// Signed in against `base`, with names asked of a DNS server on this machine that is not there: a test that times
+/// Proton never waits on a real DNS service, whose speed is the network's and not the code's.
+pub(super) fn signed_in_offline(base: &str) -> Arc<Service> {
+    let service = signed_in_at(base);
+    let gone = std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+    let way = crate::dns::server::Server::Own(crate::dns::server::Own::Plain(gone));
+    let fresh = Service::undecided(base, Arc::new(Memory::default()), Box::new(|_| {}));
+    fresh.choose_way(&crate::client::Way::Direct(way)).unwrap();
+    fresh.client.set_session(service.client.session());
+    fresh
+}
+
 const REFUSED: &str = r#"{"Code":10013,"Error":"Invalid refresh token"}"#;
 
 /// Every request meets an expired token, and Proton refuses to renew it.
@@ -774,9 +786,9 @@ fn the_inbox_is_read_ahead_only_from_the_top() {
 
 #[test]
 fn latency_says_nothing_rather_than_a_time_for_no_answer() {
-    let (service, _) = signed_in();
-    let latency = runtime().block_on(service.latency());
-    assert_eq!(latency.proton, None);
+    let service = signed_in_offline("http://127.0.0.1:9");
+    let latency = finishes(async move { service.latency().await });
+    assert_eq!((latency.proton, latency.dns), (None, None));
 }
 
 #[test]
@@ -1172,4 +1184,40 @@ fn every_staged_file_has_an_id_of_its_own() {
     let ids: std::collections::BTreeSet<String> = (0..100).map(|_| service.stage_file(vec![1])).collect();
     assert_eq!(ids.len(), 100);
     assert!(ids.iter().all(|id| id.len() == 32));
+}
+
+fn signed_fixture(name: &str) -> Vec<u8> {
+    std::fs::read(format!("{}/src/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+}
+
+#[test]
+fn signed_files_are_checked_each_on_its_own() {
+    let (service, _) = signed_in();
+    let letter = signed_fixture("letter.txt");
+    let files = vec![
+        (signed_fixture("rsa-sha256.p7s"), Some(letter)),
+        (b"not a signature".to_vec(), None),
+        (signed_fixture("ec256-attached.p7m"), None),
+        (signed_fixture("rsa-sha256.p7s"), Some(signed_fixture("letter-changed.txt"))),
+    ];
+    let answers = runtime().block_on(service.check_signed(files)).unwrap();
+    let verdicts: Vec<_> = answers
+        .iter()
+        .map(|answer| {
+            answer
+                .as_ref()
+                .map(|report| report.signers.first().map(|signer| signer.verdict))
+                .map_err(|failure| *failure)
+        })
+        .collect();
+    assert_eq!(
+        verdicts,
+        [
+            Ok(Some(crate::signed::Verdict::Intact)),
+            Err(crate::signed::Failure::Unreadable),
+            Ok(Some(crate::signed::Verdict::Intact)),
+            Ok(Some(crate::signed::Verdict::Changed)),
+        ]
+    );
+    assert!(runtime().block_on(service.check_signed(Vec::new())).unwrap().is_empty());
 }
