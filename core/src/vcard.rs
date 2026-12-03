@@ -15,7 +15,7 @@ pub fn contact_card(name: &str, email: &str, uid: &str) -> String {
     let lines = [
         "BEGIN:VCARD".to_string(),
         "VERSION:4.0".to_string(),
-        "PRODID:-//proton-mail-light//EN".to_string(),
+        "PRODID:-//pm-light//EN".to_string(),
         format!("FN:{}", escape(name)),
         format!("item1.EMAIL;PREF=1:{}", email.chars().filter(|c| !c.is_control()).collect::<String>().trim()),
         format!("UID:{uid}"),

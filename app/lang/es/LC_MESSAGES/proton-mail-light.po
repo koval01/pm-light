@@ -3911,8 +3911,8 @@ msgid "This app"
 msgstr "Esta app"
 
 msgctxt "Say"
-msgid "Proton Mail"
-msgstr "Proton Mail"
+msgid "Mail"
+msgstr "Correo"
 
 msgctxt "Say"
 msgid "Organization"

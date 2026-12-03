@@ -8,7 +8,7 @@ use crate::model::{Attachment, Message};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use std::fmt::Write;
 
-const BOUNDARY: &str = "=_proton-mail-light";
+const BOUNDARY: &str = "=_pm-light";
 const LINE: usize = 76;
 const FALLBACK_MIME: &str = "application/octet-stream";
 const REPLACED: [&str; 3] = ["content-type", "content-transfer-encoding", "mime-version"];
