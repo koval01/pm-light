@@ -14,6 +14,10 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Added
 
+- The page that checks a printout is now "Check a signature", and it also checks files signed with X.509
+  certificates: a `.p7s` with its file, a `.p7m`, S/MIME mail, and the signatures inside a PDF (PAdES). Each signer
+  gets an answer of its own, with the certificate's facts. A PDF added to after a signature says so. Who stands behind
+  a certificate is not confirmed yet, and the page says that on every answer.
 - The interface in Spanish, French, Portuguese (Brazil) and Japanese. No native speaker has checked these translations
   yet. Japanese takes the system's own font, and on Linux it is offered only where one is installed, such as Noto
   Sans CJK.

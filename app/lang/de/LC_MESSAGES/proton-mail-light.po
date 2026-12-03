@@ -5297,3 +5297,23 @@ msgstr "Diese E-Mail ist nicht mit S/MIME signiert."
 msgctxt "Say"
 msgid "A chosen file could not be read."
 msgstr "Eine ausgewählte Datei konnte nicht gelesen werden."
+
+msgctxt "Say"
+msgid "Signature in the file"
+msgstr "Signatur in der Datei"
+
+msgctxt "Say"
+msgid "{{number}} of {{count}}"
+msgstr "{{number}} von {{count}}"
+
+msgctxt "Say"
+msgid "Something was added to the file after this signature, and the signature says nothing of it. A PDF viewer can show the version that was signed."
+msgstr "Nach dieser Signatur wurde der Datei etwas hinzugefügt, und die Signatur sagt nichts darüber aus. Ein PDF-Programm kann die signierte Fassung zeigen."
+
+msgctxt "Say"
+msgid "A signature in the file that cannot be read"
+msgstr "Eine Signatur in der Datei, die sich nicht lesen lässt"
+
+msgctxt "Say"
+msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
+msgstr "Diese Signatur signiert einen Zeitstempel oder einen Hashwert der Datei statt der Datei selbst und wird hier nicht geprüft"

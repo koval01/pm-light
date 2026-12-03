@@ -70,6 +70,11 @@ export global Say {
         if key == "check.key" { return @tr("Signing key"); }
         if key == "check.keyKind" { return @tr("Signed with a kind of key the app does not check"); }
         if key == "check.later" { return @tr("LATER"); }
+        if key == "check.inPdf" { return @tr("Signature in the file"); }
+        if key == "check.signatureOf" { return @tr("{{number}} of {{count}}"); }
+        if key == "check.addedAfter" { return @tr("Something was added to the file after this signature, and the signature says nothing of it. A PDF viewer can show the version that was signed."); }
+        if key == "check.unreadableSignature" { return @tr("A signature in the file that cannot be read"); }
+        if key == "check.notOfFile" { return @tr("This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"); }
         if key == "check.noCertificate" { return @tr("The signer's certificate is not in the file"); }
         if key == "check.noContent" { return @tr("This signature is kept apart from the file it signs. Choose both together."); }
         if key == "check.noSigners" { return @tr("The signature names no signer."); }

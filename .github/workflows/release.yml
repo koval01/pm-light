@@ -86,8 +86,8 @@ jobs:
           PRERELEASE: ${{ startsWith(github.ref_name, 'v0.') || contains(github.ref_name, '-') }}
         run: |
           cat > notes.md <<'NOTES'
-          An unofficial Proton Mail desktop client, written in Rust. It is not affiliated with Proton AG. What changed is in
-          [CHANGELOG.md](https://github.com/koval01/pm-light/blob/main/CHANGELOG.md).
+          PM Light, an unofficial desktop client for Proton Mail, written in Rust. It is not affiliated with Proton AG.
+          What changed is in [CHANGELOG.md](https://github.com/koval01/pm-light/blob/main/CHANGELOG.md).
 
           The macOS program is for Apple Silicon, the Windows and Linux ones for x64. They are not signed by Apple or
           Microsoft, and the macOS one is not notarized: the system stops the first start. How to start one anyway, or

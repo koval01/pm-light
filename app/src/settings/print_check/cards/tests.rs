@@ -18,6 +18,7 @@ fn say(key: &str) -> String {
         "check.changedAfter" => "changed after {signer}".into(),
         "check.signerClock" => "{moment} by their clock".into(),
         "check.validRange" => "{from}..{until}".into(),
+        "check.signatureOf" => "{number}/{count}".into(),
         "printCheck.genuine" => "genuine by {signer}".into(),
         "printCheck.forged" => "forged by {signer}".into(),
         "printCheck.noKey" => "no key for {signer}".into(),
@@ -155,6 +156,44 @@ fn what_was_not_checked_says_why() {
         cards_of(vec![chosen("x.p7s", fixture("rsa-no-certificates.p7s")), chosen("l", fixture("letter.txt"))]);
     assert_eq!(fact(&unnamed[0], "check.signer"), None);
     assert!(unnamed[0].notes.is_empty());
+}
+
+#[test]
+fn a_signed_pdf_is_a_signature_of_itself_and_one_without_is_a_scan() {
+    let jobs = jobs(sort(vec![chosen("contract.pdf", fixture("pdf-signed.pdf"))]));
+    assert_eq!(jobs.len(), 1);
+    assert_eq!(jobs[0].content, None);
+    let Sorted::Scans(scans) = sort(vec![chosen("printout.pdf", fixture("pdf-unsigned.pdf"))]) else {
+        panic!("an unsigned PDF sorted as a signed file");
+    };
+    assert_eq!(scans.len(), 1);
+}
+
+#[test]
+fn each_signature_of_a_pdf_says_which_it_is_and_what_came_after_it() {
+    let cards = cards_of(vec![chosen("contract.pdf", fixture("pdf-two-signers.pdf"))]);
+    let [first, second] = cards.as_slice() else { panic!("{cards:?}") };
+    assert_eq!((first.tone, first.headline.as_str()), ("good", "signed by Ann Example"));
+    assert_eq!(fact(first, "check.inPdf"), Some("1/2"));
+    assert_eq!(first.notes, ["check.addedAfter", "check.untrusted"]);
+    assert_eq!((second.tone, second.headline.as_str()), ("good", "signed by Bob Example"));
+    assert_eq!(fact(second, "check.inPdf"), Some("2/2"));
+    assert_eq!(second.notes, ["check.untrusted"]);
+    let changed = cards_of(vec![chosen("contract.pdf", fixture("pdf-changed.pdf"))]);
+    assert_eq!((changed[0].tone, changed[0].headline.as_str()), ("bad", "changed after Ann Example"));
+}
+
+#[test]
+fn a_signature_in_a_pdf_that_is_not_checked_says_why() {
+    let digest = cards_of(vec![chosen("old.pdf", fixture("pdf-sha1-digest.pdf"))]);
+    assert_eq!((digest[0].tone, digest[0].headline.as_str()), ("caution", "check.notOfFile"));
+    assert_eq!(fact(&digest[0], "check.inPdf"), Some("1/1"));
+    let mut broken = fixture("pdf-signed.pdf");
+    broken.extend(b"\n/ByteRange [1 2 3 4]\n");
+    let cards = cards_of(vec![chosen("broken.pdf", broken)]);
+    assert_eq!((cards[1].tone, cards[1].headline.as_str()), ("caution", "check.unreadableSignature"));
+    assert_eq!(fact(&cards[1], "check.inPdf"), Some("2/2"));
+    assert!(cards[1].notes.is_empty());
 }
 
 #[test]

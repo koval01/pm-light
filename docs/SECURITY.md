@@ -39,6 +39,12 @@ What this client defends against, how, and what it does not. It records the find
   good. Signed attributes must name the content's type and digest exactly once, or the signature says nothing of the
   file. Every name in a certificate is shown without control characters or marks that reorder text. The signatures
   in the tests are made by OpenSSL (`scripts/signed-fixtures.sh`), with keys made up for them alone.
+- **Signed PDFs** (`signed/pdf.rs`): the PDF is not parsed. Each signature is found by its `/ByteRange`, which must
+  start at the start of the file and end inside it, and the hole it leaves must be exactly one hexadecimal string, with
+  nothing but zeros after the signature in it; anything else is a signature that cannot be read, shown as such. At most
+  8 signatures, and twelve digits to a number. A signature that holds content of its own (a time stamp, or the old form
+  that signs a SHA-1 digest) signs that rather than the file, and is not checked. The test files are written and signed
+  by `scripts/signed-pdf-fixtures.py` with OpenSSL, and Poppler's `pdfsig` agrees with each answer.
 - **Attachment previews** go by the file's bytes, never by what its sender says (`file_kind.rs`). A program is never shown,
   whatever its name, and a file whose bytes differ from its name says so. What is shown is served by a protocol of its own
   that has this one file and nothing else, with the type that was found, `nosniff` and a policy that loads only from itself.
@@ -333,6 +339,9 @@ with no sanitizer in front of them.
 - **A signed file names no one by itself.** The app has no list of issuers to trust yet, so "intact" means only that
   the file is what the key in its certificate signed. Whose key that is, whether the certificate was revoked, and a
   qualified signature's status are not checked, and the page says so. The signing time is the signer's own clock.
+- **A signed PDF can be added to.** A signature covers the file as it was then. Anything appended later, a new page,
+  other words over the old ones or a form filled in, is outside it: the page says that something was added, not
+  whether what was added changes what a reader sees. Time stamps and long-term validation data are not checked.
 - **A seal cannot see paper.** It proves what the signer's address sealed, and shows it to compare. Text changed on the
   sheet leaves the codes intact, and only that comparison finds it. A sheet can be copied whole, seal included. The key
   comes from Proton, so a seal says "Proton lists this key for this address", and nothing about who owns the address.

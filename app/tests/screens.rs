@@ -378,7 +378,7 @@ fn check_page(app: &App, answered: bool) {
         check.set_cards(model(Vec::new()));
         return;
     }
-    check.set_chosen("contract.pdf.p7s · contract.pdf".into());
+    check.set_chosen("contract.pdf.p7s · contract.pdf · agreement.pdf".into());
     check.set_cards(model(vec![
         card(
             "good",
@@ -407,6 +407,21 @@ fn check_page(app: &App, answered: bool) {
             "Changed after Bob Example signed it",
             vec![fact("File", "contract.pdf.p7s", false), fact("Signer", "Bob Example", false)],
             &["The certificate was not valid when it signed.", untrusted],
+        ),
+        card(
+            "good",
+            "Intact",
+            "Signed by Cleo Example",
+            vec![
+                fact("File", "agreement.pdf", false),
+                fact("Signature in the file", "1 of 2", false),
+                fact("Signer", "Cleo Example", false),
+            ],
+            &[
+                "Something was added to the file after this signature, and the signature says nothing of it. A PDF \
+                 viewer can show the version that was signed.",
+                untrusted,
+            ],
         ),
         card(
             "caution",
