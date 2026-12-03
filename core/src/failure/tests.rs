@@ -101,3 +101,92 @@ async fn a_name_not_found_is_told_from_a_failed_connection() {
     let words = failure(&error);
     assert!(words.starts_with("connecting, looking the name up ("), "{words}");
 }
+
+/// A server on this machine that does `act` with each connection, after reading what was sent.
+fn server(act: impl Fn(std::net::TcpStream) + Send + 'static) -> String {
+    use std::io::Read;
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let _ = stream.read(&mut [0; 4096]);
+            act(stream);
+        }
+    });
+    base
+}
+
+/// A server that connects and then says nothing is waited for, not connected to: the two mean different networks.
+#[tokio::test]
+async fn silence_after_connecting_is_told_from_a_failed_connection() {
+    let held = parking_lot::Mutex::new(Vec::new());
+    let base = server(move |stream| held.lock().push(stream));
+    let http = reqwest::Client::builder().no_proxy().timeout(std::time::Duration::from_millis(300)).build().unwrap();
+    let words = failure(&http.get(format!("{base}/{SECRET}")).send().await.unwrap_err());
+    assert!(words.starts_with("timed out waiting"), "{words}");
+    assert!(!words.contains(SECRET));
+}
+
+/// An answer cut off in the middle is a failure while reading, after the request went through.
+#[tokio::test]
+async fn an_answer_cut_short_is_told_as_one() {
+    use std::io::Write;
+    let base = server(|mut stream| {
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nshort");
+    });
+    let http = reqwest::Client::builder().no_proxy().build().unwrap();
+    let response = http.get(&base).send().await.unwrap();
+    let words = failure(&response.bytes().await.unwrap_err());
+    assert!(words.starts_with("reading the answer"), "{words}");
+}
+
+/// A redirect refused by the client is named, so that a page sending the app elsewhere is not taken for silence.
+#[tokio::test]
+async fn a_refused_redirect_is_named() {
+    use std::io::Write;
+    let base = server(|mut stream| {
+        let _ = stream.write_all(b"HTTP/1.1 302 Found\r\nLocation: /elsewhere\r\nContent-Length: 0\r\n\r\n");
+    });
+    let http = reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::limited(0)).build().unwrap();
+    let words = failure(&http.get(&base).send().await.unwrap_err());
+    assert!(words.starts_with("a redirect"), "{words}");
+}
+
+/// Every way TLS can fail that the journal tells apart has words of its own, and none says another's.
+#[test]
+fn the_rarer_tls_failures_have_words_of_their_own() {
+    let rarer = [
+        rustls::Error::PeerIncompatible(rustls::PeerIncompatible::NoCipherSuitesInCommon),
+        rustls::Error::PeerMisbehaved(rustls::PeerMisbehaved::IllegalHelloRetryRequestWithEmptyCookie),
+        rustls::Error::InappropriateMessage {
+            expect_types: vec![rustls::ContentType::Handshake],
+            got_type: rustls::ContentType::ApplicationData,
+        },
+        rustls::Error::General("the server's key is not one of Proton's".to_string()),
+        rustls::Error::InvalidCertificate(CertificateError::UnhandledCriticalExtension),
+    ];
+    let expected = [
+        "TLS: no version or cipher in common",
+        "TLS: the other side broke the protocol",
+        "TLS: a message out of place",
+        "TLS: the key is not one of Proton's",
+        "TLS: the certificate is refused, for another reason",
+    ];
+    for (error, words) in rarer.iter().zip(expected) {
+        assert_eq!(tls_word(error), words);
+    }
+}
+
+/// An error with no cause the journal knows is said to be one, never left empty.
+#[test]
+fn an_unknown_cause_is_said_to_be_one() {
+    #[derive(Debug)]
+    struct Unknown;
+    impl std::fmt::Display for Unknown {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str(SECRET)
+        }
+    }
+    impl StdError for Unknown {}
+    assert_eq!(failure(&Unknown), "no known cause");
+}

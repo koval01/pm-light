@@ -1,5 +1,6 @@
 use super::*;
 use hickory_proto::rr::{RData, Record, rdata::A};
+use std::str::FromStr as _;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -148,4 +149,93 @@ fn a_broken_name_is_refused_before_asking() {
 #[tokio::test]
 async fn the_system_answers_with_addresses() {
     assert!(system("localhost").await.unwrap().iter().all(IpAddr::is_loopback));
+}
+
+/// A server that is not there answers each datagram with a refusal from the system: each try ends at once, and after
+/// the last the lookup fails instead of waiting or going elsewhere.
+#[tokio::test]
+async fn a_closed_port_is_tried_again_and_then_given_up() {
+    let socket = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+    let address = socket.local_addr().unwrap();
+    drop(socket);
+    let started = std::time::Instant::now();
+    assert!(matches!(ask(address, NAME, RecordType::A).await, Err(Error::Network(_))));
+    assert!(started.elapsed() < PATIENCE, "a refusal was waited out as silence");
+}
+
+/// UDP says the answer is long, and nothing listens on TCP: a failure, not the cut answer taken as whole.
+#[tokio::test]
+async fn a_cut_answer_with_nobody_on_tcp_is_a_failure() {
+    let (address, _) = server(|asked, _| {
+        let mut answer = reply(asked);
+        answer.answers.clear();
+        answer.metadata.truncation = true;
+        vec![answer.to_vec().unwrap()]
+    })
+    .await;
+    assert!(ask(address, NAME, RecordType::A).await.is_err());
+}
+
+/// A TCP server that takes the question and never answers is given its time and no more.
+#[tokio::test]
+async fn silence_over_tcp_ends_in_time() {
+    let (socket, listener) = loop {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        if let Ok(socket) = UdpSocket::bind(listener.local_addr().unwrap()).await {
+            break (socket, listener);
+        }
+    };
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        let mut room = vec![0; DATAGRAM];
+        let (length, from) = socket.recv_from(&mut room).await.unwrap();
+        let mut answer = reply(&Message::from_vec(&room[..length]).unwrap());
+        answer.metadata.truncation = true;
+        socket.send_to(&answer.to_vec().unwrap(), from).await.unwrap();
+        let (_held, _) = listener.accept().await.unwrap();
+        tokio::time::sleep(PATIENCE * 4).await;
+    });
+    let started = std::time::Instant::now();
+    assert!(matches!(ask(address, NAME, RecordType::A).await, Err(Error::Network(_))));
+    assert!(started.elapsed() < PATIENCE * 2, "{:?}", started.elapsed());
+}
+
+/// A TCP answer that says it is longer than what comes is a failure, not a hang and not a short answer.
+#[tokio::test]
+async fn a_tcp_answer_shorter_than_it_says_is_refused() {
+    let (socket, listener) = loop {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        if let Ok(socket) = UdpSocket::bind(listener.local_addr().unwrap()).await {
+            break (socket, listener);
+        }
+    };
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        let mut room = vec![0; DATAGRAM];
+        let (length, from) = socket.recv_from(&mut room).await.unwrap();
+        let asked = Message::from_vec(&room[..length]).unwrap();
+        let mut answer = reply(&asked);
+        answer.metadata.truncation = true;
+        socket.send_to(&answer.to_vec().unwrap(), from).await.unwrap();
+        let (mut stream, _) = listener.accept().await.unwrap();
+        let mut question = vec![0; usize::from(stream.read_u16().await.unwrap())];
+        stream.read_exact(&mut question).await.unwrap();
+        let whole = reply(&asked).to_vec().unwrap();
+        stream.write_u16(u16::try_from(whole.len() + 100).unwrap()).await.unwrap();
+        stream.write_all(&whole).await.unwrap();
+    });
+    assert!(ask(address, NAME, RecordType::A).await.is_err());
+}
+
+/// A name the system cannot take fails at once, with no answer made up for it.
+#[tokio::test]
+async fn the_system_refuses_what_is_no_name() {
+    assert!(matches!(system("no\0name").await, Err(Error::Network(_))));
+}
+
+/// The system's resolver as a connection uses it, to find a server of the person's own by its name.
+#[tokio::test]
+async fn the_system_finds_a_server_by_name_for_a_connection() {
+    let found: Vec<SocketAddr> = SystemNames.resolve(HostName::from_str("localhost").unwrap()).await.unwrap().collect();
+    assert!(!found.is_empty() && found.iter().all(|place| place.ip().is_loopback() && place.port() == 0), "{found:?}");
 }
