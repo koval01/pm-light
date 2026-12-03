@@ -2495,8 +2495,8 @@ msgid "Encrypts the saved session. Once locked, the app holds neither keys nor m
 msgstr "Шифрует сохранённую сессию. После блокировки в памяти приложения не остаётся ни ключей, ни писем."
 
 msgctxt "Say"
-msgid "Lock when the window is inactive"
-msgstr "Блокировать, когда окно неактивно"
+msgid "Lock when left alone"
+msgstr "Блокировать, когда им не пользуются"
 
 msgctxt "Say"
 msgid "Current password"

@@ -24,6 +24,7 @@ What this client defends against, how, and what it does not. It records the find
   text, focus and pastes, as plain messages that Rust reads, and what enters it is cleaned further by `for_editor`: no
   `<style>`, no `id`, `name` or foreign `class`, and the box contains whatever inline styles remain.
 - **The connection** accepts only Proton's own keys, speaks TLS 1.3 alone, ignores proxies, and follows no redirects.
+  No answer is read past 128 MiB, and no file past 512 MiB, counted after unpacking.
   A refused key is shown as a possible interception, not as a lost connection, and no fallback relaxes the check.
   Sign-in has a second layer: Proton's SRP modulus is verified, and the session is taken only after the server proves
   it knows the password's verifier, which a false server cannot do.
@@ -106,7 +107,11 @@ What this client defends against, how, and what it does not. It records the find
 - **Pictures on disk.** A remote picture that was shown, and Proton's answer about its tracker, are sealed in the mail
   store with the mail. They follow the same switch and the same erasing.
 - **Verification** runs Proton's page in a native webview with no access to the app's commands, a private data store,
-  and no way to stay on a page outside proton.me.
+  and no way to stay on a page outside proton.me. Its outcome counts only with the secret made for that page, which a
+  frame of the captcha's hosts cannot know.
+- **The lock** comes after the minutes chosen with no input, with the window out of focus, or with the machine asleep,
+  whichever comes first (`autolock.rs`, `idle.rs`). macOS and Windows count input anywhere; on Linux only what reaches
+  the app's own window counts, so scrolling a mail alone may lock it early, never late.
 - **The session** is in the Keychain, sealed with Argon2id and XChaCha20-Poly1305 when an app password is set. Wrong
   passwords cost a pause, then a freeze that survives a restart. The key is plain Argon2id, version 0x13, 64 MiB, three
   passes and one lane: tests hold it to OpenSSL's output and open a session sealed by an older build, so an update of
@@ -253,7 +258,8 @@ Beside them, on every push and on a timetable, all in CI:
   app's tests that strike its `unsafe` calls; Miri over the core's pure code; and `scripts/attacks.sh`, the hostile
   input above, sealed in a container.
 - **Fuzzing** of what strangers send (`fuzz/`), a minute a target on every push and ten minutes daily: mail and its
-  MIME, HTML and CSS, links, attachments, search, seal codes, signed files and S/MIME mail, DNS answers, what other programs send to the door to Tor,
+  MIME, headers and HTML and CSS, its layout by the app's own engine, links, attachments, scans of printed sheets,
+  search, seal codes, signed files and S/MIME mail, DNS answers, what other programs send to the door to Tor,
   and the sealed session and count of wrong passwords on disk. The last three reach code that is not public through
   the `fuzzing` feature of the core, which only the fuzz workspace turns on.
 - **Mutants** (`mutants.yml`, `scripts/mutants.sh`): cargo-mutants breaks the code that guards something, one place
@@ -294,11 +300,18 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Medium   | A token refresh landing during a lock could save the session unsealed, or bring it back into memory    | Secrets go first, and a refresh after a lock is dropped |
 | Medium   | On Windows, two mails opened in a row could send the mail view's earlier page to Edge, unasked         | The view's own pages never go out as links              |
 | Medium   | The app password could be guessed without limit                                                        | A pause and persistent freezes                          |
+| Medium   | The app locked only when its window lost focus or the machine slept: a window left in front stayed open however long no one was there | Time with no key, click or move of the pointer counts too, as the system counts it on macOS and Windows |
+| Medium   | Remote desktop files, Excel add-ins, OneNote pages, ClickOnce, search connectors and others from Outlook's blocked list were saved with no warning | They are on the runnable list                           |
+| Medium   | A frame from another host inside Proton's check could navigate to the app's report address and close the check or hand in a token of its own | Each report carries a secret only the top page's script holds |
 | Medium   | A proxy in the environment was obeyed, which would have taken names away from Quad9                    | Proxies are ignored                                     |
 | Medium   | Any 4xx to a token refresh, 429 and 409 among them, deleted the session; any error at startup did too  | Only 400/401/422 count, twice, 10 s apart               |
 | Medium   | A 401 from the refresh itself waited for its own lock and hung every request for good                  | The refresh path never refreshes                        |
 | Medium   | The socket a second start handed its link through was `/tmp/org.koval-dev.proton-mail-light.sock` on macOS and an abstract name on Linux, open to every account: another could take the name first, receive each link and keep the app from starting, or knock and hand it links (found from Semgrep's note on `temp_dir`, whose fallback never ran) | A folder only the person may enter; on Windows a pipe named for the person, served by the same person |
 | Low      | Sleep did not count as being away, so a closed laptop with a focused window stayed unlocked            | Time asleep counts                                      |
+| Low      | An attachment renamed in the save panel, `notes.txt` into `notes.command`, was saved with no warning   | The name chosen there is judged again                   |
+| Low      | Answers from Proton were read whole, however large, compressed or not                                  | 128 MiB for an answer and 512 MiB for a file, counted unpacked |
+| Low      | The attachment viewer let a page load any address that only began like its own origin                 | Compared up to the end of the origin                    |
+| Low      | A mail over 4 MB cut inside a character showed as empty instead of as plain text                       | Cut at the character before                             |
 | Low      | A login item could point into a folder anyone may write, where another account could place a program once the app was gone | Refused on macOS and Linux                  |
 | Low      | `prctl` got `int` where it reads `unsigned long`, and a private WebKit class was sent `key` without being asked whether it has one | The widths it reads; the class is asked, and the answer must be a string |
 | Low      | A sender's display name could add lines to a contact's vCard                                           | Line breaks are escaped, control characters dropped     |
@@ -351,7 +364,6 @@ with no sanitizer in front of them.
 - **The simple check code** only ties a sheet to a message in this account, and proves nothing to anyone outside it.
 - **Pins can go stale.** If Proton retires all three keys, the client reports that it cannot reach Proton until an
   update. That is the price of the check, and Proton's Bridge pays it too.
-- **Response sizes are not capped.** Only a server holding a pinned key could abuse this.
 - **Printing** puts each cleaned mail inside two nested shadow roots of a webview out of sight, so a mail's styles reach
   only its own part of the printout.
 - **Windows and Linux** compile and pass the logic tests, but no one has run the app on them. On Windows there is no

@@ -489,3 +489,16 @@ fn only_http_and_https_images_are_fetched() {
         assert!(is_remote(src), "{src}");
     }
 }
+
+/// Cut where a letter of two bytes or more stands across the limit, the text keeps what came before it: a cut inside
+/// the letter once left an empty mail.
+#[test]
+fn an_oversized_mail_cut_inside_a_letter_keeps_its_text() {
+    for padding in 0..4 {
+        let html = format!("<p>{}{}</p>", "a".repeat(MAX_HTML_BYTES - 3 - padding), "\u{1f600}".repeat(4));
+        assert!(!html.is_char_boundary(MAX_HTML_BYTES) || padding == 0, "{padding}");
+        let protected = protect(&html);
+        assert_eq!(protected.protection.removed, ["oversized"]);
+        assert!(protected.html.contains("aaaa"), "{padding}: the text was lost");
+    }
+}

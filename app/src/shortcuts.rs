@@ -40,6 +40,21 @@ fn translated(text: Option<&str>, key: KeyCode) -> Option<&'static str> {
     if text.is_some_and(str::is_ascii) { None } else { letter_of(key) }
 }
 
+/// Something the person did, which keeps the app from locking itself (`autolock`). A key the system made up does not
+/// count.
+const fn is_input(event: &WindowEvent) -> bool {
+    matches!(
+        event,
+        WindowEvent::KeyboardInput { is_synthetic: false, .. }
+            | WindowEvent::MouseInput { .. }
+            | WindowEvent::MouseWheel { .. }
+            | WindowEvent::CursorMoved { .. }
+            | WindowEvent::Touch(_)
+            | WindowEvent::PinchGesture { .. }
+            | WindowEvent::PanGesture { .. }
+    )
+}
+
 impl CustomApplicationHandler for AnyLayout {
     /// However the app is left, the menu's Quit included, which never comes back to `main`.
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) -> EventResult {
@@ -58,6 +73,9 @@ impl CustomApplicationHandler for AnyLayout {
         slint_window: Option<&slint::Window>,
         event: &WindowEvent,
     ) -> EventResult {
+        if is_input(event) {
+            crate::idle::touched();
+        }
         match event {
             WindowEvent::ScaleFactorChanged { .. } => {
                 // The system's word on the scale leaves out the zoom.

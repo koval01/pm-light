@@ -69,3 +69,17 @@ fn every_answer_forbids_guessing_and_loading_elsewhere() {
         );
     }
 }
+
+#[test]
+fn only_the_files_own_addresses_may_load() {
+    assert!(own_address(&format!("{ORIGIN}{PAGE_PATH}")));
+    assert!(own_address(&format!("{ORIGIN}{FILE_PATH}")));
+    assert!(own_address(ORIGIN));
+    assert!(own_address("about:blank"));
+    // A host that only starts like the origin is another host.
+    assert!(!own_address(&format!("{ORIGIN}.example.com/page")));
+    assert!(!own_address(&format!("{ORIGIN}example/page")));
+    assert!(!own_address("about:srcdoc"));
+    assert!(!own_address("https://example.com/"));
+    assert!(!own_address("file:///etc/passwd"));
+}

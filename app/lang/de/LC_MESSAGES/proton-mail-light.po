@@ -2495,8 +2495,8 @@ msgid "Encrypts the saved session. Once locked, the app holds neither keys nor m
 msgstr "Verschlüsselt die gespeicherte Sitzung. Nach dem Sperren hält die App weder Schlüssel noch E-Mails im Speicher."
 
 msgctxt "Say"
-msgid "Lock when the window is inactive"
-msgstr "Sperren, wenn das Fenster inaktiv ist"
+msgid "Lock when left alone"
+msgstr "Sperren, wenn niemand es benutzt"
 
 msgctxt "Say"
 msgid "Current password"

@@ -4,25 +4,32 @@ fn parsed(url: &str) -> Url {
     Url::parse(url).unwrap_or_else(|_| panic!("{url}"))
 }
 
+const NONCE: &str = "0123456789abcdef0123456789abcdef";
+
 fn outcome(url: &str) -> Option<Outcome> {
-    outcome_of(&parsed(url))
+    outcome_of(&parsed(url), NONCE)
 }
 
 #[test]
 fn a_captcha_needs_no_token_of_its_own() {
-    let solved = outcome("proton-mail-light-verify://solved?token=abc&type=captcha");
+    let solved =
+        outcome("proton-mail-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=abc&type=captcha");
     assert_eq!(solved, Some(Outcome::Solved(None)));
 }
 
 #[test]
 fn other_methods_hand_back_their_token() {
-    let solved = outcome("proton-mail-light-verify://solved?token=a+b&type=email");
+    let solved =
+        outcome("proton-mail-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=a+b&type=email");
     assert_eq!(solved, Some(Outcome::Solved(Some(("a b".to_string(), "email".to_string())))));
 }
 
 #[test]
 fn the_page_can_ask_to_leave() {
-    assert_eq!(outcome("proton-mail-light-verify://closed"), Some(Outcome::Closed));
+    assert_eq!(
+        outcome("proton-mail-light-verify://closed?nonce=0123456789abcdef0123456789abcdef"),
+        Some(Outcome::Closed)
+    );
 }
 
 #[test]
@@ -57,4 +64,36 @@ fn loads_the_web_and_nothing_else() {
     let allowed = |url: &str| may_load(&parsed(url));
     assert!(allowed("https://newassets.hcaptcha.com/captcha") && allowed("about:blank"));
     assert!(!allowed("file:///etc/passwd") && !allowed("mailto:a@b.c"));
+}
+
+/// A frame of another host can navigate to the same scheme, but does not know the page's secret.
+#[test]
+fn a_report_without_the_pages_secret_is_not_taken() {
+    for url in [
+        "proton-mail-light-verify://solved?token=abc&type=email",
+        "proton-mail-light-verify://solved?nonce=&token=abc&type=email",
+        "proton-mail-light-verify://solved?nonce=0123456789abcdef0123456789abcdee&token=abc&type=email",
+        "proton-mail-light-verify://closed",
+        "proton-mail-light-verify://closed?nonce=guess",
+    ] {
+        assert_eq!(outcome(url), None, "{url}");
+    }
+    // A page with no secret takes nothing, even a report with none.
+    assert_eq!(outcome_of(&parsed("proton-mail-light-verify://closed?nonce="), ""), None);
+}
+
+#[test]
+fn each_page_has_its_own_secret_and_only_its_script_knows_it() {
+    let (first, second) = (new_nonce(), new_nonce());
+    assert_ne!(first, second);
+    assert_eq!(first.len(), 32);
+    assert!(first.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    let script = relay(&first);
+    assert!(script.contains(&format!("const NONCE = \"{first}\";")));
+    assert!(!script.contains("{nonce}"));
+    assert_eq!(script.matches("nonce: NONCE").count(), 2, "both reports carry it");
+    // The secret exists only inside the block a frame skips.
+    let (outside, inside) = script.split_once("if (window.top === window) {").unwrap();
+    assert!(!outside.contains(&first));
+    assert!(inside.contains(&first));
 }

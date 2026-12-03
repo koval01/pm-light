@@ -24,6 +24,7 @@ const STILL_LONG: &[(&str, usize)] = &[
 
 /// The files where `unsafe` has been read and each block says why it is sound. The core has none, and forbids it.
 const UNSAFE_READ: &[&str] = &[
+    "app/src/idle.rs",
     "app/src/incoming.rs",
     "app/src/look.rs",
     "app/src/mail_picture/check/ending.rs",

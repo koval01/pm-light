@@ -117,3 +117,19 @@ pub fn redirecting(then: &Server) -> Server {
     });
     Server { base, seen }
 }
+
+/// A server that answers every request with `body` and does not say how long it is: the client learns only by reading
+/// to the end, as with an answer sent in chunks.
+pub fn unmeasured(body: String) -> Server {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let log = seen.clone();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            log.lock().push(read_request(&mut stream));
+            let _ = write!(stream, "HTTP/1.1 200 X\r\nConnection: close\r\n\r\n{body}");
+        }
+    });
+    Server { base, seen }
+}

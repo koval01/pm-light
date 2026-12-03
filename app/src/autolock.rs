@@ -1,4 +1,7 @@
 //! Locks the app when it has been left alone. Only matters once an app password is set.
+//!
+//! Left alone is any of three: the window without focus, the machine asleep, or no input at all (`idle`). The window's
+//! focus alone was not enough: a window left in front of everything kept it, and the mail on it stayed open.
 
 use crate::{App, auth, preferences};
 use parking_lot::Mutex;
@@ -16,15 +19,20 @@ pub fn window_focused(focused: bool) {
 }
 
 /// `asleep` is how long the machine just slept: a closed laptop is away too, even if its window had
-/// focus. Time asleep does not always count on the clock `Instant` reads.
-fn is_due(minutes: u64, away: Option<Duration>, asleep: Duration) -> bool {
+/// focus. Time asleep does not always count on the clock `Instant` reads. `idle` is the time since the last key,
+/// click or move of the pointer.
+fn is_due(minutes: u64, away: Option<Duration>, asleep: Duration, idle: Option<Duration>) -> bool {
     let limit = Duration::from_secs(minutes.saturating_mul(60));
-    minutes > 0 && (asleep >= limit || away.is_some_and(|away| away >= limit))
+    let over = |time: Option<Duration>| time.is_some_and(|time| time >= limit);
+    minutes > 0 && (asleep >= limit || over(away) || over(idle))
 }
 
 pub fn check(service: &Arc<Service>, app: &Weak<App>, asleep: Duration) {
     let away = AWAY_SINCE.lock().map(|since| since.elapsed());
-    if service.is_signed_in() && is_due(preferences::get().auto_lock_minutes, away, asleep) && service.lock_now() {
+    if service.is_signed_in()
+        && is_due(preferences::get().auto_lock_minutes, away, asleep, crate::idle::since_last_input())
+        && service.lock_now()
+    {
         let service = service.clone();
         let _ = app.upgrade_in_event_loop(move |app| auth::locked(&service, &app));
     }

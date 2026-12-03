@@ -142,6 +142,12 @@ fn answer(served: &Served, request: &Request<Vec<u8>>) -> Response<Cow<'static, 
     built.unwrap_or_else(|_| plain_answer(StatusCode::INTERNAL_SERVER_ERROR))
 }
 
+/// The file's own protocol and a blank page: nothing else may load. Compared up to the end of the origin, so that
+/// `http://attachment.preview.example.com` is not taken for it.
+fn own_address(url: &str) -> bool {
+    url == "about:blank" || url.strip_prefix(ORIGIN).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+}
+
 /// The toolkit's lengths grow with the zoom, and the system's do not.
 fn bounds(window: &PreviewWindow) -> Rect {
     let zoom = look::zoom();
@@ -167,7 +173,7 @@ fn draw(window: &PreviewWindow, shown: &Shown, served: Served) -> Option<Held> {
             .page_scripts_off()
             .with_background_color((panel.red(), panel.green(), panel.blue(), panel.alpha()))
             .with_custom_protocol(PROTOCOL.to_string(), move |_, request| answer(&served, &request))
-            .with_navigation_handler(|url| url.starts_with(ORIGIN) || url.starts_with("about:"))
+            .with_navigation_handler(|url| own_address(&url))
             .with_url(format!("{ORIGIN}{start}"))
             .with_incognito(true)
             .with_bounds(bounds(window))

@@ -345,7 +345,7 @@ pub fn protect(html: &str) -> Protected {
         || nesting_depth(html) > MAX_DEPTH;
     if excessive {
         return Protected {
-            html: plaintext_to_html(&to_text(html.get(..MAX_HTML_BYTES.min(html.len())).unwrap_or_default())),
+            html: plaintext_to_html(&to_text(html.get(..html.floor_char_boundary(MAX_HTML_BYTES)).unwrap_or_default())),
             protection: MailProtection { removed: vec!["oversized".to_string()], threats: 1, ..Default::default() },
         };
     }
