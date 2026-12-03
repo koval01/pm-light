@@ -1,8 +1,8 @@
 {
  "name": "Русский",
- "title": "PM Light: неофициальный клиент Proton Mail для компьютера",
- "description": "Неофициальный клиент Proton Mail с открытым кодом для macOS, Windows и Linux, написан на Rust. Без Electron и Bridge. Встроенный Tor, шифрованный DNS, блокировка.",
- "tagline": "Лёгкий клиент Proton Mail для компьютера",
+ "title": "PM Light: неофициальный клиент для Proton Mail на компьютере",
+ "description": "Неофициальный клиент для Proton Mail с открытым кодом для macOS, Windows и Linux, написан на Rust. Без Electron и Bridge. Встроенный Tor, шифрованный DNS, блокировка.",
+ "tagline": "Лёгкий клиент для Proton Mail на компьютере",
  "lead": "С открытым кодом, на Rust, для macOS, Windows и Linux. Работает с Proton напрямую и расшифровывает почту на вашем компьютере.",
  "unofficial": "Неофициальный. Не связан с Proton AG, не одобрен и не поддерживается ею.",
  "download": "Скачать",
@@ -34,5 +34,7 @@
  "q4": "Чего не хватает?",
  "a4": "Шифрования PGP для получателей вне Proton, изображений внутри письма, которое вы пишете, Calendar и Drive. Каждый день использовалась только macOS, Windows и Linux проверяются автоматически.",
  "trademark": "Proton и Proton Mail — товарные знаки Proton AG.",
- "languages": "Языки"
+ "languages": "Языки",
+ "lost": "Такой страницы нет.",
+ "home": "На главную"
 }

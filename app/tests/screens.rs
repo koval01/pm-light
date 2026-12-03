@@ -330,6 +330,94 @@ fn settings_page(app: &App) {
     settings.set_open(true);
 }
 
+fn settings_pages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    settings_page(app);
+    shoot_at("settings-small", 900, 580, 1.0);
+    shoot_at("settings-large", 1280, 820, 1.0);
+    shoot_at("settings-4k-200", 1920, 1080, 2.0);
+    app.global::<Settings>().set_open(false);
+    check_page(app, false);
+    shoot_at("check-small", 900, 580, 1.0);
+    shoot_at("check-large", 1280, 820, 1.0);
+    check_page(app, true);
+    shoot_at("check-answers-large", 1280, 1400, 1.0);
+    app.global::<Settings>().set_open(false);
+}
+
+/// The page that checks printouts and signed files: empty, and with the answers for a file with two signers.
+fn check_page(app: &App, answered: bool) {
+    let fact = |label: &str, value: &str, mono: bool| CheckFact { label: label.into(), value: value.into(), mono };
+    let card = |tone: &str, badge: &str, headline: &str, facts: Vec<CheckFact>, notes: &[&str]| CheckCard {
+        tone: tone.into(),
+        badge: badge.into(),
+        headline: headline.into(),
+        facts: model(facts),
+        text: SharedString::default(),
+        notes: model(notes.iter().map(|note| SharedString::from(*note)).collect()),
+    };
+    let untrusted = "Who stands behind this certificate is not confirmed: the app does not yet check issuers you trust, \
+                     revocation or qualified status.";
+    let settings = app.global::<Settings>();
+    settings.set_title("Check a signature".into());
+    settings.set_tab("printCheck".into());
+    settings.set_tabs(model(vec![TabRow {
+        id: "printCheck".into(),
+        title: "Check a signature".into(),
+        icon: "shield-check".into(),
+        ..TabRow::default()
+    }]));
+    settings.set_sections(model(Vec::new()));
+    settings.set_loading(false);
+    settings.set_open(true);
+    let check = app.global::<Check>();
+    check.set_busy(false);
+    check.set_pasting(false);
+    check.set_problem(SharedString::default());
+    if !answered {
+        check.set_chosen(SharedString::default());
+        check.set_cards(model(Vec::new()));
+        return;
+    }
+    check.set_chosen("contract.pdf.p7s · contract.pdf".into());
+    check.set_cards(model(vec![
+        card(
+            "good",
+            "Intact",
+            "Signed by Ann Example",
+            vec![
+                fact("File", "contract.pdf.p7s", false),
+                fact("Signer", "Ann Example", false),
+                fact("Address", "ann@example.org", false),
+                fact("Organization", "Example Ltd", false),
+                fact("Issued by", "Example Issuing CA", false),
+                fact("Valid", "1 March 2026, 09:00 to 1 March 2028, 09:00", false),
+                fact("Signing key", "RSA 3072", false),
+                fact("Signed on", "2 December 2026, 14:21, by the signer's clock", false),
+                fact(
+                    "Fingerprint",
+                    "B8A0 1A25 8F2A E0F2 E6C5 E72F 8765 55C6 5AF7 6DD6 76FA 670D B77A 3700 B0F8 EB11",
+                    true,
+                ),
+            ],
+            &[untrusted],
+        ),
+        card(
+            "bad",
+            "Changed",
+            "Changed after Bob Example signed it",
+            vec![fact("File", "contract.pdf.p7s", false), fact("Signer", "Bob Example", false)],
+            &["The certificate was not valid when it signed.", untrusted],
+        ),
+        card(
+            "caution",
+            "Not checked",
+            "Signed with SHA-1 or MD5, which can be forged",
+            vec![fact("File", "old.p7s", false)],
+            &[],
+        ),
+    ]));
+}
+
 /// The bar beside a mail drawn by Blitz, dragged by its thumb and pressed beside it.
 fn the_page_s_bar_is_dragged(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     use slint::{
@@ -627,11 +715,7 @@ fn the_window_looks_as_it_did() {
     shoot_at("list-choice-large", 1280, 820, 1.0);
     app.set_asking_list_style(false);
 
-    settings_page(&app);
-    shoot_at("settings-small", 900, 580, 1.0);
-    shoot_at("settings-large", 1280, 820, 1.0);
-    shoot_at("settings-4k-200", 1920, 1080, 2.0);
-    app.global::<Settings>().set_open(false);
+    settings_pages(&app, &mut shoot_at);
 
     other_languages(&app, &mut shoot_at);
 

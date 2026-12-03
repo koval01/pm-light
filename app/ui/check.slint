@@ -1,0 +1,485 @@
+// The page that checks a printed mail or a signed file. Rust sorts what was chosen and fills in the cards; this file
+// draws the place to choose files, the formats that work, a sheet as the app prints it, and the answers.
+
+import { Theme, Icon } from "base.slint";
+import { Say } from "say.slint";
+import { SmallButton } from "buttons.slint";
+
+// One line of an answer: "Signed by", "Ann Example".
+export struct CheckFact {
+    label: string,
+    value: string,
+    mono: bool,
+}
+
+// One answer: of a sheet, or of one signer of a file.
+export struct CheckCard {
+    // "good", "bad", "caution" or "plain": the colour of its badge.
+    tone: string,
+    badge: string,
+    headline: string,
+    facts: [CheckFact],
+    // The sealed text of a sheet, to set beside the paper.
+    text: string,
+    notes: [string],
+}
+
+export global Check {
+    in property <bool> busy;
+    // What was chosen, said in a line.
+    in property <string> chosen;
+    // Why nothing could be checked, when that is so.
+    in property <string> problem;
+    in property <[CheckCard]> cards;
+    in-out property <string> codes;
+    in-out property <bool> pasting;
+    callback choose();
+    callback check-codes();
+}
+
+component Note inherits Text {
+    color: Theme.muted;
+    font-size: 13px;
+    wrap: word-wrap;
+    // A scroller measures wrapped text by one line: the text says its real height itself.
+    height: self.preferred-height;
+}
+
+component Label inherits Text {
+    color: Theme.muted;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+component Chip {
+    in property <string> text;
+    in property <bool> later;
+    height: 24px;
+    width: words.preferred-width + 18px;
+    Rectangle {
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: Theme.border;
+        background: root.later ? transparent : Theme.field;
+    }
+    words := Text {
+        text: root.text;
+        color: root.later ? Theme.faint : Theme.foreground;
+        font-size: 12px;
+        font-weight: 600;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+}
+
+component Formats {
+    in property <string> title;
+    in property <[string]> names;
+    in property <bool> later;
+    VerticalLayout {
+        spacing: 6px;
+        Label { text: root.title; }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 6px;
+            for name in root.names: Chip {
+                text: name;
+                later: root.later;
+            }
+        }
+    }
+}
+
+// Where files are chosen. Slint hands no dropped files to the program, so the whole area opens the chooser.
+component ChooseArea {
+    callback choose();
+    min-height: 236px;
+    Rectangle {
+        border-radius: 12px;
+        border-width: 1px;
+        border-color: touch.has-hover ? Theme.accent : Theme.border;
+        background: touch.has-hover ? Theme.hover : transparent;
+        animate background, border-color { duration: 120ms; }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.choose(); }
+    }
+    VerticalLayout {
+        padding: 20px;
+        spacing: 14px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            Icon {
+                y: (parent.height - self.height) / 2;
+                width: 22px;
+                height: 22px;
+                source: @image-url("icons/file-input.svg");
+                tint: Theme.foreground;
+            }
+            Text {
+                text: Say.text("check.choose");
+                color: Theme.foreground;
+                font-size: 16px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+        }
+        Note { text: Say.text("check.chooseHint"); }
+        Formats {
+            title: Say.text("check.scans");
+            names: ["PNG", "JPEG", "WebP", "PDF"];
+        }
+        Formats {
+            title: Say.text("check.signedFiles");
+            names: [".p7s + " + Say.text("check.theFile"), ".p7m", "S/MIME .eml"];
+        }
+        Formats {
+            title: Say.text("check.later");
+            names: [Say.text("check.signedPdf"), Say.text("check.qualified")];
+            later: true;
+        }
+        HorizontalLayout {
+            alignment: start;
+            padding-top: 2px;
+            SmallButton {
+                ghost: false;
+                text: Say.text("check.chooseButton");
+                clicked => { root.choose(); }
+            }
+        }
+    }
+}
+
+// A thin grey bar, as text is drawn on the sample sheet.
+component Line inherits Rectangle {
+    in property <bool> dark;
+    height: root.dark ? 4px : 3px;
+    border-radius: 1.5px;
+    background: root.dark ? #3b3e46 : #cfd2d8;
+}
+
+// A square code, drawn as its three corner marks.
+component Code {
+    in property <length> size: 24px;
+    width: root.size;
+    height: root.size;
+    Rectangle {
+        border-width: 1px;
+        border-color: #3b3e46;
+    }
+    for corner in [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }]: Rectangle {
+        x: corner.x * (root.size - self.width - 3px) + 3px;
+        y: corner.y * (root.size - self.height - 3px) + 3px;
+        width: root.size * 0.3;
+        height: self.width;
+        background: #3b3e46;
+    }
+    Rectangle {
+        x: root.size * 0.55;
+        y: root.size * 0.55;
+        width: root.size * 0.2;
+        height: self.width;
+        background: #3b3e46;
+    }
+}
+
+component Marker {
+    in property <string> number;
+    width: 16px;
+    height: 16px;
+    Rectangle {
+        border-radius: self.height / 2;
+        background: Theme.accent;
+    }
+    Text {
+        text: root.number;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component Legend {
+    in property <string> number;
+    in property <string> text;
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Marker {
+            y: 1px;
+            number: root.number;
+        }
+        Note {
+            horizontal-stretch: 1;
+            text: root.text;
+            font-size: 12px;
+        }
+    }
+}
+
+// A printed mail and its seal sheet, as the app prints them, drawn as shapes: the paper is always white.
+component SampleSheet {
+    width: 176px;
+    VerticalLayout {
+        spacing: 10px;
+        alignment: start;
+        Label { text: Say.text("check.sample"); }
+        paper := Rectangle {
+            height: 236px;
+            border-radius: 4px;
+            border-width: 1px;
+            border-color: Theme.border;
+            background: #ffffff;
+            Code {
+                x: 12px;
+                y: 12px;
+                size: 26px;
+            }
+            Marker {
+                x: 44px;
+                y: 17px;
+                number: "1";
+            }
+            Line {
+                x: 12px;
+                y: 50px;
+                width: 110px;
+                dark: true;
+            }
+            for row in 3: Line {
+                x: 12px;
+                y: 62px + row * 8px;
+                width: row == 1 ? 96px : 124px;
+            }
+            for row in 4: Line {
+                x: 12px;
+                y: 96px + row * 8px;
+                width: row == 3 ? 80px : 128px;
+            }
+            Marker {
+                x: parent.width - 24px;
+                y: 92px;
+                number: "2";
+            }
+            Rectangle {
+                x: 12px;
+                y: 136px;
+                width: parent.width - 24px;
+                height: 1px;
+                background: #cfd2d8;
+            }
+            for cell in 6: Code {
+                x: 12px + mod(cell, 3) * 32px;
+                y: 146px + floor(cell / 3) * 32px;
+                size: 26px;
+            }
+            Marker {
+                x: 112px;
+                y: 151px;
+                number: "3";
+            }
+            Line {
+                x: 12px;
+                y: 216px;
+                width: 120px;
+            }
+            Marker {
+                x: 138px;
+                y: 210px;
+                number: "4";
+            }
+        }
+        Legend {
+            number: "1";
+            text: Say.text("check.sampleCode");
+        }
+        Legend {
+            number: "2";
+            text: Say.text("check.sampleText");
+        }
+        Legend {
+            number: "3";
+            text: Say.text("check.sampleSeal");
+        }
+        Legend {
+            number: "4";
+            text: Say.text("check.sampleKey");
+        }
+    }
+}
+
+component Badge {
+    in property <string> tone;
+    in property <string> text;
+    private property <color> ink: root.tone == "good" ? Theme.success : root.tone == "bad" ? Theme.danger : root.tone == "caution" ? Theme.caution : Theme.muted;
+    height: 24px;
+    width: words.preferred-width + 20px;
+    Rectangle {
+        border-radius: self.height / 2;
+        border-width: 1px;
+        border-color: root.ink;
+    }
+    words := Text {
+        text: root.text;
+        color: root.ink;
+        font-size: 12px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component ResultCard {
+    in property <CheckCard> card;
+    Rectangle {
+        border-radius: 12px;
+        border-width: 1px;
+        border-color: Theme.border;
+    }
+    VerticalLayout {
+        padding: 18px;
+        spacing: 12px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            Badge {
+                tone: root.card.tone;
+                text: root.card.badge;
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: root.card.headline;
+                color: Theme.foreground;
+                font-size: 15px;
+                font-weight: 700;
+                wrap: word-wrap;
+                height: max(24px, self.preferred-height);
+                vertical-alignment: center;
+            }
+        }
+        if root.card.facts.length > 0: VerticalLayout {
+            spacing: 6px;
+            for fact in root.card.facts: HorizontalLayout {
+                spacing: 12px;
+                Text {
+                    width: 150px;
+                    text: fact.label;
+                    color: Theme.muted;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                    height: self.preferred-height;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: fact.value;
+                    color: Theme.foreground;
+                    font-size: fact.mono ? 12px : 13px;
+                    font-family: fact.mono ? Theme.mono : "";
+                    wrap: word-wrap;
+                    height: self.preferred-height;
+                }
+            }
+        }
+        if root.card.text != "": Rectangle {
+            border-radius: 8px;
+            background: Theme.field;
+            height: sealed.preferred-height + 24px;
+            sealed := Text {
+                x: 12px;
+                y: 12px;
+                width: parent.width - 24px;
+                text: root.card.text;
+                color: Theme.foreground;
+                font-size: 13px;
+                wrap: word-wrap;
+            }
+        }
+        for note in root.card.notes: Note { text: note; }
+    }
+}
+
+export component CheckPage {
+    VerticalLayout {
+        padding-top: 12px;
+        spacing: 20px;
+        alignment: start;
+        Note { text: Say.text("check.about"); }
+        HorizontalLayout {
+            spacing: 20px;
+            alignment: stretch;
+            ChooseArea {
+                horizontal-stretch: 1;
+                choose => { Check.choose(); }
+            }
+            SampleSheet { }
+        }
+        HorizontalLayout {
+            alignment: start;
+            paste := Text {
+                text: Check.pasting ? Say.text("check.pasteHide") : Say.text("check.pasteShow");
+                color: Theme.accent;
+                font-size: 13px;
+                font-weight: 600;
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Check.pasting = !Check.pasting; }
+                }
+            }
+        }
+        if Check.pasting: VerticalLayout {
+            spacing: 10px;
+            Note { text: Say.text("check.pasteHint"); }
+            Rectangle {
+                height: max(5 * 20px, area.preferred-height) + 18px;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: area.has-focus ? Theme.accent : Theme.border;
+                area := TextInput {
+                    x: 10px;
+                    y: 9px;
+                    width: parent.width - 20px;
+                    height: parent.height - 18px;
+                    text <=> Check.codes;
+                    single-line: false;
+                    wrap: word-wrap;
+                    color: Theme.foreground;
+                    selection-background-color: Theme.selected;
+                    font-size: 13px;
+                    font-family: Theme.mono;
+                }
+            }
+            HorizontalLayout {
+                alignment: start;
+                SmallButton {
+                    text: Say.text("printCheck.check");
+                    enabled: Check.codes != "" && !Check.busy;
+                    clicked => { Check.check-codes(); }
+                }
+            }
+        }
+        if Check.chosen != "": Note { text: Check.chosen; }
+        if Check.busy: VerticalLayout {
+            spacing: 12px;
+            for index in 3: Rectangle {
+                height: 18px;
+                border-radius: 6px;
+                background: Theme.skeleton;
+            }
+        }
+        if Check.problem != "" && !Check.busy: ResultCard {
+            card: { tone: "caution", badge: Say.text("check.notChecked"), headline: Check.problem };
+        }
+        if !Check.busy: VerticalLayout {
+            spacing: 14px;
+            for card in Check.cards: ResultCard { card: card; }
+        }
+        Note { text: Say.text("printCheck.phone"); }
+    }
+}

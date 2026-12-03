@@ -71,7 +71,7 @@ pub const GROUPS: [(&str, &[Tab]); 4] = [
             tab("connection", "tabs.connection", "activity", &["connection.proton", "connection.dns", "dns.open"]),
             tab("tor", "tabs.tor", "circuit", &["connection.tor", "connection.torRoute", "connection.torNew"]),
             tab("journal", "tabs.journal", "scroll-text", &[]),
-            tab("printCheck", "tabs.printCheck", "qr-code", &["printCheck.scan", "print.seal"]),
+            tab("printCheck", "tabs.printCheck", "shield-check", &["check.signedFiles", "check.scans", "print.seal"]),
             tab("keyboard", "tabs.keyboard", "keyboard", &["settings.shortcuts"]),
             tab("about", "tabs.about", "info", &[]),
         ],

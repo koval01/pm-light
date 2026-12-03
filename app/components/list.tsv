@@ -113,6 +113,7 @@ clipboard-win	5.4.3	BSL-1.0	https://github.com/DoumanAsh/clipboard-win	w
 clru	0.6.3	MIT	https://github.com/marmeladema/clru-rs	mwl
 cmac	0.7.2	MIT OR Apache-2.0	https://github.com/RustCrypto/MACs	mwl
 cmov	0.5.4	Apache-2.0 OR MIT	https://github.com/RustCrypto/utils	mwl
+cms	0.2.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/cms	mwl
 coarsetime	0.1.38	BSD-2-Clause	https://github.com/jedisct1/rust-coarsetime	mwl
 codepage-437	0.1.0	MIT	https://github.com/nabijaczleweli/codepage-437	mwl
 codespan-reporting	0.13.1	Apache-2.0	https://github.com/brendanzab/codespan	mwl
@@ -185,6 +186,7 @@ debug_timer	0.1.3	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
 der	0.7.10	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/der	mwl
 der	0.8.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
 der-parser	10.0.0	MIT OR Apache-2.0	https://github.com/rusticata/der-parser.git	mwl
+der_derive	0.7.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/der/derive	mwl
 deranged	0.5.9	MIT OR Apache-2.0	https://github.com/jhpratt/deranged	mwl
 derive-deftly	1.14.0	MIT	https://gitlab.torproject.org/Diziet/rust-derive-deftly	mwl
 derive-deftly-macros	1.14.0	MIT	https://gitlab.torproject.org/Diziet/rust-derive-deftly	mwl
@@ -257,6 +259,7 @@ field-offset	0.3.6	MIT OR Apache-2.0	https://github.com/Diggsey/rust-field-offse
 figment	0.10.19	MIT OR Apache-2.0	https://github.com/SergioBenitez/Figment	mwl
 filetime	0.2.29	MIT/Apache-2.0	https://github.com/alexcrichton/filetime	mwl
 fixed_decimal	0.7.3	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
+flagset	0.4.7	Apache-2.0	https://github.com/enarx/flagset	mwl
 flate2	1.1.11	MIT OR Apache-2.0	https://github.com/rust-lang/flate2-rs	mwl
 float-cmp	0.9.0	MIT	https://github.com/mikedilger/float-cmp	mwl
 fluid-let	1.0.0	MIT	https://github.com/ilammy/fluid-let	mwl
@@ -818,6 +821,8 @@ tiny-skia-path	0.12.0	BSD-3-Clause	https://github.com/linebender/tiny-skia/tree/
 tiny-xlib	0.2.5	MIT OR Apache-2.0 OR Zlib	https://github.com/rust-windowing/tiny-xlib	l
 tinystr	0.8.5	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 tinyvec	1.13.3	Zlib OR Apache-2.0 OR MIT	https://github.com/Lokathor/tinyvec	mwl
+tls_codec	0.4.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
+tls_codec_derive	0.4.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
 to_shmem	0.8.0	MPL-2.0	https://github.com/servo/stylo	mwl
 to_shmem_derive	0.3.0	MPL-2.0	https://github.com/servo/stylo	mwl
 tokio	1.54.1	MIT	https://github.com/tokio-rs/tokio	mwl
@@ -981,6 +986,7 @@ x11rb	0.13.2	MIT OR Apache-2.0	https://github.com/psychon/x11rb	l
 x11rb-protocol	0.13.2	MIT OR Apache-2.0	https://github.com/psychon/x11rb	l
 x25519-dalek	2.0.1	BSD-3-Clause	https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek	mwl
 x25519-dalek	3.0.0	BSD-3-Clause	https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek	mwl
+x509-cert	0.2.5	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/x509-cert	mwl
 xattr	1.7.0	MIT OR Apache-2.0	https://github.com/Stebalien/xattr	m
 xcursor	0.3.11	MIT	https://github.com/esposm03/xcursor-rs	l
 xdg-home	1.3.0	MIT	https://github.com/zeenix/xdg-home	l

@@ -2,7 +2,9 @@
 """Writes the project's site into target/site: one page for each file of site/lang, with no script, no font and no
 request to anyone else. `--check` writes nothing and only says what is wrong with the languages.
 
-English is at the root, every other language in a folder of its own. Each text is escaped: none of them is HTML.
+English is at the root, every other language in a folder of its own. Each text is escaped: none of them is HTML. The
+site is served by Cloudflare Pages (.github/workflows/site.yml), which reads `_headers` and gives each folder its own
+404.html.
 """
 
 import html
@@ -13,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "target" / "site"
-HOME = "https://koval01.github.io/pm-light/"
+HOME = "https://pm.koval-dev.org/"
 CODE = "https://github.com/koval01/pm-light"
 FEATURES = 6
 QUESTIONS = 4
@@ -51,9 +53,44 @@ def tag(code):
     return "pt-BR" if code == "pt" else code
 
 
+# The region Open Graph pairs with each language.
+LOCALES = {"en": "en_US", "de": "de_DE", "es": "es_ES", "fr": "fr_FR", "ja": "ja_JP", "pt": "pt_BR", "ru": "ru_RU"}
+
+# What the pages may load: their own style and pictures, and nothing that runs. A header can also forbid framing,
+# which a meta tag cannot.
+POLICY = "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+
+
+def head(title):
+    """The head both kinds of page share: the policy, the language, the style and the icon."""
+    return f"""<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{POLICY}">
+<meta name="referrer" content="no-referrer">
+<title>{title}</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">"""
+
+
+def foot(code, texts):
+    words = {key: html.escape(text) for key, text in texts[code].items()}
+    nav = "\n".join(
+        f'<a href="{address(other)}" lang="{tag(other)}" hreflang="{tag(other)}"'
+        + (' aria-current="page"' if other == code else "")
+        + f'>{html.escape(texts[other]["name"])}</a>'
+        for other in texts
+    )
+    return f"""<footer>
+<nav aria-label="{words["languages"]}">
+{nav}
+</nav>
+<p>{words["unofficial"]} {words["trademark"]}</p>
+<p>© 2026 Yaroslav Koval. <a href="{CODE}/blob/main/LICENSE">AGPL-3.0</a></p>
+</footer>"""
+
+
 def page(code, texts):
     words = {key: html.escape(text) for key, text in texts[code].items()}
-    up = "" if code == "en" else "../"
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{tag(other)}" href="{address(other)}">' for other in texts
     )
@@ -63,11 +100,8 @@ def page(code, texts):
     questions = "\n".join(
         f'<dt>{words[f"q{n}"]}</dt><dd>{words[f"a{n}"]}</dd>' for n in range(1, QUESTIONS + 1)
     )
-    nav = "\n".join(
-        f'<a href="{address(other)}" lang="{tag(other)}" hreflang="{tag(other)}"'
-        + (' aria-current="page"' if other == code else "")
-        + f'>{html.escape(texts[other]["name"])}</a>'
-        for other in texts
+    locales = "\n".join(
+        f'<meta property="og:locale:alternate" content="{LOCALES[other]}">' for other in texts if other != code
     )
     about = json.dumps(
         {
@@ -90,30 +124,28 @@ def page(code, texts):
     return f"""<!DOCTYPE html>
 <html lang="{tag(code)}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
-<title>{words["title"]}</title>
+{head(words["title"])}
 <meta name="description" content="{words["description"]}">
 <link rel="canonical" href="{address(code)}">
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{HOME}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="PM Light">
+<meta property="og:locale" content="{LOCALES[code]}">
+{locales}
 <meta property="og:title" content="{words["title"]}">
 <meta property="og:description" content="{words["description"]}">
 <meta property="og:url" content="{address(code)}">
 <meta property="og:image" content="{HOME}preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="{words["shot"]}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{up}logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{up}style.css">
 <script type="application/ld+json">{about}</script>
 </head>
 <body>
 <header>
-<a class="brand" href="{address(code)}"><img src="{up}logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
+<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
 <a href="{CODE}">GitHub</a>
 </header>
 <main>
@@ -121,7 +153,7 @@ def page(code, texts):
 <p class="lead">{words["lead"]}</p>
 <p class="unofficial">{words["unofficial"]}</p>
 <div class="buttons"><a class="button strong" href="{CODE}/releases">{words["download"]}</a><a class="button" href="{CODE}">{words["source"]}</a></div>
-<img class="shot" src="{up}window.png" width="1800" height="1160" alt="{words["shot"]}">
+<img class="shot" src="/window.png" width="1800" height="1160" alt="{words["shot"]}">
 <h2>{words["features"]}</h2>
 <div class="grid">
 {features}
@@ -135,15 +167,52 @@ def page(code, texts):
 {questions}
 </dl>
 </main>
-<footer>
-<nav aria-label="{words["languages"]}">
-{nav}
-</nav>
-<p>{words["unofficial"]} {words["trademark"]}</p>
-<p>© 2026 Yaroslav Koval. <a href="{CODE}/blob/main/LICENSE">AGPL-3.0</a></p>
-</footer>
+{foot(code, texts)}
 </body>
 </html>
+"""
+
+
+def lost(code, texts):
+    """A page that does not exist, in the language of the folder it was asked for. Kept out of search."""
+    words = {key: html.escape(text) for key, text in texts[code].items()}
+    return f"""<!DOCTYPE html>
+<html lang="{tag(code)}">
+<head>
+{head(words["lost"])}
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header>
+<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
+<a href="{CODE}">GitHub</a>
+</header>
+<main>
+<h1>{words["lost"]}</h1>
+<p><a class="button strong" href="{address(code)}">{words["home"]}</a></p>
+</main>
+{foot(code, texts)}
+</body>
+</html>
+"""
+
+
+def robots():
+    return f"User-agent: *\nAllow: /\n\nSitemap: {HOME}sitemap.xml\n"
+
+
+def headers():
+    """Cloudflare Pages' `_headers`: the policy, with framing forbidden, for every page, and the project's own
+    *.pages.dev address kept out of search, so that only the domain is found."""
+    return f"""/*
+  Content-Security-Policy: {POLICY}; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
 """
 
 
@@ -170,8 +239,10 @@ def main():
         folder = OUT if code == "en" else OUT / code
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(page(code, texts), encoding="utf-8")
+        (folder / "404.html").write_text(lost(code, texts), encoding="utf-8")
     (OUT / "sitemap.xml").write_text(sitemap(texts), encoding="utf-8")
-    (OUT / ".nojekyll").touch()
+    (OUT / "robots.txt").write_text(robots(), encoding="utf-8")
+    (OUT / "_headers").write_text(headers(), encoding="utf-8")
     for source, name in (
         ("site/style.css", "style.css"),
         ("app/ui/logo/source/logo.svg", "logo.svg"),
