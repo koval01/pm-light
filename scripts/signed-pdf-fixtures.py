@@ -101,7 +101,9 @@ def fill(pdf, work, signer, attached_digest=False, signature_at=None):
     covered = pdf[:hole_start] + pdf[hole_end:]
     Path(f"{work}/covered").write_bytes(covered)
     if attached_digest:
-        # The old adbe.pkcs7.sha1 form: the signature holds a SHA-1 digest of the file and signs that.
+        # The old adbe.pkcs7.sha1 form: the signature holds a SHA-1 digest of the file and signs that. SHA-1 is the
+        # point: the test file proves the app refuses this form rather than checking it.
+        # nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
         Path(f"{work}/covered").write_bytes(hashlib.sha1(covered).digest())
     arguments = ["cms", "-sign", "-binary", "-in", f"{work}/covered", "-signer", f"{work}/{signer}.pem",
                  "-inkey", f"{work}/{signer}.key", "-certfile", f"{work}/root.pem", "-md", "sha256",
