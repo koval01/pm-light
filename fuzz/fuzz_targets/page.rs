@@ -1,0 +1,52 @@
+//! A mail laid out and painted by the app's own engine (Blitz), as it is when the system's webview is not used: the
+//! HTML cleaned first, as the app does, then opened at a small and a large size and painted. As in the app, on one
+//! thread with `STACK` of stack, which the limits of `page.rs` count on.
+#![no_main]
+
+use libfuzzer_sys::fuzz_target;
+use proton_core::{
+    html::protect,
+    page::{Fonts, Page, STACK, Sight},
+};
+use std::sync::{
+    LazyLock, Mutex,
+    mpsc::{Receiver, Sender, channel},
+};
+
+const FONT: &[u8] = include_bytes!("../../app/ui/fonts/InterVariable.ttf");
+
+/// The worker's ends: a page goes in, and a word comes back once it was drawn. A panic on the worker closes them, and
+/// the fuzzer reports it as the crash it is.
+static WORKER: LazyLock<Mutex<(Sender<String>, Receiver<()>)>> = LazyLock::new(|| {
+    let (pages, taken) = channel::<String>();
+    let (done, finished) = channel();
+    std::thread::Builder::new()
+        .stack_size(STACK)
+        .spawn(move || {
+            let fonts = Fonts::only(FONT);
+            for html in taken {
+                draw(&html, &fonts);
+                if done.send(()).is_err() {
+                    return;
+                }
+            }
+        })
+        .expect("a thread for the page");
+    Mutex::new((pages, finished))
+});
+
+fn draw(html: &str, fonts: &Fonts) {
+    let cleaned = protect(html).html;
+    for sight in [Sight { width: 320, height: 240, scale: 1.0 }, Sight { width: 1200, height: 900, scale: 2.0 }] {
+        if let Ok(mut page) = Page::open(&cleaned, fonts, sight) {
+            let _ = page.paint(0, 64);
+            let _ = page.link_at(10.0, 10.0);
+        }
+    }
+}
+
+fuzz_target!(|html: &str| {
+    let worker = WORKER.lock().expect("the worker's ends");
+    worker.0.send(html.to_string()).expect("the page worker ended");
+    worker.1.recv().expect("the page worker ended while drawing");
+});
