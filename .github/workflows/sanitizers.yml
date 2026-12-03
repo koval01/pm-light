@@ -150,7 +150,8 @@ jobs:
       # cleaning large HTML ran a runner out after forty minutes at Miri's pace, a thousand times slower than a build:
       # those run under AddressSanitizer above and in the fuzzers instead. So do the flood of ten thousand parts, half a
       # second in a build and not done after fifty minutes under Miri, and five thousand nested parts, written out again
-      # for each level and not done after an hour.
+      # for each level and not done after an hour. A filter is matched anywhere in a test's name, so "mime::" also
+      # takes signed::smime::, whose tests check signatures as the seal's do: those pushed the job past two hours.
       - name: Tests
         env:
           MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-tree-borrows
@@ -158,4 +159,5 @@ jobs:
         run: |
           cargo +nightly miri test --locked -p proton-core --lib -- "$MODULE::" \
             --skip mime::tests::a_flood_of_parts_is_cut_off \
-            --skip mime::tests::nesting_past_the_limit_stops_instead_of_overflowing_the_stack
+            --skip mime::tests::nesting_past_the_limit_stops_instead_of_overflowing_the_stack \
+            --skip signed::

@@ -43,6 +43,7 @@ pub mod search;
 pub mod send;
 pub mod service;
 pub mod sieve;
+pub mod signed;
 #[cfg(test)]
 mod test_server;
 pub mod text;

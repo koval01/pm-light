@@ -68,6 +68,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "signed"
+path = "fuzz_targets/signed.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dns_answer"
 path = "fuzz_targets/dns_answer.rs"
 test = false

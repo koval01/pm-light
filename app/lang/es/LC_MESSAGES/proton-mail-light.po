@@ -3243,9 +3243,6 @@ msgctxt "Say"
 msgid "What to print"
 msgstr "Qué imprimir"
 
-msgctxt "Say"
-msgid "Load a scan or a photo of the sheets. The app reads their codes, checks the signature, and shows the sealed text beside the paper."
-msgstr "Carga un escaneo o una foto de las hojas. La app lee sus códigos, verifica la firma y muestra el texto sellado junto al papel."
 
 msgctxt "Say"
 msgid "Check"
@@ -3291,9 +3288,6 @@ msgctxt "Say"
 msgid "No check codes were found."
 msgstr "No se encontraron códigos de control."
 
-msgctxt "Say"
-msgid "Or paste what a phone read from the codes"
-msgstr "O pega lo que un teléfono haya leído en los códigos"
 
 msgctxt "Say"
 msgid "On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."
@@ -3303,9 +3297,6 @@ msgctxt "Say"
 msgid "Reading…"
 msgstr "Leyendo…"
 
-msgctxt "Say"
-msgid "Load scans"
-msgstr "Cargar escaneos"
 
 msgctxt "Say"
 msgid "This account holds no such message."
@@ -3964,8 +3955,8 @@ msgid "Overview"
 msgstr "Resumen"
 
 msgctxt "Say"
-msgid "Check a printout"
-msgstr "Verificar impreso"
+msgid "Check a signature"
+msgstr "Comprobar una firma"
 
 msgctxt "Say"
 msgid "Email privacy"
@@ -5062,3 +5053,243 @@ msgstr "日本語"
 msgctxt "Say"
 msgid "Portuguese (Brazil)"
 msgstr "Português (Brasil)"
+
+msgctxt "Say"
+msgid "Check a printed mail by its codes, or a file signed with a certificate."
+msgstr "Compruebe un correo impreso por sus códigos, o un archivo firmado con un certificado."
+
+msgctxt "Say"
+msgid "Choose files"
+msgstr "Elegir archivos"
+
+msgctxt "Say"
+msgid "A scan or photo of a printed mail, or a signed file. A signature kept apart goes with the file it signs: choose both."
+msgstr "Un escaneo o una foto de un correo impreso, o un archivo firmado. Una firma aparte va con el archivo que firma: elija ambos."
+
+msgctxt "Say"
+msgid "SCANS OF A PRINTOUT"
+msgstr "ESCANEOS DE UNA IMPRESIÓN"
+
+msgctxt "Say"
+msgid "SIGNED FILES"
+msgstr "ARCHIVOS FIRMADOS"
+
+msgctxt "Say"
+msgid "its file"
+msgstr "su archivo"
+
+msgctxt "Say"
+msgid "LATER"
+msgstr "MÁS ADELANTE"
+
+msgctxt "Say"
+msgid "Signed PDF"
+msgstr "PDF firmado"
+
+msgctxt "Say"
+msgid "Qualified signatures"
+msgstr "Firmas cualificadas"
+
+msgctxt "Say"
+msgid "Choose…"
+msgstr "Elegir…"
+
+msgctxt "Say"
+msgid "A PRINTED MAIL"
+msgstr "UN CORREO IMPRESO"
+
+msgctxt "Say"
+msgid "The check code ties the paper to the mail in your account."
+msgstr "El código de comprobación une el papel con el correo de su cuenta."
+
+msgctxt "Say"
+msgid "The mail as it was printed."
+msgstr "El correo tal como se imprimió."
+
+msgctxt "Say"
+msgid "Seal codes hold the signed text, six to a sheet."
+msgstr "Los códigos de sello guardan el texto firmado, seis por hoja."
+
+msgctxt "Say"
+msgid "The fingerprint of the key that signed."
+msgstr "La huella de la clave que firmó."
+
+msgctxt "Say"
+msgid "Paste what a phone read from the codes"
+msgstr "Pegar lo que un teléfono leyó de los códigos"
+
+msgctxt "Say"
+msgid "Hide the pasted codes"
+msgstr "Ocultar los códigos pegados"
+
+msgctxt "Say"
+msgid "One code per line, in any order."
+msgstr "Un código por línea, en cualquier orden."
+
+msgctxt "Say"
+msgid "Not checked"
+msgstr "Sin comprobar"
+
+msgctxt "Say"
+msgid "Intact"
+msgstr "Íntegro"
+
+msgctxt "Say"
+msgid "Changed"
+msgstr "Modificado"
+
+msgctxt "Say"
+msgid "Not genuine"
+msgstr "No auténtico"
+
+msgctxt "Say"
+msgid "Genuine"
+msgstr "Auténtico"
+
+msgctxt "Say"
+msgid "Incomplete"
+msgstr "Incompleto"
+
+msgctxt "Say"
+msgid "Signed by {{signer}}"
+msgstr "Firmado por {{signer}}"
+
+msgctxt "Say"
+msgid "Changed after {{signer}} signed it"
+msgstr "Modificado después de que {{signer}} lo firmara"
+
+msgctxt "Say"
+msgid "The signature does not match this file"
+msgstr "La firma no corresponde a este archivo"
+
+msgctxt "Say"
+msgid "an unnamed signer"
+msgstr "un firmante sin nombre"
+
+msgctxt "Say"
+msgid "Signed with SHA-1 or MD5, which can be forged"
+msgstr "Firmado con SHA-1 o MD5, que pueden falsificarse"
+
+msgctxt "Say"
+msgid "Signed with a key shorter than 2048 bits"
+msgstr "Firmado con una clave de menos de 2048 bits"
+
+msgctxt "Say"
+msgid "Signed in a way the app does not check"
+msgstr "Firmado de una forma que la aplicación no comprueba"
+
+msgctxt "Say"
+msgid "Signed with a kind of key the app does not check"
+msgstr "Firmado con un tipo de clave que la aplicación no comprueba"
+
+msgctxt "Say"
+msgid "The signer's certificate is not in the file"
+msgstr "El certificado del firmante no está en el archivo"
+
+msgctxt "Say"
+msgid "File"
+msgstr "Archivo"
+
+msgctxt "Say"
+msgid "Signer"
+msgstr "Firmante"
+
+msgctxt "Say"
+msgid "Address"
+msgstr "Dirección"
+
+msgctxt "Say"
+msgid "Issued by"
+msgstr "Emitido por"
+
+msgctxt "Say"
+msgid "Valid"
+msgstr "Válido"
+
+msgctxt "Say"
+msgid "{{from}} to {{until}}"
+msgstr "del {{from}} al {{until}}"
+
+msgctxt "Say"
+msgid "Signed on"
+msgstr "Firmado el"
+
+msgctxt "Say"
+msgid "{{moment}}, by the signer's clock"
+msgstr "{{moment}}, según el reloj del firmante"
+
+msgctxt "Say"
+msgid "Signing key"
+msgstr "Clave de firma"
+
+msgctxt "Say"
+msgid "Fingerprint"
+msgstr "Huella"
+
+msgctxt "Say"
+msgid "Mail sender"
+msgstr "Remitente del correo"
+
+msgctxt "Say"
+msgid "Who stands behind this certificate is not confirmed: the app does not yet check issuers you trust, revocation or qualified status."
+msgstr "No se confirma quién está detrás de este certificado: la aplicación aún no comprueba emisores de confianza, revocación ni estado cualificado."
+
+msgctxt "Say"
+msgid "The certificate vouches only for itself."
+msgstr "El certificado solo responde por sí mismo."
+
+msgctxt "Say"
+msgid "A certificate in the file claims to have issued this one, but did not sign it."
+msgstr "Un certificado del archivo afirma haber emitido este, pero no lo firmó."
+
+msgctxt "Say"
+msgid "The certificate was not valid when it signed."
+msgstr "El certificado no era válido cuando firmó."
+
+msgctxt "Say"
+msgid "The certificate is not valid now."
+msgstr "El certificado no es válido ahora."
+
+msgctxt "Say"
+msgid "The mail's sender is not the address in the certificate."
+msgstr "El remitente del correo no es la dirección del certificado."
+
+msgctxt "Say"
+msgid "The file is larger than 64 MB."
+msgstr "El archivo ocupa más de 64 MB."
+
+msgctxt "Say"
+msgid "This file could not be read as a signature."
+msgstr "Este archivo no se pudo leer como firma."
+
+msgctxt "Say"
+msgid "This file holds no signature."
+msgstr "Este archivo no contiene ninguna firma."
+
+msgctxt "Say"
+msgid "This file is encrypted, not signed. It opens in a mail program with its private key."
+msgstr "Este archivo está cifrado, no firmado. Se abre en un programa de correo con su clave privada."
+
+msgctxt "Say"
+msgid "This signature is kept apart from the file it signs. Choose both together."
+msgstr "Esta firma está separada del archivo que firma. Elija ambos a la vez."
+
+msgctxt "Say"
+msgid "The signature names no signer."
+msgstr "La firma no indica ningún firmante."
+
+msgctxt "Say"
+msgid "More than 8 signers: this is not checked."
+msgstr "Más de 8 firmantes: no se comprueba."
+
+msgctxt "Say"
+msgid "More than 16 certificates: this is not checked."
+msgstr "Más de 16 certificados: no se comprueba."
+
+msgctxt "Say"
+msgid "This mail is not signed with S/MIME."
+msgstr "Este correo no está firmado con S/MIME."
+
+msgctxt "Say"
+msgid "A chosen file could not be read."
+msgstr "No se pudo leer un archivo elegido."

@@ -32,6 +32,13 @@ What this client defends against, how, and what it does not. It records the find
 - **A `mailto:` link** can come from any page and only fills in a letter for a person to read. Only recipients, subject
   and body are taken: `attach=` and the like are ignored, the body is escaped, a link over 64 KiB is refused, and a link
   that arrives while the app is locked waits until it is opened.
+- **Signed files** (`signed.rs`, `crypto/certified.rs`): a `.p7s` with its file, a `.p7m` and S/MIME mail are read as
+  CMS. A file over 64 MiB, more than 8 signers or 16 certificates, and BER nested deeper than 48 levels are refused
+  before anything is checked; BER is rewritten as DER by a bounded reader of its own, so the strict parser sees only
+  DER. SHA-1, MD5 and RSA under 2048 bits are refused rather than checked, and an algorithm not known is never called
+  good. Signed attributes must name the content's type and digest exactly once, or the signature says nothing of the
+  file. Every name in a certificate is shown without control characters or marks that reorder text. The signatures
+  in the tests are made by OpenSSL (`scripts/signed-fixtures.sh`), with keys made up for them alone.
 - **Attachment previews** go by the file's bytes, never by what its sender says (`file_kind.rs`). A program is never shown,
   whatever its name, and a file whose bytes differ from its name says so. What is shown is served by a protocol of its own
   that has this one file and nothing else, with the type that was found, `nosniff` and a policy that loads only from itself.
@@ -240,11 +247,11 @@ Beside them, on every push and on a timetable, all in CI:
   app's tests that strike its `unsafe` calls; Miri over the core's pure code; and `scripts/attacks.sh`, the hostile
   input above, sealed in a container.
 - **Fuzzing** of what strangers send (`fuzz/`), a minute a target on every push and ten minutes daily: mail and its
-  MIME, HTML and CSS, links, attachments, search, seal codes, DNS answers, what other programs send to the door to Tor,
+  MIME, HTML and CSS, links, attachments, search, seal codes, signed files and S/MIME mail, DNS answers, what other programs send to the door to Tor,
   and the sealed session and count of wrong passwords on disk. The last three reach code that is not public through
   the `fuzzing` feature of the core, which only the fuzz workspace turns on.
 - **Mutants** (`mutants.yml`, `scripts/mutants.sh`): cargo-mutants breaks the code that guards something, one place
-  at a time, and fails if no test notices: TLS, the vault, DNS and its servers, the door to Tor, file names and kinds,
+  at a time, and fails if no test notices: TLS, the vault, signed files, DNS and its servers, the door to Tor, file names and kinds,
   the HTML and CSS cleaners, `mailto:`, the mail store, the client's kept answers and connections, the app password and
   the settings guarded by the account password. It breaks the lines a pull request changes, and every line weekly. It
   finds tests that are missing, not vulnerabilities. Its first run over these files left 145 of 726 changes unnoticed;
@@ -323,6 +330,9 @@ with no sanitizer in front of them.
 - **A DNS service can go stale too.** If one moves to another certificate authority, or is blocked on a network, the
   client stays offline until the person chooses another server. That is the price of having no fallback.
 - **The verification page** runs in the system's webview, which resolves names the system's way. Only that page does.
+- **A signed file names no one by itself.** The app has no list of issuers to trust yet, so "intact" means only that
+  the file is what the key in its certificate signed. Whose key that is, whether the certificate was revoked, and a
+  qualified signature's status are not checked, and the page says so. The signing time is the signer's own clock.
 - **A seal cannot see paper.** It proves what the signer's address sealed, and shows it to compare. Text changed on the
   sheet leaves the codes intact, and only that comparison finds it. A sheet can be copied whole, seal included. The key
   comes from Proton, so a seal says "Proton lists this key for this address", and nothing about who owns the address.

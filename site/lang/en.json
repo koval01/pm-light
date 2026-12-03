@@ -1,8 +1,8 @@
 {
  "name": "English",
- "title": "PM Light: an unofficial Proton Mail desktop app",
- "description": "Unofficial, open-source Proton Mail desktop client for macOS, Windows and Linux, written in Rust. No Electron, no Bridge. Built-in Tor, encrypted DNS, app lock.",
- "tagline": "A lightweight Proton Mail client for the desktop",
+ "title": "PM Light: an unofficial desktop client for Proton Mail",
+ "description": "Unofficial, open-source desktop client for Proton Mail on macOS, Windows and Linux, written in Rust. No Electron, no Bridge. Built-in Tor, encrypted DNS, app lock.",
+ "tagline": "A lightweight desktop client for Proton Mail",
  "lead": "Open source and written in Rust, for macOS, Windows and Linux. It talks to Proton directly and decrypts your mail on your computer.",
  "unofficial": "Unofficial. Not affiliated with, endorsed or supported by Proton AG.",
  "download": "Download",
@@ -24,5 +24,7 @@
  "q3": "What does it cost?", "a3": "Nothing. It is free software under the AGPL-3.0.",
  "q4": "What is missing?", "a4": "Encryption with PGP to recipients outside Proton, images inside a message you write, Calendar and Drive. Only macOS has been used daily; Windows and Linux are tested automatically.",
  "trademark": "Proton and Proton Mail are trademarks of Proton AG.",
- "languages": "Languages"
+ "languages": "Languages",
+ "lost": "This page does not exist.",
+ "home": "Back to the home page"
 }

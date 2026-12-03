@@ -3246,9 +3246,6 @@ msgctxt "Say"
 msgid "What to print"
 msgstr "Что печатать"
 
-msgctxt "Say"
-msgid "Load a scan or a photo of the sheets. The app reads their codes, checks the signature, and shows the sealed text beside the paper."
-msgstr "Загрузите скан или фото листов. Приложение прочитает коды, проверит подпись и покажет подписанный текст рядом с бумагой."
 
 msgctxt "Say"
 msgid "Check"
@@ -3294,9 +3291,6 @@ msgctxt "Say"
 msgid "No check codes were found."
 msgstr "Проверочных кодов не найдено."
 
-msgctxt "Say"
-msgid "Or paste what a phone read from the codes"
-msgstr "Или вставьте то, что телефон прочитал из кодов"
 
 msgctxt "Say"
 msgid "On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."
@@ -3306,9 +3300,6 @@ msgctxt "Say"
 msgid "Reading…"
 msgstr "Читаем…"
 
-msgctxt "Say"
-msgid "Load scans"
-msgstr "Загрузить сканы"
 
 msgctxt "Say"
 msgid "This account holds no such message."
@@ -3967,8 +3958,8 @@ msgid "Overview"
 msgstr "Обзор"
 
 msgctxt "Say"
-msgid "Check a printout"
-msgstr "Проверка распечатки"
+msgid "Check a signature"
+msgstr "Проверка подписи"
 
 msgctxt "Say"
 msgid "Email privacy"
@@ -5066,3 +5057,243 @@ msgstr "日本語"
 msgctxt "Say"
 msgid "Portuguese (Brazil)"
 msgstr "Português (Brasil)"
+
+msgctxt "Say"
+msgid "Check a printed mail by its codes, or a file signed with a certificate."
+msgstr "Проверьте распечатанное письмо по его кодам или файл, подписанный сертификатом."
+
+msgctxt "Say"
+msgid "Choose files"
+msgstr "Выберите файлы"
+
+msgctxt "Say"
+msgid "A scan or photo of a printed mail, or a signed file. A signature kept apart goes with the file it signs: choose both."
+msgstr "Скан или фото распечатанного письма либо подписанный файл. Отдельная подпись выбирается вместе с файлом, который она подписывает."
+
+msgctxt "Say"
+msgid "SCANS OF A PRINTOUT"
+msgstr "СКАНЫ РАСПЕЧАТКИ"
+
+msgctxt "Say"
+msgid "SIGNED FILES"
+msgstr "ПОДПИСАННЫЕ ФАЙЛЫ"
+
+msgctxt "Say"
+msgid "its file"
+msgstr "файл"
+
+msgctxt "Say"
+msgid "LATER"
+msgstr "ПОЗЖЕ"
+
+msgctxt "Say"
+msgid "Signed PDF"
+msgstr "Подписанный PDF"
+
+msgctxt "Say"
+msgid "Qualified signatures"
+msgstr "Квалифицированные подписи"
+
+msgctxt "Say"
+msgid "Choose…"
+msgstr "Выбрать…"
+
+msgctxt "Say"
+msgid "A PRINTED MAIL"
+msgstr "РАСПЕЧАТАННОЕ ПИСЬМО"
+
+msgctxt "Say"
+msgid "The check code ties the paper to the mail in your account."
+msgstr "Проверочный код связывает бумагу с письмом в вашем аккаунте."
+
+msgctxt "Say"
+msgid "The mail as it was printed."
+msgstr "Письмо в том виде, в каком его напечатали."
+
+msgctxt "Say"
+msgid "Seal codes hold the signed text, six to a sheet."
+msgstr "Коды печати содержат подписанный текст, по шесть на листе."
+
+msgctxt "Say"
+msgid "The fingerprint of the key that signed."
+msgstr "Отпечаток ключа, которым подписано."
+
+msgctxt "Say"
+msgid "Paste what a phone read from the codes"
+msgstr "Вставить то, что телефон прочитал из кодов"
+
+msgctxt "Say"
+msgid "Hide the pasted codes"
+msgstr "Скрыть вставленные коды"
+
+msgctxt "Say"
+msgid "One code per line, in any order."
+msgstr "По одному коду в строке, в любом порядке."
+
+msgctxt "Say"
+msgid "Not checked"
+msgstr "Не проверено"
+
+msgctxt "Say"
+msgid "Intact"
+msgstr "Не изменён"
+
+msgctxt "Say"
+msgid "Changed"
+msgstr "Изменён"
+
+msgctxt "Say"
+msgid "Not genuine"
+msgstr "Не подлинный"
+
+msgctxt "Say"
+msgid "Genuine"
+msgstr "Подлинный"
+
+msgctxt "Say"
+msgid "Incomplete"
+msgstr "Не полностью"
+
+msgctxt "Say"
+msgid "Signed by {{signer}}"
+msgstr "Подписано: {{signer}}"
+
+msgctxt "Say"
+msgid "Changed after {{signer}} signed it"
+msgstr "Изменён после подписи: {{signer}}"
+
+msgctxt "Say"
+msgid "The signature does not match this file"
+msgstr "Подпись не соответствует этому файлу"
+
+msgctxt "Say"
+msgid "an unnamed signer"
+msgstr "без имени"
+
+msgctxt "Say"
+msgid "Signed with SHA-1 or MD5, which can be forged"
+msgstr "Подписано SHA-1 или MD5, которые можно подделать"
+
+msgctxt "Say"
+msgid "Signed with a key shorter than 2048 bits"
+msgstr "Подписано ключом короче 2048 бит"
+
+msgctxt "Say"
+msgid "Signed in a way the app does not check"
+msgstr "Подписано способом, который приложение не проверяет"
+
+msgctxt "Say"
+msgid "Signed with a kind of key the app does not check"
+msgstr "Подписано ключом такого типа, который приложение не проверяет"
+
+msgctxt "Say"
+msgid "The signer's certificate is not in the file"
+msgstr "Сертификата подписавшего нет в файле"
+
+msgctxt "Say"
+msgid "File"
+msgstr "Файл"
+
+msgctxt "Say"
+msgid "Signer"
+msgstr "Подписал"
+
+msgctxt "Say"
+msgid "Address"
+msgstr "Адрес"
+
+msgctxt "Say"
+msgid "Issued by"
+msgstr "Выдан"
+
+msgctxt "Say"
+msgid "Valid"
+msgstr "Действителен"
+
+msgctxt "Say"
+msgid "{{from}} to {{until}}"
+msgstr "с {{from}} по {{until}}"
+
+msgctxt "Say"
+msgid "Signed on"
+msgstr "Подписано"
+
+msgctxt "Say"
+msgid "{{moment}}, by the signer's clock"
+msgstr "{{moment}}, по часам подписавшего"
+
+msgctxt "Say"
+msgid "Signing key"
+msgstr "Ключ подписи"
+
+msgctxt "Say"
+msgid "Fingerprint"
+msgstr "Отпечаток"
+
+msgctxt "Say"
+msgid "Mail sender"
+msgstr "Отправитель письма"
+
+msgctxt "Say"
+msgid "Who stands behind this certificate is not confirmed: the app does not yet check issuers you trust, revocation or qualified status."
+msgstr "Кто стоит за этим сертификатом, не подтверждено: приложение пока не проверяет доверенных издателей, отзыв и квалифицированный статус."
+
+msgctxt "Say"
+msgid "The certificate vouches only for itself."
+msgstr "Сертификат ручается только сам за себя."
+
+msgctxt "Say"
+msgid "A certificate in the file claims to have issued this one, but did not sign it."
+msgstr "Сертификат в файле называет себя издателем этого, но не подписывал его."
+
+msgctxt "Say"
+msgid "The certificate was not valid when it signed."
+msgstr "Сертификат не был действителен в момент подписи."
+
+msgctxt "Say"
+msgid "The certificate is not valid now."
+msgstr "Сертификат сейчас недействителен."
+
+msgctxt "Say"
+msgid "The mail's sender is not the address in the certificate."
+msgstr "Отправитель письма не совпадает с адресом в сертификате."
+
+msgctxt "Say"
+msgid "The file is larger than 64 MB."
+msgstr "Файл больше 64 МБ."
+
+msgctxt "Say"
+msgid "This file could not be read as a signature."
+msgstr "Этот файл не удалось прочитать как подпись."
+
+msgctxt "Say"
+msgid "This file holds no signature."
+msgstr "В этом файле нет подписи."
+
+msgctxt "Say"
+msgid "This file is encrypted, not signed. It opens in a mail program with its private key."
+msgstr "Этот файл зашифрован, а не подписан. Он открывается в почтовой программе с закрытым ключом."
+
+msgctxt "Say"
+msgid "This signature is kept apart from the file it signs. Choose both together."
+msgstr "Эта подпись хранится отдельно от файла. Выберите их вместе."
+
+msgctxt "Say"
+msgid "The signature names no signer."
+msgstr "В подписи не указан подписавший."
+
+msgctxt "Say"
+msgid "More than 8 signers: this is not checked."
+msgstr "Больше 8 подписавших: такое не проверяется."
+
+msgctxt "Say"
+msgid "More than 16 certificates: this is not checked."
+msgstr "Больше 16 сертификатов: такое не проверяется."
+
+msgctxt "Say"
+msgid "This mail is not signed with S/MIME."
+msgstr "Это письмо не подписано S/MIME."
+
+msgctxt "Say"
+msgid "A chosen file could not be read."
+msgstr "Не удалось прочитать выбранный файл."

@@ -34,6 +34,12 @@ FILES=(
     core/src/service/lock.rs
     core/src/service/sensitive.rs
     core/src/service/protection.rs
+    core/src/crypto/certified.rs
+    core/src/signed.rs
+    core/src/signed/ber.rs
+    core/src/signed/algorithm.rs
+    core/src/signed/holder.rs
+    core/src/signed/smime.rs
 )
 MUTANTS_VERSION=27.1.0
 
