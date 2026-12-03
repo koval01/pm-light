@@ -435,6 +435,22 @@ fn a_signer_is_found_only_by_both_its_issuer_and_its_serial() {
 }
 
 #[test]
+fn a_signer_named_by_a_key_id_is_found_only_by_that_id() {
+    assert_eq!(verdicts(&detached("rsa-key-id.p7s")), [Verdict::Intact]);
+    let mut signed = signed_data("rsa-key-id.p7s");
+    let mut infos = signed.signer_infos.0.into_vec();
+    let SignerIdentifier::SubjectKeyIdentifier(id) = &mut infos.first_mut().unwrap().sid else {
+        panic!("the fixture names its signer by key id")
+    };
+    id.0 = OctetString::new(vec![0x5a; 20]).unwrap();
+    signed.signer_infos = SignerInfos(SetOfVec::try_from(infos).unwrap());
+    assert_eq!(
+        verdicts(&check(&wrapped(&signed), Some(&letter())).unwrap()),
+        [Verdict::Unsupported(Unsupported::NoCertificate)]
+    );
+}
+
+#[test]
 fn mail_and_signatures_are_told_apart() {
     assert!(is_mail(&fixture("smime-detached.eml")));
     assert!(is_mail(&fixture("smime-opaque.eml")));
