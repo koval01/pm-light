@@ -7,6 +7,7 @@ use crate::{App, Auth};
 use slint::ComponentHandle;
 use std::{
     cell::{Cell, RefCell},
+    fmt::Write as _,
     net::SocketAddr,
     rc::Rc,
     time::Instant,
@@ -21,30 +22,54 @@ const DARK_THEME: &str = "1";
 
 /// Proton's page reports to its parent, and at the top of a webview that is the page itself. The
 /// webview has no way to call Rust, so the outcome leaves as a navigation that `outcome_of` stops.
+///
+/// The navigation check sees every frame, and the captcha brings frames from other hosts, any of which could navigate
+/// to the same address. So the address carries a secret made for this one page (`NONCE`), which only this script
+/// knows: it runs in the top page alone, where a frame of another origin cannot read it. WebKit puts it there only, and on
+/// WebView2, which puts it into every frame, the script itself steps aside in a frame.
 const RELAY: &str = r#"
-// On WebView2 the page sees `chrome.webview`, takes it for a host of Proton's own, and sends nothing.
-if (window.chrome?.webview) {
-  try {
-    Object.defineProperty(window.chrome, "webview", { value: undefined });
-  } catch {
-    Object.defineProperty(window, "chrome", { value: undefined });
+// WebView2 puts this script into every frame, whatever wry asks: only the top page may hold the secret.
+if (window.top === window) {
+  const NONCE = "{nonce}";
+  // On WebView2 the page sees `chrome.webview`, takes it for a host of Proton's own, and sends nothing.
+  if (window.chrome?.webview) {
+    try {
+      Object.defineProperty(window.chrome, "webview", { value: undefined });
+    } catch {
+      Object.defineProperty(window, "chrome", { value: undefined });
+    }
   }
+  addEventListener("message", (event) => {
+    if (event.source !== window || typeof event.data !== "string") return;
+    let message;
+    try {
+      message = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    if (message.type === "CLOSE") location.href = "proton-mail-light-verify://closed?" + new URLSearchParams({ nonce: NONCE });
+    if (message.type === "HUMAN_VERIFICATION_SUCCESS") {
+      const { token, type } = message.payload;
+      location.href = "proton-mail-light-verify://solved?" + new URLSearchParams({ nonce: NONCE, token, type });
+    }
+  });
 }
-addEventListener("message", (event) => {
-  if (event.source !== window || typeof event.data !== "string") return;
-  let message;
-  try {
-    message = JSON.parse(event.data);
-  } catch {
-    return;
-  }
-  if (message.type === "CLOSE") location.href = "proton-mail-light-verify://closed";
-  if (message.type === "HUMAN_VERIFICATION_SUCCESS") {
-    const { token, type } = message.payload;
-    location.href = "proton-mail-light-verify://solved?" + new URLSearchParams({ token, type });
-  }
-});
 "#;
+
+/// Sixteen random bytes as hexadecimal: the secret one page reports with.
+fn new_nonce() -> String {
+    let mut bytes = [0u8; 16];
+    rand::fill(&mut bytes);
+    bytes.iter().fold(String::with_capacity(32), |mut text, byte| {
+        let _ = write!(text, "{byte:02x}");
+        text
+    })
+}
+
+/// The relay for one page, with its secret in it. The secret is hexadecimal, so it cannot end the script's string.
+fn relay(nonce: &str) -> String {
+    RELAY.replace("{nonce}", nonce)
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Outcome {
@@ -54,14 +79,16 @@ pub enum Outcome {
     Closed,
 }
 
-fn outcome_of(url: &Url) -> Option<Outcome> {
-    if url.scheme() != OUTCOME_SCHEME {
+/// What the page reported, if `url` is a report and carries this page's secret. A report without it came from a frame
+/// of another host, and is stopped like any other address of the scheme, but not taken.
+fn outcome_of(url: &Url, nonce: &str) -> Option<Outcome> {
+    let value = |name: &str| url.query_pairs().find(|(key, _)| key == name).map(|(_, value)| value.into_owned());
+    if url.scheme() != OUTCOME_SCHEME || nonce.is_empty() || value("nonce").as_deref() != Some(nonce) {
         return None;
     }
     if url.host_str() == Some("closed") {
         return Some(Outcome::Closed);
     }
-    let value = |name: &str| url.query_pairs().find(|(key, _)| key == name).map(|(_, value)| value.into_owned());
     let kind = value("type").unwrap_or_default();
     let solved = (kind != "captcha").then(|| value("token").map(|token| (token, kind))).flatten();
     Some(Outcome::Solved(solved))
@@ -94,6 +121,8 @@ fn is_proton(url: &Url) -> bool {
 /// What the page was opened for: kept, so that it can be made again when the engine behind it ends.
 struct Asked {
     page: Url,
+    /// The secret its reports carry.
+    nonce: String,
     door: Option<SocketAddr>,
     report: Rc<dyn Fn(Outcome)>,
 }
@@ -140,19 +169,21 @@ pub fn open(app: &App, page: &Url, report: impl Fn(Outcome) + 'static) -> bool {
     };
     OPENED.set(OPENED.get() + 1);
     app.global::<Auth>().set_verify_note("".into());
-    ASKED.set(Some(Asked { page: page.clone(), door, report: Rc::new(report) }));
-    let made = make(app, page, door);
+    let nonce = new_nonce();
+    ASKED.set(Some(Asked { page: page.clone(), nonce: nonce.clone(), door, report: Rc::new(report) }));
+    let made = make(app, page, door, &nonce);
     let opened = made.is_some();
     VIEW.set(made);
     opened
 }
 
-fn make(app: &App, page: &Url, door: Option<SocketAddr>) -> Option<Held> {
+fn make(app: &App, page: &Url, door: Option<SocketAddr>, nonce: &str) -> Option<Held> {
+    let (script, nonce) = (relay(nonce), nonce.to_string());
     let built = crate::webviews::proton(&KEEPER, |builder| {
         through_tor(builder, door)
             .with_url(page.as_str())
             .with_incognito(true)
-            .with_initialization_script(RELAY)
+            .with_initialization_script(&script)
             .with_bounds(bounds(app))
             .with_on_page_load_handler(move |event, address| {
                 let left = Url::parse(&address).is_ok_and(|url| !is_proton(&url));
@@ -162,13 +193,14 @@ fn make(app: &App, page: &Url, door: Option<SocketAddr>) -> Option<Held> {
             })
             .with_navigation_handler(move |address| {
                 let Ok(url) = Url::parse(&address) else { return false };
-                outcome_of(&url).map_or_else(
-                    || may_load(&url),
-                    |outcome| {
-                        deliver(outcome);
-                        false
-                    },
-                )
+                if url.scheme() != OUTCOME_SCHEME {
+                    return may_load(&url);
+                }
+                match outcome_of(&url, &nonce) {
+                    Some(outcome) => deliver(outcome),
+                    None => log::warn!("a report without the page's secret was not taken"),
+                }
+                false
             })
             .build_as_child(&app.window().window_handle())
     });
@@ -199,7 +231,8 @@ fn engine_ended(remedy: Remedy) {
         auth.set_verify_note(crate::settings::say(&app, "verify.engineStopped").into());
         return;
     }
-    let Some((page, door)) = ASKED.with_borrow(|asked| asked.as_ref().map(|asked| (asked.page.clone(), asked.door)))
+    let Some((page, door, nonce)) =
+        ASKED.with_borrow(|asked| asked.as_ref().map(|asked| (asked.page.clone(), asked.door, asked.nonce.clone())))
     else {
         return;
     };
@@ -212,7 +245,7 @@ fn engine_ended(remedy: Remedy) {
         }),
         Remedy::Remake => {
             drop(VIEW.take());
-            let made = make(&app, &page, door);
+            let made = make(&app, &page, door, &nonce);
             VIEW.set(made);
         }
     }
