@@ -13,6 +13,8 @@ short version.
 
 - **Security comes first**, before speed and memory, which the app cares about a great deal. The ten rules are in
   [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#security-comes-first), and a release waits until all of them hold.
+- **Tests are never too many.** Every change tests everything it does, each test is seen failing on broken code, and a
+  bug found becomes a test before it is fixed. See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#tests-are-never-too-many).
 - **Only Rust.** Everything the app runs is Rust. Scripts around it (checks, builds, bundling) may be shell or Python.
 - **English only** in code, comments, logs, tests, documentation and commit messages. Other languages live only in
   the translation files, `app/lang`. `app/tests/english_only.rs` enforces it.

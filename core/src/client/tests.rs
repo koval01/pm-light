@@ -621,3 +621,25 @@ fn every_state_sent_with_a_refresh_is_new() {
     assert_eq!(states.len(), 100);
     assert!(states.iter().all(|state| state.len() == 32 && *state != "0".repeat(32)));
 }
+
+/// A file Proton will not give is an error with its status, and the page that came in its place is never handed on
+/// as the file.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_file_proton_will_not_give_is_an_error_and_not_its_page() {
+    for status in [403, 404, 422, 500] {
+        let server = serve(move |_, _| Some((status, "<html>not the file</html>")));
+        let (client, _) = holding_a_session(&server.base);
+        let fetched = client.fetch("/mail/v4/attachments/x").await;
+        assert!(matches!(fetched, Err(Error::Api { status: got, .. }) if got == status), "{status}: {fetched:?}");
+    }
+}
+
+/// A way to Proton chosen twice is refused the second time, and the first stays: a change takes a new start.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_second_way_is_refused_and_the_first_kept() {
+    let server = serve(|_, _| Some((200, FINE)));
+    let client = Client::undecided(&server.base);
+    client.decide(&Way::Direct(Server::System)).unwrap();
+    assert!(client.decide(&Way::Direct(Server::default())).is_err());
+    assert!(client.get::<Value>("/x").await.is_ok(), "the first way was lost");
+}

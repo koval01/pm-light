@@ -36,6 +36,22 @@ writes it, and a release waits until all of them do:
    changelog.
 10. **A measurement of memory or speed** that would loosen any of these is no reason to loosen it.
 
+## Tests are never too many
+
+A test costs a few lines once. A bug that reaches a person costs their mail, their trust, or their account. So there is
+no such thing as too many tests, only tests not yet written, and a change is not finished while something it does is
+left unchecked:
+
+1. **Everything is tested**: the normal path, every edge, every limit, hostile input, and every way it can fail. Code
+   that "obviously works" is tested too: that is where a mistake stays longest.
+2. **A test is proven before it is trusted.** Break the code, watch the test fail, put the code back. A test that has
+   never failed has not shown that it can.
+3. **A bug found is a test written**, before the fix, so that it cannot come back unnoticed.
+4. **Stubs are not the app.** A test with the window or the network replaced says nothing about the real program;
+   where the window meets the core, a real build is run and looked at.
+5. **A test that is slow, flaky or in the way is made better, never deleted or ignored** to get a build through.
+6. **A test reads as a sentence** that says what must hold, so that its failure says what broke.
+
 ## Layout
 
 - `core` (`proton-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning, composing,
