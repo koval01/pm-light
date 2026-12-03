@@ -2492,8 +2492,8 @@ msgid "Encrypts the saved session. Once locked, the app holds neither keys nor m
 msgstr "保存したセッションを暗号化します。ロックすると、アプリのメモリには鍵もメールも残りません。"
 
 msgctxt "Say"
-msgid "Lock when the window is inactive"
-msgstr "ウィンドウが非アクティブになったらロック"
+msgid "Lock when left alone"
+msgstr "操作がないときにロック"
 
 msgctxt "Say"
 msgid "Current password"

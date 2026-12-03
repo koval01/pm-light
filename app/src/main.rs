@@ -21,6 +21,7 @@ mod folder_names;
 #[cfg(target_os = "linux")]
 mod gtk_loop;
 mod guard;
+mod idle;
 mod incoming;
 mod japanese;
 mod journal_window;
