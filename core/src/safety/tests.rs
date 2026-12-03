@@ -62,6 +62,36 @@ fn what_runs_on_opening_is_flagged_in_any_case() {
     }
 }
 
+/// What phishing has carried since the first list: a remote desktop file opens a session to the sender's machine, an
+/// Excel add-in or a `OneNote` page runs code, `ClickOnce` installs a program, a search connector reaches a share.
+#[test]
+fn what_mail_has_carried_lately_is_flagged() {
+    for name in [
+        "connect.rdp",
+        "report.xll",
+        "notes.one",
+        "setup.appref-ms",
+        "app.application",
+        "folder.searchConnector-ms",
+        "data.iqy",
+        "sheet.slk",
+        "fix.diagcab",
+        "update.msu",
+        "root.cer",
+        "a.theme",
+        "a.shortcut",
+        "a.saver",
+        "a.flatpakref",
+        "a.pyw",
+    ] {
+        assert_eq!(assess(name, b"hello"), Some(FileRisk::Runnable), "{name}");
+    }
+    // Plain data with a name like these is not.
+    for name in ["firmware.bin", "notes.txt", "photo.jpeg", "offer.pdf", "table.csv"] {
+        assert_eq!(assess(name, b"hello"), None, "{name}");
+    }
+}
+
 #[test]
 fn a_program_by_name_is_flagged() {
     for name in ["setup.exe", "invoice.pdf.exe", "RUN.BAT", "x.ps1", "a.command", "b.scr"] {

@@ -332,28 +332,50 @@ fn mark_as_downloaded(path: &Path) {
 #[cfg(not(any(target_os = "macos", windows)))]
 const fn mark_as_downloaded(_path: &Path) {}
 
-/// Sends a program past a warning only if the person says so, judged by the name reaching the disk.
+/// What a file named so would do once opened, if it is worth a warning.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Concern {
+    Risk(safety::FileRisk),
+    Macros,
+}
+
+#[must_use]
+pub fn concern(name: &str, data: &[u8]) -> Option<Concern> {
+    safety::assess(name, data).map(Concern::Risk).or_else(|| safety::may_hold_macros(name).then_some(Concern::Macros))
+}
+
+/// Whether the name chosen in the save panel needs a warning of its own: it was renamed there into something the
+/// name offered was not, `notes.txt` into `notes.command`, say.
+#[must_use]
+pub fn needs_second_look(offered: &str, chosen: &str, data: &[u8]) -> bool {
+    let now = concern(chosen, data);
+    now.is_some() && now != concern(offered, data)
+}
+
+/// True when there is nothing to warn of, or the person read the warning and still wants the file.
+fn agreed(app: &App, name: &str, data: &[u8]) -> bool {
+    let Some(concern) = concern(name, data) else { return true };
+    let text: slint::SharedString = match concern {
+        Concern::Risk(safety::FileRisk::Runnable) => app.invoke_risky_text(1, name.into()),
+        Concern::Risk(safety::FileRisk::Disguised) => app.invoke_risky_text(2, name.into()),
+        Concern::Macros => crate::settings::say(app, "preview.macros").replace("{name}", name).into(),
+    };
+    asked(MessageLevel::Warning, &app.get_word_file_warning(), &text, &app.get_word_file_save(), &app.get_word_cancel())
+}
+
+/// Sends a program past a warning only if the person says so, judged by the name reaching the disk: the one offered,
+/// and again the one chosen in the save panel if that one is worse.
 pub fn write_out(app: &App, file: &Attachment, data: &[u8]) {
     let name = safety::safe_file_name(&file.name);
-    let risk = safety::assess(&name, data);
-    if risk.is_some() || safety::may_hold_macros(&name) {
-        let text: slint::SharedString = match risk {
-            Some(safety::FileRisk::Runnable) => app.invoke_risky_text(1, name.as_str().into()),
-            Some(safety::FileRisk::Disguised) => app.invoke_risky_text(2, name.as_str().into()),
-            None => crate::settings::say(app, "preview.macros").replace("{name}", &name).into(),
-        };
-        let yes = asked(
-            MessageLevel::Warning,
-            &app.get_word_file_warning(),
-            &text,
-            &app.get_word_file_save(),
-            &app.get_word_cancel(),
-        );
-        if !yes {
-            return;
-        }
+    if !agreed(app, &name, data) {
+        return;
     }
     let Some(path) = file_dialog().and_then(|dialog| dialog.set_file_name(&name).save_file()) else { return };
+    let chosen = path.file_name().map_or_else(String::new, |chosen| chosen.to_string_lossy().into_owned());
+    if needs_second_look(&name, &chosen, data) && !agreed(app, &chosen, data) {
+        log::info!("a file renamed in the save panel into one that runs was not saved");
+        return;
+    }
     match std::fs::write(&path, data) {
         Ok(()) => {
             log::info!("a file was saved");
@@ -432,3 +454,6 @@ fn save_file(index: i32) {
         }
     });
 }
+
+#[cfg(test)]
+mod tests;
