@@ -1,5 +1,5 @@
 use super::*;
-use image::Luma;
+use image::{GenericImageView, Luma};
 use qrcode::{EcLevel, QrCode};
 
 /// A code drawn at scan resolution, on a white sheet.
@@ -154,3 +154,63 @@ fn a_pdf_with_nothing_to_read_is_refused_and_junk_cannot_panic() {
         assert!(matches!(read_sheets(junk), Err(Error::UnreadableScan)));
     }
 }
+
+#[test]
+fn a_picture_within_the_reach_of_the_readers_is_left_as_it_is() {
+    let exact = within_reach(DynamicImage::new_luma8(4000, 4000));
+    assert_eq!(exact.dimensions(), (4000, 4000));
+    assert_eq!(within_reach(DynamicImage::new_luma8(12_000, 1)).dimensions(), (12_000, 1));
+}
+
+#[test]
+fn a_larger_picture_is_made_smaller_with_its_shape_kept() {
+    for (width, height) in [(4001, 4000), (12_000, 2000), (2000, 12_000), (11_334, 4097), (11_999, 11_999)] {
+        let smaller = within_reach(DynamicImage::new_luma8(width, height));
+        let (narrower, shorter) = smaller.dimensions();
+        assert!(u64::from(narrower) * u64::from(shorter) <= MOST_PIXELS_READ, "{width} by {height}");
+        assert!(u64::from(narrower) * u64::from(shorter) > MOST_PIXELS_READ * 99 / 100, "{width} by {height}");
+        let (before, after) = (f64::from(width) / f64::from(height), f64::from(narrower) / f64::from(shorter));
+        assert!((before / after - 1.0).abs() < 0.01, "{width} by {height}");
+    }
+}
+
+#[test]
+fn a_code_on_a_sheet_made_smaller_is_still_read() {
+    let code = sheet("PMS1.large", 12, 60);
+    let mut large = GrayImage::from_pixel(4400, 4400, Luma([255]));
+    imageops::replace(&mut large, &code, 1000, 1000);
+    let mut png = Cursor::new(Vec::new());
+    DynamicImage::ImageLuma8(large).write_to(&mut png, ImageFormat::Png).unwrap();
+    assert_eq!(read_sheets(&png.into_inner()).unwrap().0, ["PMS1.large"]);
+}
+
+#[test]
+fn every_page_of_a_pdf_is_read() {
+    let mut pdf = b"%PDF-1.3\n".to_vec();
+    for text in ["PMS1.first", "PMS1.second"] {
+        let mut jpeg = Cursor::new(Vec::new());
+        DynamicImage::ImageLuma8(sheet(text, 8, 80)).write_to(&mut jpeg, ImageFormat::Jpeg).unwrap();
+        pdf.extend_from_slice(b"4 0 obj\n<< /Subtype /Image /Filter /DCTDecode >>\nstream\n");
+        pdf.extend_from_slice(&jpeg.into_inner());
+        pdf.extend_from_slice(b"\nendstream\nendobj\n");
+    }
+    let (codes, pictures) = read_sheets(&pdf).unwrap();
+    assert_eq!(codes, ["PMS1.first", "PMS1.second"]);
+    assert_eq!(pictures.len(), 2);
+}
+
+#[test]
+fn a_pdf_is_read_no_further_than_its_last_allowed_page() {
+    let mut jpeg = Cursor::new(Vec::new());
+    DynamicImage::ImageLuma8(GrayImage::from_pixel(8, 8, Luma([255]))).write_to(&mut jpeg, ImageFormat::Jpeg).unwrap();
+    let jpeg = jpeg.into_inner();
+    let mut pdf = b"%PDF-1.3\n".to_vec();
+    for _ in 0..=MOST_PDF_PAGES {
+        pdf.extend_from_slice(b"4 0 obj\n<< /Subtype /Image /Filter /DCTDecode >>\nstream\n");
+        pdf.extend_from_slice(&jpeg);
+        pdf.extend_from_slice(b"\nendstream\nendobj\n");
+    }
+    assert_eq!(read_sheets(&pdf).unwrap().1.len(), MOST_PDF_PAGES);
+}
+
+mod hostile;

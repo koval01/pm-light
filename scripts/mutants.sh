@@ -20,6 +20,7 @@ FILES=(
     core/src/html/attributes.rs
     core/src/html/css.rs
     core/src/mailto.rs
+    core/src/scan.rs
     core/src/mail_store.rs
     core/src/tls.rs
     core/src/vault.rs
