@@ -157,14 +157,15 @@ fn a_pdf_with_nothing_to_read_is_refused_and_junk_cannot_panic() {
 
 #[test]
 fn a_picture_within_the_reach_of_the_readers_is_left_as_it_is() {
-    let exact = within_reach(DynamicImage::new_luma8(4000, 4000));
-    assert_eq!(exact.dimensions(), (4000, 4000));
+    let exact = within_reach(DynamicImage::new_luma8(3000, 3000));
+    assert_eq!(exact.dimensions(), (3000, 3000));
     assert_eq!(within_reach(DynamicImage::new_luma8(12_000, 1)).dimensions(), (12_000, 1));
+    assert_eq!(within_reach(DynamicImage::new_luma8(2480, 3508)).dimensions(), (2480, 3508));
 }
 
 #[test]
 fn a_larger_picture_is_made_smaller_with_its_shape_kept() {
-    for (width, height) in [(4001, 4000), (12_000, 2000), (2000, 12_000), (11_334, 4097), (11_999, 11_999)] {
+    for (width, height) in [(3001, 3000), (12_000, 2000), (2000, 12_000), (11_334, 4097), (11_999, 11_999)] {
         let smaller = within_reach(DynamicImage::new_luma8(width, height));
         let (narrower, shorter) = smaller.dimensions();
         assert!(u64::from(narrower) * u64::from(shorter) <= MOST_PIXELS_READ, "{width} by {height}");
@@ -177,7 +178,7 @@ fn a_larger_picture_is_made_smaller_with_its_shape_kept() {
 #[test]
 fn a_code_on_a_sheet_made_smaller_is_still_read() {
     let code = sheet("PMS1.large", 12, 60);
-    let mut large = GrayImage::from_pixel(4400, 4400, Luma([255]));
+    let mut large = GrayImage::from_pixel(3400, 3400, Luma([255]));
     imageops::replace(&mut large, &code, 1000, 1000);
     let mut png = Cursor::new(Vec::new());
     DynamicImage::ImageLuma8(large).write_to(&mut png, ImageFormat::Png).unwrap();

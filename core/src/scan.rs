@@ -17,11 +17,12 @@ use std::{
 /// A sheet at 600 dpi fits, with room to spare.
 const MOST_PIXELS_ACROSS: u32 = 12_000;
 const MOST_MEMORY: u64 = 512 * 1024 * 1024;
-/// Codes are read from no more pixels than a sheet at 400 dpi has. A larger picture is made smaller first, so that
-/// neither the time a scan takes nor its memory grows with what the file claims to be: a GIF of thirty bytes that
-/// opened as 46 million pixels kept the readers busy for seconds, and one of the largest size let through ran out of
-/// a gigabyte.
-const MOST_PIXELS_READ: u64 = 16_000_000;
+/// Codes are read from no more pixels than an A4 sheet at 300 dpi has, the scan the printed codes are made for
+/// (`print.rs`). A larger picture is made smaller first, so that neither the time a scan takes nor its memory grows with
+/// what the file claims to be: a GIF of thirty bytes that opened as 46 million pixels kept the readers busy for
+/// seconds, and one of the largest size let through ran out of a gigabyte. At 16 million the fuzzer, with its
+/// sanitizer, still took eleven seconds over one.
+const MOST_PIXELS_READ: u64 = 9_000_000;
 const PREVIEW_WIDTH: u32 = 1100;
 const MAX_CODE_BYTES: usize = 4096;
 const SCALES: [u32; 5] = [100, 66, 50, 40, 33];

@@ -3,8 +3,8 @@
 use super::*;
 use std::time::{Duration, Instant};
 
-/// On the container's two cores the fuzzer's canvas took 3.1 s before pictures were made smaller and 1.2 s after, and
-/// the largest sheet 1.7 s, where it had run out of memory.
+/// On the container's two cores the fuzzer's canvas took 3.1 s before pictures were made smaller, and the largest
+/// sheet ran out of memory. Made smaller to 16 million pixels they took 1.2 s and 1.7 s.
 const LONGEST_READ: Duration = Duration::from_millis(2500);
 
 fn timed(name: &str, bytes: &[u8]) -> Duration {
