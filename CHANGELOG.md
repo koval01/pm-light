@@ -24,6 +24,9 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Added
 
+- Linux packages: a `.deb` for Debian and Ubuntu and an `.rpm` for Fedora, which bring in the libraries the app needs
+  and put it in the menu, also as a handler of `mailto:` links. The plain archive stays. CI installs both on clean
+  systems and starts the app from them on every push.
 - The page that checks a printout is now "Check a signature", and it also checks files signed with X.509
   certificates: a `.p7s` with its file, a `.p7m`, S/MIME mail, and the signatures inside a PDF (PAdES). Each signer
   gets an answer of its own, with the certificate's facts. A PDF added to after a signature says so. Who stands behind

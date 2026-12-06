@@ -192,7 +192,7 @@ jobs:
     name: Packing for a release
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -201,6 +201,10 @@ jobs:
         with:
           path: built
           pattern: pm-light-*
+      - name: Tools for the Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
       - name: Pack
         env:
           RELEASE: ${{ inputs.release }}
@@ -211,3 +215,7 @@ jobs:
           else
             scripts/pack-release.sh v0.0.0-check built packed --no-macos
           fi
+      # The packages on clean Debian, Ubuntu and Fedora, with nothing but their own installer: what they declare has to
+      # be all the program needs to start and draw a mail.
+      - name: The Linux packages install and start
+        run: scripts/linux-packages.sh packed

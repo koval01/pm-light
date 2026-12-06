@@ -57,6 +57,11 @@ jobs:
           persist-credentials: false
           path: source
 
+      - name: Tools for the Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+
       # The same packing every push checks in build.yml.
       - name: Pack
         env:

@@ -94,6 +94,8 @@ left to a real run.
 - A `mailto:` link starts a second program on Windows and Linux. `single_instance.rs` hands it to the first one over a
   local socket, which was seen working on macOS only. Windows does not yet know that the app takes `mailto:`: an
   installer has to register it.
+- The Linux packages put PM Light in the menu and offer it for `mailto:` links. CI installs them on clean containers
+  and starts the app; no desktop has shown the menu entry, its icon, or a link from a browser reaching it yet.
 - The start without a console window (`windows_subsystem`), the icon in the program file, the tray, notifications and
   the Credential Manager have not been seen.
 - A panel over an open mail (the account panel, the tour) shows a picture of the mail's page on macOS, taken by

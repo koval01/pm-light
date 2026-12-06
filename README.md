@@ -44,7 +44,11 @@ the macOS one is not notarized, so the system stops the first start:
 - **macOS:** open System Settings, Privacy & Security, and choose Open Anyway for PM Light. Or take the
   download's quarantine mark off: `xattr -dr com.apple.quarantine "/Applications/PM Light.app"`.
 - **Windows:** SmartScreen warns of an unknown publisher: More info, then Run anyway.
-- **Linux:** unpack, and start `pm-light`; the libraries it needs are listed below.
+- **Linux:** install the `.deb` on Debian or Ubuntu (`sudo apt install ./pm-light-<version>-linux-x64.deb`) or the
+  `.rpm` on Fedora (`sudo dnf install ./pm-light-<version>-linux-x64.rpm`), and the system brings the libraries it
+  needs; PM Light is then in the menu, and offered for `mailto:` links. Or unpack the `.tar.gz` and start `pm-light`,
+  with the libraries listed below installed by hand. The packages need glibc 2.39 or newer, as on Ubuntu 24.04 and
+  Debian 13.
 
 If a program will not start on your system, build it from source as below: it is the same code.
 
@@ -68,7 +72,9 @@ Only macOS has been used for real so far. CI builds and starts the app on Window
 mail on each.
 
 On Linux the program needs WebKitGTK 4.1, GTK 3 and the X11 keyboard library at run time; on Ubuntu and Debian:
-`libwebkit2gtk-4.1-0 libgtk-3-0 libxkbcommon-x11-0`. Without the last one the window cannot start.
+`libwebkit2gtk-4.1-0 libgtk-3-0 libxkbcommon-x11-0`. Without the last one the window cannot start. The packages
+declare these themselves, and `scripts/linux-packages.sh` installs them on clean Debian, Ubuntu and Fedora and starts
+the app from them, as CI does on every push.
 
 ## Layout
 
