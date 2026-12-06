@@ -14,6 +14,8 @@ pn = "pn"
 # Slips on purpose, in tests: a verification code one letter off, and a misspelt search the app corrects.
 abd = "abd"
 fron = "fron"
+# Shell Scrap Object files, a kind Windows runs when opened (core/src/safety.rs).
+shs = "shs"
 # PDF's FlateDecode compression.
 flate = "flate"
 # A WebP chunk, ALPH, kept when metadata is taken out.

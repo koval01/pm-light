@@ -17,6 +17,12 @@ use std::{
 /// A sheet at 600 dpi fits, with room to spare.
 const MOST_PIXELS_ACROSS: u32 = 12_000;
 const MOST_MEMORY: u64 = 512 * 1024 * 1024;
+/// Codes are read from no more pixels than an A4 sheet at 300 dpi has, the scan the printed codes are made for
+/// (`print.rs`). A larger picture is made smaller first, so that neither the time a scan takes nor its memory grows with
+/// what the file claims to be: a GIF of thirty bytes that opened as 46 million pixels kept the readers busy for
+/// seconds, and one of the largest size let through ran out of a gigabyte. At 16 million the fuzzer, with its
+/// sanitizer, still took eleven seconds over one.
+const MOST_PIXELS_READ: u64 = 9_000_000;
 const PREVIEW_WIDTH: u32 = 1100;
 const MAX_CODE_BYTES: usize = 4096;
 const SCALES: [u32; 5] = [100, 66, 50, 40, 33];
@@ -176,6 +182,21 @@ fn codes_in(image: &DynamicImage) -> Vec<String> {
     found
 }
 
+/// The picture at a size the readers finish in good time: as it is, or made smaller to `MOST_PIXELS_READ` with its
+/// shape kept. It is averaged down without a copy at full size, which a filtered resize would make.
+fn within_reach(image: DynamicImage) -> DynamicImage {
+    let (width, height) = (u64::from(image.width()), u64::from(image.height()));
+    if width * height <= MOST_PIXELS_READ {
+        return image;
+    }
+    let narrower = (MOST_PIXELS_READ * width / height).isqrt().clamp(1, width);
+    let shorter = (narrower * height / width).max(1);
+    let (Ok(narrower), Ok(shorter)) = (u32::try_from(narrower), u32::try_from(shorter)) else {
+        return DynamicImage::new_luma8(1, 1);
+    };
+    image.thumbnail_exact(narrower, shorter)
+}
+
 fn preview(image: &DynamicImage) -> Option<String> {
     let small = image.resize(PREVIEW_WIDTH, PREVIEW_WIDTH * 2, FilterType::Triangle).to_rgb8();
     let mut bytes = Cursor::new(Vec::new());
@@ -225,9 +246,10 @@ fn flate_page(dictionary: &[u8], data: &[u8]) -> Option<DynamicImage> {
 
 /// The pictures in a scanned PDF. A scanner writes one picture for each page, so this reads those
 /// and draws nothing: a PDF made of text and shapes has no pictures, and stays unreadable here.
-fn pdf_pages(bytes: &[u8]) -> Vec<DynamicImage> {
-    let (mut pages, mut at) = (Vec::new(), 0);
-    while pages.len() < MOST_PDF_PAGES {
+/// Each is handed to `take` as soon as it is decoded, so that only one is ever held at its full size.
+fn pdf_pages(bytes: &[u8], mut take: impl FnMut(DynamicImage)) -> usize {
+    let (mut pages, mut at) = (0, 0);
+    while pages < MOST_PDF_PAGES {
         let Some(mark) = find(bytes, b"stream", at) else { break };
         at = mark + 1;
         let start = mark.saturating_sub(PDF_DICTIONARY_BYTES);
@@ -243,7 +265,8 @@ fn pdf_pages(bytes: &[u8]) -> Vec<DynamicImage> {
             _ => 1,
         };
         let Some(end) = find(bytes, b"endstream", data_start) else { break };
-        at = end + 1;
+        // Past the whole word, or the next search finds `stream` inside it; and never back, so no file can loop this.
+        at = (end + b"endstream".len()).max(at);
         let Some(data) = bytes.get(data_start..end) else { continue };
         let page = if contains(dictionary, b"/DCTDecode") {
             decoded(data).ok()
@@ -252,21 +275,28 @@ fn pdf_pages(bytes: &[u8]) -> Vec<DynamicImage> {
         } else {
             None
         };
-        pages.extend(page);
+        if let Some(page) = page {
+            take(page);
+            pages += 1;
+        }
     }
     pages
 }
 
 /// The codes in a file, and a picture of each sheet to put beside what they say.
 pub fn read_sheets(bytes: &[u8]) -> Result<(Vec<String>, Vec<String>)> {
-    let pages = if bytes.starts_with(b"%PDF") { pdf_pages(bytes) } else { vec![decoded(bytes)?] };
-    if pages.is_empty() {
-        return Err(Error::UnreadableScan);
-    }
     let (mut codes, mut pictures) = (Vec::new(), Vec::new());
-    for page in &pages {
-        keep(&mut codes, codes_in(page));
-        pictures.extend(preview(page));
+    let mut read = |page: DynamicImage| {
+        let page = within_reach(page);
+        keep(&mut codes, codes_in(&page));
+        pictures.extend(preview(&page));
+    };
+    if bytes.starts_with(b"%PDF") {
+        if pdf_pages(bytes, &mut read) == 0 {
+            return Err(Error::UnreadableScan);
+        }
+    } else {
+        read(decoded(bytes)?);
     }
     Ok((codes, pictures))
 }
