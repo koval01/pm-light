@@ -708,7 +708,7 @@ serde-value	0.7.0	MIT	https://github.com/arcnmx/serde-value	mwl
 serde_core	1.0.229	MIT OR Apache-2.0	https://github.com/serde-rs/serde	mwl
 serde_derive	1.0.229	MIT OR Apache-2.0	https://github.com/serde-rs/serde	mwl
 serde_ignored	0.1.14	MIT OR Apache-2.0	https://github.com/dtolnay/serde-ignored	mwl
-serde_json	1.0.154	MIT OR Apache-2.0	https://github.com/serde-rs/json	mwl
+serde_json	1.0.157	MIT OR Apache-2.0	https://github.com/serde-rs/json	mwl
 serde_repr	0.1.21	MIT OR Apache-2.0	https://github.com/dtolnay/serde-repr	mwl
 serde_spanned	0.6.9	MIT OR Apache-2.0	https://github.com/toml-rs/toml	mwl
 serde_spanned	1.1.2	MIT OR Apache-2.0	https://github.com/toml-rs/toml	mwl
