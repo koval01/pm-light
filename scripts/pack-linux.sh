@@ -61,7 +61,7 @@ cat > "$deb/DEBIAN/control" <<CONTROL
 Package: pm-light
 Version: $version
 Architecture: $deb_arch
-Maintainer: Yaroslav Koval <koval01@users.noreply.github.com>
+Maintainer: Yaroslav Koval <yaroslav@koval-dev.org>
 Installed-Size: $(du -sk "$deb" | cut -f1)
 Depends: libc6 (>= $glibc), libgcc-s1, libwebkit2gtk-4.1-0, libjavascriptcoregtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, libglib2.0-0t64 | libglib2.0-0, libsoup-3.0-0, libcairo2, libpango-1.0-0, libgdk-pixbuf-2.0-0, libxdo3, libxkbcommon-x11-0, libxkbcommon0, libdbus-1-3, libfontconfig1
 Recommends: libayatana-appindicator3-1, gnome-keyring | kwalletmanager | keepassxc
@@ -82,6 +82,7 @@ cat > "$rpm/pm-light.spec" <<SPEC
 %global __os_install_post %{nil}
 %global _build_id_links none
 Name: pm-light
+Packager: Yaroslav Koval <yaroslav@koval-dev.org>
 Version: $version
 Release: 1
 Summary: $summary
