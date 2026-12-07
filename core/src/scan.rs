@@ -20,9 +20,15 @@ const MOST_MEMORY: u64 = 512 * 1024 * 1024;
 /// Codes are read from no more pixels than an A4 sheet at 300 dpi has, the scan the printed codes are made for
 /// (`print.rs`). A larger picture is made smaller first, so that neither the time a scan takes nor its memory grows with
 /// what the file claims to be: a GIF of thirty bytes that opened as 46 million pixels kept the readers busy for
-/// seconds, and one of the largest size let through ran out of a gigabyte. At 16 million the fuzzer, with its
-/// sanitizer, still took eleven seconds over one.
+/// seconds, and one of the largest size let through ran out of a gigabyte. Such a file now takes 0.7 s in a release
+/// build (`scan::tests::hostile`, which holds it under 2.5 s).
+#[cfg(not(feature = "fuzzing"))]
 const MOST_PIXELS_READ: u64 = 9_000_000;
+/// The fuzzer's build, with its sanitizer and coverage, spent over ten seconds on those same 9 million pixels, about
+/// fifteen times as long, and reported each as a hang. It reads a smaller picture, so that it keeps looking for crashes
+/// in every step instead; the time at the real size is held by the test above, in a release build.
+#[cfg(feature = "fuzzing")]
+const MOST_PIXELS_READ: u64 = 1_000_000;
 const PREVIEW_WIDTH: u32 = 1100;
 const MAX_CODE_BYTES: usize = 4096;
 const SCALES: [u32; 5] = [100, 66, 50, 40, 33];

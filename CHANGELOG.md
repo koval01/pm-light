@@ -47,6 +47,9 @@ A fixed vulnerability is always listed, with its advisory.
   one of them.
 - Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
 - An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
+- `serde_json` 1.0.157: a crafted JSON text no longer overflows the stack past the nesting limit
+  ([RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650)), and a `RawValue` taken from a map is
+  checked ([RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649)).
 - A scan handed to the seal check is made smaller before its codes are read, so a small file that claims a vast
   picture no longer keeps the app busy or runs it out of memory.
 - No vulnerability was found, but the tests of the code that guards something had gaps: 145 ways to break it went
