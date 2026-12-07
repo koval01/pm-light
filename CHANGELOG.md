@@ -6,22 +6,6 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
-### Security
-
-- The app lock now also comes after the minutes chosen with no key pressed and no pointer moved. Before, it came only
-  when the window lost focus or the machine slept, so a window left in front stayed open however long no one was there.
-- Saving a remote desktop file, an Excel add-in, a OneNote page, a ClickOnce application, a search connector and other
-  kinds that run when opened now warns first, as other programs did. So does a name changed in the save panel into
-  one of them.
-- Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
-- An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
-
-### Changed
-
-- The app is now called PM Light, and Proton's name is used only to say what it works with. The program is `pm-light`,
-  the macOS bundle `PM Light.app`. The session, settings and saved mail stay where they were, a login item made under
-  the old name is moved to the new one, and printed seals of earlier versions are still read.
-
 ### Added
 
 - Linux packages: a `.deb` for Debian and Ubuntu and an `.rpm` for Fedora, which bring in the libraries the app needs
@@ -39,6 +23,9 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Changed
 
+- The app is now called PM Light, and Proton's name is used only to say what it works with. The program is `pm-light`,
+  the macOS bundle `PM Light.app`. The session, settings and saved mail stay where they were, a login item made under
+  the old name is moved to the new one, and printed seals of earlier versions are still read.
 - The language is chosen from a list.
 - When the DNS server or Proton does not answer a sign-in, the message names the ways around it: another DNS server, or
   Tor.
@@ -49,9 +36,19 @@ A fixed vulnerability is always listed, with its advisory.
   The app stood on the splash with no way out.
 - The tour's frame follows what it shows: its corners let the window through, it cut the last labels off, and in a narrow
   window the folders stood out of their column.
+- A scanned PDF of several sheets has every sheet checked: only the first one was read.
 
 ### Security
 
+- The app lock now also comes after the minutes chosen with no key pressed and no pointer moved. Before, it came only
+  when the window lost focus or the machine slept, so a window left in front stayed open however long no one was there.
+- Saving a remote desktop file, an Excel add-in, a OneNote page, a ClickOnce application, a search connector and other
+  kinds that run when opened now warns first, as other programs did. So does a name changed in the save panel into
+  one of them.
+- Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
+- An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
+- A scan handed to the seal check is made smaller before its codes are read, so a small file that claims a vast
+  picture no longer keeps the app busy or runs it out of memory.
 - No vulnerability was found, but the tests of the code that guards something had gaps: 145 ways to break it went
   unnoticed. Each now has a test, or a stated reason why none can tell it from the code. Among them: a server that
   cannot prove it knows the account password, which the settings it guards were refusing without a test that said so.
