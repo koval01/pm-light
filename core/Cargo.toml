@@ -88,7 +88,7 @@ reed-solomon-erasure = "6"
 cms = { version = "0.2", default-features = false }
 x509-cert = { version = "0.2", default-features = false, features = ["std"] }
 der = { version = "0.7", features = ["std", "oid"] }
-rsa = { version = "0.9", default-features = false, features = ["std"] }
+rsa = { version = "0.10", default-features = false, features = ["std"] }
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
 p384 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
 sha2-for-signatures = { package = "sha2", version = "0.10", default-features = false, features = ["std", "oid"] }
