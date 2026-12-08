@@ -83,7 +83,7 @@ gdkx11 = "0.18"
 # Slint's own fontique. Core opens fontconfig at run time for Blitz, which turns that on in the fontconfig crate both
 # share, and Slint's then finds none of the functions it links to: it has to open fontconfig the same way.
 # The app itself asks it whether a Japanese font is installed (japanese.rs).
-fontique = { version = "0.12", default-features = false, features = ["fontconfig-dlopen", "system"] }
+fontique = { version = "0.13", default-features = false, features = ["fontconfig-dlopen", "system"] }
 
 [lints]
 workspace = true
