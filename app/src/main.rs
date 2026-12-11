@@ -43,6 +43,7 @@ mod outside;
 mod page_view;
 mod palette;
 mod pictures;
+mod popup;
 mod preferences;
 mod preview;
 mod print_dialog;
@@ -110,6 +111,15 @@ fn pick_backend() -> Result<(), Box<dyn std::error::Error>> {
         use slint::winit_030::winit::platform::macos::WindowAttributesExtMacOS;
         attributes.with_title_hidden(true).with_titlebar_transparent(true).with_fullsize_content_view(true)
     });
+    #[cfg(target_os = "linux")]
+    let builder = builder.with_window_attributes_hook(|attributes| {
+        use slint::winit_030::winit::platform::x11::{WindowAttributesExtX11, WindowType};
+        if popup::opening_menu() {
+            attributes.with_resizable(false).with_x11_window_type(vec![WindowType::Utility])
+        } else {
+            attributes
+        }
+    });
     slint::platform::set_platform(Box::new(builder.build()?))?;
     Ok(())
 }
@@ -169,6 +179,7 @@ fn connect_window(service: &Arc<Service>, app: &App) {
     // Closing the window leaves the app in the tray, and its webview goes with the window.
     let (closing, weak) = (service.clone(), app.as_weak());
     app.window().on_close_requested(move || {
+        popup::close();
         if let Some(app) = weak.upgrade() {
             window_place::remember(&app);
         }
@@ -323,6 +334,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// each module would go only with the thread. On X11 a window takes its children along, and wry then destroys its own
 /// once more, which GTK ends the program over.
 fn let_webviews_go() {
+    popup::close();
     composer::abandon();
     preview::close();
     verify::close();

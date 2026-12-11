@@ -162,6 +162,7 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
 /// The app locked itself: nothing of the mailbox stays on screen until it is opened again.
 pub fn locked(service: &Arc<Service>, app: &App) {
     // First: it may lie over a window that goes next.
+    crate::popup::close();
     crate::journal_window::close();
     crate::dns_window::close();
     incoming::mailbox_closed();
@@ -315,6 +316,7 @@ pub fn start(service: &Arc<Service>, app: &Weak<App>) {
 /// However the session ended, nothing of the account stays on screen.
 pub fn session_ended(app: &Weak<App>, ending: Ending) {
     let _ = app.upgrade_in_event_loop(move |app| {
+        crate::popup::close();
         crate::journal_window::close();
         crate::dns_window::close();
         incoming::mailbox_closed();

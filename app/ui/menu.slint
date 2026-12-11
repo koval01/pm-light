@@ -1,0 +1,194 @@
+// A menu that opens from the window, where the system's own cannot be shown: on Linux, where the window is winit's
+// and not GTK's (`popup.rs`). It is a small window of its own, so that it stands above the mail's webview, which sits
+// over the main window. The keys work as in a system menu: up and down, Home and End, Return or Space to choose,
+// Escape to close. Long lists, such as the time zones, stay within the screen and scroll.
+import { Theme } from "base.slint";
+
+export struct MenuLine {
+    id: string,
+    text: string,
+    ticked: bool,
+    // A thin rule between groups, with no text.
+    rule: bool,
+}
+
+export component MenuWindow inherits Window {
+    in property <[MenuLine]> lines;
+    // Whether any line in this menu can carry a tick, so that all of its lines share the column for one.
+    in property <bool> has-ticks;
+    // The line under the pointer or chosen by the keys; -1 for none.
+    in-out property <int> current: -1;
+    callback chosen(string);
+    callback dismissed();
+    public function begin() { keys.focus(); }
+
+    private property <length> row-height: 30px;
+    private property <length> rule-height: 9px;
+    private property <length> pad: 5px;
+
+    function keep-in-sight(index: int) {
+        if column.preferred-height <= scroller.height || index < 0 {
+            return;
+        }
+        let top = index == 0 ? 0px : root.pad + index * root.row-height;
+        let bottom = root.pad + (index + 1) * root.row-height + root.pad;
+        if scroller.content-y + top < 0px {
+            scroller.content-y = -top;
+        } else if scroller.content-y + bottom > scroller.height {
+            scroller.content-y = scroller.height - bottom;
+        }
+    }
+
+    function step(delta: int) {
+        if root.lines.length == 0 {
+            return;
+        }
+        // Past the rules: the keys land only on lines that can be chosen.
+        let at = root.current < 0 && delta < 0 ? root.lines.length : root.current;
+        let first = mod(at + delta + root.lines.length, root.lines.length);
+        let next = root.lines[first].rule
+            ? mod(first + delta + root.lines.length, root.lines.length)
+            : first;
+        if !root.lines[next].rule {
+            root.current = next;
+            root.keep-in-sight(next);
+        }
+    }
+
+    function choose() {
+        if root.current >= 0 && root.current < root.lines.length && !root.lines[root.current].rule {
+            root.chosen(root.lines[root.current].id);
+        }
+    }
+
+    no-frame: true;
+    always-on-top: true;
+    background: Theme.border;
+    default-font-family: Theme.font;
+    // The size the lines need, which Rust gives the window before it is shown, capped to the screen.
+    out property <length> wanted-width: min(420px, max(180px, column.preferred-width + 2px));
+    out property <length> wanted-height: column.preferred-height + 2px;
+    preferred-width: root.wanted-width;
+    preferred-height: root.wanted-height;
+
+    private property <bool> scrolls: column.preferred-height > scroller.height && scroller.height > 8px;
+    private property <length> bar-room: max(0px, scroller.height - 8px);
+    private property <length> thumb-height: root.scrolls
+        ? max(20px, root.bar-room * (scroller.height / column.preferred-height))
+        : 0px;
+    private property <float> scroll-share: root.scrolls
+        ? clamp(-scroller.content-y / (column.preferred-height - scroller.height), 0.0, 1.0)
+        : 0.0;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.UpArrow || event.text == Key.Backtab {
+                root.step(-1);
+                return accept;
+            }
+            if event.text == Key.DownArrow || event.text == Key.Tab {
+                root.step(1);
+                return accept;
+            }
+            if event.text == Key.Home {
+                root.current = -1;
+                root.step(1);
+                return accept;
+            }
+            if event.text == Key.End {
+                root.current = -1;
+                root.step(-1);
+                return accept;
+            }
+            if event.text == Key.Return || event.text == " " {
+                root.choose();
+                return accept;
+            }
+            if event.text == Key.Escape {
+                root.dismissed();
+                return accept;
+            }
+            reject
+        }
+
+        // A one-pixel border around a flat panel: no shadow, as everywhere in the app.
+        Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            background: Theme.panel;
+            clip: true;
+
+            scroller := Flickable {
+                width: parent.width;
+                height: parent.height;
+                content-width: self.width;
+                content-height: column.preferred-height;
+
+                column := VerticalLayout {
+                    width: scroller.width;
+                    height: self.preferred-height;
+                    padding: root.pad;
+                    alignment: start;
+                    for line[index] in root.lines: Rectangle {
+                        height: line.rule ? root.rule-height : root.row-height;
+                        if line.rule: Rectangle {
+                            x: 6px;
+                            y: (parent.height - 1px) / 2;
+                            width: parent.width - 12px;
+                            height: 1px;
+                            background: Theme.border;
+                        }
+                        if !line.rule: Rectangle {
+                            x: 0;
+                            width: root.scrolls ? parent.width - 5px : parent.width;
+                            border-radius: 5px;
+                            background: index == root.current ? Theme.selected : transparent;
+                            HorizontalLayout {
+                                padding-left: root.has-ticks ? 10px : 12px;
+                                padding-right: 14px;
+                                spacing: 8px;
+                                if root.has-ticks: Text {
+                                    width: 14px;
+                                    text: line.ticked ? "✓" : "";
+                                    color: Theme.foreground;
+                                    font-size: 13px;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    text: line.text;
+                                    color: Theme.foreground;
+                                    font-size: 13px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+                            TouchArea {
+                                moved => { root.current = index; }
+                                changed has-hover => {
+                                    if self.has-hover {
+                                        root.current = index;
+                                    }
+                                }
+                                clicked => {
+                                    root.current = index;
+                                    root.choose();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.scrolls: Rectangle {
+                x: parent.width - 5px;
+                y: 4px + (root.bar-room - root.thumb-height) * root.scroll-share;
+                width: 3px;
+                height: root.thumb-height;
+                border-radius: 1.5px;
+                background: Theme.faint;
+            }
+        }
+    }
+}
