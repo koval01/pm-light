@@ -184,7 +184,7 @@ async fn live_quad9_is_refused_when_its_chain_is_not_trusted() {
             .filter(|r| !String::from_utf8_lossy(r.subject.as_ref()).contains("DigiCert"))
             .cloned(),
     );
-    let config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+    let config = rustls::ClientConfig::builder_with_provider(crate::tls::provider())
         .with_safe_default_protocol_versions()
         .unwrap()
         .with_root_certificates(roots)
@@ -201,7 +201,7 @@ async fn live_quad9_is_refused_when_its_chain_is_not_trusted() {
 #[tokio::test(flavor = "multi_thread")]
 async fn an_endless_answer_is_not_kept_in_memory() {
     let server = crate::test_server::serve(|_, _| Some((200, "a".repeat(LONGEST_ANSWER + 1))));
-    let http = reqwest::Client::builder().no_proxy().build().unwrap();
+    let http = crate::test_server::plain_client().build().unwrap();
     let refused = over_https(&http, &server.base, "example.com", RecordType::A).await;
     assert!(matches!(refused, Err(Error::Other(text)) if text.contains("too long")));
 }
@@ -209,7 +209,7 @@ async fn an_endless_answer_is_not_kept_in_memory() {
 #[tokio::test(flavor = "multi_thread")]
 async fn a_server_that_refuses_is_silence_and_not_an_answer() {
     let server = crate::test_server::serve(|_, _| Some((403, "")));
-    let http = reqwest::Client::builder().no_proxy().build().unwrap();
+    let http = crate::test_server::plain_client().build().unwrap();
     let refused = over_https(&http, &server.base, "example.com", RecordType::A).await;
     assert!(matches!(refused, Err(Error::Network(_))));
 }
@@ -343,7 +343,7 @@ async fn an_alias_is_read() {
 async fn an_answer_at_the_length_limit_is_read_and_a_short_one_too() {
     for length in [12, LONGEST_ANSWER] {
         let server = crate::test_server::serve(move |_, _| Some((200, "a".repeat(length))));
-        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let http = crate::test_server::plain_client().build().unwrap();
         let read = over_https(&http, &server.base, "example.com", RecordType::A).await;
         assert!(matches!(&read, Err(Error::Other(text)) if text.contains("broken")), "{length}: {read:?}");
     }
@@ -425,7 +425,7 @@ async fn a_failed_lookup_is_not_a_domain_without_mail() {
 async fn a_page_in_place_of_an_answer_is_refused() {
     for page in ["<html>blocked</html>", "{\"Status\": 0}", ""] {
         let server = crate::test_server::serve(move |_, _| Some((200, page)));
-        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let http = crate::test_server::plain_client().build().unwrap();
         let refused = over_https(&http, &server.base, "example.com", RecordType::A).await;
         assert!(refused.is_err(), "{page:?} was taken for an answer");
     }
@@ -450,7 +450,7 @@ fn raw_server(status: u16, body: Vec<u8>) -> String {
 #[tokio::test(flavor = "multi_thread")]
 async fn only_a_success_is_read() {
     let true_answer = reply(ResponseCode::NoError, vec![answer(v4(), 60)]);
-    let http = reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).build().unwrap();
+    let http = crate::test_server::plain_client().redirect(reqwest::redirect::Policy::none()).build().unwrap();
     let read = over_https(&http, &raw_server(200, true_answer.clone()), "example.com", RecordType::A).await;
     assert_eq!(read.unwrap().1.len(), 1, "the same answer under 200 is read");
     for status in [302, 304, 400, 403, 404, 429, 500, 503] {
