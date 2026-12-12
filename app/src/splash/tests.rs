@@ -1,4 +1,6 @@
-use super::{FLIGHT, FRAMES, LARGE, SMALL, drawn, flight_size, frame_svg, logo_svg, pose};
+use super::{FLIGHT, FRAMES, LARGE, SMALL, drawn, empty, flight_size, frame_svg, logo_svg, pose};
+use slint::{Image, Model as _, ModelRc, VecModel};
+use std::rc::Rc;
 
 /// A turn ends where the next begins: shut, at rest, the letter out of sight. Otherwise every loop would jump.
 #[test]
@@ -42,4 +44,12 @@ fn every_frame_draws_at_its_pixels() {
     }
     let logo = drawn(&logo_svg(52)).expect("the logo");
     assert_eq!((logo.width(), logo.height()), (52, 52));
+}
+
+#[test]
+fn frames_go_from_whoever_still_holds_their_list() {
+    let frames = ModelRc::from(Rc::new(VecModel::from(vec![Image::default(), Image::default()])));
+    let held_by_the_logo = frames.clone();
+    empty(&frames);
+    assert_eq!(held_by_the_logo.row_count(), 0, "the pictures stay for as long as the app runs");
 }

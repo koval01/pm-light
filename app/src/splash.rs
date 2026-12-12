@@ -6,10 +6,10 @@
 //! The frames are made on a thread of their own at the start, and let go once the envelope has landed.
 
 use crate::App;
-use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
+use slint::{ComponentHandle, Image, Model as _, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
 type Rgba8PixelBuffer = SharedPixelBuffer<Rgba8Pixel>;
-use std::{f32::consts::PI, fmt::Write as _, rc::Rc};
+use std::{cell::Cell, f32::consts::PI, fmt::Write as _, rc::Rc};
 
 /// One turn of the envelope, as `app.slint` times it.
 pub const FRAMES: u32 = 78;
@@ -146,6 +146,11 @@ fn pixels(points: f32, scale: f32) -> u32 {
     crate::numbers::pixels(points * scale).max(1)
 }
 
+thread_local! {
+    /// The flight is over: frames that come only now are not for anything.
+    static LANDED: Cell<bool> = const { Cell::new(false) };
+}
+
 /// Every frame of the turn and every picture of the flight, at `scale`.
 fn made(scale: f32) -> Option<(Vec<Rgba8PixelBuffer>, Vec<Rgba8PixelBuffer>)> {
     let (width, height) = (pixels(LARGE, scale), pixels(LARGE * TALL / WIDE, scale));
@@ -171,6 +176,9 @@ pub fn prepare(app: &App) {
         };
         log::debug!("the splash's frames drawn in {} ms", started.elapsed().as_millis());
         let _ = weak.upgrade_in_event_loop(move |app| {
+            if LANDED.get() {
+                return;
+            }
             let images = |buffers: Vec<Rgba8PixelBuffer>| {
                 ModelRc::from(Rc::new(VecModel::from(buffers.into_iter().map(Image::from_rgba8).collect::<Vec<_>>())))
             };
@@ -185,8 +193,17 @@ pub fn prepare(app: &App) {
 
 /// Once the envelope has landed: the frames are not needed again, and take memory.
 pub fn let_go(app: &App) {
-    app.set_splash_frames(ModelRc::default());
-    app.set_flight_frames(ModelRc::default());
+    LANDED.set(true);
+    empty(&app.get_splash_frames());
+    empty(&app.get_flight_frames());
+}
+
+/// Takes the pictures out of the list itself. The logo no longer reads its frames once it stands still, and a property
+/// nobody reads keeps the list it had, with all of it, whatever the window is given in its place.
+fn empty(frames: &ModelRc<Image>) {
+    if let Some(list) = frames.as_any().downcast_ref::<VecModel<Image>>() {
+        list.clear();
+    }
 }
 
 #[cfg(test)]
