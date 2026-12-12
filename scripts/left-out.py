@@ -45,12 +45,18 @@ def marks():
     }
 
 
+def program_at(name):
+    """The program by its name without the `.exe` that Windows gives it."""
+    path = pathlib.Path(name)
+    return path if path.is_file() else path.with_name(f"{path.name}.exe")
+
+
 def main(arguments):
     built_in = "--built-in" in arguments
     programs = [argument for argument in arguments if not argument.startswith("--")]
     if len(programs) != 1:
         sys.exit(__doc__)
-    program = pathlib.Path(programs[0]).read_bytes()
+    program = program_at(programs[0]).read_bytes()
     failed = False
     for kind, wanted in marks().items():
         if not wanted:
@@ -61,7 +67,7 @@ def main(arguments):
             failed = True
         if not built_in and found:
             failed = True
-            print("\n".join(f"  {mark!r}" for mark in found[:10]))
+            print("\n".join(f"  {mark!a}" for mark in found[:10]))
     if failed:
         sys.exit("the proofs are not where they should be")
 
