@@ -94,11 +94,6 @@ ignoreUntil = 2027-05-01
 reason = "zvariant_derive is unmaintained, an informational notice; Linux's D-Bus, through a dependency"
 
 [[IgnoredVulns]]
-id = "RUSTSEC-2026-0459"
-ignoreUntil = 2026-12-15
-reason = "SQLite bundled by libsqlite3-sys 0.38 for arti's Tor directory cache: needs a database and -wal written by someone else, and only the app writes that folder; tor-dirmgr 0.48 allows no rusqlite with the fix"
-
-[[IgnoredVulns]]
 id = "RUSTSEC-2026-0620"
 ignoreUntil = 2027-02-01
 reason = "curve25519-dalek 4.1.3 under Proton's pgp 0.21: wrong results only from the AVX-512 backend, which 4.1.3 has on nightly compilers alone, and the app is built with stable; fixed when pgp moves to 5.1"
