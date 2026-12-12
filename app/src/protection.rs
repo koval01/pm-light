@@ -8,11 +8,11 @@ pub fn harden_process() -> Vec<&'static str> {
     let mut missing = Vec::new();
     #[cfg(unix)]
     {
+        use rustix::process::{Resource, Rlimit, setrlimit};
+
         // A crash must not leave a file holding tokens and mail.
-        let none = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
-        // Safety: a limit of this process, from a structure alive for the call.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        if unsafe { libc::setrlimit(libc::RLIMIT_CORE, &raw const none) } != 0 {
+        let none = Rlimit { current: Some(0), maximum: Some(0) };
+        if setrlimit(Resource::Core, none).is_err() {
             missing.push("core files could not be turned off");
         }
     }
@@ -25,14 +25,8 @@ pub fn harden_process() -> Vec<&'static str> {
     }
     // A build for AddressSanitizer leaves the process readable: its leak check reads it from outside.
     #[cfg(all(target_os = "linux", not(checked_memory)))]
-    {
-        // The call reads every argument after the option as an `unsigned long`, and a plain `0` would go as an `int`.
-        let (off, unused): (libc::c_ulong, libc::c_ulong) = (0, 0);
-        // Safety: a setting of this process, each argument of the width the call reads.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        if unsafe { libc::prctl(libc::PR_SET_DUMPABLE, off, unused, unused, unused) } != 0 {
-            missing.push("the process could not be made unreadable to others");
-        }
+    if rustix::process::set_dumpable_behavior(rustix::process::DumpableBehavior::NotDumpable).is_err() {
+        missing.push("the process could not be made unreadable to others");
     }
     #[cfg(target_os = "windows")]
     return windows::harden();

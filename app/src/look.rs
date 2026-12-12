@@ -60,7 +60,7 @@ pub fn dress(theme: &Theme<'_>) {
 /// Sheets, menus and the window's own buttons are the system's, so it has to be told as well.
 #[cfg(target_os = "macos")]
 fn tell_the_system(choice: u8) {
-    use objc2::{MainThreadMarker, msg_send, rc::Retained, runtime::AnyObject};
+    use objc2::{MainThreadMarker, rc::Retained};
     use objc2_app_kit::{NSAppearance, NSApplication};
     use objc2_foundation::NSString;
 
@@ -72,11 +72,7 @@ fn tell_the_system(choice: u8) {
     };
     let appearance: Option<Retained<NSAppearance>> =
         name.and_then(|name| NSAppearance::appearanceNamed(&NSString::from_str(name)));
-    let application = NSApplication::sharedApplication(marker);
-    let application: &AnyObject = &application;
-    // Safety: the application takes an appearance or nothing, on the main thread.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    let _: () = unsafe { msg_send![application, setAppearance: appearance.as_deref()] };
+    NSApplication::sharedApplication(marker).setAppearance(appearance.as_deref());
 }
 
 /// Windows takes the taskbar's picture apart from the title bar's, and the toolkit passes on only the title bar's when

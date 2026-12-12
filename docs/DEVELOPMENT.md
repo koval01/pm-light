@@ -28,8 +28,10 @@ writes it, and a release waits until all of them do:
 5. **No new way out.** A new connection, process, file outside the app's folder, or page that may reach the network is
    listed in its test (`network_paths.rs`, `structure.rs`) and in `docs/SECURITY.md`, with who could abuse it.
 6. **It fails closed.** A check that cannot be made refuses. There is no fallback to something weaker, and no silent one.
-7. **`unsafe` only where it has been read**, with a `Safety` comment that names every condition, and run under a
-   sanitizer. The core has none outside its tests, and `forbid(unsafe_code)` keeps it so.
+7. **No `unsafe` where anything else will do.** It is written only once it is proven that neither the standard library
+   nor a known crate does the same safely. Then the block has a `Safety` comment that names every condition, its file's
+   count and reason are in `app/tests/structure.rs`, where the counts may only go down, and it runs under a sanitizer.
+   The core has none outside its tests, and `forbid(unsafe_code)` keeps it so.
 8. **A dependency is an attacker's way in.** A new one needs a reason the standard library or what is already here cannot
    answer, no build script that was not read, and an owner who still answers. Less is better.
 9. **Every fixed vulnerability** leaves a test that fails without the fix, an entry in `docs/SECURITY.md`, and one in the
@@ -388,4 +390,4 @@ screen, and it never touches the real Keychain entries.
   `// nosemgrep: <rule>` alone on the line right above the code, as Semgrep reads only that line. The program's
   arguments and its own path are read only through `app/src/program.rs`.
 - `app/tests/structure.rs` holds the shape: tests in `name/tests.rs`, a `//!` line atop every file, at most 500 lines
-  a file (the few longer ones may only shrink), `unsafe` only in the files listed there, and none in the core.
+  a file (the few longer ones may only shrink), `unsafe` only in the files listed there, as many blocks as listed, and none in the core.

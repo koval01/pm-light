@@ -117,44 +117,26 @@ const fn megabytes(bytes: u64) -> u64 {
 
 #[cfg(target_os = "macos")]
 mod system {
-    use std::{ffi::c_void, mem::MaybeUninit, process};
+    use libc::{RUSAGE_INFO_V0, proc_listallpids, proc_name, proc_pid_rusage, rusage_info_v0};
+    use std::{mem::MaybeUninit, process};
 
-    const RUSAGE_INFO_V0: i32 = 0;
     const MOST_PROCESSES: usize = 8192;
     const NAME_BYTES: usize = 64;
     const WEBKIT: &[u8] = b"com.apple.WebKit";
     const WEB_CONTENT: &[u8] = b"com.apple.WebKit.WebContent";
 
-    /// `rusage_info_v0` of `<sys/resource.h>`.
-    #[repr(C)]
-    struct Usage {
-        uuid: [u8; 16],
-        user_time: u64,
-        system_time: u64,
-        idle_wakeups: u64,
-        interrupt_wakeups: u64,
-        page_ins: u64,
-        wired_size: u64,
-        resident_size: u64,
-        footprint: u64,
-        started: u64,
-        ended: u64,
-    }
-
     unsafe extern "C" {
-        fn proc_listallpids(buffer: *mut c_void, size: i32) -> i32;
-        fn proc_pid_rusage(pid: i32, flavor: i32, buffer: *mut c_void) -> i32;
-        fn proc_name(pid: i32, buffer: *mut c_void, size: u32) -> i32;
+        /// Not in any header of Apple's, and so in no crate.
         fn responsibility_get_pid_responsible_for_pid(pid: i32) -> i32;
     }
 
     pub(super) fn footprint(pid: i32) -> Option<u64> {
-        let mut usage = MaybeUninit::<Usage>::uninit();
+        let mut usage = MaybeUninit::<rusage_info_v0>::uninit();
         // Safety: the buffer has the size this flavor writes, and is read only if the call succeeded.
         // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
         unsafe {
             (proc_pid_rusage(pid, RUSAGE_INFO_V0, usage.as_mut_ptr().cast()) == 0)
-                .then(|| usage.assume_init().footprint)
+                .then(|| usage.assume_init().ri_phys_footprint)
         }
     }
 
@@ -274,12 +256,10 @@ fn counted(own: u32, processes: &[(u32, u32, String)], is_webview: impl Fn(&str)
 #[cfg(target_os = "windows")]
 mod system {
     use std::{mem::size_of, process};
+    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
     use windows_sys::Win32::{
-        Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
+        Foundation::CloseHandle,
         System::{
-            Diagnostics::ToolHelp::{
-                CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
-            },
             ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS, PROCESS_MEMORY_COUNTERS_EX2},
             Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION},
         },
@@ -289,30 +269,12 @@ mod system {
 
     /// Every process: its number, its parent's, and the name of its program.
     pub(super) fn processes() -> Vec<(u32, u32, String)> {
-        // Safety: takes flags and a number, and gives a handle that is closed below.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
-        if snapshot == INVALID_HANDLE_VALUE {
-            return Vec::new();
-        }
-        let mut entry =
-            PROCESSENTRY32W { dwSize: u32::try_from(size_of::<PROCESSENTRY32W>()).unwrap_or(0), ..Default::default() };
-        let mut found = Vec::new();
-        // Safety: the entry is as large as `dwSize` says, which the call checks.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let mut more = unsafe { Process32FirstW(snapshot, &raw mut entry) } != 0;
-        while more {
-            let length = entry.szExeFile.iter().position(|unit| *unit == 0).unwrap_or(entry.szExeFile.len());
-            let name = String::from_utf16_lossy(entry.szExeFile.get(..length).unwrap_or_default());
-            found.push((entry.th32ProcessID, entry.th32ParentProcessID, name));
-            // Safety: as above.
-            // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-            more = unsafe { Process32NextW(snapshot, &raw mut entry) } != 0;
-        }
-        // Safety: the handle came from the snapshot above and is closed once.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        unsafe { CloseHandle(snapshot) };
-        found
+        let mut system = System::new();
+        // Nothing beyond what the list itself holds.
+        system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
+        let parent = |process: &sysinfo::Process| process.parent().map_or(0, sysinfo::Pid::as_u32);
+        let name = |process: &sysinfo::Process| process.name().to_string_lossy().into_owned();
+        system.processes().iter().map(|(pid, process)| (pid.as_u32(), parent(process), name(process))).collect()
     }
 
     /// The private working set, which is what Task Manager calls Memory.
