@@ -33,6 +33,16 @@ pub fn scale(value: f64) -> f32 {
     narrow
 }
 
+/// A place on the screen in whole pixels, such as the pointer's: a screen is far smaller than ±65 535 pixels, and
+/// anything past that, or no number at all, is held to it.
+#[cfg(any(target_os = "linux", test))]
+pub const fn place(value: f64) -> i32 {
+    let held = if value.is_nan() { 0.0 } else { value.round().clamp(-65_535.0, 65_535.0) };
+    #[expect(clippy::cast_possible_truncation, reason = "rounded and clamped to ±65535 just before")]
+    let whole = held as i32;
+    whole
+}
+
 /// A size to show, to three digits: past 2^53 bytes the last ones do not matter.
 #[expect(clippy::cast_precision_loss, reason = "a size is shown to three digits")]
 pub const fn approximate(count: u64) -> f64 {

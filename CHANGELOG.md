@@ -32,6 +32,9 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in
+  the settings) now open as a menu of the app's own, at the pointer and above the mail's page: system menus there need
+  a GTK window, and never opened over the app's.
 - When Tor cannot start at all, the splash offers to connect without it, after the same warning as the waiting screen.
   The app stood on the splash with no way out.
 - The tour's frame follows what it shows: its corners let the window through, it cut the last labels off, and in a narrow
@@ -58,6 +61,8 @@ A fixed vulnerability is always listed, with its advisory.
   one of them.
 - Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
 - An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
+- `hickory-proto` 0.26.4: a DNS answer that claims more questions than it holds no longer makes the app set memory aside
+  for them (GHSA-jwf5-j4q9-4jj8).
 - `serde_json` 1.0.157: a crafted JSON text no longer overflows the stack past the nesting limit
   ([RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650)), and a `RawValue` taken from a map is
   checked ([RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649)).

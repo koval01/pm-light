@@ -16,4 +16,10 @@ fn out_of_range_values_are_held_at_the_edges() {
     assert_eq!(pixels(-1.0), 0);
     assert_eq!(pixels(1e9), 65_535);
     assert_eq!(float(70_000), 65_535.0);
+    assert_eq!(place(14.6), 15);
+    assert_eq!(place(-14.6), -15);
+    assert_eq!(place(f64::NAN), 0);
+    assert_eq!(place(f64::INFINITY), 65_535);
+    assert_eq!(place(f64::NEG_INFINITY), -65_535);
+    assert_eq!(place(-1e12), -65_535);
 }

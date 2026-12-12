@@ -18,7 +18,7 @@ combine 4.6.9
 crunchy 0.2.4
 csv 1.4.0
 csv-core 0.1.13
-dom_query 0.29.0
+dom_query 0.30.0
 ego-tree 0.11.1
 fiat-crypto 0.2.9
 fiat-crypto 0.3.0

@@ -42,6 +42,18 @@ pub fn run_if_asked(app: &App) {
             log::info!("the window: {step}");
         });
     }
+    // On Linux a menu from the window is a small window of our own (`popup.rs`), unlike the blocking system menus on
+    // macOS and Windows: open one for CI to photograph and close it again before the check ends.
+    #[cfg(target_os = "linux")]
+    {
+        let weak = app.as_weak();
+        Timer::single_shot(Duration::from_secs(23), move || {
+            if let Some(app) = weak.upgrade() {
+                crate::tray::show_more(&app);
+            }
+        });
+        Timer::single_shot(Duration::from_secs(27), crate::popup::close);
+    }
 }
 
 #[cfg(test)]

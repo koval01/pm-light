@@ -61,7 +61,7 @@ jobs:
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-deny
 
@@ -147,7 +147,8 @@ jobs:
             sleep 8; import -window root "$OUT/window-1-opened.png"
             sleep 4.5; import -window root "$OUT/window-2-maximised.png"
             sleep 5; import -window root "$OUT/window-3-full-screen.png"
-            sleep 5; import -window root "$OUT/window-4-back.png"
+            sleep 4; import -window root "$OUT/window-4-back.png"
+            sleep 3.5; import -window root "$OUT/window-5-menu.png"
             sleep 3
             kill -0 $app || { cat "$OUT/started.log"; echo "The app quit by itself"; exit 1; }
             cp "$OUT/window-4-back.png" "$OUT/started.png"

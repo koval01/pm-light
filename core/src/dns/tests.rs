@@ -54,7 +54,7 @@ fn a_broken_name_is_refused_before_asking() {
 fn answers_are_read_by_kind() {
     let records = vec![
         answer(RData::A(A::new(1, 2, 3, 4)), 60),
-        answer(RData::TXT(TXT::new(vec!["v=spf1 ".into(), "~all".into()])), 60),
+        answer(RData::TXT(TXT::try_new(["v=spf1 ", "~all"].iter().map(|part| part.as_bytes())).unwrap()), 60),
         answer(RData::MX(MX::new(10, Name::from_ascii("mail.protonmail.ch.").unwrap())), 60),
         answer(RData::CNAME(CNAME(Name::from_ascii("a.example.").unwrap())), 60),
     ];
