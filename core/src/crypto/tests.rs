@@ -4,7 +4,7 @@ use super::*;
 use crate::send::{self, PasswordProtection, Recipient, Uploaded};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use proton_crypto_account::{
-    keys::{ArmoredPrivateKey, KeyFlag, KeyId, LocalAddressKey},
+    keys::{ArmoredPrivateKey, DecryptedAddressKey, KeyFlag, KeyId, LocalAddressKey},
     proton_crypto::crypto::KeyGeneratorAlgorithm,
 };
 
@@ -370,4 +370,63 @@ fn a_clear_signature_holds_only_for_its_text_and_key() {
     assert_eq!(f.crypto.clearsigned_text(&signed, &[other_public_key()]), None);
     assert_eq!(f.crypto.clearsigned_text(&signed, &[]), None);
     assert_eq!(f.crypto.clearsigned_text("junk", std::slice::from_ref(&f.public_key)), None);
+}
+
+/// Keys and signatures from the tests of Proton's own crate. The subkeys of this key ran out on 2026-01-01.
+const EXPIRED_PRIVATE: &str = include_str!("proton_vectors/expired_subkeys_private.asc");
+const EXPIRED_PUBLIC: &str = include_str!("proton_vectors/expired_subkeys_public.asc");
+
+/// An engine whose one address key is the one that ran out.
+fn with_expired_keys() -> impl Crypto {
+    let pgp = new_pgp_provider();
+    let key = DecryptedAddressKey {
+        id: KeyId::from("expired"),
+        flags: KeyFlag::default(),
+        primary: true,
+        is_v6: false,
+        private_key: pgp.private_key_import_unlocked(EXPIRED_PRIVATE, DataEncoding::Armor).unwrap(),
+        public_key: pgp.public_key_import(EXPIRED_PUBLIC, DataEncoding::Armor).unwrap(),
+    };
+    let addresses = vec![AddressKeyring { id: ADDRESS.to_string(), keys: vec![key] }];
+    Engine { pgp, srp: new_srp_provider(), keyring: RwLock::new(Keyring { users: Vec::new(), addresses }) }
+}
+
+/// Mail outlives the key it was encrypted to: a key that ran out still opens what came before.
+#[test]
+fn a_key_that_ran_out_still_opens_old_mail_and_attachments() {
+    let pgp = new_pgp_provider();
+    let key = pgp.public_key_import(EXPIRED_PUBLIC, DataEncoding::Armor).unwrap();
+    let mail = pgp.new_encryptor().with_encryption_key(&key).encrypt_raw("old mail", DataEncoding::Armor).unwrap();
+    let crypto = with_expired_keys();
+    let opened = crypto.decrypt_message(&String::from_utf8(mail).unwrap(), ADDRESS, &[]).unwrap();
+    assert_eq!(opened.data, b"old mail");
+    let file = pgp.new_encryptor().with_encryption_key(&key).encrypt("old file").unwrap();
+    let opened = crypto.decrypt_attachment(file.as_key_packets(), file.as_data_packet(), ADDRESS).unwrap();
+    assert_eq!(opened, b"old file");
+}
+
+/// The server decides which keys a recipient has. One that ran out must not make a letter impossible to send.
+#[test]
+fn a_recipient_whose_key_ran_out_can_still_be_written_to() {
+    let f = fixture();
+    let body = f.crypto.encrypt_body("hello", ADDRESS, None).unwrap();
+    let packets = f.crypto.wrap_for_key(&body.session_key, EXPIRED_PUBLIC).unwrap();
+    let recovered = with_expired_keys().session_key(&packets, ADDRESS).unwrap();
+    assert_eq!(recovered.key, body.session_key.key);
+}
+
+/// A signature says what it was made for. One over a key, over nothing or over a time is no signature of a text, even
+/// where its bytes fit.
+#[cfg(feature = "proofs")]
+#[test]
+fn a_signature_made_for_something_else_is_none_of_a_text() {
+    let signer = include_str!("proton_vectors/signer_public.asc").to_string();
+    for (made_for, signature) in [
+        ("nothing", include_str!("proton_vectors/signature_standalone.asc")),
+        ("a time", include_str!("proton_vectors/signature_timestamp.asc")),
+        ("a key", include_str!("proton_vectors/signature_cert_generic.asc")),
+    ] {
+        let text = format!("-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA256\n\nhEVIL DATA\n{signature}");
+        assert_eq!(engine().clearsigned_text(&text, std::slice::from_ref(&signer)), None, "made for {made_for}");
+    }
 }

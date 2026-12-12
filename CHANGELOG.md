@@ -68,6 +68,10 @@ A fixed vulnerability is always listed, with its advisory.
   one of them.
 - Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
 - An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
+- Proton's own cryptography crates at their version of November 2026. A signature now counts for a letter or a text only
+  if it was made for one: before, one made for another purpose, such as confirming a key, was taken where its bytes fit.
+  At sign-in, the group the password is proved in is checked to be a safe prime, as well as signed by Proton. A key part
+  that ran out no longer counts for a signature; old mail still opens with it.
 - Tor (`arti`) 0.49, and with it SQLite 3.54.1 for Tor's own cache of the network: the older SQLite could show stale
   memory when it opened files someone else had prepared (CVE-2026-119375), which nothing but the app writes there.
 - `hickory-proto` 0.26.4: a DNS answer that claims more questions than it holds no longer makes the app set memory aside

@@ -27,7 +27,7 @@ find-msvc-tools 0.1.15
 getopts 0.2.24
 gl_generator 0.14.0
 glob 0.3.4
-gopenpgp-sys 0.3.9
+gopenpgp-sys 0.3.10
 hermit-abi 0.3.9
 hermit-abi 0.5.3
 iana-time-zone-haiku 0.1.2
