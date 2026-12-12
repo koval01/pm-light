@@ -8,7 +8,7 @@ use proton_core::{
     model::{Address, Message, MessageMeta},
     timing,
 };
-use slint::{ModelRc, SharedString, VecModel, Weak};
+use slint::{Model as _, ModelRc, SharedString, VecModel, Weak};
 use std::{rc::Rc, sync::Arc};
 
 /// As many as fit on a line. The rest are in the message's details.
@@ -29,12 +29,48 @@ fn people(addresses: &[Address]) -> (ModelRc<PersonRow>, i32) {
 
 /// Everything here belongs to one message, and goes with it when another opens.
 pub fn clear(app: &App) {
+    app.set_within_thread(false);
     fill_people(app, &[], &[]);
     app.set_signature(0);
+    app.set_official(false);
     app.set_unsubscribable(false);
     app.set_receipt_asked(false);
     app.set_thread(ModelRc::default());
     app.set_thread_open(false);
+}
+
+/// Another mail is opened. One of the conversation listed keeps that list, and what stands above it, until it comes:
+/// emptied and filled again, the list closed at every mail chosen from it.
+pub fn clear_for(app: &App, next: &str) {
+    let within = mark_current(&app.get_thread(), next);
+    app.set_within_thread(within);
+    if !within {
+        clear(app);
+    }
+}
+
+/// Shows `id` as the mail that is open, and says whether the list has it. One that has not is left as it is.
+fn mark_current(thread: &ModelRc<ThreadRow>, id: &str) -> bool {
+    if !thread.iter().any(|row| row.id == id) {
+        return false;
+    }
+    for (index, mut row) in thread.iter().enumerate() {
+        let current = row.id == id;
+        if row.current != current {
+            row.current = current;
+            thread.set_row_data(index, row);
+        }
+    }
+    true
+}
+
+/// The rows in place of those shown. A conversation that did not change keeps its rows, and where it was scrolled to.
+fn show_thread(app: &App, rows: Vec<ThreadRow>) {
+    let shown = app.get_thread();
+    if shown.iter().eq(rows.iter().cloned()) {
+        return;
+    }
+    app.set_thread(ModelRc::from(Rc::new(VecModel::from(rows))));
 }
 
 fn fill_people(app: &App, to: &[Address], cc: &[Address]) {
@@ -53,6 +89,7 @@ pub fn fill(app: &App, message: &Message) {
         SignatureStatus::Invalid => 2,
         _ => 0,
     });
+    app.set_official(message.official == Some(true));
     app.set_unsubscribable(message.unsubscribe.is_some());
     app.set_receipt_asked(message.receipt_requested);
 }
@@ -83,7 +120,7 @@ pub fn load_thread(service: &Arc<Service>, app: &Weak<App>, message: &Message) {
         let shown = thread_rows(&rows, &open);
         let _ = app.upgrade_in_event_loop(move |app| {
             if view::open_message_id().as_deref() == Some(open.as_str()) {
-                app.set_thread(ModelRc::from(Rc::new(VecModel::from(shown))));
+                show_thread(&app, shown);
             }
         });
     });

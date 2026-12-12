@@ -84,11 +84,15 @@ async fn check(service: Arc<Service>, app: Weak<App>) {
             });
             service.view_reload().await;
         }
-        Err(Error::SessionEnded | Error::Cancelled) => {}
+        Err(Error::SessionEnded | Error::Cancelled) => return,
         Err(error) => match error.link() {
             Some(link) => report_link(&app, link),
             None => log::warn!("mail check failed: {}", error.kind()),
         },
+    }
+    if *LINK.lock() == Link::Online && service.read_missed_categories().await {
+        log::info!("the categories came on a later try");
+        crate::auth::refresh_folders(&service, &app);
     }
 }
 

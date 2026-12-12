@@ -195,6 +195,8 @@ fn mail_rows() -> ModelRc<MailRow> {
         tint: slint::Color::from_rgb_u8(0x3b, 0x6e, 0xd6),
         age: group.max(1),
         unread,
+        // Unread and starred at once, where the dot and the star stand side by side.
+        starred: sender == "Example Shop",
         has_files: id == "b",
         thread: if id == "c" { 3 } else { 0 },
         expires,
@@ -256,6 +258,31 @@ fn open_mail(app: &App) {
     app.set_lines(model(
         lines.iter().map(|text| BodyLine { text: SharedString::from(*text), ..BodyLine::default() }).collect(),
     ));
+}
+
+/// A mail of Proton's own inside a conversation, and the moment after another of it was chosen: the list, and all that
+/// stands above the mail, stay.
+fn conversation(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    open_mail(app);
+    app.set_official(true);
+    let rows = ["a", "b", "c", "d"].map(|id| ThreadRow {
+        id: id.into(),
+        sender: "Ann Example".into(),
+        date: "09:30".into(),
+        current: id == "b",
+    });
+    app.set_thread(model(rows.to_vec()));
+    app.set_thread_open(true);
+    shoot_at("mail-official-conversation", 900, 580, 1.0);
+    app.set_opening(true);
+    app.set_within_thread(true);
+    shoot_at("mail-conversation-next", 900, 580, 1.0);
+    app.set_opening(false);
+    app.set_within_thread(false);
+    app.set_official(false);
+    app.set_thread(ModelRc::default());
+    app.set_thread_open(false);
+    app.set_has_mail(false);
 }
 
 /// Rows of each kind a settings page is made of, as `settings/rows.rs` makes them: the kinds are its numbers.
@@ -511,6 +538,10 @@ fn sign_in(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     auth.set_step(4);
     shoot_at("lock-wrong-password", 900, 580, 1.0);
     auth.set_error(0);
+    // The code of a second step: one caret, in the first cell.
+    auth.set_code_cells(model(vec![SharedString::default(); 6]));
+    auth.set_step(2);
+    shoot_at("sign-in-code-small", 900, 580, 1.0);
     auth.set_username(SharedString::default());
     auth.set_step(0);
 }
@@ -825,6 +856,10 @@ fn the_window_looks_as_it_did() {
     settings_pages(&app, &mut shoot_at);
 
     other_languages(&app, &mut shoot_at);
+
+    app.set_folder_id("inbox".into());
+    app.set_auto_delete(false);
+    conversation(&app, &mut shoot_at);
 
     // Last, since the one window of this test now draws another: the journal in its own.
     app.hide().expect("hidden");

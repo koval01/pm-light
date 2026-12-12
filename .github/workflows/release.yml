@@ -38,9 +38,15 @@ jobs:
     with:
       release: true
 
+  flatpak:
+    needs: version
+    uses: ./.github/workflows/flatpak.yml # zizmor: ignore[self-repository]
+    with:
+      release: true
+
   publish:
     name: Publish
-    needs: build
+    needs: [build, flatpak]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -66,7 +72,10 @@ jobs:
       - name: Pack
         env:
           TAG: ${{ github.ref_name }}
-        run: source/scripts/pack-release.sh "$TAG" built release
+        run: |
+          # There before the packing, which writes the sums of everything in the folder.
+          install -Dm644 built/flatpak/pm-light.flatpak "release/pm-light-$TAG-linux-x64.flatpak"
+          source/scripts/pack-release.sh "$TAG" built release
 
       # SLSA provenance of every program, signed through Sigstore with this workflow's identity. GitHub keeps it for
       # `gh attestation verify <file> --repo koval01/pm-light`, and the release carries the signed bundle as well.

@@ -3,5 +3,5 @@
 useDefault = true
 
 [allowlist]
-description = "A locked test key, user 'not_for_email_use@domain.tld', made for tests and published as one"
-paths = ['''^core/src/crypto/test_key\.asc$''']
+description = "Keys made for tests and published as such by Proton, beside the code they test"
+paths = ['''^core/src/crypto/test_key\.asc$''', '''^core/src/crypto/proton_vectors/expired_subkeys_private\.asc$''']

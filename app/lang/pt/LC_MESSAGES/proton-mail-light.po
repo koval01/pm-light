@@ -5317,3 +5317,7 @@ msgstr "Uma assinatura do arquivo que não pode ser lida"
 msgctxt "ProofWords"
 msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
 msgstr "Esta assinatura assina um carimbo de tempo ou um resumo do arquivo em vez do arquivo, e não é verificada aqui"
+
+msgctxt "Mail from Proton itself"
+msgid "Official"
+msgstr "Oficial"

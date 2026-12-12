@@ -69,6 +69,29 @@ fn spans_and_colours_that_made_blitz_panic_are_drawn() {
     );
 }
 
+/// The widths of a table's columns and its collapsed lines come from its cells: a table in a table in a table must not
+/// measure the innermost anew for every level.
+#[test]
+#[ignore = "hostile input: run by scripts/attacks.sh in a container"]
+fn the_columns_and_lines_of_tables_take_bounded_time() {
+    for (name, style) in [("apart", ""), ("collapsed", "border-collapse:collapse")] {
+        let open = format!(
+            "<table border=\"1\" width=\"90%\" style=\"{style}\"><caption>c</caption><tr><td width=\"30%\">a</td><td rowspan=\"2\">b</td><td colspan=\"3\">"
+        );
+        assert_eq!(read(&format!("110 tables of cells, {name}"), &format!("{}x", open.repeat(110))), None);
+        let row = format!("<tr>{}</tr>", "<td width=\"1%\" style=\"border:1px solid\">x".repeat(1000));
+        assert_eq!(
+            read(&format!("1000 columns, {name}"), &format!("<table style=\"{style}\">{}</table>", row.repeat(30))),
+            None
+        );
+        let row = "<tr><td colspan=\"999\" width=\"50%\">x<td colspan=\"1000\">y<td rowspan=\"60000\">z</tr>";
+        assert_eq!(
+            read(&format!("wide spans, {name}"), &format!("<table style=\"{style}\">{}</table>", row.repeat(8000))),
+            None
+        );
+    }
+}
+
 #[test]
 #[ignore = "hostile input: run by scripts/attacks.sh in a container"]
 fn pictures_stay_within_the_budget() {

@@ -112,7 +112,12 @@ mod place {
     }
 
     pub fn name() -> io::Result<Name<'static>> {
-        let system = [dirs::runtime_dir(), Some(temporary())].into_iter().flatten();
+        // In Flatpak's sandbox the runtime folder is each copy's own: a second start would not find the first.
+        #[cfg(target_os = "linux")]
+        let sandboxed = crate::sandbox::shared_folder();
+        #[cfg(not(target_os = "linux"))]
+        let sandboxed = None;
+        let system = [sandboxed, dirs::runtime_dir(), Some(temporary())].into_iter().flatten();
         door(system, own_folder)
             .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?
             .to_fs_name::<GenericFilePath>()

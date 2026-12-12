@@ -8,6 +8,13 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Added
 
+- [A guide to the network](docs/NETWORK.md): every address the app connects to, rules for a firewall, and how to check
+  it yourself. A test fails when the code names an address the guide does not.
+- A Flatpak for every Linux distribution that has Flatpak, whatever its version. The app runs in a sandbox that lets
+  through the network, the window, sound, the keyring, notifications and the tray icon, and none of your files: the ones
+  you attach or save go through the system's own file window.
+- Mail that Proton itself sent is marked "Official". Proton's server has to say so, the address has to be Proton's, and
+  nothing may speak against the mail: a failed check of its sender, a suspicion, spam, an import or a forward.
 - Linux packages: a `.deb` for Debian and Ubuntu and an `.rpm` for Fedora, which bring in the libraries the app needs
   and put it in the menu, also as a handler of `mailto:` links. The plain archive stays. CI installs both on clean
   systems and starts the app from them on every push.
@@ -20,6 +27,7 @@ A fixed vulnerability is always listed, with its advisory.
   Sans CJK.
 - Tor can be turned on from the sign-in screen, beside the DNS server, for someone who first chose to connect directly
   and then found their network blocks the DNS server or Proton. The app starts again through Tor.
+- A dot in the theme's colour at the end of each unread mail in the list.
 
 ### Changed
 
@@ -37,6 +45,19 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- In Settings, Appearance, the choices of what draws mail and of pages or one long list did nothing when pressed.
+- The mail just left no longer stands beside the placeholders of the next one while that loads.
+- A mouse's wheel and the keys move a mail drawn by Blitz smoothly, where it jumped step by step.
+- A mail whose pictures load by themselves opens with them, where it was drawn without them first and then blinked.
+  Pictures that take long come into the page without a blank moment, and where it was scrolled to.
+- Pictures that came after another mail was opened no longer put the earlier mail's text under its heading.
+- The list goes along when mails are stepped through with the keys.
+- Pictures a mail shows smaller than they are keep their thin lines.
+- After a run through many mails the app gives back the memory their pages took.
+- On macOS the keyboard's language no longer comes up where a field of the sign-in had been.
+- The inbox's categories are shown: the list this app looked for them in comes to it without them, so the
+  tabs were missing on accounts that use them. When their answer does not arrive, it is asked for again.
+- Choosing a mail in the list of a conversation no longer closes that list.
 - A file name split over several pieces, as some mail programs send long names, is put together again.
 - The Linux packages no longer ask for `libxdo`, which the app has not used since it took Slint 1.19.
 - On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in
@@ -55,6 +76,14 @@ A fixed vulnerability is always listed, with its advisory.
 - A file that cannot be read, or cannot be fetched for a forward, is said so in the letter's window. It was left out
   without a word.
 - A letter with files that failed to save or send can be tried again: the second try said its files were gone.
+- On macOS the text of a mail is drawn as the system draws it. Its letters were thin and unevenly spaced, and lines
+  stood too close where a mail asks for a font that is not installed.
+- A mail is shown to its end. One that measures itself by the window, or puts much into a table cell of a set height,
+  could end in the middle of a line.
+- Mails drawn without the system's web engine look as they do in a browser: columns take the widths they ask for, lines
+  between the rows of a table are all there, captions, lettered lists, rules and quotation marks are shown, signs such
+  as arrows and stars are no longer empty boxes, and a picture that is held back leaves a frame with its words.
+- The code of a second step has one caret: macOS drew another, black, in the corner of the field.
 
 ### Security
 
@@ -70,6 +99,10 @@ A fixed vulnerability is always listed, with its advisory.
   one of them.
 - Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
 - An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
+- Proton's own cryptography crates at their version of November 2026. A signature now counts for a letter or a text only
+  if it was made for one: before, one made for another purpose, such as confirming a key, was taken where its bytes fit.
+  At sign-in, the group the password is proved in is checked to be a safe prime, as well as signed by Proton. A key part
+  that ran out no longer counts for a signature; old mail still opens with it.
 - Tor (`arti`) 0.49, and with it SQLite 3.54.1 for Tor's own cache of the network: the older SQLite could show stale
   memory when it opened files someone else had prepared (CVE-2026-119375), which nothing but the app writes there.
 - `hickory-proto` 0.26.4: a DNS answer that claims more questions than it holds no longer makes the app set memory aside

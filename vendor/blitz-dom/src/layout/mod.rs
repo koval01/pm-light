@@ -31,7 +31,8 @@ pub(crate) mod list;
 pub(crate) mod paint_tree;
 pub(crate) mod replaced;
 pub(crate) mod table;
-pub(crate) mod text_transform;
+pub(crate) mod table_borders;
+pub(crate) mod table_columns;
 #[cfg(feature = "writing-mode")]
 pub(crate) mod writing_mode;
 
@@ -354,14 +355,13 @@ impl LayoutPassState<'_> {
                         };
                         let content_width = (output.size.width - pb.horizontal_axis_sum()).max(0.0);
                         let doc = &mut *self.doc;
-                        let scale = doc.viewport.scale();
                         let node = &mut doc.nodes[dom_node_id(node_id)];
                         if let Some(input) = node
                             .data
                             .downcast_element_mut()
                             .and_then(|el| el.text_input_data_mut())
                         {
-                            input.editor.set_width(Some(content_width * scale));
+                            input.set_wrap_width(Some(content_width));
                             input.editor.refresh_layout(
                                 &mut doc.font_ctx.lock().unwrap(),
                                 &mut doc.layout_ctx,
@@ -578,8 +578,11 @@ impl LayoutPassState<'_> {
 
                     let mut table_wrapper = TableTreeWrapper {
                         doc: self,
+                        style: context.style.clone(),
                         ctx: context,
                     };
+                    // PATCHED: the widths of an `auto` table's columns are settled here, not by the grid.
+                    table_wrapper.settle_columns(&mut inputs);
                     let mut output = compute_grid_layout(&mut table_wrapper, node_id, inputs);
 
                     // Absolutely positioned children take no part in the table grid. Their
