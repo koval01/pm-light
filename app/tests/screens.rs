@@ -260,6 +260,31 @@ fn open_mail(app: &App) {
     ));
 }
 
+/// A mail of Proton's own inside a conversation, and the moment after another of it was chosen: the list, and all that
+/// stands above the mail, stay.
+fn conversation(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    open_mail(app);
+    app.set_official(true);
+    let rows = ["a", "b", "c", "d"].map(|id| ThreadRow {
+        id: id.into(),
+        sender: "Ann Example".into(),
+        date: "09:30".into(),
+        current: id == "b",
+    });
+    app.set_thread(model(rows.to_vec()));
+    app.set_thread_open(true);
+    shoot_at("mail-official-conversation", 900, 580, 1.0);
+    app.set_opening(true);
+    app.set_within_thread(true);
+    shoot_at("mail-conversation-next", 900, 580, 1.0);
+    app.set_opening(false);
+    app.set_within_thread(false);
+    app.set_official(false);
+    app.set_thread(ModelRc::default());
+    app.set_thread_open(false);
+    app.set_has_mail(false);
+}
+
 /// Rows of each kind a settings page is made of, as `settings/rows.rs` makes them: the kinds are its numbers.
 fn settings_page(app: &App) {
     let row = |kind: i32| SettingsRow { kind, enabled: true, ..SettingsRow::default() };
@@ -831,6 +856,10 @@ fn the_window_looks_as_it_did() {
     settings_pages(&app, &mut shoot_at);
 
     other_languages(&app, &mut shoot_at);
+
+    app.set_folder_id("inbox".into());
+    app.set_auto_delete(false);
+    conversation(&app, &mut shoot_at);
 
     // Last, since the one window of this test now draws another: the journal in its own.
     app.hide().expect("hidden");

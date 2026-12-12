@@ -5317,3 +5317,7 @@ msgstr "読み取れない署名がファイル内にあります"
 msgctxt "ProofWords"
 msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
 msgstr "この署名はファイルそのものではなくタイムスタンプまたはファイルのダイジェストに対するもので、ここでは確認しません"
+
+msgctxt "Mail from Proton itself"
+msgid "Official"
+msgstr "公式"

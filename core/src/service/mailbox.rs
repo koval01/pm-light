@@ -284,9 +284,10 @@ impl Service {
     }
 
     /// What is shown of this mail depends on who sent it, and only Proton can say. Mail stored before
-    /// that was kept is read again once, and only by an account for which it makes a difference.
+    /// that was kept is read again once, and only where it makes a difference.
     pub(super) fn must_ask_again(&self, message: &Message) -> bool {
-        message.from_proton.is_none() && self.habits().hide_embedded
+        (message.from_proton.is_none() && self.habits().hide_embedded)
+            || (message.from_proton == Some(true) && message.official.is_none())
     }
 
     pub(super) fn store_list(&self, folder: &str, list: &StoredList) {
@@ -406,6 +407,7 @@ impl Service {
             html: is_html,
             attachments,
             from_proton: Some(m.meta.sender.is_proton == 1),
+            official: Some(crate::official::is_official(&m.meta, opened.signature)),
         });
         self.keep_message(message.clone());
         self.store_message(&message);

@@ -43,6 +43,7 @@ fn message(html: bool) -> Message {
         html,
         attachments: vec![],
         from_proton: Some(false),
+        official: Some(false),
     }
 }
 

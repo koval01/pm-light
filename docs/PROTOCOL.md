@@ -152,7 +152,7 @@ Read from the web client (`useElements.ts`, `elementQuery.ts`, `categoriesViewSe
 | What                                                                                                             | Source   | Status                                                                       |
 | ---------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------- |
 | Category labels: 24 Primary, 20 Social, 21 Promotions, 25 Newsletters, 26 Transactions, 22 Updates               | Web      | matches, in Proton's order of tabs                                           |
-| `GET /core/v4/labels?Type=4`: the categories among the system folders, `Display` says which have a tab           | Web      | matches                                                                      |
+| `POST /core/v4/labels/by-ids` with `LabelIDs`: the categories, `Display` says which have a tab                   | Web      | differs: Web finds them in `labels?Type=4`, which came without them to this client |
 | On when `MailSettings.MailCategoryView` and the organization's `MailCategoryViewEnabled`                         | Web      | matches                                                                      |
 | A free account's organization allows them; a paying one's: `GET /core/v4/organizations/settings`, no if it fails | Web      | matches `canFetchOrganization`                                               |
 | Tabs only in the inbox and not in a search (`selectShouldShowCategoryViewTabs`)                                  | Web      | matches                                                                      |
@@ -164,6 +164,13 @@ Read from the web client (`useElements.ts`, `elementQuery.ts`, `categoriesViewSe
 | `PUT /mail/v4/settings/mail-category-view` with `MailCategoryView` as `true` or `false`                          | Web      | matches                                                                      |
 | A tab shown or hidden: `PUT /core/v4/labels/{id}` with the label's `Name`, `Color`, `Notify` and `Display`       | Web      | matches `updateLabel`; Primary and the last other tab stay                   |
 | Tabs count unread mail always; `MailCategoryViewCountersEnabled` and the dot from `LastUnseenMessageEventID`     | Web      | left out: the dot needs the event loop's ids, which this app does not follow |
+
+## Mail from Proton itself
+
+`Sender.IsProton` is set by Proton's server for its own mail, and its web client shows "Official" by that alone
+(`ProtonBadgeType.tsx`). This app asks for more (`core/src/official.rs`): an address at one of Proton's domains, a mail
+received and neither imported, copied from Gmail nor forwarded, no flag for a failed DMARC, phishing or a suspicion,
+not in spam, and no signature that fails.
 
 ## Signature footer
 

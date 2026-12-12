@@ -5321,3 +5321,7 @@ msgstr "Подпись в файле, которую не удалось про�
 msgctxt "ProofWords"
 msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
 msgstr "Эта подпись подписывает метку времени или хеш файла, а не сам файл, и здесь не проверяется"
+
+msgctxt "Mail from Proton itself"
+msgid "Official"
+msgstr "Официально"

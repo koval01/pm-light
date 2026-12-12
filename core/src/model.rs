@@ -286,6 +286,9 @@ pub struct Message {
     /// Proton itself says this came from Proton. Nothing, for mail kept on disk before this was asked.
     #[serde(default)]
     pub from_proton: Option<bool>,
+    /// May be marked as Proton's own: `official::is_official`. Nothing, for mail kept on disk before this was asked.
+    #[serde(default)]
+    pub official: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]

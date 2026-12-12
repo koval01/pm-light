@@ -13,6 +13,8 @@ A fixed vulnerability is always listed, with its advisory.
 - A Flatpak for every Linux distribution that has Flatpak, whatever its version. The app runs in a sandbox that lets
   through the network, the window, sound, the keyring, notifications and the tray icon, and none of your files: the ones
   you attach or save go through the system's own file window.
+- Mail that Proton itself sent is marked "Official". Proton's server has to say so, the address has to be Proton's, and
+  nothing may speak against the mail: a failed check of its sender, a suspicion, spam, an import or a forward.
 - Linux packages: a `.deb` for Debian and Ubuntu and an `.rpm` for Fedora, which bring in the libraries the app needs
   and put it in the menu, also as a handler of `mailto:` links. The plain archive stays. CI installs both on clean
   systems and starts the app from them on every push.
@@ -53,6 +55,9 @@ A fixed vulnerability is always listed, with its advisory.
 - Pictures a mail shows smaller than they are keep their thin lines.
 - After a run through many mails the app gives back the memory their pages took.
 - On macOS the keyboard's language no longer comes up where a field of the sign-in had been.
+- The inbox's categories are shown: the list this app looked for them in comes to it without them, so the
+  tabs were missing on accounts that use them. When their answer does not arrive, it is asked for again.
+- Choosing a mail in the list of a conversation no longer closes that list.
 - A file name split over several pieces, as some mail programs send long names, is put together again.
 - The Linux packages no longer ask for `libxdo`, which the app has not used since it took Slint 1.19.
 - On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in
