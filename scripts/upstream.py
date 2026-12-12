@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Says what came out at the sources Dependabot and the advisory databases do not cover.
 
-Proton's cryptography is taken from its repository at one commit, and three crates are kept in vendor/ with changes.
+Proton's cryptography is taken from its repository at one commit, and some crates are kept in vendor/ with changes.
 A fix there has no new version on a registry that anything here would notice, and Proton has fixed faults in how
 signatures are read with a line in its history and no advisory. This compares what is used with what is out, and
 fails when there is something no one has looked at yet.
@@ -12,32 +12,36 @@ fails when there is something no one has looked at yet.
 Having looked at a version that is not taken, put it in LOOKED_AT with the reason.
 """
 
+import http.client
 import json
 import os
 import pathlib
 import re
 import sys
-import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROTON = "ProtonMail/proton-crypto-rs"
 # Proton puts this commit on top anew at each push, so nothing is ever taken at it, and it changes no code.
 ON_TOP = "configure proton registry"
-VENDORED = ["blitz-dom", "i-slint-backend-winit", "softbuffer"]
+VENDORED = sorted(manifest.parent.name for manifest in ROOT.glob("vendor/*/Cargo.toml"))
 # The newest version or commit someone read and left, and why.
-LOOKED_AT = {
-    # 2026-12-09: a rework of text and events, no fix to what hostile mail can reach. Both faults patched here are
-    # still in it, so it brings work and no safety.
-    "blitz-dom": "0.3.0-beta.7",
-}
+LOOKED_AT = {}
 
 
-def fetch(url):
+def fetch(host, path):
     headers = {"User-Agent": "pm-light-upstream-check", "Accept": "application/json"}
-    if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+    if host == "api.github.com" and os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as answer:
+    # HTTPS alone, with no redirects followed: urllib would open a file:// address as well.
+    server = http.client.HTTPSConnection(host, timeout=30)
+    try:
+        server.request("GET", path, headers=headers)
+        answer = server.getresponse()
+        if answer.status != 200:
+            sys.exit(f"{host} answered {answer.status}")
         return json.load(answer)
+    finally:
+        server.close()
 
 
 def pinned():
@@ -88,10 +92,10 @@ def crate_news(name, used, versions, looked_at):
 
 def look():
     rev = pinned()
-    compared = fetch(f"https://api.github.com/repos/{PROTON}/compare/{rev}...HEAD")
+    compared = fetch("api.github.com", f"/repos/{PROTON}/compare/{rev}...HEAD")
     news = proton_news(rev, compared, LOOKED_AT.get(PROTON))
     for name in VENDORED:
-        versions = fetch(f"https://crates.io/api/v1/crates/{name}")["versions"]
+        versions = fetch("crates.io", f"/api/v1/crates/{name}")["versions"]
         news += crate_news(name, vendored(name), versions, LOOKED_AT.get(name))
     for line in news:
         print(line)
@@ -120,6 +124,7 @@ def test():
     assert len(crate_news("c", "1.0.0", versions("1.0.1", "1.1.0"), "1.0.1")) == 1
     assert crate_news("c", "1.0.0", [{"num": "1.0.1", "yanked": True}], None) == []
     assert re.fullmatch("[0-9a-f]{40}", pinned())
+    assert VENDORED, "nothing found in vendor/"
     assert all(order(vendored(name)) for name in VENDORED)
     print("self-test passed")
 

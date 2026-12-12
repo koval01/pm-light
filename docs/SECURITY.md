@@ -267,7 +267,7 @@ Beside them, on every push and on a timetable, all in CI:
   `osv-scanner.toml`. Many advisory feeds are sold to companies only: what reaches these open ones is known here
   within hours, and not before.
 - **New versions at the sources, weekly** (`scripts/upstream.py`). Proton's cryptography is taken from its repository
-  at one commit, and three crates are patched in `vendor/`: a fix there may come with no advisory, as one to how
+  at one commit, and some crates are patched in `vendor/`: a fix there may come with no advisory, as one to how
   signatures are read did in November 2026. Anything new that nobody has read yet fails the run.
 - **Code that runs at build time.** A poisoned release strikes first in a build script or a procedural macro, before
   anyone names it. Only the crates in `deny.toml` may have a build script, and every program and script such code
