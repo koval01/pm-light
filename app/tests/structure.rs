@@ -37,26 +37,44 @@ fn the_proofs_are_off_unless_a_build_asks() {
     }
 }
 
-/// The files where `unsafe` has been read and each block says why it is sound. The core has none, and forbids it.
-const UNSAFE_READ: &[&str] = &[
-    "app/src/idle.rs",
-    "app/src/incoming.rs",
-    "app/src/look.rs",
-    "app/src/mail_picture/check/ending.rs",
-    "app/src/mail_picture/macos.rs",
-    "app/src/mail_picture/windows.rs",
-    "app/src/mail_view/layer.rs",
-    "app/src/memory.rs",
-    "app/src/menu.rs",
-    "app/src/modal.rs",
-    "app/src/notifications.rs",
-    "app/src/print_view.rs",
-    "app/src/protection.rs",
-    "app/src/session.rs",
-    "app/src/single_instance/user.rs",
-    "app/src/switches.rs",
-    "app/src/tray.rs",
-    "app/src/webviews/ends.rs",
+/// The files where `unsafe` has been read and each block says why it is sound: how many blocks each has, and why no
+/// safe way does the same. The numbers may only go down. The core has none, and forbids it.
+const UNSAFE_READ: &[(&str, usize, &str)] = &[
+    ("app/src/idle.rs", 2, "Windows tells how long nobody touched the computer only through its C interface"),
+    (
+        "app/src/incoming.rs",
+        3,
+        "links opened with the app come to a method of winit's delegate, and adding one is the Objective-C runtime's C call",
+    ),
+    (
+        "app/src/mail_picture/check/ending.rs",
+        3,
+        "ending a process on Windows is a C call; for the picture check alone, and a program started for it would be worse",
+    ),
+    (
+        "app/src/mail_picture/macos.rs",
+        5,
+        "AppKit and WebKit calls that objc2 marks unsafe, as their pointers and options may be wrong",
+    ),
+    ("app/src/mail_picture/windows.rs", 1, "a call on WebView2's interface, every one of which its crate marks unsafe"),
+    ("app/src/mail_view/layer.rs", 3, "WebKit's snapshot and AppKit's PNG, which objc2 marks unsafe"),
+    (
+        "app/src/memory.rs",
+        9,
+        "giving memory back and reading its physical footprint are C calls, and no crate already here wraps them",
+    ),
+    ("app/src/menu.rs", 1, "sending an editing action to the page, whose selector objc2 cannot check"),
+    ("app/src/modal.rs", 3, "the window's handle comes as a bare pointer, and a sheet on Windows is made of C calls"),
+    ("app/src/notifications.rs", 1, "the name Windows shows notifications under is set by a C call"),
+    ("app/src/protection.rs", 3, "the system's own protections of a process are C calls"),
+    ("app/src/session.rs", 2, "Touch ID's framework, which objc2 marks unsafe"),
+    (
+        "app/src/switches.rs",
+        2,
+        "WebKit's switches are private, so no crate has them: each is asked about before it is sent",
+    ),
+    ("app/src/tray.rs", 2, "muda opens a menu at a window given as a bare pointer"),
+    ("app/src/webviews/ends.rs", 2, "calls on WebView2's interface, every one of which its crate marks unsafe"),
 ];
 
 fn root() -> PathBuf {
@@ -141,22 +159,54 @@ fn the_list_of_long_files_holds_only_long_files_that_exist() {
     }
 }
 
+/// The blocks of `unsafe` in a file's code, and those of them whose comment above gives no reason.
+fn unsafe_blocks(text: &str) -> (usize, Vec<usize>) {
+    let lines: Vec<&str> = text.lines().collect();
+    let (mut blocks, mut unexplained) = (0, Vec::new());
+    for (at, line) in lines.iter().enumerate() {
+        if line.trim_start().starts_with("//") || !line.contains("unsafe {") {
+            continue;
+        }
+        blocks += line.matches("unsafe {").count();
+        let above = lines.iter().take(at).rev().map(|line| line.trim_start());
+        let mut comment = above.take_while(|line| line.starts_with("//") || line.starts_with("#["));
+        if !comment.any(|line| line.contains("Safety:")) {
+            unexplained.push(at + 1);
+        }
+    }
+    (blocks, unexplained)
+}
+
 #[test]
 fn unsafe_stays_where_it_was_read() {
-    let unread: Vec<String> = sources()
-        .expect("the sources")
-        .into_iter()
-        .filter(|(name, text)| !is_test_file(name) && !UNSAFE_READ.contains(&name.as_str()) && text.contains("unsafe "))
-        .map(|(name, _)| name)
-        .collect();
-    assert!(unread.is_empty(), "unsafe in a file not yet read for it; read it, then list it here: {unread:?}");
-    for name in UNSAFE_READ {
-        let text = sources().expect("the sources").into_iter().find(|(file, _)| file == name).map(|(_, text)| text);
-        assert!(
-            text.is_some_and(|text| text.contains("unsafe ")),
-            "{name} has no unsafe any more: take it off the list"
-        );
+    let sources = sources().expect("the sources");
+    let mut problems = Vec::new();
+    for (name, text) in sources.iter().filter(|(name, _)| !is_test_file(name)) {
+        let (blocks, unexplained) = unsafe_blocks(text);
+        let read = UNSAFE_READ.iter().find(|(file, ..)| file == name).map_or(0, |(_, count, _)| *count);
+        if blocks > read {
+            problems.push(format!("{name}: {blocks} blocks, {read} read. First prove that no safe way does the same"));
+        } else if blocks < read {
+            problems.push(format!("{name}: {blocks} blocks left, so lower its number"));
+        }
+        if read == 0 && text.lines().any(|line| !line.trim_start().starts_with("//") && line.contains("unsafe ")) {
+            problems.push(format!("{name}: unsafe in a file not read for it"));
+        }
+        problems.extend(unexplained.iter().map(|line| format!("{name}:{line}: no `Safety:` comment")));
     }
+    for (name, _, reason) in UNSAFE_READ {
+        if !sources.iter().any(|(file, _)| file == name) || reason.is_empty() {
+            problems.push(format!("{name}: gone, or listed without a reason"));
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
+}
+
+#[test]
+fn a_block_is_counted_and_its_comment_looked_for() {
+    let explained = "// Safety: takes nothing.\n// nosemgrep: x\nlet a = unsafe { f() };\n";
+    assert_eq!(unsafe_blocks(explained), (1, Vec::new()));
+    assert_eq!(unsafe_blocks("let a = 1;\nlet b = unsafe { f() };\n// unsafe { g() }\n"), (1, vec![2]));
 }
 
 #[test]

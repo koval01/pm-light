@@ -62,17 +62,10 @@ pub const fn prepare() {}
 #[cfg(target_os = "windows")]
 mod windows {
     use super::IDENTIFIER;
-    use std::ptr::{null, null_mut};
-    use windows_sys::Win32::{
-        System::Registry::{
-            HKEY, HKEY_CURRENT_USER, KEY_WRITE, REG_OPTION_NON_VOLATILE, REG_SZ, RegCloseKey, RegCreateKeyExW,
-            RegSetValueExW,
-        },
-        UI::Shell::SetCurrentProcessExplicitAppUserModelID,
-    };
+    use windows_registry::CURRENT_USER;
+    use windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 
     const NAME: &str = "PM Light";
-    const DONE: u32 = 0;
 
     fn wide(text: &str) -> Vec<u16> {
         text.encode_utf16().chain(std::iter::once(0)).collect()
@@ -85,38 +78,13 @@ mod windows {
         if unsafe { SetCurrentProcessExplicitAppUserModelID(id.as_ptr()) } < 0 {
             log::warn!("the app id was not taken");
         }
-        let path = wide(&format!("Software\\Classes\\AppUserModelId\\{IDENTIFIER}"));
-        let mut key: HKEY = null_mut();
-        // Safety: every pointer is to a terminated string or a local that outlives the call.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let opened = unsafe {
-            RegCreateKeyExW(
-                HKEY_CURRENT_USER,
-                path.as_ptr(),
-                0,
-                null(),
-                REG_OPTION_NON_VOLATILE,
-                KEY_WRITE,
-                null(),
-                &raw mut key,
-                null_mut(),
-            )
-        };
-        if opened != DONE {
-            log::warn!("the app id could not be registered: {opened}");
-            return;
+        let named = CURRENT_USER
+            .create(format!("Software\\Classes\\AppUserModelId\\{IDENTIFIER}"))
+            .and_then(|key| key.set_string("DisplayName", NAME));
+        // The HRESULT alone: a number, never the error's text.
+        if let Some(code) = named.err().map(|error| error.code().0) {
+            log::warn!("the app's name could not be registered: {code:#010x}");
         }
-        let (field, value) = (wide("DisplayName"), wide(NAME));
-        let bytes = u32::try_from(value.len() * 2).unwrap_or(0);
-        // Safety: the value is a terminated UTF-16 string of exactly `bytes` bytes, and the key is open.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let set = unsafe { RegSetValueExW(key, field.as_ptr(), 0, REG_SZ, value.as_ptr().cast(), bytes) };
-        if set != DONE {
-            log::warn!("the app's name could not be registered: {set}");
-        }
-        // Safety: the key was opened above and is closed once.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        unsafe { RegCloseKey(key) };
     }
 }
 

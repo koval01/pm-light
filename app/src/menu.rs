@@ -35,17 +35,21 @@ fn page_has_focus() -> bool {
 
     let Some(marker) = MainThreadMarker::new() else { return false };
     let Some(window) = NSApplication::sharedApplication(marker).keyWindow() else { return false };
-    let Some(responder) = window.firstResponder() else { return false };
-    let Some(mut view) = responder.downcast::<NSView>().ok() else { return false };
-    loop {
-        if view.class().name().to_string_lossy().contains("WebView") {
-            return true;
+    let Some(view) = window.firstResponder().and_then(|responder| responder.downcast::<NSView>().ok()) else {
+        return false;
+    };
+    // From the window's own view down to the pages in it: the way up, `superview`, is an unsafe call.
+    let mut waiting: Vec<_> = window.contentView().into_iter().collect();
+    while let Some(next) = waiting.pop() {
+        if next.class().name().to_string_lossy().contains("WebView") {
+            if view.isDescendantOf(&next) {
+                return true;
+            }
+        } else {
+            waiting.extend(next.subviews().to_vec());
         }
-        // Safety: the view is alive, and the parent comes back retained.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let Some(parent) = (unsafe { view.superview() }) else { return false };
-        view = parent;
     }
+    false
 }
 
 /// The menu takes these keys on any layout, so this is the one way they arrive.
