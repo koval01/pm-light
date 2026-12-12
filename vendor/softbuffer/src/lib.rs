@@ -115,6 +115,12 @@ impl<D: HasDisplayHandle, W: HasWindowHandle> Surface<D, W> {
         self.surface_impl.resize(width, height)
     }
 
+    /// Patched in this repository: nobody sees the window, so memory kept for drawing goes. The frame on screen stays,
+    /// for the moment the window is seen again, unless `shown_too`. The next buffer comes with an age of 0.
+    pub fn rest(&mut self, shown_too: bool) {
+        self.surface_impl.rest(shown_too);
+    }
+
     /// Copies the window contents into a buffer.
     ///
     /// ## Platform Dependent Behavior

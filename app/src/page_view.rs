@@ -16,9 +16,11 @@ use std::{
 
 mod band;
 mod glide;
+mod rest;
 mod room;
 mod scroll;
 use band::{Band, band_around, band_top, runs_out};
+pub use rest::{rest, wake};
 use scroll::{glided, scroll_to, scrolled_at, stand, wheel};
 pub use scroll::{scroll_page, wheel_speaks};
 
@@ -34,6 +36,7 @@ enum Ask {
     Drag { x: f64, y: f64, band: Band },
     Click { x: f64, y: f64 },
     Copy,
+    Rest,
     Close,
 }
 
@@ -241,6 +244,7 @@ fn work(asks: &mpsc::Receiver<Ask>) {
                         tell(Told::Copied(text));
                     }
                 }
+                Ask::Rest => {}
                 Ask::Close => page = None,
             }
         }

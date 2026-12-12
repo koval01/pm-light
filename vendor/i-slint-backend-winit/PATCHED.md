@@ -11,5 +11,7 @@ The crate as published on crates.io, with these changes:
 - `winitwindowadapter.rs`, `input_method_request` and `handle_focus_change`: once no field has the focus, macOS is told
   of a caret far from every screen. It shows the keyboard's language beside the caret when that is switched, and did so
   where a field of the sign-in had been. A field gone with its screen counts as having lost the focus.
+- `renderer/sw.rs` and `winitwindowadapter.rs`: on macOS a window nobody sees gives back the frame it does not show,
+  and one taken off the screen both, which are drawn anew before it comes back. See `vendor/softbuffer/PATCHED.md`.
 
 Slint is pinned to this exact version, so an upgrade means carrying these changes over.

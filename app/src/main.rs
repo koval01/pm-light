@@ -70,6 +70,7 @@ mod tor_link;
 mod tour;
 mod tray;
 mod undo_send;
+mod unseen;
 mod verify;
 mod view;
 mod webviews;

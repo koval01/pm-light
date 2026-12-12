@@ -2021,6 +2021,7 @@ impl WinitWindowAdapter {
             {
                 self.reveal_on_first_frame.take();
                 self.has_presentable_frame.set(false);
+                self.renderer.hidden();
             }
 
             Ok(())

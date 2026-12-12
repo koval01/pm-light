@@ -55,6 +55,11 @@ const fn is_input(event: &WindowEvent) -> bool {
     )
 }
 
+fn is_main(window: Option<&slint::Window>) -> bool {
+    use slint::ComponentHandle as _;
+    window.zip(crate::actions::main_window()).is_some_and(|(window, app)| std::ptr::eq(window, app.window()))
+}
+
 impl CustomApplicationHandler for AnyLayout {
     /// However the app is left, the menu's Quit included, which never comes back to `main`.
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) -> EventResult {
@@ -99,6 +104,12 @@ impl CustomApplicationHandler for AnyLayout {
                         crate::look::apply_zoom(&app);
                     }
                 });
+                EventResult::Propagate
+            }
+            WindowEvent::Occluded(unseen) => {
+                if is_main(slint_window) {
+                    crate::unseen::changed(*unseen);
+                }
                 EventResult::Propagate
             }
             WindowEvent::Focused(focused) => {
