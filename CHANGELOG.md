@@ -32,6 +32,9 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in
+  the settings) now open as a menu of the app's own, at the pointer and above the mail's page: system menus there need
+  a GTK window, and never opened over the app's.
 - When Tor cannot start at all, the splash offers to connect without it, after the same warning as the waiting screen.
   The app stood on the splash with no way out.
 - The tour's frame follows what it shows: its corners let the window through, it cut the last labels off, and in a narrow

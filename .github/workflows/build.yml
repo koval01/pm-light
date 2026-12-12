@@ -147,7 +147,8 @@ jobs:
             sleep 8; import -window root "$OUT/window-1-opened.png"
             sleep 4.5; import -window root "$OUT/window-2-maximised.png"
             sleep 5; import -window root "$OUT/window-3-full-screen.png"
-            sleep 5; import -window root "$OUT/window-4-back.png"
+            sleep 4; import -window root "$OUT/window-4-back.png"
+            sleep 3.5; import -window root "$OUT/window-5-menu.png"
             sleep 3
             kill -0 $app || { cat "$OUT/started.log"; echo "The app quit by itself"; exit 1; }
             cp "$OUT/window-4-back.png" "$OUT/started.png"
