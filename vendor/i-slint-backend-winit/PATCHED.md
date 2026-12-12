@@ -8,5 +8,8 @@ The crate as published on crates.io, with these changes:
   window dirty first. X11 sends one, through winit, when a child window, a webview, moves off the area it covered,
   and the system has lost what was shown there; only the changed parts were drawn and shown, so the rest stayed
   black (seen in the long run's pictures on Linux).
+- `winitwindowadapter.rs`, `input_method_request` and `handle_focus_change`: once no field has the focus, macOS is told
+  of a caret far from every screen. It shows the keyboard's language beside the caret when that is switched, and did so
+  where a field of the sign-in had been. A field gone with its screen counts as having lost the focus.
 
 Slint is pinned to this exact version, so an upgrade means carrying these changes over.
