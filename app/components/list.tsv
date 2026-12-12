@@ -7,7 +7,7 @@ aes	0.8.4	MIT OR Apache-2.0	https://github.com/RustCrypto/block-ciphers	mwl
 aes	0.9.4	MIT OR Apache-2.0	https://github.com/RustCrypto/block-ciphers	mwl
 aes-gcm	0.10.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/AEADs	mwl
 aes-kw	0.2.1	MIT OR Apache-2.0	https://github.com/RustCrypto/key-wraps/tree/aes-kw	mwl
-ahash	0.7.8	MIT OR Apache-2.0	https://github.com/tkaitchuck/ahash	mwl
+ahash	0.7.8	MIT OR Apache-2.0	https://github.com/tkaitchuck/ahash	mwlp
 ahash	0.8.12	MIT OR Apache-2.0	https://github.com/tkaitchuck/ahash	l
 aho-corasick	1.1.5	Unlicense OR MIT	https://github.com/BurntSushi/aho-corasick	mwl
 allocator-api2	0.2.21	MIT OR Apache-2.0	https://github.com/zakarumych/allocator-api2	mwl
@@ -117,9 +117,9 @@ clipboard-win	5.4.3	BSL-1.0	https://github.com/DoumanAsh/clipboard-win	w
 clru	0.6.3	MIT	https://github.com/marmeladema/clru-rs	mwl
 cmac	0.7.2	MIT OR Apache-2.0	https://github.com/RustCrypto/MACs	mwl
 cmov	0.5.4	Apache-2.0 OR MIT	https://github.com/RustCrypto/utils	mwl
-cms	0.2.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/cms	mwl
+cms	0.2.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/cms	mwlp
 coarsetime	0.1.38	BSD-2-Clause	https://github.com/jedisct1/rust-coarsetime	mwl
-codepage-437	0.1.0	MIT	https://github.com/nabijaczleweli/codepage-437	mwl
+codepage-437	0.1.0	MIT	https://github.com/nabijaczleweli/codepage-437	mwlp
 codespan-reporting	0.13.1	Apache-2.0	https://github.com/brendanzab/codespan	mwl
 color	0.3.3	Apache-2.0 OR MIT	https://github.com/linebender/color	mwl
 color_quant	1.1.0	MIT	https://github.com/image-rs/color_quant.git	mwl
@@ -192,7 +192,7 @@ debug_timer	0.1.3	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
 der	0.7.10	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/der	mwl
 der	0.8.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
 der-parser	10.0.0	MIT OR Apache-2.0	https://github.com/rusticata/der-parser.git	mwl
-der_derive	0.7.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/der/derive	mwl
+der_derive	0.7.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/der/derive	mwlp
 deranged	0.5.9	MIT OR Apache-2.0	https://github.com/jhpratt/deranged	mwl
 derive-deftly	1.14.0	MIT	https://gitlab.torproject.org/Diziet/rust-derive-deftly	mwl
 derive-deftly-macros	1.14.0	MIT	https://gitlab.torproject.org/Diziet/rust-derive-deftly	mwl
@@ -265,7 +265,7 @@ field-offset	0.3.6	MIT OR Apache-2.0	https://github.com/Diggsey/rust-field-offse
 figment	0.10.19	MIT OR Apache-2.0	https://github.com/SergioBenitez/Figment	mwl
 filetime	0.2.29	MIT/Apache-2.0	https://github.com/alexcrichton/filetime	mwl
 fixed_decimal	0.7.3	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-flagset	0.4.7	Apache-2.0	https://github.com/enarx/flagset	mwl
+flagset	0.4.7	Apache-2.0	https://github.com/enarx/flagset	mwlp
 flate2	1.1.11	MIT OR Apache-2.0	https://github.com/rust-lang/flate2-rs	mwl
 float-cmp	0.9.0	MIT	https://github.com/mikedilger/float-cmp	mwl
 fluid-let	1.0.0	MIT	https://github.com/ilammy/fluid-let	mwl
@@ -294,9 +294,9 @@ futures-rustls	0.26.0	MIT/Apache-2.0	https://github.com/quininer/futures-rustls	
 futures-sink	0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs	mwl
 futures-task	0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs	mwl
 futures-util	0.3.34	MIT OR Apache-2.0	https://github.com/rust-lang/futures-rs	mwl
-g2gen	1.2.2	MIT/Apache-2.0	https://github.com/WanzenBug/g2p	mwl
-g2p	1.2.2	MIT/Apache-2.0	https://github.com/WanzenBug/g2p	mwl
-g2poly	1.2.2	MIT/Apache-2.0	https://github.com/WanzenBug/g2p	mwl
+g2gen	1.2.2	MIT/Apache-2.0	https://github.com/WanzenBug/g2p	mwlp
+g2p	1.2.2	MIT/Apache-2.0	https://github.com/WanzenBug/g2p	mwlp
+g2poly	1.2.2	MIT/Apache-2.0	https://github.com/WanzenBug/g2p	mwlp
 gdk	0.18.2	MIT	https://github.com/gtk-rs/gtk3-rs	l
 gdk-pixbuf	0.18.5	MIT	https://github.com/gtk-rs/gtk-rs-core	l
 gdk-pixbuf-sys	0.18.0	MIT	https://github.com/gtk-rs/gtk-rs-core	l
@@ -411,7 +411,7 @@ inout	0.1.4	MIT OR Apache-2.0	https://github.com/RustCrypto/utils	mwl
 inout	0.2.6	MIT OR Apache-2.0	https://github.com/RustCrypto/utils	mwl
 input	0.10.0	MIT	https://github.com/Drakulix/input.rs	l
 input-sys	1.19.0	MIT	https://github.com/Drakulix/input.rs/tree/master/input-sys	l
-instant	0.1.13	BSD-3-Clause	https://github.com/sebcrozet/instant	mwl
+instant	0.1.13	BSD-3-Clause	https://github.com/sebcrozet/instant	mwlp
 interprocess	2.4.11	0BSD OR Apache-2.0	https://github.com/kotauskas/interprocess	mwl
 inventory	0.3.25	MIT OR Apache-2.0	https://github.com/dtolnay/inventory	mwl
 io-lifetimes	1.0.11	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	https://github.com/sunfishcode/io-lifetimes	l
@@ -466,8 +466,8 @@ litrs	1.0.1	MIT OR Apache-2.0	https://github.com/LukasKalbertodt/litrs	mwl
 lock_api	0.4.14	MIT OR Apache-2.0	https://github.com/Amanieu/parking_lot	mwl
 log	0.4.35	MIT OR Apache-2.0	https://github.com/rust-lang/log	mwl
 lol_html	2.9.0	BSD-3-Clause	https://github.com/cloudflare/lol-html	mwl
-lru	0.18.5	MIT	https://github.com/jeromefroe/lru-rs.git	mwl
-lru	0.7.8	MIT	https://github.com/jeromefroe/lru-rs.git	mwl
+lru	0.18.5	MIT	https://github.com/jeromefroe/lru-rs.git	mwlp
+lru	0.7.8	MIT	https://github.com/jeromefroe/lru-rs.git	mwlp
 lyon_algorithms	1.0.22	MIT OR Apache-2.0	https://github.com/nical/lyon	mwl
 lyon_extra	1.1.0	MIT OR Apache-2.0	https://github.com/nical/lyon	mwl
 lyon_geom	1.0.20	MIT OR Apache-2.0	https://github.com/nical/lyon	mwl
@@ -564,9 +564,9 @@ p521	0.13.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/elliptic-curves/tree
 pango	0.18.3	MIT	https://github.com/gtk-rs/gtk-rs-core	l
 pango-sys	0.18.0	MIT	https://github.com/gtk-rs/gtk-rs-core	l
 parking	2.2.1	Apache-2.0 OR MIT	https://github.com/smol-rs/parking	mwl
-parking_lot	0.11.2	Apache-2.0/MIT	https://github.com/Amanieu/parking_lot	mwl
+parking_lot	0.11.2	Apache-2.0/MIT	https://github.com/Amanieu/parking_lot	mwlp
 parking_lot	0.12.5	MIT OR Apache-2.0	https://github.com/Amanieu/parking_lot	mwl
-parking_lot_core	0.8.6	Apache-2.0/MIT	https://github.com/Amanieu/parking_lot	mwl
+parking_lot_core	0.8.6	Apache-2.0/MIT	https://github.com/Amanieu/parking_lot	mwlp
 parking_lot_core	0.9.12	MIT OR Apache-2.0	https://github.com/Amanieu/parking_lot	mwl
 parlance	0.1.1	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
 parley	0.12.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
@@ -659,7 +659,7 @@ rdrand	0.9.0	ISC	https://github.com/nagisa/rust_rdrand/	mwl
 read-fonts	0.41.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 read-fonts	0.46.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 recvmsg	1.0.0	0BSD		w
-reed-solomon-erasure	6.0.0	MIT	https://github.com/darrenldl/reed-solomon-erasure	mwl
+reed-solomon-erasure	6.0.0	MIT	https://github.com/darrenldl/reed-solomon-erasure	mwlp
 ref-cast	1.0.27	MIT OR Apache-2.0	https://github.com/dtolnay/ref-cast	mwl
 ref-cast-impl	1.0.27	MIT OR Apache-2.0	https://github.com/dtolnay/ref-cast	mwl
 regex	1.13.2	MIT OR Apache-2.0	https://github.com/rust-lang/regex	mwl
@@ -678,7 +678,7 @@ ring	0.17.14	Apache-2.0 AND ISC	https://github.com/briansmith/ring	mwl
 ripemd	0.1.3	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes	mwl
 rowan	0.17.0	MIT OR Apache-2.0	https://github.com/rust-analyzer/rowan	mwl
 roxmltree	0.21.2	MIT OR Apache-2.0	https://github.com/RazrFalcon/roxmltree	mwl
-rqrr	0.11.0	(MIT OR Apache-2.0) AND ISC	https://github.com/WanzenBug/rqrr	mwl
+rqrr	0.11.0	(MIT OR Apache-2.0) AND ISC	https://github.com/WanzenBug/rqrr	mwlp
 rsa	0.9.10	MIT OR Apache-2.0	https://github.com/RustCrypto/RSA	mwl
 rspolib	0.1.2	MIT	https://github.com/mondeja/rspolib	mwl
 rusqlite	0.42.0	MIT	https://github.com/rusqlite/rusqlite	mwl
@@ -691,7 +691,7 @@ rustls	0.23.48	Apache-2.0 OR ISC OR MIT	https://github.com/rustls/rustls	mwl
 rustls-pki-types	1.15.1	MIT OR Apache-2.0	https://github.com/rustls/pki-types	mwl
 rustls-webpki	0.103.17	ISC	https://github.com/rustls/webpki	mwl
 rustversion	1.0.23	MIT OR Apache-2.0	https://github.com/dtolnay/rustversion	mwl
-rxing	0.9.4	Apache-2.0	https://github.com/rxing-core/rxing	mwl
+rxing	0.9.4	Apache-2.0	https://github.com/rxing-core/rxing	mwlp
 ryu	1.0.23	Apache-2.0 OR BSL-1.0	https://github.com/dtolnay/ryu	mwl
 safelog	0.10.1	MIT OR Apache-2.0	https://gitlab.torproject.org/tpo/core/arti.git/	mwl
 same-file	1.0.6	Unlicense/MIT	https://github.com/BurntSushi/same-file	mwl
@@ -826,8 +826,8 @@ tiny-skia-path	0.12.0	BSD-3-Clause	https://github.com/linebender/tiny-skia/tree/
 tiny-xlib	0.2.5	MIT OR Apache-2.0 OR Zlib	https://github.com/rust-windowing/tiny-xlib	l
 tinystr	0.8.5	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 tinyvec	1.13.3	Zlib OR Apache-2.0 OR MIT	https://github.com/Lokathor/tinyvec	mwl
-tls_codec	0.4.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
-tls_codec_derive	0.4.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
+tls_codec	0.4.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwlp
+tls_codec_derive	0.4.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwlp
 to_shmem	0.8.0	MPL-2.0	https://github.com/servo/stylo	mwl
 to_shmem_derive	0.3.0	MPL-2.0	https://github.com/servo/stylo	mwl
 tokio	1.54.1	MIT	https://github.com/tokio-rs/tokio	mwl
@@ -992,7 +992,7 @@ x11rb	0.13.2	MIT OR Apache-2.0	https://github.com/psychon/x11rb	l
 x11rb-protocol	0.13.2	MIT OR Apache-2.0	https://github.com/psychon/x11rb	l
 x25519-dalek	2.0.1	BSD-3-Clause	https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek	mwl
 x25519-dalek	3.0.0	BSD-3-Clause	https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek	mwl
-x509-cert	0.2.5	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/x509-cert	mwl
+x509-cert	0.2.5	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/x509-cert	mwlp
 xattr	1.7.0	MIT OR Apache-2.0	https://github.com/Stebalien/xattr	m
 xcursor	0.3.11	MIT	https://github.com/esposm03/xcursor-rs	l
 xdg-home	1.3.0	MIT	https://github.com/zeenix/xdg-home	l

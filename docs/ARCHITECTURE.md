@@ -25,7 +25,8 @@ How the app is built and why. The client is unofficial and not affiliated with P
 
 ```text
 core/      proton-core: everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning,
-           composing, sending, the local store, the journal, printing, seals.
+           composing, sending, the local store, the journal, printing.
+           proofs.rs: codes on printouts, scans and signed files, only in a build that asks for it (PROOFS.md).
 app/       proton-mail-light: the window, tray, menu, Keychain, sync, notifications, files, links, app lock.
 app/ui/    Slint screens, icons, the logo, the dust.
 app/lang/  translations of the interface, as gettext files.

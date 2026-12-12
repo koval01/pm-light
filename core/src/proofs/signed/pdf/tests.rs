@@ -1,8 +1,8 @@
 use super::{Range, check as check_pdf, hex, is_pdf, is_signed, numbers, range};
-use crate::signed::{Failure, InPdf, Report, Unsupported, Verdict, Vouched, check, is_signature};
+use crate::proofs::signed::{Failure, InPdf, Report, Unsupported, Verdict, Vouched, check, is_signature};
 
 fn fixture(name: &str) -> Vec<u8> {
-    std::fs::read(format!("{}/src/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    std::fs::read(format!("{}/src/proofs/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
 }
 
 fn report(name: &str) -> Report {

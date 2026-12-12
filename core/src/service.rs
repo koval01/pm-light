@@ -10,6 +10,8 @@ mod lock;
 mod mailbox;
 mod print;
 mod programs;
+#[cfg(feature = "proofs")]
+pub mod proofs;
 mod protection;
 mod rows;
 mod sending;
@@ -363,7 +365,7 @@ fn number(value: &Value, name: &str) -> u64 {
     value.get(name).and_then(Value::as_u64).unwrap_or(0)
 }
 
-pub use print::{PrintCheck, PrintScope, SealCheck, SheetReport, SignedAnswer};
+pub use print::PrintScope;
 pub use sensitive::{Confirmation, TotpSetup};
 
 #[cfg(test)]

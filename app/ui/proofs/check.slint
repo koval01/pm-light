@@ -1,41 +1,10 @@
 // The page that checks a printed mail or a signed file. Rust sorts what was chosen and fills in the cards; this file
 // draws the place to choose files, the formats that work, a sheet as the app prints it, and the answers.
 
-import { Theme, Icon } from "base.slint";
-import { Say } from "say.slint";
-import { SmallButton } from "buttons.slint";
-
-// One line of an answer: "Signed by", "Ann Example".
-export struct CheckFact {
-    label: string,
-    value: string,
-    mono: bool,
-}
-
-// One answer: of a sheet, or of one signer of a file.
-export struct CheckCard {
-    // "good", "bad", "caution" or "plain": the colour of its badge.
-    tone: string,
-    badge: string,
-    headline: string,
-    facts: [CheckFact],
-    // The sealed text of a sheet, to set beside the paper.
-    text: string,
-    notes: [string],
-}
-
-export global Check {
-    in property <bool> busy;
-    // What was chosen, said in a line.
-    in property <string> chosen;
-    // Why nothing could be checked, when that is so.
-    in property <string> problem;
-    in property <[CheckCard]> cards;
-    in-out property <string> codes;
-    in-out property <bool> pasting;
-    callback choose();
-    callback check-codes();
-}
+import { Theme, Icon } from "../base.slint";
+import { Say } from "../say.slint";
+import { SmallButton } from "../buttons.slint";
+import { Check, CheckCard, CheckFact } from "data.slint";
 
 component Note inherits Text {
     color: Theme.muted;
@@ -117,7 +86,7 @@ component ChooseArea {
                 y: (parent.height - self.height) / 2;
                 width: 22px;
                 height: 22px;
-                source: @image-url("icons/file-input.svg");
+                source: @image-url("../icons/file-input.svg");
                 tint: Theme.foreground;
             }
             Text {

@@ -1,0 +1,33 @@
+// What Rust hands the page that checks printouts and signed files (check.slint).
+
+// One line of an answer: "Signed by", "Ann Example".
+export struct CheckFact {
+    label: string,
+    value: string,
+    mono: bool,
+}
+
+// One answer: of a sheet, or of one signer of a file.
+export struct CheckCard {
+    // "good", "bad", "caution" or "plain": the colour of its badge.
+    tone: string,
+    badge: string,
+    headline: string,
+    facts: [CheckFact],
+    // The sealed text of a sheet, to set beside the paper.
+    text: string,
+    notes: [string],
+}
+
+export global Check {
+    in property <bool> busy;
+    // What was chosen, said in a line.
+    in property <string> chosen;
+    // Why nothing could be checked, when that is so.
+    in property <string> problem;
+    in property <[CheckCard]> cards;
+    in-out property <string> codes;
+    in-out property <bool> pasting;
+    callback choose();
+    callback check-codes();
+}

@@ -2,7 +2,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::signed;
+use proton_core::proofs::signed;
 
 fuzz_target!(|input: (&[u8], Option<&[u8]>)| {
     let (signature, content) = input;

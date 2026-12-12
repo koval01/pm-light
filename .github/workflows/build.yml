@@ -77,6 +77,8 @@ jobs:
           else
             cargo build --locked -p proton-mail-light
           fi
+          # The program that is packed and released, read for anything of the part releases leave out.
+          python3 -I scripts/left-out.py "$OUT/pm-light"
 
       - name: Bundle for macOS
         if: runner.os == 'macOS' && inputs.release

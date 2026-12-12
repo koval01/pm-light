@@ -349,6 +349,7 @@ fn nobody_to_send_to_is_an_error() {
     assert!(send::build_package(f.crypto.as_ref(), "text/html", &body, &[], &[], None).is_err());
 }
 
+#[cfg(feature = "proofs")]
 #[test]
 fn a_clear_signature_is_the_standard_format_and_reads_back() {
     let f = fixture();
@@ -359,6 +360,7 @@ fn a_clear_signature_is_the_standard_format_and_reads_back() {
     assert_eq!(read.trim_end(), "From: a@b.c\n\nHello");
 }
 
+#[cfg(feature = "proofs")]
 #[test]
 fn a_clear_signature_holds_only_for_its_text_and_key() {
     let f = fixture();

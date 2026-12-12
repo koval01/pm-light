@@ -3082,11 +3082,11 @@ msgctxt "Say"
 msgid "Attachments"
 msgstr "Вложения"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check code (QR)"
 msgstr "Проверочный код (QR)"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Later, this app can bring up the original message for comparing with the sheet."
 msgstr "Позже приложение сможет показать оригинал письма для сверки с листом."
 
@@ -3178,31 +3178,31 @@ msgctxt "Say"
 msgid "Whole thread"
 msgstr "Всю ветку"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Digital seal (OpenPGP)"
 msgstr "Цифровая печать (OpenPGP)"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Key fingerprint"
 msgstr "Отпечаток ключа"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Adds a sheet with a code signed by your address's key. Any OpenPGP app can check it."
 msgstr "Добавит лист с кодом, подписанным ключом вашего адреса. Проверить его сможет любое приложение OpenPGP."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Public key"
 msgstr "Открытый ключ"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The message is longer than one code. The rest of its text is in these codes, which PM Light reads."
 msgstr "Письмо длиннее одного кода. Остальной текст в этих кодах, их читает PM Light."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The first code holds this message with an OpenPGP signature. Scan it, check it in any OpenPGP app with the public key below, then compare its text with the letter on paper."
 msgstr "Первый код содержит это письмо с подписью OpenPGP. Отсканируйте его, проверьте в любом приложении OpenPGP с открытым ключом ниже, затем сравните текст с письмом на бумаге."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Digital seal"
 msgstr "Цифровая печать"
 
@@ -3234,7 +3234,7 @@ msgctxt "Say"
 msgid "Lay a ruler against the numbers on the left. If they are off, enter the difference in the shift field."
 msgstr "Приложите линейку к числам слева. Если они не совпадают, укажите разницу в поле сдвига."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This message is too long for a digital seal."
 msgstr "Это письмо слишком длинное для цифровой печати."
 
@@ -3247,27 +3247,27 @@ msgid "What to print"
 msgstr "Что печатать"
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check"
 msgstr "Проверить"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A signature cannot see the paper. Compare the sheet with the sealed text: any difference means the paper was changed."
 msgstr "Подпись не видит бумагу. Сравните лист с подписанным текстом: любое отличие значит, что бумагу изменили."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The codes do not fit together: they are damaged, or from different seals."
 msgstr "Коды не складываются: они повреждены или от разных печатей."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code does not match: the message changed after printing, or the code is false"
 msgstr "Код не сходится: письмо изменилось после печати, либо код поддельный"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature is not from {{signer}}. Do not trust this sheet."
 msgstr "Подпись поставлена не адресом {{signer}}. Этому листу доверять нельзя."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Genuine signature by {{signer}}"
 msgstr "Подлинная подпись адреса {{signer}}"
 
@@ -3275,41 +3275,41 @@ msgctxt "Say"
 msgid "Some files could not be added"
 msgstr "Некоторые файлы не удалось добавить"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."
 msgstr "Текст прочитан не полностью: {{have}} из {{need}} кодов. Загрузите другой скан или вставьте текст кодов с телефона."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code is genuine, and the message is unchanged"
 msgstr "Код подлинный, письмо в ящике не менялось"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Proton has no public key for {{signer}}, so the signature cannot be checked."
 msgstr "У Proton нет открытого ключа для {{signer}}, поэтому подпись проверить нельзя."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code with the signature could not be read, so nothing can be confirmed. Load a better scan, or paste what a phone read from it."
 msgstr "Код с подписью не прочитан, поэтому проверить подлинность нельзя. Загрузите скан получше или вставьте его текст с телефона."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "No check codes were found."
 msgstr "Проверочных кодов не найдено."
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."
 msgstr "На телефоне: отсканируйте первый код и проверьте текст в любом приложении OpenPGP с открытым ключом, напечатанным на листе."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Reading…"
 msgstr "Читаем…"
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This account holds no such message."
 msgstr "В этом аккаунте нет такого письма."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file could not be read. PNG, JPEG and PDF scans work."
 msgstr "Этот файл не удалось прочитать. Подходят PNG, JPEG и PDF со сканами."
 
@@ -3961,7 +3961,7 @@ msgctxt "Say"
 msgid "Overview"
 msgstr "Обзор"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check a signature"
 msgstr "Проверка подписи"
 
@@ -5062,262 +5062,262 @@ msgctxt "Say"
 msgid "Portuguese (Brazil)"
 msgstr "Português (Brasil)"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check a printed mail by its codes, or a file signed with a certificate."
 msgstr "Проверьте распечатанное письмо по его кодам или файл, подписанный сертификатом."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Choose files"
 msgstr "Выберите файлы"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A scan or photo of a printed mail, or a signed file. A signature kept apart goes with the file it signs: choose both."
 msgstr "Скан или фото распечатанного письма либо подписанный файл. Отдельная подпись выбирается вместе с файлом, который она подписывает."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "SCANS OF A PRINTOUT"
 msgstr "СКАНЫ РАСПЕЧАТКИ"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "SIGNED FILES"
 msgstr "ПОДПИСАННЫЕ ФАЙЛЫ"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "its file"
 msgstr "файл"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "LATER"
 msgstr "ПОЗЖЕ"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed PDF"
 msgstr "Подписанный PDF"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Qualified signatures"
 msgstr "Квалифицированные подписи"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Choose…"
 msgstr "Выбрать…"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A PRINTED MAIL"
 msgstr "РАСПЕЧАТАННОЕ ПИСЬМО"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The check code ties the paper to the mail in your account."
 msgstr "Проверочный код связывает бумагу с письмом в вашем аккаунте."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The mail as it was printed."
 msgstr "Письмо в том виде, в каком его напечатали."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Seal codes hold the signed text, six to a sheet."
 msgstr "Коды печати содержат подписанный текст, по шесть на листе."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The fingerprint of the key that signed."
 msgstr "Отпечаток ключа, которым подписано."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Paste what a phone read from the codes"
 msgstr "Вставить то, что телефон прочитал из кодов"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Hide the pasted codes"
 msgstr "Скрыть вставленные коды"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "One code per line, in any order."
 msgstr "По одному коду в строке, в любом порядке."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Not checked"
 msgstr "Не проверено"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Intact"
 msgstr "Не изменён"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Changed"
 msgstr "Изменён"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Not genuine"
 msgstr "Не подлинный"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Genuine"
 msgstr "Подлинный"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Incomplete"
 msgstr "Не полностью"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed by {{signer}}"
 msgstr "Подписано: {{signer}}"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Changed after {{signer}} signed it"
 msgstr "Изменён после подписи: {{signer}}"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature does not match this file"
 msgstr "Подпись не соответствует этому файлу"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "an unnamed signer"
 msgstr "без имени"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with SHA-1 or MD5, which can be forged"
 msgstr "Подписано SHA-1 или MD5, которые можно подделать"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with a key shorter than 2048 bits"
 msgstr "Подписано ключом короче 2048 бит"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed in a way the app does not check"
 msgstr "Подписано способом, который приложение не проверяет"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with a kind of key the app does not check"
 msgstr "Подписано ключом такого типа, который приложение не проверяет"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signer's certificate is not in the file"
 msgstr "Сертификата подписавшего нет в файле"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "File"
 msgstr "Файл"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signer"
 msgstr "Подписал"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Address"
 msgstr "Адрес"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Issued by"
 msgstr "Выдан"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Valid"
 msgstr "Действителен"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{from}} to {{until}}"
 msgstr "с {{from}} по {{until}}"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed on"
 msgstr "Подписано"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{moment}}, by the signer's clock"
 msgstr "{{moment}}, по часам подписавшего"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signing key"
 msgstr "Ключ подписи"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Fingerprint"
 msgstr "Отпечаток"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Mail sender"
 msgstr "Отправитель письма"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Who stands behind this certificate is not confirmed: the app does not yet check issuers you trust, revocation or qualified status."
 msgstr "Кто стоит за этим сертификатом, не подтверждено: приложение пока не проверяет доверенных издателей, отзыв и квалифицированный статус."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate vouches only for itself."
 msgstr "Сертификат ручается только сам за себя."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A certificate in the file claims to have issued this one, but did not sign it."
 msgstr "Сертификат в файле называет себя издателем этого, но не подписывал его."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate was not valid when it signed."
 msgstr "Сертификат не был действителен в момент подписи."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate is not valid now."
 msgstr "Сертификат сейчас недействителен."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The mail's sender is not the address in the certificate."
 msgstr "Отправитель письма не совпадает с адресом в сертификате."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The file is larger than 64 MB."
 msgstr "Файл больше 64 МБ."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file could not be read as a signature."
 msgstr "Этот файл не удалось прочитать как подпись."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file holds no signature."
 msgstr "В этом файле нет подписи."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file is encrypted, not signed. It opens in a mail program with its private key."
 msgstr "Этот файл зашифрован, а не подписан. Он открывается в почтовой программе с закрытым ключом."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This signature is kept apart from the file it signs. Choose both together."
 msgstr "Эта подпись хранится отдельно от файла. Выберите их вместе."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature names no signer."
 msgstr "В подписи не указан подписавший."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "More than 8 signers: this is not checked."
 msgstr "Больше 8 подписавших: такое не проверяется."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "More than 16 certificates: this is not checked."
 msgstr "Больше 16 сертификатов: такое не проверяется."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This mail is not signed with S/MIME."
 msgstr "Это письмо не подписано S/MIME."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A chosen file could not be read."
 msgstr "Не удалось прочитать выбранный файл."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signature in the file"
 msgstr "Подпись в файле"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{number}} of {{count}}"
 msgstr "{{number}} из {{count}}"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Something was added to the file after this signature, and the signature says nothing of it. A PDF viewer can show the version that was signed."
 msgstr "После этой подписи в файл что-то добавили, и подпись об этом ничего не говорит. Программа для PDF может показать версию, которую подписали."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A signature in the file that cannot be read"
 msgstr "Подпись в файле, которую не удалось прочитать"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
 msgstr "Эта подпись подписывает метку времени или хеш файла, а не сам файл, и здесь не проверяется"

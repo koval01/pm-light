@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Makes the signed files that `core/src/signed/tests.rs` checks, with OpenSSL: a signer the app did not write, so a
+# Makes the signed files that `core/src/proofs/signed/tests.rs` checks, with OpenSSL: a signer the app did not write, so a
 # test proves that the app reads what others make. Every key and certificate here is made up on the spot for this and
 # signs nothing else. Run it again only to add a case; the files are kept in the repository.
 #
-#   scripts/signed-fixtures.sh            # writes core/src/signed/fixtures/
+#   scripts/signed-fixtures.sh            # writes core/src/proofs/signed/fixtures/
 set -euo pipefail
 
 openssl=${OPENSSL:-$(command -v /opt/homebrew/opt/openssl@3/bin/openssl || command -v openssl)}
 "$openssl" version | grep -q '^OpenSSL 3' || { echo "OpenSSL 3 is needed, not $("$openssl" version)" >&2; exit 1; }
 
-out="$(cd "$(dirname "$0")/.." && pwd)/core/src/signed/fixtures"
+out="$(cd "$(dirname "$0")/.." && pwd)/core/src/proofs/signed/fixtures"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$out"

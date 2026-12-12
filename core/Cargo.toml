@@ -14,6 +14,10 @@ rust-version = "1.100.0"
 # Ways in for the fuzz targets (fuzz/) to code that is not public. Nothing else turns it on.
 fuzzing = []
 
+# Proofs on paper and in files (src/proofs.rs): codes and seals on printouts, reading them from scans, and checking
+# signed files. Off unless a build asks for it, with every crate only it needs.
+proofs = ["dep:cms", "dep:der", "dep:p256", "dep:p384", "dep:reed-solomon-erasure", "dep:rqrr", "dep:rsa", "dep:rxing", "dep:sha2-for-signatures", "dep:x509-cert"]
+
 [dependencies]
 # Tor, by the Tor Project's own Rust implementation. Onion services with vanguards, countries of relays.
 arti-client = { version = "0.49", default-features = false, features = ["tokio", "rustls", "compression", "onion-service-client", "vanguards", "geoip", "experimental-api", "static-sqlite"] }
@@ -68,8 +72,8 @@ parking_lot = "0.12"
 proton-crypto-account = { git = "https://github.com/ProtonMail/proton-crypto-rs", rev = "55587324164e1ea31e9adf84e1e69865b3811257", default-features = false, features = ["rustpgp"] }
 qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 rand = "0.10"
-rqrr = "0.11"
-rxing = { version = "0.9", default-features = false, features = ["decoders", "encoding_rs", "multi_barcode_readers", "qrcode"] }
+rqrr = { version = "0.11", optional = true }
+rxing = { version = "0.9", optional = true, default-features = false, features = ["decoders", "encoding_rs", "multi_barcode_readers", "qrcode"] }
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["gzip", "http2", "json", "multipart", "rustls-tls-webpki-roots-no-provider", "socks"] }
 # AWS-LC and not ring: only it has the key exchange that a quantum computer cannot undo later from a recording.
@@ -85,17 +89,17 @@ tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "
 unicode-normalization = "0.1"
 url = "2"
 zeroize = { version = "1", features = ["derive", "serde"] }
-reed-solomon-erasure = "6"
-# Signed files (.p7s, .p7m, S/MIME), read and checked in `signed.rs` and `crypto/certified.rs`. The structures come from
+reed-solomon-erasure = { version = "6", optional = true }
+# Signed files (.p7s, .p7m, S/MIME), read and checked in `proofs/signed.rs` and `crypto/certified.rs`. The structures come from
 # RustCrypto's CMS and X.509 crates on DER 0.7; the arithmetic from the RSA and elliptic-curve crates that OpenPGP
 # already brings, with the SHA-2 they are built on.
-cms = { version = "0.2", default-features = false }
-x509-cert = { version = "0.2", default-features = false, features = ["std"] }
-der = { version = "0.7", features = ["std", "oid"] }
-rsa = { version = "0.9", default-features = false, features = ["std"] }
-p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
-p384 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
-sha2-for-signatures = { package = "sha2", version = "0.10", default-features = false, features = ["std", "oid"] }
+cms = { version = "0.2", optional = true, default-features = false }
+x509-cert = { version = "0.2", optional = true, default-features = false, features = ["std"] }
+der = { version = "0.7", optional = true, features = ["std", "oid"] }
+rsa = { version = "0.9", optional = true, default-features = false, features = ["std"] }
+p256 = { version = "0.13", optional = true, default-features = false, features = ["ecdsa", "std"] }
+p384 = { version = "0.13", optional = true, default-features = false, features = ["ecdsa", "std"] }
+sha2-for-signatures = { package = "sha2", version = "0.10", optional = true, default-features = false, features = ["std", "oid"] }
 
 [dev-dependencies]
 scraper = "0.29"
