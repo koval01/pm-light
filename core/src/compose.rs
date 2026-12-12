@@ -4,7 +4,7 @@
 use crate::pattern::Pattern;
 use crate::{
     error::{Error, Result},
-    html::for_editor,
+    html::{for_editor, release_images},
     model::{Address, Attachment, ContactEmail, Habits, Message, Outgoing, OutgoingFile, OwnAddress},
     text::{escape, plaintext_to_html},
 };
@@ -283,7 +283,8 @@ pub fn compose_from(
             bcc: emails(&m.bcc).join(", "),
             subject: own_subject(&m.meta.subject),
             body: as_html(m),
-            existing: m.attachments.clone(),
+            // A picture inside the text is in the text already, and would go twice.
+            existing: m.attachments.iter().filter(|file| !file.inline).cloned().collect(),
             ..empty
         },
         ComposeMode::Forward => ComposeState {
@@ -360,7 +361,7 @@ fn outgoing(
         cc,
         bcc,
         subject: state.subject.clone(),
-        body: state.body.clone(),
+        body: if state.plain { state.body.clone() } else { release_images(&state.body) },
         mime: if state.plain { "text/plain" } else { "text/html" }.to_string(),
         files: state.files.clone(),
         existing: state.existing.clone(),
@@ -392,6 +393,7 @@ pub fn draft_outgoing(state: &ComposeState) -> Outgoing {
     outgoing(state, valid(&state.to), valid(&state.cc), valid(&state.bcc), SendOptions::default())
 }
 
+pub mod pictures;
 pub mod plain;
 
 #[cfg(test)]

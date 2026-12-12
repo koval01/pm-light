@@ -480,6 +480,29 @@ pub fn with_images<S: std::hash::BuildHasher>(html: &str, images: &HashMap<Strin
     result.unwrap_or_else(|_| html.to_string())
 }
 
+/// Pictures from the web that the reader held back point at the web again.
+///
+/// For what goes out: the one who gets it
+/// decides on loading them, and an address only this app understands would be an empty frame there.
+#[must_use]
+pub fn release_images(html: &str) -> String {
+    let result = rewrite_str(
+        html,
+        RewriteStrSettings {
+            element_content_handlers: vec![element!(format!("[{HELD_IMAGE}]"), |el| {
+                let url = el.get_attribute(HELD_IMAGE).filter(|url| is_remote(url));
+                el.remove_attribute(HELD_IMAGE);
+                if let Some(url) = url.filter(|_| el.tag_name() == "img" && !el.has_attribute("src")) {
+                    el.set_attribute("src", &url)?;
+                }
+                Ok(())
+            })],
+            ..RewriteStrSettings::new()
+        },
+    );
+    result.unwrap_or_else(|_| html.to_string())
+}
+
 /// The mail with its embedded pictures off the page, or nothing if it has none.
 ///
 /// Remote ones are held by `protect` already. These are here on the machine, so what is kept back is only their

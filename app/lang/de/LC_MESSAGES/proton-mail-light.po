@@ -3272,6 +3272,10 @@ msgid "Genuine signature by {{signer}}"
 msgstr "Echte Signatur von {{signer}}"
 
 msgctxt "Say"
+msgid "Some files could not be added"
+msgstr "Einige Dateien konnten nicht hinzugefügt werden"
+
+msgctxt "Say"
 msgid "Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."
 msgstr "Der Text konnte nur teilweise gelesen werden: {{have}} von {{need}} Codes. Lade einen anderen Scan oder füge ein, was ein Telefon aus den Codes gelesen hat."
 

@@ -3272,6 +3272,10 @@ msgid "Genuine signature by {{signer}}"
 msgstr "Подлинная подпись адреса {{signer}}"
 
 msgctxt "Say"
+msgid "Some files could not be added"
+msgstr "Некоторые файлы не удалось добавить"
+
+msgctxt "Say"
 msgid "Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."
 msgstr "Текст прочитан не полностью: {{have}} из {{need}} кодов. Загрузите другой скан или вставьте текст кодов с телефона."
 

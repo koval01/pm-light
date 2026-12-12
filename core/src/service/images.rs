@@ -18,6 +18,15 @@ const KEPT_LOGOS: usize = 128;
 
 const DRAFTS: &str = "drafts";
 
+/// A file belongs inside the text only when the text shows it there. Some programs, Apple's Mail among them, call every
+/// file inline, a contract in PDF too: taken at its word, it would be neither in the text nor among the files.
+pub(super) fn settle_inline(files: &mut [Attachment], body: &str, shown: &str) {
+    for file in files.iter_mut().filter(|file| file.inline) {
+        let reference = file.content_id.as_ref().map(|id| format!("cid:{id}"));
+        file.inline = reference.is_some_and(|reference| body.contains(&reference) && !shown.contains(&reference));
+    }
+}
+
 impl Service {
     /// Asks Proton which company stands behind each image, without fetching the images. An answer
     /// is kept with the mail, and a mail full of pictures asks only once.

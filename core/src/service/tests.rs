@@ -612,6 +612,10 @@ pub(super) fn a_kept_message(id: &str) -> Arc<Message> {
     })
 }
 
+pub(super) fn a_message() -> Message {
+    (*a_kept_message("a")).clone()
+}
+
 fn with_a_picture(folder: &str, from_proton: bool) -> Message {
     let mut message = (*a_kept_message("picture")).clone();
     message.html = true;

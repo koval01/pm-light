@@ -124,6 +124,10 @@ extra traffic.
 | Choosing the recipient key by `Flags`                                | Web     | fixed                                        |
 | `GET /core/v4/keys?Email=`                                           | Go      | assumption: Web moved to `/core/v4/keys/all` |
 | `POST /mail/v4/attachments`: fields and the part name `blob`         | Go      | fixed                                        |
+| A picture in the text: `Disposition` `inline`, its `ContentID`, and `cid:` in the body | Go, Web | fixed, seen live                             |
+| `DELETE /mail/v4/attachments/{id}?MessageID=` for a file taken out   | Web     | fixed, seen live                             |
+| `Attachments` in the reply to a saved draft: what it holds now       | Web     | fixed, seen live                             |
+| Someone inside Proton with no usable key: not sent                   | Web     | fixed                                        |
 | `DelaySeconds`, `POST /mail/v4/messages/{id}/cancel_send`            | Web     | matches                                      |
 | Batches of 150 IDs                                                   | Go      | matches                                      |
 | Reply from the address in `AddressID`, prefixes `Re:` and `Fw:`      | Web     | fixed                                        |

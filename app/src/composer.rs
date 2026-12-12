@@ -3,24 +3,26 @@
 //! the letter, and the page only hands text back to it.
 
 use crate::{
-    ComposeWindow, FileRow, Say, actions, modal, moment_picker,
+    ComposeWindow, Say, actions, modal, moment_picker,
     recipients::{self, BCC, CC, People, TO},
     tray, view,
 };
 use editor::{run_in_page, script_text};
+use files::{add_paths, show_files};
 use parking_lot::Mutex;
 use proton_core::{
     Error, Service,
     compose::{self, ComposeLabels, ComposeMode, ComposeState, SendOptions},
-    file_kind, html,
-    model::{ContactEmail, OutgoingFile},
+    html,
+    model::ContactEmail,
     timing,
 };
 use rfd::FileDialog;
-use slint::{ComponentHandle, ModelRc, Timer, TimerMode, VecModel};
-use std::{cell::RefCell, path::PathBuf, rc::Rc, sync::Arc, time::Duration};
+use slint::{ComponentHandle, Timer, TimerMode};
+use std::{cell::RefCell, sync::Arc, time::Duration};
 
 mod editor;
+mod files;
 
 const AUTOSAVE: Duration = Duration::from_millis(2500);
 const WIDTH: f32 = 720.0;
@@ -36,6 +38,7 @@ const FAILED_ADDRESS: i32 = 2;
 const FAILED_NO_ONE: i32 = 3;
 const FAILED_TIME: i32 = 4;
 const FAILED_PAST: i32 = 5;
+const FAILED_FILES: i32 = 6;
 
 /// What Proton's own client offers.
 const EXPIRY_HOURS: [u64; 5] = [0, 1, 24, 168, 672];
@@ -62,25 +65,6 @@ static SAVING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 thread_local! {
     static OPEN: RefCell<Option<Open>> = const { RefCell::new(None) };
-}
-
-fn show_files() {
-    let row = |name: &str, mime: &str, size: u64| FileRow {
-        name: name.into(),
-        size: view::size_text(size).into(),
-        kind: file_kind::by_name(name, mime).number(),
-        ..FileRow::default()
-    };
-    let rows: Vec<FileRow> = DRAFT.lock().as_ref().map_or_else(Vec::new, |draft| {
-        let existing = draft.state.existing.iter().map(|file| row(&file.name, &file.mime, file.size));
-        let added = draft.state.files.iter().map(|file| row(&file.name, &file.mime, file.size));
-        existing.chain(added).collect()
-    });
-    OPEN.with_borrow(|open| {
-        if let Some(open) = open {
-            open.window.set_files(ModelRc::from(Rc::new(VecModel::from(rows))));
-        }
-    });
 }
 
 fn set_status(status: i32) {
@@ -120,10 +104,7 @@ async fn save(service: Arc<Service>) {
         Ok(saved) => {
             let mut guard = DRAFT.lock();
             let Some(draft) = guard.as_mut() else { return };
-            draft.state.draft_id = Some(saved.id);
-            // These are on the server now, and a later save must not upload them again.
-            draft.state.files.retain(|file| !snapshot.files.iter().any(|sent| sent.staged_id == file.staged_id));
-            draft.state.existing.extend(saved.attachments);
+            files::settle_saved(&mut draft.state, &snapshot.files, saved);
             let status = if draft.changed { STATUS_IDLE } else { STATUS_SAVED };
             drop(guard);
             status
@@ -161,22 +142,6 @@ fn on_page_message(service: &Arc<Service>, message: &str) {
         "close" => close(service),
         _ => {}
     }
-}
-
-fn add_paths(service: &Arc<Service>, paths: Vec<PathBuf>) {
-    for path in paths {
-        let Ok(data) = std::fs::read(&path) else { continue };
-        let data = service.prepared_file(data);
-        let name = path.file_name().map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-        let mime = mime_guess::from_path(&path).first_or_octet_stream().to_string();
-        let size = data.len() as u64;
-        let staged_id = service.stage_file(data);
-        if let Some(draft) = DRAFT.lock().as_mut() {
-            draft.state.files.push(OutgoingFile { name, mime, size, staged_id });
-        }
-    }
-    show_files();
-    touched();
 }
 
 fn take_fields(window: &ComposeWindow) {
@@ -643,12 +608,7 @@ fn connect_editing(service: &Arc<Service>, window: &ComposeWindow) {
     window.on_remove_file(|index| {
         let index = usize::try_from(index).unwrap_or(usize::MAX);
         if let Some(draft) = DRAFT.lock().as_mut() {
-            let kept = draft.state.existing.len();
-            if index < kept {
-                draft.state.existing.remove(index);
-            } else if index - kept < draft.state.files.len() {
-                draft.state.files.remove(index - kept);
-            }
+            files::take_out(&mut draft.state, index);
         }
         show_files();
         touched();
@@ -828,20 +788,17 @@ fn start_from(
             view::failed_toast(&app);
             return;
         };
+        let mut whole = true;
         if let Some(message) = forward {
-            for file in message.attachments.iter().filter(|file| !file.inline) {
-                if let Ok(data) = service.attachment(&message.meta.id, file, &message.address_id).await {
-                    let staged_id = service.stage_file(data);
-                    state.files.push(OutgoingFile {
-                        name: file.name.clone(),
-                        mime: file.mime.clone(),
-                        size: file.size,
-                        staged_id,
-                    });
-                }
-            }
+            (state.files, whole) = files::carried_over(&service, &message).await;
         }
-        let _ = slint::invoke_from_event_loop(move || show(&service, state));
+        let _ = slint::invoke_from_event_loop(move || {
+            let opens = DRAFT.lock().is_none();
+            show(&service, state);
+            if opens && !whole {
+                files::say_left_out();
+            }
+        });
     });
 }
 
