@@ -1,12 +1,14 @@
 //! Reads a decrypted PGP/MIME body: the first text and HTML parts, and every file.
+//!
+//! Headers, their parameters and the encodings are read by `mailparse`. The walk over the parts is here, because that
+//! crate gives up the whole mail for one part it cannot read, and takes a line that only starts as a boundary for one.
 
-use crate::pattern::{BytesPattern, Pattern, group};
-use base64::{Engine, engine::general_purpose::STANDARD};
+use crate::pattern::{Pattern, group};
 use encoding_rs::Encoding;
-use regex::Regex;
-use regex::bytes::Regex as BytesRegex;
+use mailparse::{DispositionType, MailHeaderMap, ParsedContentType, body::Body, parse_content_disposition};
+use regex::bytes::Regex;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::borrow::Cow;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MimeAttachment {
@@ -42,78 +44,51 @@ pub struct MimeResult {
 const MAX_DEPTH: usize = 32;
 const MAX_PARTS: usize = 2000;
 
-pub(crate) static ENCODED_WORD: Pattern = Pattern::new(r"(?i)=\?([^?]+)\?([bq])\?([^?]*)\?=");
-pub(crate) static FOLDED: BytesPattern = BytesPattern::new(r"\r?\n[ \t]+");
-pub(crate) static BLANK_LINE: BytesPattern = BytesPattern::new(r"\r?\n\r?\n");
-pub(crate) static EXTENDED: Pattern = Pattern::new(r"(?i)filename\*\s*=\s*([^']*)'[^']*'([^;\s]+)");
+/// Within a word or a quoted name too, where the standard has no encoded words and senders write them anyway.
+pub(crate) static ENCODED_WORD: Pattern = Pattern::new(r"=\?[^?\s]+\?[bBqQ]\?[^?\r\n]*\?=");
 
-pub(crate) fn parse_headers(block: &[u8]) -> HashMap<String, String> {
-    let unfolded = FOLDED.replace_all(block, &b" "[..]);
-    String::from_utf8_lossy(&unfolded)
-        .lines()
-        .filter_map(|line| {
-            let (name, value) = line.split_once(':')?;
-            (!name.is_empty()).then(|| (name.trim().to_lowercase(), value.trim().to_string()))
-        })
-        .collect()
+/// The body as it was before it was made fit for mail. One that cannot be decoded is empty: half of a file is not the
+/// file.
+pub(crate) fn decode_body(body: &[u8], encoding: Option<&str>) -> Vec<u8> {
+    let encoding = encoding.map(|encoding| encoding.trim().to_ascii_lowercase());
+    let written_out =
+        if encoding.as_deref() == Some("quoted-printable") { write_out(body) } else { Cow::Borrowed(body) };
+    match Body::new(&written_out, &ParsedContentType::default(), &encoding) {
+        Body::Base64(encoded) | Body::QuotedPrintable(encoded) => encoded.get_decoded().unwrap_or_default(),
+        Body::SevenBit(_) | Body::EightBit(_) | Body::Binary(_) => body.to_vec(),
+    }
 }
 
-pub(crate) fn split_header_body(raw: &[u8]) -> (&[u8], &[u8]) {
-    BLANK_LINE.find(raw).map_or((raw, &[]), |blank| {
-        (raw.get(..blank.start()).unwrap_or_default(), raw.get(blank.end()..).unwrap_or_default())
-    })
-}
-
-pub(crate) fn header_param(value: &str, name: &str) -> Option<String> {
-    let pattern = format!(r#"(?i)(?:^|;)\s*{}\s*=\s*(?:"([^"]*)"|([^;\s]+))"#, regex::escape(name));
-    let captures = Regex::new(&pattern).ok()?.captures(value)?;
-    captures.get(1).or_else(|| captures.get(2)).map(|m| m.as_str().to_string())
-}
-
-fn hex_value(byte: u8) -> Option<u8> {
-    (byte as char).to_digit(16).and_then(|d| u8::try_from(d).ok())
-}
-
-fn decode_quoted_printable(text: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(text.len());
-    let mut i = 0;
-    while let Some(&byte) = text.get(i) {
-        if byte != b'=' {
-            out.push(byte);
-            i += 1;
-            continue;
-        }
-        match (text.get(i + 1), text.get(i + 2)) {
-            (Some(b'\r'), Some(b'\n')) => i += 3,
-            (Some(b'\n'), _) => i += 2,
-            (Some(&high), Some(&low)) => {
-                if let (Some(high), Some(low)) = (hex_value(high), hex_value(low)) {
-                    out.push(high << 4 | low);
-                    i += 3;
-                } else {
-                    out.push(b'=');
-                    i += 1;
-                }
+/// Quoted-printable with every byte that has no place in it written out, and every equals sign that encodes nothing.
+/// Senders leave both in as they are, and the decoder would drop them: every "é" of a mail, with no word of it.
+fn write_out(body: &[u8]) -> Cow<'_, [u8]> {
+    let mut out: Option<Vec<u8>> = None;
+    for (at, &byte) in body.iter().enumerate() {
+        let stays = match byte {
+            b'=' => encodes(body.get(at + 1..).unwrap_or_default()),
+            _ => matches!(byte, b'\t' | b'\r' | b'\n' | b' '..=b'~'),
+        };
+        if stays {
+            if let Some(out) = &mut out {
+                out.push(byte);
             }
-            _ => {
-                out.push(b'=');
-                i += 1;
-            }
+        } else {
+            let out = out.get_or_insert_with(|| body.get(..at).unwrap_or_default().to_vec());
+            out.push(b'=');
+            out.extend_from_slice(crate::hex(&[byte]).to_ascii_uppercase().as_bytes());
         }
     }
-    out
+    out.map_or(Cow::Borrowed(body), Cow::Owned)
 }
 
-fn decode_base64(text: &[u8]) -> Vec<u8> {
-    let clean: Vec<u8> = text.iter().copied().filter(|b| !b.is_ascii_whitespace()).collect();
-    STANDARD.decode(clean).unwrap_or_default()
-}
-
-pub(crate) fn decode_transfer(body: &[u8], encoding: Option<&str>) -> Vec<u8> {
-    match encoding.unwrap_or_default().to_lowercase().as_str() {
-        "base64" => decode_base64(body),
-        "quoted-printable" => decode_quoted_printable(body),
-        _ => body.to_vec(), // 7bit, 8bit, binary
+/// Whether an equals sign before `rest` means something: a byte in two digits, or a line that goes on.
+fn encodes(rest: &[u8]) -> bool {
+    match rest {
+        [high, low, ..] if high.is_ascii_hexdigit() && low.is_ascii_hexdigit() => true,
+        _ => {
+            let blank = rest.iter().take_while(|byte| matches!(byte, b' ' | b'\t')).count();
+            matches!(rest.get(blank..), Some([] | [b'\n', ..] | [b'\r', b'\n', ..]))
+        }
     }
 }
 
@@ -126,48 +101,15 @@ fn decode_charset(bytes: &[u8], charset: Option<&str>) -> String {
 pub fn decode_encoded_words(value: &str) -> String {
     ENCODED_WORD
         .replace_all(value, |captures: &regex::Captures<'_>| {
-            let text = group(captures, 3).as_bytes();
-            let bytes = if group(captures, 2).eq_ignore_ascii_case("b") {
-                decode_base64(text)
-            } else {
-                let spaced: Vec<u8> = text.iter().map(|b| if *b == b'_' { b' ' } else { *b }).collect();
-                decode_quoted_printable(&spaced)
-            };
-            decode_charset(&bytes, Some(group(captures, 1)))
+            let line = format!("X: {}", group(captures, 0));
+            mailparse::parse_header(line.as_bytes()).map_or_else(|_| String::new(), |(header, _)| header.get_value())
         })
         .into_owned()
 }
 
-fn percent_decode(text: &str) -> Vec<u8> {
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while let Some(&byte) = bytes.get(i) {
-        let hex = (byte == b'%')
-            .then(|| Some(hex_value(*bytes.get(i + 1)?)? << 4 | hex_value(*bytes.get(i + 2)?)?))
-            .flatten();
-        if let Some(byte) = hex {
-            out.push(byte);
-            i += 3;
-        } else {
-            out.push(byte);
-            i += 1;
-        }
-    }
-    out
-}
-
-fn file_name(disposition: &str, content_type: &str) -> Option<String> {
-    if let Some(captures) = EXTENDED.captures(disposition) {
-        return Some(decode_charset(&percent_decode(group(&captures, 2)), Some(group(&captures, 1))));
-    }
-    let plain = header_param(disposition, "filename").or_else(|| header_param(content_type, "name"))?;
-    Some(decode_encoded_words(&plain))
-}
-
 fn split_parts<'a>(body: &'a [u8], boundary: &str) -> Vec<&'a [u8]> {
     let pattern = format!(r"(?:\A|\r?\n)--{}(--)?[ \t]*(?:\r?\n|\z)", regex::escape(boundary));
-    let Ok(delimiter) = BytesRegex::new(&pattern) else {
+    let Ok(delimiter) = Regex::new(&pattern) else {
         return Vec::new();
     };
     let mut parts = Vec::new();
@@ -189,16 +131,19 @@ fn split_parts<'a>(body: &'a [u8], boundary: &str) -> Vec<&'a [u8]> {
 }
 
 fn collect_leaves(raw: &[u8], out: &mut MimeResult, depth: usize) {
-    let (head, body) = split_header_body(raw);
-    let headers = parse_headers(head);
-    let content_type = headers.get("content-type").map_or("text/plain", String::as_str);
-    let kind = content_type.split(';').next().unwrap_or_default().trim().to_lowercase();
+    // A part whose headers make no sense is shown as it came, and the rest of the mail is read all the same.
+    let (headers, start) = mailparse::parse_headers(raw).unwrap_or_default();
+    let body = raw.get(start..).unwrap_or_default();
+    let content_type = headers
+        .get_first_value("content-type")
+        .map_or_else(ParsedContentType::default, |value| mailparse::parse_content_type(&value));
+    let kind = content_type.mimetype.as_str();
 
     if kind.starts_with("multipart/") {
-        if let Some(boundary) = header_param(content_type, "boundary") {
+        if let Some(boundary) = content_type.params.get("boundary") {
             // Nesting has no legitimate use this deep, and recursion must not run out of stack.
             if depth < MAX_DEPTH {
-                for part in split_parts(body, &boundary).into_iter().take(MAX_PARTS) {
+                for part in split_parts(body, boundary).into_iter().take(MAX_PARTS) {
                     collect_leaves(part, out, depth + 1);
                 }
             }
@@ -206,23 +151,35 @@ fn collect_leaves(raw: &[u8], out: &mut MimeResult, depth: usize) {
         return;
     }
 
-    let disposition = headers.get("content-disposition").map_or("", String::as_str);
-    let name = file_name(disposition, content_type);
-    let content_id = headers.get("content-id").map(|id| id.trim_start_matches('<').trim_end_matches('>').to_string());
-    let data = decode_transfer(body, headers.get("content-transfer-encoding").map(String::as_str));
-    let lower = disposition.to_lowercase();
-    let is_file = lower.starts_with("attachment") || name.is_some() || content_id.is_some();
-    let charset = header_param(content_type, "charset");
+    let disposition = headers
+        .get_first_value("content-disposition")
+        .filter(|value| !value.trim().is_empty())
+        .map(|value| parse_content_disposition(&value));
+    let name = disposition
+        .as_ref()
+        .and_then(|disposition| disposition.params.get("filename"))
+        .or_else(|| content_type.params.get("name"))
+        .map(|name| decode_encoded_words(name));
+    let content_id = headers
+        .get_first_value("content-id")
+        .map(|id| id.trim().trim_start_matches('<').trim_end_matches('>').to_string());
+    let data = decode_body(body, headers.get_first_value("content-transfer-encoding").as_deref());
+    let placed = disposition.map(|disposition| disposition.disposition);
+    let is_file = placed == Some(DispositionType::Attachment) || name.is_some() || content_id.is_some();
+    let charset = content_type.params.get("charset").map(String::as_str);
 
     if !is_file && kind == "text/html" {
-        out.html.get_or_insert_with(|| decode_charset(&data, charset.as_deref()));
+        out.html.get_or_insert_with(|| decode_charset(&data, charset));
     } else if !is_file && kind == "text/plain" {
-        out.text.get_or_insert_with(|| decode_charset(&data, charset.as_deref()));
+        out.text.get_or_insert_with(|| decode_charset(&data, charset));
     } else if is_file || !kind.starts_with("text/") {
         out.attachments.push(MimeAttachment {
             name: name.unwrap_or_else(|| "attachment".to_string()),
-            mime: kind,
-            inline: lower.starts_with("inline") || (content_id.is_some() && disposition.is_empty()),
+            mime: kind.to_string(),
+            inline: match placed {
+                None => content_id.is_some(),
+                Some(placed) => placed == DispositionType::Inline,
+            },
             content_id,
             data,
         });

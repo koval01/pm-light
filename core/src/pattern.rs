@@ -3,7 +3,7 @@
 //! hostile input, and a panic on it is a crash anyone can send. A pattern that does not compile
 //! matches nothing here, and `pattern/tests.rs` compiles every one of ours, so none ever is.
 
-use regex::{Captures, Regex, Replacer, bytes};
+use regex::{Captures, Regex, Replacer};
 use std::{borrow::Cow, sync::OnceLock};
 
 pub struct Pattern {
@@ -38,35 +38,6 @@ impl Pattern {
     }
 
     pub fn replace_all<'t>(&self, text: &'t str, replacer: impl Replacer) -> Cow<'t, str> {
-        self.regex().map_or(Cow::Borrowed(text), |regex| regex.replace_all(text, replacer))
-    }
-}
-
-/// The same over bytes, for mail before its charset is known.
-pub struct BytesPattern {
-    source: &'static str,
-    compiled: OnceLock<Option<bytes::Regex>>,
-}
-
-impl BytesPattern {
-    pub const fn new(source: &'static str) -> Self {
-        Self { source, compiled: OnceLock::new() }
-    }
-
-    fn regex(&self) -> Option<&bytes::Regex> {
-        self.compiled.get_or_init(|| bytes::Regex::new(self.source).ok()).as_ref()
-    }
-
-    #[cfg(test)]
-    pub fn compiles(&self) -> bool {
-        self.regex().is_some()
-    }
-
-    pub fn find<'t>(&self, text: &'t [u8]) -> Option<bytes::Match<'t>> {
-        self.regex()?.find(text)
-    }
-
-    pub fn replace_all<'t>(&self, text: &'t [u8], replacer: impl bytes::Replacer) -> Cow<'t, [u8]> {
         self.regex().map_or(Cow::Borrowed(text), |regex| regex.replace_all(text, replacer))
     }
 }

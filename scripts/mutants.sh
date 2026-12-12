@@ -25,6 +25,7 @@ FILES=(
     core/src/service/sending.rs
     core/src/compose/pictures.rs
     core/src/mail_store.rs
+    core/src/mime.rs
     core/src/tls.rs
     core/src/vault.rs
     core/src/dns.rs
