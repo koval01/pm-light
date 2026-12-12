@@ -109,7 +109,7 @@ fn both_connections_refuse_anything_older_than_tls13() {
     let params = rcgen::CertificateParams::new(vec!["mail-api.proton.me".to_string()]).unwrap();
     let certificate = params.self_signed(&key).unwrap();
     let private = rustls::pki_types::PrivateKeyDer::try_from(key.serialize_der()).unwrap();
-    let old = rustls::ServerConfig::builder_with_provider(Arc::new(ring::default_provider()))
+    let old = rustls::ServerConfig::builder_with_provider(provider())
         .with_protocol_versions(&[&rustls::version::TLS12])
         .unwrap()
         .with_no_client_auth()
@@ -156,4 +156,36 @@ async fn live_the_pins_accept_proton_and_refuse_anything_else() {
     let url = "https://mail-api.proton.me/tests/ping";
     assert!(client(PROTON_PINS).get(url).send().await.is_ok());
     assert!(client(&["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="]).get(url).send().await.is_err());
+}
+
+/// What the app says first on a connection, read as a server would: the post-quantum share has to be in it.
+#[test]
+fn every_connection_offers_the_post_quantum_exchange_first() {
+    use rustls::NamedGroup::X25519MLKEM768;
+    let configs = [
+        pinned_config(PROTON_PINS).unwrap(),
+        onion_config().unwrap(),
+        dns_config(QUAD9_ROOTS).unwrap(),
+        own_dns_config().unwrap(),
+    ];
+    for config in configs {
+        assert_eq!(config.crypto_provider().kx_groups[0].name(), X25519MLKEM768);
+        let name = ServerName::try_from("mail-api.proton.me").unwrap();
+        let mut hello = Vec::new();
+        rustls::ClientConnection::new(Arc::new(config), name).unwrap().write_tls(&mut hello).unwrap();
+        // The share of ML-KEM alone is 1184 bytes.
+        assert!(hello.len() > 1184, "{}", hello.len());
+    }
+}
+
+#[test]
+#[ignore = "reaches Proton"]
+fn live_proton_agrees_to_the_post_quantum_exchange() {
+    let name = ServerName::try_from("mail-api.proton.me").unwrap();
+    let mut session = rustls::ClientConnection::new(Arc::new(pinned_config(PROTON_PINS).unwrap()), name).unwrap();
+    let mut stream = std::net::TcpStream::connect("mail-api.proton.me:443").unwrap();
+    while session.is_handshaking() {
+        session.complete_io(&mut stream).unwrap();
+    }
+    assert_eq!(session.negotiated_key_exchange_group().unwrap().name(), rustls::NamedGroup::X25519MLKEM768);
 }

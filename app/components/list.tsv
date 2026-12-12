@@ -53,6 +53,8 @@ atomic	0.5.3	Apache-2.0/MIT	https://github.com/Amanieu/atomic-rs	mwl
 atomic-waker	1.1.2	Apache-2.0 OR MIT	https://github.com/smol-rs/atomic-waker	mwl
 atomic_refcell	0.1.14	Apache-2.0 OR MIT	https://github.com/mozilla/atomic_refcell	mwl
 auto-launch	0.6.1	MIT	https://github.com/zzzgydi/auto-launch.git	mwl
+aws-lc-rs	1.20.0	ISC AND (Apache-2.0 OR ISC)	https://github.com/aws/aws-lc-rs	mwl
+aws-lc-sys	0.48.0	ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)	https://github.com/aws/aws-lc-rs	mwl
 base16ct	0.2.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/base16ct	mwl
 base64	0.22.1	MIT OR Apache-2.0	https://github.com/marshallpierce/rust-base64	mwl
 base64	0.23.1	MIT OR Apache-2.0	https://github.com/marshallpierce/rust-base64	mwl
@@ -462,7 +464,6 @@ log	0.4.35	MIT OR Apache-2.0	https://github.com/rust-lang/log	mwl
 lol_html	2.9.0	BSD-3-Clause	https://github.com/cloudflare/lol-html	mwl
 lru	0.18.5	MIT	https://github.com/jeromefroe/lru-rs.git	mwl
 lru	0.7.8	MIT	https://github.com/jeromefroe/lru-rs.git	mwl
-lru-slab	0.1.3	MIT OR Apache-2.0 OR Zlib	https://github.com/Ralith/lru-slab	mwl
 lyon_algorithms	1.0.22	MIT OR Apache-2.0	https://github.com/nical/lyon	mwl
 lyon_extra	1.1.0	MIT OR Apache-2.0	https://github.com/nical/lyon	mwl
 lyon_geom	1.0.20	MIT OR Apache-2.0	https://github.com/nical/lyon	mwl
@@ -628,9 +629,6 @@ pxfm	0.1.30	BSD-3-Clause OR Apache-2.0	https://github.com/awxkee/pxfm	mwl
 qrcode	0.15.0	MIT OR Apache-2.0	https://github.com/kennytm/qrcode-rust	mwl
 quick-error	2.0.1	MIT/Apache-2.0	http://github.com/tailhook/quick-error	mwl
 quick-xml	0.41.0	MIT	https://github.com/tafia/quick-xml	l
-quinn	0.11.12	MIT OR Apache-2.0	https://github.com/quinn-rs/quinn	mwl
-quinn-proto	0.11.19	MIT OR Apache-2.0	https://github.com/quinn-rs/quinn	mwl
-quinn-udp	0.5.16	MIT OR Apache-2.0	https://github.com/quinn-rs/quinn	mwl
 quote	1.0.47	MIT OR Apache-2.0	https://github.com/dtolnay/quote	mwl
 radium	0.7.0	MIT	https://github.com/bitvecto-rs/radium	mwl
 rand	0.10.4	MIT OR Apache-2.0	https://github.com/rust-random/rand	mwl
@@ -643,7 +641,6 @@ rand_core	0.10.1	MIT OR Apache-2.0	https://github.com/rust-random/rand_core	mwl
 rand_core	0.6.4	MIT OR Apache-2.0	https://github.com/rust-random/rand	mwl
 rand_core	0.9.5	MIT OR Apache-2.0	https://github.com/rust-random/rand	l
 rand_jitter	0.6.1	MIT OR Apache-2.0	https://github.com/rust-random/rngs	mwl
-rand_pcg	0.10.2	MIT OR Apache-2.0	https://github.com/rust-random/rngs	mwl
 range-alloc	0.1.5	MIT OR Apache-2.0	https://github.com/gfx-rs/range-alloc	w
 rangemap	1.8.0	MIT/Apache-2.0	https://github.com/jeffparsons/rangemap	mwl
 rapidhash	4.5.1	MIT OR Apache-2.0	https://github.com/hoxxep/rapidhash	mwl
@@ -683,7 +680,7 @@ rustc-hash	2.1.3	Apache-2.0 OR MIT	https://github.com/rust-lang/rustc-hash	mwl
 rusticata-macros	4.1.0	MIT/Apache-2.0	https://github.com/rusticata/rusticata-macros.git	mwl
 rustix	0.38.44	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	https://github.com/bytecodealliance/rustix	l
 rustix	1.1.6	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	https://github.com/bytecodealliance/rustix	ml
-rustls	0.23.46	Apache-2.0 OR ISC OR MIT	https://github.com/rustls/rustls	mwl
+rustls	0.23.48	Apache-2.0 OR ISC OR MIT	https://github.com/rustls/rustls	mwl
 rustls-pki-types	1.15.1	MIT OR Apache-2.0	https://github.com/rustls/pki-types	mwl
 rustls-webpki	0.103.17	ISC	https://github.com/rustls/webpki	mwl
 rustversion	1.0.23	MIT OR Apache-2.0	https://github.com/dtolnay/rustversion	mwl
@@ -904,6 +901,7 @@ unicode-width	0.2.3	MIT OR Apache-2.0	https://github.com/unicode-rs/unicode-widt
 unicode-xid	0.2.6	MIT OR Apache-2.0	https://github.com/unicode-rs/unicode-xid	mwl
 universal-hash	0.5.1	MIT OR Apache-2.0	https://github.com/RustCrypto/traits	mwl
 universal-hash	0.6.1	MIT OR Apache-2.0	https://github.com/RustCrypto/traits	mwl
+untrusted	0.7.1	ISC	https://github.com/briansmith/untrusted	mwl
 untrusted	0.9.0	ISC	https://github.com/briansmith/untrusted	mwl
 unty	0.0.4	MIT OR Apache-2.0	https://github.com/bincode-org/unty	mwl
 url	2.5.9	MIT OR Apache-2.0	https://github.com/servo/rust-url	mwl
