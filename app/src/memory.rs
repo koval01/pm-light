@@ -117,44 +117,26 @@ const fn megabytes(bytes: u64) -> u64 {
 
 #[cfg(target_os = "macos")]
 mod system {
-    use std::{ffi::c_void, mem::MaybeUninit, process};
+    use libc::{RUSAGE_INFO_V0, proc_listallpids, proc_name, proc_pid_rusage, rusage_info_v0};
+    use std::{mem::MaybeUninit, process};
 
-    const RUSAGE_INFO_V0: i32 = 0;
     const MOST_PROCESSES: usize = 8192;
     const NAME_BYTES: usize = 64;
     const WEBKIT: &[u8] = b"com.apple.WebKit";
     const WEB_CONTENT: &[u8] = b"com.apple.WebKit.WebContent";
 
-    /// `rusage_info_v0` of `<sys/resource.h>`.
-    #[repr(C)]
-    struct Usage {
-        uuid: [u8; 16],
-        user_time: u64,
-        system_time: u64,
-        idle_wakeups: u64,
-        interrupt_wakeups: u64,
-        page_ins: u64,
-        wired_size: u64,
-        resident_size: u64,
-        footprint: u64,
-        started: u64,
-        ended: u64,
-    }
-
     unsafe extern "C" {
-        fn proc_listallpids(buffer: *mut c_void, size: i32) -> i32;
-        fn proc_pid_rusage(pid: i32, flavor: i32, buffer: *mut c_void) -> i32;
-        fn proc_name(pid: i32, buffer: *mut c_void, size: u32) -> i32;
+        /// Not in any header of Apple's, and so in no crate.
         fn responsibility_get_pid_responsible_for_pid(pid: i32) -> i32;
     }
 
     pub(super) fn footprint(pid: i32) -> Option<u64> {
-        let mut usage = MaybeUninit::<Usage>::uninit();
+        let mut usage = MaybeUninit::<rusage_info_v0>::uninit();
         // Safety: the buffer has the size this flavor writes, and is read only if the call succeeded.
         // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
         unsafe {
             (proc_pid_rusage(pid, RUSAGE_INFO_V0, usage.as_mut_ptr().cast()) == 0)
-                .then(|| usage.assume_init().footprint)
+                .then(|| usage.assume_init().ri_phys_footprint)
         }
     }
 
