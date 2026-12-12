@@ -26,7 +26,8 @@ writes it, and a release waits until all of them do:
 4. **Secrets** (passwords, keys, tokens, decrypted mail) are in types that erase themselves, never in a log, an error, an
    argument, a file name or a URL, and on disk only sealed. They leave the process only for Proton.
 5. **No new way out.** A new connection, process, file outside the app's folder, or page that may reach the network is
-   listed in its test (`network_paths.rs`, `structure.rs`) and in `docs/SECURITY.md`, with who could abuse it.
+   listed in its test (`network_paths.rs`, `structure.rs`) and in `docs/SECURITY.md`, with who could abuse it. An
+   address the app connects to is also in `docs/NETWORK.md`, by which people set their firewalls.
 6. **It fails closed.** A check that cannot be made refuses. There is no fallback to something weaker, and no silent one.
 7. **No `unsafe` where anything else will do.** It is written only once it is proven that neither the standard library
    nor a known crate does the same safely. Then the block has a `Safety` comment that names every condition, its file's

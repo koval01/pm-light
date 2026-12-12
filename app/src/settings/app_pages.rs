@@ -398,6 +398,16 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
             preferences::change(|preferences| preferences.notifications = value == 1);
             application(ctx);
         }
+        #[cfg(target_os = "linux")]
+        "autostart" if crate::sandbox::name().is_some() => {
+            let reason = ctx.say("settings.autostartHint");
+            ctx.load(async move { Ok(startup::portal::set(value == 1, reason).await.is_ok()) }, |ctx, done| {
+                application(ctx);
+                if !done {
+                    ctx.fail(&ctx.say("errors.internal"));
+                }
+            });
+        }
         "autostart" => {
             if !startup::set(value == 1) {
                 ctx.fail(&ctx.say("errors.internal"));

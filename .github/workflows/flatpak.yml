@@ -1,0 +1,53 @@
+# Builds the Flatpak from source (packaging/flatpak), installs it as a person would, and starts the app inside its
+# sandbox. It takes long, so a pull request runs it only when it touches what the package is made by or what behaves
+# differently in a sandbox; every release runs it and publishes what it made.
+name: Flatpak
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/flatpak.yml
+      - packaging/**
+      - scripts/flatpak.sh
+      - scripts/flatpak-sources.py
+      - scripts/pack-flatpak.sh
+      - rust-toolchain.toml
+      - app/src/sandbox.rs
+      - app/src/single_instance.rs
+      - app/src/startup/**
+      - app/src/tray.rs
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: Build the release profile, for publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flatpak-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  flatpak:
+    name: Build the Flatpak and start it
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, install and start
+        env:
+          PROFILE: ${{ inputs.release && 'native' || 'dev' }}
+        run: scripts/flatpak.sh packed pm-light "$PROFILE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ inputs.release }}
+        with:
+          name: flatpak
+          path: packed/pm-light.flatpak
+          if-no-files-found: error
+          retention-days: 7
