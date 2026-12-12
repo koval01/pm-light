@@ -6,8 +6,11 @@
 //! out, and a page that is too deep, too large or too long is refused: the reader then shows it as plain text. Use a
 //! page only on a thread with `STACK` of stack. The limits come from hostile mail run in Docker (docs/BLITZ.md).
 
+#[cfg(target_os = "macos")]
+mod fonts;
 pub mod pictures;
 mod reach;
+mod symbols;
 
 use anyrender::{AntiAliasing, PaintScene as _, render_to_buffer};
 use anyrender_vello_cpu::VelloCpuImageRenderer;
@@ -34,15 +37,12 @@ const LEAST_FIT: f64 = 0.5;
 /// A base no address joins to anything real, and which `pictures` refuses. Blitz's own is a `data:` address, and a
 /// relative address that cannot be joined to its base makes it panic.
 const BASE: &str = "https://mail.invalid/";
-/// For the page's styles: it is as long as what is in it. A mail may give `html` and `body` the height of the window, or
-/// hide what overflows them, and the page then ended with its pane.
-pub const WHOLE_LENGTH: &str =
-    "html:root,html:root>body{height:auto!important;max-height:none!important;overflow:visible!important}";
-/// The families `sans-serif` and `serif` stand for on macOS. The system names Helvetica and Times, whose files leave no
-/// room between lines: WebKit adds it for those two by name, and Blitz does not. These two look alike, and have it.
-#[cfg(target_os = "macos")]
-const STANDING_FOR: [(parley::GenericFamily, &str); 2] =
-    [(parley::GenericFamily::SansSerif, "Arial"), (parley::GenericFamily::Serif, "Times New Roman")];
+/// For the page's styles: it is as long as what is in it.
+///
+/// A mail may give `html` and `body` the height of the window, or
+/// hide what overflows them, and the page then ended with its pane. The quotes are those a browser puts round `<q>`.
+pub const READER_STYLE: &str = "html:root,html:root>body{height:auto!important;max-height:none!important;overflow:visible!important}\
+    :where(mark){background-color:#ff0}q::before,q::after{content:'\"'}";
 
 /// Fonts, found once per thread and shared by every page made on it.
 pub struct Fonts(FontContext);
@@ -58,11 +58,8 @@ impl Fonts {
         };
         context.collection.register_fonts(Blob::new(Arc::new(blitz_dom::BULLET_FONT) as _), None);
         #[cfg(target_os = "macos")]
-        for (generic, name) in STANDING_FOR {
-            if let Some(family) = context.collection.family_id(name) {
-                context.collection.set_generic_families(generic, std::iter::once(family));
-            }
-        }
+        fonts::give_room(&mut context);
+        symbols::add(&mut context);
         Self(context)
     }
 
@@ -191,9 +188,9 @@ impl Page {
 
     fn resolve(&mut self) {
         self.document.set_viewport(viewport(self.sight, self.scale));
-        self.document.resolve(0.0);
+        self.document.resolve_at_time_origin();
         // Pictures named in CSS are asked for while styles resolve, and arrive for the next pass.
-        self.document.resolve(0.0);
+        self.document.resolve_at_time_origin();
     }
 
     /// The pane changed: laid out again, for its height too. A mail may measure itself by it (`vh`), and one opened while

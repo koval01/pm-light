@@ -22,7 +22,10 @@ pub fn edges(document: &BaseDocument) -> Edges {
     let mut furthest = Edges::default();
     let mut stack = vec![(root_id, 0.0f32, 0.0f32)];
     while let Some((id, from, above)) = stack.pop() {
-        let Some(node) = document.get_node(id) else { continue };
+        // Text and comments have no box: the box around them counts.
+        let Some(node) = document.get_node(id).filter(|node| node.is_element() || node.is_anonymous()) else {
+            continue;
+        };
         let layout = node.final_layout();
         let (left, top) = (from + layout.location.x, above + layout.location.y);
         let styles = node.primary_styles();

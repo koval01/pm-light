@@ -52,8 +52,8 @@ fn a_family_cannot_end_its_string_or_rule() {
 #[test]
 fn a_bordered_table_borders_its_cells_and_pads_them() {
     let hinted = hints(r#"<table border="1" cellpadding="6" cellspacing="2"><tr><td>a</td></tr></table>"#);
-    assert!(hinted.style.contains("border:1px outset gray;border-spacing:2px;"), "{}", hinted.style);
-    assert_eq!(declarations_for(&hinted, ">a<"), "padding:6px;border:1px inset gray;");
+    assert!(hinted.style.contains("border:1px outset;border-spacing:2px;"), "{}", hinted.style);
+    assert_eq!(declarations_for(&hinted, ">a<"), "padding:6px;border:1px inset;");
 }
 
 #[test]
@@ -80,7 +80,9 @@ fn cells_alike_share_one_rule() {
 
 #[test]
 fn a_picture_floats_where_align_says() {
-    let hinted = hints(r#"<img src="data:image/png;base64,AA" align="LEFT" alt="l"><img align="right" alt="r">"#);
+    let hinted = hints(
+        r#"<img src="data:image/png;base64,AA" align="LEFT" alt="l"><img src="data:image/png;base64,AA" align="right" alt="r">"#,
+    );
     assert!(hinted.style.contains("float:left;") && hinted.style.contains("float:right;"), "{}", hinted.style);
 }
 
@@ -110,14 +112,14 @@ fn a_mail_without_legacy_attributes_is_left_alone() {
 fn lengths_are_bounded() {
     let hinted = hints(r#"<table cellpadding="99999999999"><tr><td>a</td></tr></table><hr width="250%" size="5">"#);
     assert_eq!(declarations_for(&hinted, ">a<"), "padding:10000px;");
-    assert!(hinted.style.contains("height:3px;border-width:0;width:100%;"), "{}", hinted.style);
+    assert!(hinted.style.contains("border-width:1px 1px 1px;height:3px;width:100%;"), "{}", hinted.style);
 }
 
 #[test]
 fn a_border_with_no_number_draws_one_pixel() {
     let hinted = hints(r"<table border><tr><td>a</td></tr></table>");
-    assert!(hinted.style.contains("border:1px outset gray;"), "{}", hinted.style);
-    assert_eq!(declarations_for(&hinted, ">a<"), "border:1px inset gray;");
+    assert!(hinted.style.contains("border:1px outset;"), "{}", hinted.style);
+    assert_eq!(declarations_for(&hinted, ">a<"), "border:1px inset;");
 }
 
 #[test]

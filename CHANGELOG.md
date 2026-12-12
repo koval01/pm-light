@@ -54,6 +54,9 @@ A fixed vulnerability is always listed, with its advisory.
   stood too close where a mail asks for a font that is not installed.
 - A mail is shown to its end. One that measures itself by the window, or puts much into a table cell of a set height,
   could end in the middle of a line.
+- Mails drawn without the system's web engine look as they do in a browser: columns take the widths they ask for, lines
+  between the rows of a table are all there, captions, lettered lists, rules and quotation marks are shown, signs such
+  as arrows and stars are no longer empty boxes, and a picture that is held back leaves a frame with its words.
 - The code of a second step has one caret: macOS drew another, black, in the corner of the field.
 
 ### Security

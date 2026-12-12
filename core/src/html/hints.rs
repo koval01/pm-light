@@ -7,7 +7,11 @@
 //! share one class, so a long mail adds few rules.
 
 use super::attributes::non_negative;
-use lol_html::{EndTagHandler, RewriteStrSettings, element, html_content::Element, rewrite_str};
+use lol_html::{
+    EndTagHandler, RewriteStrSettings, element,
+    html_content::{ContentType, Element},
+    rewrite_str,
+};
 use std::{cell::RefCell, collections::HashMap, fmt::Write as _, rc::Rc};
 
 /// The classes this pass adds: a prefix no mail is likely to use, and harmless if one does.
@@ -168,7 +172,7 @@ fn table(element: &Element<'_, '_>) -> (String, Table) {
     // `border` with no number in it still draws one pixel.
     let border = element.get_attribute("border").map_or(0, |value| pixels(&value).unwrap_or(1));
     if border > 0 {
-        let _ = write!(out, "border:{border}px outset gray;");
+        let _ = write!(out, "border:{border}px outset;");
     }
     if let Some(spacing) = element.get_attribute("cellspacing").as_deref().and_then(pixels) {
         let _ = write!(out, "border-spacing:{spacing}px;");
@@ -192,7 +196,7 @@ fn cell(element: &Element<'_, '_>, table: Table) -> String {
         let _ = write!(out, "padding:{padding}px;");
     }
     if table.border {
-        out.push_str("border:1px inset gray;");
+        out.push_str("border:1px inset;");
     }
     if let Some(value) =
         word(element, "valign").filter(|v| matches!(v.as_str(), "top" | "middle" | "bottom" | "baseline"))
@@ -229,13 +233,60 @@ fn picture(element: &Element<'_, '_>) -> String {
     }
 }
 
+/// `type` on a list or on one item of it.
+fn numbering(element: &Element<'_, '_>) -> String {
+    let Some(value) = element.get_attribute("type") else { return String::new() };
+    let style = match value.trim() {
+        "1" => "decimal",
+        "a" => "lower-alpha",
+        "A" => "upper-alpha",
+        "i" => "lower-roman",
+        "I" => "upper-roman",
+        other => match other.to_ascii_lowercase().as_str() {
+            "disc" => "disc",
+            "circle" => "circle",
+            "square" => "square",
+            _ => return String::new(),
+        },
+    };
+    format!("list-style-type:{style};")
+}
+
+/// A picture that was held back, or that the mail does not carry, as a frame with the words that stand for it, which
+/// is what a browser draws. Blitz left its place empty. Nothing where the mail gives no words.
+fn words_for_picture(element: &Element<'_, '_>) -> Option<String> {
+    let carried = element
+        .get_attribute("src")
+        .is_some_and(|src| src.trim_start().get(..5).is_some_and(|scheme| scheme.eq_ignore_ascii_case("data:")));
+    // As the mail wrote it, its references too: what cannot stand in text is written out.
+    let words = element.get_attribute("alt").filter(|words| !carried && !words.trim().is_empty())?;
+    let size = |name: &str| element.get_attribute(name).as_deref().and_then(length);
+    let (width, height) = (size("width"), size("height"));
+    if [&width, &height].into_iter().flatten().any(|size| matches!(size.as_str(), "0px" | "1px" | "2px")) {
+        return None;
+    }
+    let mut box_style = String::from("display:inline-block;box-sizing:border-box;max-width:100%;overflow:hidden;");
+    if let Some(width) = width {
+        let _ = write!(box_style, "width:{width};");
+    }
+    if let Some(height) = height.filter(|height| !height.ends_with('%')) {
+        let _ = write!(box_style, "height:{height};");
+    }
+    let own = element.get_attribute("style").unwrap_or_default().replace('"', "&quot;");
+    let class = element.get_attribute("class").unwrap_or_default().replace('"', "&quot;");
+    let words = words.replace('<', "&lt;").replace('>', "&gt;");
+    Some(format!(r#"<span class="{class}" style="{box_style}{own};border:1px solid silver">{words}</span>"#))
+}
+
 fn rule(element: &Element<'_, '_>) -> String {
     let mut out = String::new();
     if let Some(value) = element.get_attribute("color").as_deref().and_then(colour) {
-        let _ = write!(out, "border-color:{value};background-color:{value};");
+        let _ = write!(out, "border:1px solid {value};background-color:{value};");
     }
     if let Some(size) = element.get_attribute("size").as_deref().and_then(pixels) {
-        let _ = write!(out, "height:{}px;border-width:0;", size.saturating_sub(2).max(1));
+        // Its lines are a part of its size, and a rule of one pixel is its upper line alone.
+        let lower = u64::from(size > 1);
+        let _ = write!(out, "border-width:1px 1px {lower}px;height:{}px;", size.saturating_sub(2));
     }
     if let Some(width) = element.get_attribute("width").as_deref().and_then(length) {
         let _ = write!(out, "width:{width};");
@@ -247,6 +298,7 @@ fn rule(element: &Element<'_, '_>) -> String {
 #[must_use]
 pub fn hints(html: &str) -> Hinted {
     let state = Rc::new(RefCell::new(State::default()));
+    let lists = state.clone();
     let (fonts, tables, cells, rows, pictures, rules) =
         (state.clone(), state.clone(), state.clone(), state.clone(), state.clone(), state.clone());
     let rewritten = rewrite_str(
@@ -281,7 +333,15 @@ pub fn hints(html: &str) -> Hinted {
                     let declarations = row(el);
                     rows.borrow_mut().mark(el, &declarations)
                 }),
+                element!("ol, ul, li", move |el| {
+                    let declarations = numbering(el);
+                    lists.borrow_mut().mark(el, &declarations)
+                }),
                 element!("img", move |el| {
+                    if let Some(words) = words_for_picture(el) {
+                        el.replace(&words, ContentType::Html);
+                        return Ok(());
+                    }
                     let declarations = picture(el);
                     pictures.borrow_mut().mark(el, &declarations)
                 }),

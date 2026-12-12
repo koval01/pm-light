@@ -122,17 +122,34 @@ newsletter was drawn by Blitz in a debug build on macOS: no error in the journal
 selecting and copying text and opening a link in the browser were tried by hand and worked. Screen readers do not
 reach the mail yet, and the long run has not been run with Blitz.
 
-Found on 2026-12-12 in a build read with real mail, on macOS at one pixel to a point:
+### Beside WebKit
+
+Made-up mails, drawn by both at 620 CSS px and one pixel to a point, where a difference shows most: Outlook, Gmail,
+Apple Mail, MJML and plain newsletters, receipts, nested tables, lists, rules, Arabic and Hebrew. Each difference
+below became a test (`core/src/page/tests/browsers.rs`) and is gone:
 
 - **Letters.** Blitz hints them unless built with `apple-font-embolden`, which turns hinting off on macOS and thickens
-  them as the system does. Without it they came out thin and unevenly spaced; with it a sample of eight fonts and
-  colours looks as in WebKit. `sans-serif` and `serif` stand for Arial and Times New Roman there: Helvetica and Times,
-  the system's choice, hold no room between lines, which WebKit adds for them by name. A mail that names Helvetica
-  itself and no line height still has its lines closer than in WebKit.
+  them as the system does. Without it they came out thin and unevenly spaced.
+- **Lines.** Apple's Helvetica, Times and Courier hold no room between lines, and WebKit adds some for them by name.
+  `core/src/page/fonts.rs` gives them the same.
+- **Signs.** Arrows, ticks, stars and envelopes came out as a missing letter's box: the system was asked for another
+  font by script, and they belong to none (`core/src/page/symbols.rs`).
 - **The length of a page.** It ended with the pane where a mail gives `html` or `body` a height or hides their
   overflow, was not measured again when the pane grew, and left out what overflows a table. A cell's height was all it
-  could have, where browsers take it for the least (`html::hints`). A height a mail's own style sheet gives a cell is
-  not rewritten: the page reaches to the end, but what follows the cell may lie over it.
+  could have, where browsers take it for the least (`html::hints`).
+- **Tables.** Widths in percent, collapsed borders, captions, and cells over several rows: `vendor/blitz-dom` and
+  `vendor/blitz-paint`, whose `PATCHED.md` say what changed.
+- **The small things.** `type` on lists, Roman numerals, the place and size of bullets, `<q>`, `<mark>`, `<hr>`, the
+  shades of raised and sunk borders, and a frame with the words of a picture that is not shown.
+
+What still differs:
+
+- Apple's emoji are drawn at the size of the letters. The system draws them up to a third larger below 24 px.
+- A long address may break after a slash, where WebKit breaks it only between letters of the last word that fits.
+- A height a mail's own style sheet gives a cell is not rewritten: the page reaches to the end, but what follows the
+  cell may lie over it.
+- The border of a table goes round its caption too, unless its borders collapse.
+- The line through or under justified text runs on under the space at the end of a line.
 
 ## Hostile input
 

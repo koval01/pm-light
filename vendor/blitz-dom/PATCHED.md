@@ -1,6 +1,6 @@
-# blitz-dom 0.3.0-beta.6, patched
+# blitz-dom 0.3.0-beta.7, patched
 
-The crate as published on crates.io, with three changes, each marked `PATCHED` in the source. Blitz draws an HTML
+The crate as published on crates.io, with the changes below, each marked `PATCHED` in the source. Blitz draws an HTML
 mail when the preferences choose it over the system's web view (`core/src/page.rs`, `docs/BLITZ.md`).
 
 - `src/layout/table.rs`, `collect_table_cells`: a child of a table row that is a block, flex or grid box was taken
@@ -13,7 +13,26 @@ mail when the preferences choose it over the system's web view (`core/src/page.r
 - `src/stylo/presentational_hints.rs`, `parse_color_attr`: a colour attribute that is not ASCII is refused before it is read by byte
   offsets. `bgcolor="#aéé1"` cut a letter in two and panicked.
 
+- `src/layout/table_columns.rs`, new: the widths of an `auto` table's columns, found as WebKit's `AutoTableLayout`
+  finds them, from the cells' least and widest contents and the pixels and percentages they ask for. Upstream leaves
+  percentages out, so a newsletter's halves came out as 85 and 15. `settle_columns` in `layout/mod.rs` runs it before
+  the grid is laid out.
+- `src/layout/table_borders.rs`, new: the lines of a table whose borders collapse, each chosen among the cells, rows,
+  groups and the table beside it (CSS 2.2, 17.6.2). Upstream draws the first cell's border round every cell. Layout
+  counts a cell with the half of each line that lies in it: `ElementData::layout_override`, which `layout_style()`
+  goes by, holds that style and leaves the node's own alone. `vendor/blitz-paint` draws the lines. A table with more
+  than 250,000 places for a line is drawn as upstream draws it.
+- `src/layout/table.rs`: a caption takes a row of its own over the table or under it (`add_caption`); upstream left it
+  out with its text. In a table whose borders do not collapse, the border still goes round the caption too.
+- `src/layout/table.rs`, `ColumnCursor`: a cell of two rows was forgotten at the second, so the cells beside it were
+  counted a column too early. Cells are now placed in the columns the cursor counted, and a table has 1,000 columns at
+  most: many wide spans in a row overflowed the counter.
+- `src/layout/list.rs`: Roman numerals, `lower-latin`, `upper-latin` and `decimal-leading-zero`, which were drawn as a
+  box; an unknown name counts in digits, as CSS says. An item that shows no mark is counted, and in text written from
+  the right the point stands on the left of its number.
+
 `core/src/html` keeps spans and colours within these bounds too, for the system's web view and in case this patch
 is dropped. The hostile mails of `scripts/attacks.sh` (`core/src/page/tests/hostile.rs`) run against both.
 
-Drop this patch once Blitz wraps such children in anonymous cells and bounds both attributes itself.
+Drop a change once Blitz does the same itself: `core/src/page/tests.rs`, `tests/browsers.rs` and `tests/hostile.rs`
+say whether it does.

@@ -172,6 +172,7 @@ fn scrolling_cost() {
 }
 
 #[cfg(test)]
+mod browsers;
 mod hostile;
 
 /// Newsletters stack their columns on a narrow screen by making each cell a block, under a media query.
@@ -207,7 +208,7 @@ const LONG: &str = r#"<div style="width:300px;height:900px;background:#eee"></di
 fn as_read(body: &str, height: u32) -> Page {
     let hinted = crate::html::hints::hints(&body.replace('@', LONG));
     let html = format!(
-        "<!doctype html><html><head><style>{WHOLE_LENGTH}{}</style></head><body>{}</body></html>",
+        "<!doctype html><html><head><style>{READER_STYLE}{}</style></head><body>{}</body></html>",
         hinted.style, hinted.html
     );
     Page::open(&html, &fonts(), Sight { height, ..PANE }).expect("a page within the limits")
@@ -217,7 +218,7 @@ fn as_read(body: &str, height: u32) -> Page {
 fn red_rows(page: &mut Page) -> usize {
     let rows = page.height().max(1);
     let rgba = page.paint(0, rows);
-    rgba.as_chunks::<4>().0.chunks(1200).filter(|row| row.iter().any(|p| *p == [255, 0, 0, 255])).count()
+    rgba.as_chunks::<4>().0.chunks(1200).filter(|row| row.contains(&[255, 0, 0, 255])).count()
 }
 
 #[test]
@@ -274,17 +275,26 @@ fn a_pane_that_grows_shows_more_of_a_mail_measured_by_it() {
 #[cfg(target_os = "macos")]
 #[test]
 fn letters_are_drawn_as_macos_draws_them() {
-    use parley::GenericFamily::{SansSerif, Serif};
-    let mut fonts = Fonts::system();
-    for (generic, name) in [(SansSerif, "Arial"), (Serif, "Times New Roman")] {
-        let wanted = fonts.0.collection.family_id(name);
-        assert!(wanted.is_some(), "{name} comes with macOS");
-        assert_eq!(fonts.0.collection.generic_families(generic).next(), wanted, "{generic:?}");
-    }
+    let fonts = Fonts::system();
     let html = "<body style='margin:0;font:15px Arial'>Many thanks for your letter, illimitable";
     let sight = Sight { width: 300, height: 30, scale: 1.0 };
     let mut page = Page::open(html, &fonts, sight).expect("a page");
     let rgba = page.paint(0, 30);
     let ink: u32 = rgba.as_chunks::<4>().0.iter().map(|p| 255 - u32::from(p[0])).sum();
     assert!((860..960).contains(&(ink / 255)), "{}", ink / 255);
+}
+
+/// Apple's Helvetica leaves no room between lines, and WebKit gives it what Arial has.
+#[cfg(target_os = "macos")]
+#[test]
+fn lines_of_helvetica_stand_as_far_apart_as_those_of_arial() {
+    let fonts = Fonts::system();
+    let height = |family: &str| {
+        let html = format!("<!doctype html><body style='margin:0;font:40px {family}'>a<br>b<br>c<br>d<br>e");
+        Page::open(&html, &fonts, Sight { width: 300, height: 30, scale: 1.0 }).expect("a page").height()
+    };
+    let arial = height("Arial");
+    for family in ["Helvetica", "sans-serif"] {
+        assert!(height(family).abs_diff(arial) <= 5, "{family}: {} beside {arial}", height(family));
+    }
 }
