@@ -464,7 +464,7 @@ component MailItem {
         Text {
             x: 54px;
             y: 31px;
-            width: parent.width - 92px;
+            width: parent.width - (mail.unread && mail.starred ? 108px : 92px);
             text: mail.subject;
             color: mail.unread ? Theme.foreground : Theme.muted;
             font-size: 13px;
@@ -491,6 +491,16 @@ component MailItem {
             height: 34px;
             mouse-cursor: pointer;
             clicked => { root.toggled(); }
+        }
+        // Unread, at the row's end. The star to press takes that place under the pointer; one already set keeps it, and
+        // the dot stands before it.
+        if mail.unread && (mail.starred || !(touch.has-hover || star-touch.has-hover)): Rectangle {
+            x: parent.width - (mail.starred ? 44px : 20px);
+            y: 37px;
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: Theme.accent;
         }
         if mail.starred || touch.has-hover || star-touch.has-hover: Icon {
             x: parent.width - 28px;
