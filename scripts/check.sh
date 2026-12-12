@@ -7,8 +7,8 @@
 #   lints         clippy over every crate and test, warnings as errors; the rules are in Cargo.toml
 #                 and forbid unwrap, expect, panic and indexing that can fail
 #   tests         every test, including the dictionaries and the English-only check, the rules the long run
-#                 judges connections by (scripts/connections.py --self-test), and the site's languages
-#                 (scripts/site.py --check)
+#                 judges connections by (scripts/connections.py --self-test), the Flatpak's list of sources
+#                 (scripts/flatpak-sources.py --self-test), and the site's languages (scripts/site.py --check)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Old builds go however this ends: a failed check builds as much as a passing one.
@@ -28,6 +28,7 @@ cargo clippy -p proton-core --features fuzzing --lib --locked -- -D warnings
 echo "== tests"
 cargo test --workspace --locked
 python3 -I scripts/connections.py --self-test
+python3 -I scripts/flatpak-sources.py --self-test
 python3 -I scripts/site.py --check
 
 echo "== all checks passed"
