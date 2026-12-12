@@ -73,5 +73,6 @@ lto = "thin"
 [patch.crates-io]
 softbuffer = { path = "vendor/softbuffer" }
 i-slint-backend-winit = { path = "vendor/i-slint-backend-winit" }
-# Cells made blocks stacked instead of left out, and two panics on hostile mail fixed, see vendor/blitz-dom/PATCHED.md.
+# Tables, lists and borders as browsers draw them, and panics on hostile mail fixed: see PATCHED.md in each.
 blitz-dom = { path = "vendor/blitz-dom" }
+blitz-paint = { path = "vendor/blitz-paint" }

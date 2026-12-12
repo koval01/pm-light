@@ -78,6 +78,9 @@ impl CustomApplicationHandler for AnyLayout {
         if is_input(event) {
             crate::idle::touched();
         }
+        if let WindowEvent::MouseWheel { delta, .. } = event {
+            crate::page_view::wheel_speaks(delta);
+        }
         match event {
             #[cfg(target_os = "linux")]
             WindowEvent::CursorMoved { position, .. } => {

@@ -52,8 +52,8 @@ fn a_family_cannot_end_its_string_or_rule() {
 #[test]
 fn a_bordered_table_borders_its_cells_and_pads_them() {
     let hinted = hints(r#"<table border="1" cellpadding="6" cellspacing="2"><tr><td>a</td></tr></table>"#);
-    assert!(hinted.style.contains("border:1px outset gray;border-spacing:2px;"), "{}", hinted.style);
-    assert_eq!(declarations_for(&hinted, ">a<"), "padding:6px;border:1px inset gray;");
+    assert!(hinted.style.contains("border:1px outset;border-spacing:2px;"), "{}", hinted.style);
+    assert_eq!(declarations_for(&hinted, ">a<"), "padding:6px;border:1px inset;");
 }
 
 #[test]
@@ -80,7 +80,9 @@ fn cells_alike_share_one_rule() {
 
 #[test]
 fn a_picture_floats_where_align_says() {
-    let hinted = hints(r#"<img src="data:image/png;base64,AA" align="LEFT" alt="l"><img align="right" alt="r">"#);
+    let hinted = hints(
+        r#"<img src="data:image/png;base64,AA" align="LEFT" alt="l"><img src="data:image/png;base64,AA" align="right" alt="r">"#,
+    );
     assert!(hinted.style.contains("float:left;") && hinted.style.contains("float:right;"), "{}", hinted.style);
 }
 
@@ -110,12 +112,34 @@ fn a_mail_without_legacy_attributes_is_left_alone() {
 fn lengths_are_bounded() {
     let hinted = hints(r#"<table cellpadding="99999999999"><tr><td>a</td></tr></table><hr width="250%" size="5">"#);
     assert_eq!(declarations_for(&hinted, ">a<"), "padding:10000px;");
-    assert!(hinted.style.contains("height:3px;border-width:0;width:100%;"), "{}", hinted.style);
+    assert!(hinted.style.contains("border-width:1px 1px 1px;height:3px;width:100%;"), "{}", hinted.style);
 }
 
 #[test]
 fn a_border_with_no_number_draws_one_pixel() {
     let hinted = hints(r"<table border><tr><td>a</td></tr></table>");
-    assert!(hinted.style.contains("border:1px outset gray;"), "{}", hinted.style);
-    assert_eq!(declarations_for(&hinted, ">a<"), "border:1px inset gray;");
+    assert!(hinted.style.contains("border:1px outset;"), "{}", hinted.style);
+    assert_eq!(declarations_for(&hinted, ">a<"), "border:1px inset;");
+}
+
+#[test]
+fn a_height_becomes_the_least_one() {
+    let hinted =
+        hints(r#"<table><tr><td height="200">a</td><td height="100%">b</td><td height="0">c</td></tr></table>"#);
+    assert_eq!(hinted.style, format!(":where(.{CLASS}0){{min-height:200px;}}"));
+    assert!(!hinted.html.contains("height"), "{}", hinted.html);
+    for (style, becomes) in [
+        ("height:20px", "height:20px;height:auto!important;min-height:20px"),
+        (
+            "color:red; HEIGHT : 1.5em !important ; ",
+            "color:red; HEIGHT : 1.5em !important;height:auto!important;min-height:1.5em",
+        ),
+        ("height:50%", "height:50%;height:auto!important"),
+        ("height:calc(1px + 2px)", "height:calc(1px + 2px);height:auto!important"),
+        ("height:9px;min-height:4px", "height:9px;min-height:4px;height:auto!important"),
+        ("line-height:20px;max-height:9px", "line-height:20px;max-height:9px"),
+    ] {
+        let hinted = hints(&format!(r#"<table><tr><td style="{style}">a</td></tr></table>"#));
+        assert!(hinted.html.contains(&format!(r#"style="{becomes}""#)), "{style}: {}", hinted.html);
+    }
 }

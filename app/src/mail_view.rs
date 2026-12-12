@@ -247,9 +247,10 @@ fn fit_then_reveal() {
     }
 }
 
+/// Draws the mail on screen anew, with its pictures. What is there stays until the new page is painted.
 pub fn show(app: &App, html: &str) {
     if crate::page_view::chosen() {
-        return crate::page_view::show(app, html);
+        return crate::page_view::replace(app, html);
     }
     let address = page(html);
     app.set_page_failed(false);
@@ -394,9 +395,19 @@ pub fn on_screen() -> bool {
 }
 
 /// The webview sits above everything the toolkit draws, so a panel over the mail means hiding it.
+///
+/// Blitz's page lies among the window's own drawing and has nothing to make way for, so there it is hidden only when
+/// its mail is left, and is let go. Kept, it was laid out again for the pane beside the next mail's placeholders, and
+/// showed itself there once painted.
 pub fn set_visible(visible: bool) {
+    if !visible {
+        crate::view::pictures::forget();
+    }
     if crate::page_view::chosen() {
-        return crate::page_view::set_visible(visible);
+        if !visible {
+            crate::page_view::close();
+        }
+        return;
     }
     WAITING.set(false);
     VIEW.with_borrow(|view| {
@@ -409,6 +420,7 @@ pub fn set_visible(visible: bool) {
 /// Out of sight and emptied, but alive: starting WebKit again takes about a second, and it is the
 /// difference between a mail that opens and one that arrives.
 pub fn close() {
+    crate::view::pictures::forget();
     crate::page_view::close();
     set_visible(false);
     if let Some(app) = crate::actions::main_window() {
@@ -423,6 +435,7 @@ pub fn close() {
 
 /// Nothing of a mail may outlive the session.
 pub fn destroy() {
+    crate::view::pictures::forget();
     crate::page_view::close();
     WAITING.set(false);
     drop(VIEW.take());

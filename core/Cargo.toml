@@ -37,19 +37,20 @@ ammonia = "4"
 argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
 # The mail's page drawn in Rust, with no script and nothing fetched (page.rs, docs/BLITZ.md). Only what the reader
 # needs: no networking crate, no window, no GPU, no SVG, which could read pictures from the disk.
-blitz-dom = { version = "=0.3.0-beta.6", default-features = false, features = ["system-fonts", "floats"] }
-blitz-html = { version = "=0.3.0-beta.6", default-features = false }
-blitz-paint = { version = "=0.3.0-beta.6", default-features = false }
-blitz-traits = { version = "=0.3.0-beta.6", default-features = false }
-anyrender = "0.15"
-anyrender_vello_cpu = { version = "0.19", default-features = false }
+blitz-dom = { version = "=0.3.0-beta.7", default-features = false, features = ["system-fonts", "floats"] }
+blitz-html = { version = "=0.3.0-beta.7", default-features = false }
+# Letters as macOS draws them: not hinted, and a little thicker. Without it they came out thin and unevenly spaced there.
+blitz-paint = { version = "=0.3.0-beta.7", default-features = false, features = ["apple-font-embolden"] }
+blitz-traits = { version = "=0.3.0-beta.7", default-features = false }
+anyrender = "0.16"
+anyrender_vello_cpu = { version = "0.20", default-features = false }
 # Apple's colour emoji are PNG glyphs, which the CPU renderer draws only with `png`; anyrender_vello_cpu leaves it out.
-vello_cpu = { version = "0.4", default-features = false, features = ["std", "text", "u8_pipeline", "png"] }
+vello_cpu = { version = "0.5", default-features = false, features = ["std", "text", "u8_pipeline", "png"] }
 peniko = "0.6"
-parley = { version = "0.13", default-features = false, features = ["system"] }
+parley = { version = "0.14", default-features = false, features = ["system"] }
 # On Linux, fontconfig is opened at run time: a build needs no headers, and a system without it has no fonts, not a
 # failed start.
-fontique = { version = "0.13", default-features = false, features = ["fontconfig-dlopen"] }
+fontique = { version = "0.14", default-features = false, features = ["fontconfig-dlopen"] }
 log = { version = "0.4", features = ["std"] }
 base64 = "0.23"
 # Dates and time zones. The system's zone database where there is one, and a copy built in for where there is none:

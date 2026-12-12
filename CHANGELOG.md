@@ -35,6 +35,16 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- In Settings, Appearance, the choices of what draws mail and of pages or one long list did nothing when pressed.
+- The mail just left no longer stands beside the placeholders of the next one while that loads.
+- A mouse's wheel and the keys move a mail drawn by Blitz smoothly, where it jumped step by step.
+- A mail whose pictures load by themselves opens with them, where it was drawn without them first and then blinked.
+  Pictures that take long come into the page without a blank moment, and where it was scrolled to.
+- Pictures that came after another mail was opened no longer put the earlier mail's text under its heading.
+- The list goes along when mails are stepped through with the keys.
+- Pictures a mail shows smaller than they are keep their thin lines.
+- After a run through many mails the app gives back the memory their pages took.
+- On macOS the keyboard's language no longer comes up where a field of the sign-in had been.
 - A file name split over several pieces, as some mail programs send long names, is put together again.
 - The Linux packages no longer ask for `libxdo`, which the app has not used since it took Slint 1.19.
 - On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in
@@ -53,6 +63,14 @@ A fixed vulnerability is always listed, with its advisory.
 - A file that cannot be read, or cannot be fetched for a forward, is said so in the letter's window. It was left out
   without a word.
 - A letter with files that failed to save or send can be tried again: the second try said its files were gone.
+- On macOS the text of a mail is drawn as the system draws it. Its letters were thin and unevenly spaced, and lines
+  stood too close where a mail asks for a font that is not installed.
+- A mail is shown to its end. One that measures itself by the window, or puts much into a table cell of a set height,
+  could end in the middle of a line.
+- Mails drawn without the system's web engine look as they do in a browser: columns take the widths they ask for, lines
+  between the rows of a table are all there, captions, lettered lists, rules and quotation marks are shown, signs such
+  as arrows and stars are no longer empty boxes, and a picture that is held back leaves a frame with its words.
+- The code of a second step has one caret: macOS drew another, black, in the corner of the field.
 
 ### Security
 

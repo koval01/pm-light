@@ -116,3 +116,36 @@ fn a_band_far_down_a_long_page_stands_where_the_scroll_says() {
     // Past what a u16 counts, where the band stood still.
     assert!((band_top(99_000, 100_000, 2.0) + 500.0).abs() < f32::EPSILON);
 }
+
+#[test]
+fn the_page_is_as_long_as_the_mail_and_its_cells_grow() {
+    let page = page_of(7, r#"<table><tr><td height="200">x</td></tr></table>"#);
+    assert!(page.contains(proton_core::page::READER_STYLE), "{page}");
+    assert!(page.contains("min-height:200px;"), "{page}");
+}
+
+#[test]
+fn a_page_left_for_another_mail_does_not_come_back_when_its_last_band_is_painted() {
+    let band = Band { top: 0, rows: 100 };
+    SHOWN.set(Shown { number: 7, ..Shown::default() });
+    NEXT.set(7);
+    assert!(taken(7, 500, band), "a band of the page on screen");
+    // What choosing another mail does first. The pane then changes its size, and the old page was painted for it.
+    crate::mail_view::set_visible(false);
+    assert!(!taken(7, 500, band), "the old mail would stand beside the next one's placeholders");
+    assert_eq!(SHOWN.with_borrow(|shown| shown.length), 0);
+}
+
+#[test]
+fn a_page_drawn_anew_stands_where_the_old_one_was_scrolled_to() {
+    let sight = Sight { width: 800, height: 1000, scale: 1.0 };
+    let mut shown =
+        Shown { number: 3, length: 20_000, scrolled: 5000, band: Band { top: 4000, rows: 3000 }, ..Shown::default() };
+    assert_eq!(shown.renewed(4, sight), Band { top: 4000, rows: 3000 });
+    assert_eq!(
+        (shown.number, shown.scrolled, shown.length),
+        (4, 5000, 20_000),
+        "the old page went before the new came"
+    );
+    assert!(shown.waiting, "another band would be asked of a page not there yet");
+}

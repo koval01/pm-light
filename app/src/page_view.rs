@@ -8,11 +8,19 @@
 
 use crate::{App, actions, look, numbers, preferences};
 use proton_core::page::{Cursor, Fonts, Page, STACK, Sight, TALLEST_BAND};
-use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer, Weak};
+use slint::{ComponentHandle, Image, Rgb8Pixel, SharedPixelBuffer, Weak};
 use std::{
     cell::{Cell, RefCell},
     sync::mpsc,
 };
+
+mod band;
+mod glide;
+mod room;
+mod scroll;
+use band::{Band, band_around, band_top, runs_out};
+use scroll::{glided, scroll_to, scrolled_at, stand, wheel};
+pub use scroll::{scroll_page, wheel_speaks};
 
 /// How far a press may move and still be a click, in the screen's pixels.
 const STILL: f64 = 4.0;
@@ -47,13 +55,6 @@ impl Ask {
     }
 }
 
-/// Rows of the page, in the screen's pixels.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct Band {
-    top: u32,
-    rows: u32,
-}
-
 /// What the page in the window is: its number, its pane, its length, how far it is scrolled, and the band shown.
 #[derive(Default)]
 struct Shown {
@@ -66,6 +67,14 @@ struct Shown {
     waiting: bool,
     pressed: Option<(f64, f64)>,
     dragged: bool,
+}
+
+impl Shown {
+    /// Waits for another page in this one's place: the band to paint of it first.
+    fn renewed(&mut self, number: u64, sight: Sight) -> Band {
+        (self.number, self.sight, self.waiting, self.pressed) = (number, Some(sight), true, None);
+        band_around(self.scrolled, sight.height, self.length)
+    }
 }
 
 thread_local! {
@@ -89,19 +98,6 @@ fn logical(pixels: u32, scale: f32) -> f32 {
     crate::numbers::float(pixels.min(u32::from(u16::MAX))) / scale.max(f32::EPSILON)
 }
 
-/// Where the band starts, from the top of the pane. The difference first: a long mail at two pixels to a point is past
-/// what either count alone may be, and the band then stood still at its own top.
-fn band_top(top: u32, scrolled: u32, scale: f32) -> f32 {
-    if top >= scrolled { logical(top - scrolled, scale) } else { -logical(scrolled - top, scale) }
-}
-
-/// How far the page is scrolled when the bar stands at `share` of its way, which a drag past an end may leave.
-fn scrolled_at(share: f32, length: u32, pane: u32) -> u32 {
-    let part = u64::from(numbers::pixels(share * f32::from(u16::MAX)));
-    let room = u64::from(length.saturating_sub(pane));
-    u32::try_from((room * part + u64::from(u16::MAX / 2)) / u64::from(u16::MAX)).unwrap_or(u32::MAX)
-}
-
 fn sight_of(app: &App) -> Sight {
     let scale = app.window().scale_factor();
     Sight {
@@ -109,22 +105,6 @@ fn sight_of(app: &App) -> Sight {
         height: device(app.get_body_height(), scale).max(1),
         scale: f64::from(scale) * f64::from(look::mail_text()),
     }
-}
-
-/// The band to paint for a page scrolled to `scrolled`: a screen above and below the pane, within the page.
-fn band_around(scrolled: u32, pane: u32, length: u32) -> Band {
-    let rows = pane.saturating_mul(3).clamp(1, TALLEST_BAND);
-    let top = scrolled.saturating_sub(pane).min(length.saturating_sub(rows));
-    Band { top, rows: rows.min(length.saturating_sub(top)).max(1) }
-}
-
-/// Whether the band no longer holds what is in sight with half a screen to spare, where there is more page.
-const fn runs_out(band: Band, scrolled: u32, pane: u32, length: u32) -> bool {
-    let (start, end) = (band.top, band.top.saturating_add(band.rows));
-    let spare = pane / 2;
-    let short_above = start > 0 && scrolled < start.saturating_add(spare);
-    let short_below = end < length && scrolled.saturating_add(pane).saturating_add(spare) > end;
-    short_above || short_below
 }
 
 /// The thread that holds the page, made at the first need and again after a panic ended it.
@@ -164,7 +144,7 @@ pub fn warm_up() {
 
 /// What came back from the page's thread, on the window's.
 enum Told {
-    Drawn { number: u64, length: u32, band: Band, pixels: SharedPixelBuffer<Rgba8Pixel> },
+    Drawn { number: u64, length: u32, band: Band, pixels: SharedPixelBuffer<Rgb8Pixel> },
     Refused { number: u64 },
     Cursor(Cursor),
     Link(String),
@@ -201,7 +181,7 @@ fn work(asks: &mpsc::Receiver<Ask>) {
     let fonts = Fonts::system();
     let mut page: Option<(u64, Page)> = None;
     let mut cursor = Cursor::Default;
-    while let Ok(first) = asks.recv() {
+    while let Some(first) = room::next(asks, room::QUIET, crate::memory::give_back) {
         let mut batch = vec![first];
         batch.extend(asks.try_iter());
         for ask in latest(batch) {
@@ -277,32 +257,38 @@ fn paint(page: &mut Option<(u64, Page)>, number: u64, band: Band) {
     let rows = band.rows.min(length.saturating_sub(band.top)).max(1);
     let width = open.sight().width.max(1);
     let rgba = open.paint(band.top, rows);
-    let pixels = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&rgba, width, rows);
+    let pixels = room::opaque(&rgba, width, rows);
     tell(Told::Drawn { number, length, band: Band { top: band.top, rows }, pixels });
+}
+
+/// Takes in a band that was painted, unless it is of a page since let go.
+fn taken(number: u64, length: u32, band: Band) -> bool {
+    SHOWN.with_borrow_mut(|shown| {
+        if shown.number != number {
+            return false;
+        }
+        shown.length = length;
+        shown.band = band;
+        shown.waiting = false;
+        true
+    })
 }
 
 fn heard(told: Told) {
     let Some(app) = actions::main_window() else { return };
     match told {
         Told::Drawn { number, length, band, pixels } => {
-            let current = SHOWN.with_borrow_mut(|shown| {
-                if shown.number != number {
-                    return false;
-                }
-                shown.length = length;
-                shown.band = band;
-                shown.waiting = false;
-                true
-            });
-            if current {
-                app.set_page_band(Image::from_rgba8(pixels));
+            if taken(number, length, band) {
+                app.set_page_band(Image::from_rgb8(pixels));
                 app.set_page_drawn(true);
+                app.set_page_coming(false);
                 moved(&app);
             }
         }
         Told::Refused { number } => {
             if SHOWN.with_borrow(|shown| shown.number == number) {
                 app.set_page_drawn(false);
+                app.set_page_coming(false);
                 show_as_text(&app);
             }
         }
@@ -350,18 +336,38 @@ fn moved(app: &App) {
     }
 }
 
+/// The reader's page around a cleaned mail, with what Blitz needs written out for it.
+fn page_of(number: u64, html: &str) -> String {
+    let hinted = proton_core::html::hints::hints(html);
+    let style = format!("{}{}", proton_core::page::READER_STYLE, hinted.style);
+    crate::mail_view::document(number, &hinted.html, &style)
+}
+
 /// Draws a new mail. It appears when its first band has been painted.
 pub fn show(app: &App, html: &str) {
     let number = NEXT.get().wrapping_add(1);
     NEXT.set(number);
     let sight = sight_of(app);
-    let hinted = proton_core::html::hints::hints(html);
-    let page = crate::mail_view::document(number, &hinted.html, &hinted.style);
+    let page = page_of(number, html);
     SHOWN.set(Shown { number, sight: Some(sight), ..Shown::default() });
+    stand(app);
     app.set_page_drawn(false);
+    app.set_page_coming(true);
     app.set_page_cursor(0);
     let band = Band { top: 0, rows: sight.height.saturating_mul(2).clamp(1, TALLEST_BAND) };
     send(Ask::Open { number, html: page, sight, band });
+}
+
+/// Draws the mail on screen anew. The page that is there stays, where it was scrolled to, until this one is painted.
+pub fn replace(app: &App, html: &str) {
+    if !app.get_page_drawn() {
+        return show(app, html);
+    }
+    let number = NEXT.get().wrapping_add(1);
+    NEXT.set(number);
+    let sight = sight_of(app);
+    let band = SHOWN.with_borrow_mut(|shown| shown.renewed(number, sight));
+    send(Ask::Open { number, html: page_of(number, html), sight, band });
 }
 
 /// The pane moved or changed size, or the scale did: laid out again for a new width.
@@ -378,27 +384,6 @@ pub fn place(app: &App) {
     if let Some(ask) = ask {
         send(ask);
     }
-}
-
-fn scroll_to(app: &App, scrolled: u32) {
-    SHOWN.with_borrow_mut(|shown| shown.scrolled = scrolled);
-    moved(app);
-}
-
-/// The wheel or the trackpad moved by `dy` of the toolkit's lengths.
-fn wheel(app: &App, dy: f32) {
-    let scale = app.window().scale_factor();
-    let by = device(dy.abs(), scale);
-    let now = SHOWN.with_borrow(|shown| shown.scrolled);
-    scroll_to(app, if dy > 0.0 { now.saturating_sub(by) } else { now.saturating_add(by) });
-}
-
-/// A key scrolls by most of a screen, as it did in the web view.
-pub fn scroll_page(direction: i32) {
-    let Some(app) = actions::main_window() else { return };
-    let (now, pane) = SHOWN.with_borrow(|shown| (shown.scrolled, shown.sight.map_or(0, |sight| sight.height)));
-    let by = pane.saturating_mul(17) / 20;
-    scroll_to(&app, if direction < 0 { now.saturating_sub(by) } else { now.saturating_add(by) });
 }
 
 /// A point of the pane, in the toolkit's lengths, as a point of the page in the screen's pixels.
@@ -461,6 +446,12 @@ pub fn wire(app: &App) {
             SHOWN.with_borrow(|shown| scrolled_at(share, shown.length, shown.sight.map_or(0, |sight| sight.height)));
         scroll_to(&app, to);
     });
+    let weak = app.as_weak();
+    app.on_page_glided(move || {
+        if let Some(app) = weak.upgrade() {
+            glided(&app);
+        }
+    });
     app.on_page_copy_asked(|| send(Ask::Copy));
 }
 
@@ -469,7 +460,9 @@ pub fn close() {
     NEXT.set(NEXT.get().wrapping_add(1));
     SHOWN.set(Shown { number: NEXT.get(), ..Shown::default() });
     if let Some(app) = actions::main_window() {
+        stand(&app);
         app.set_page_drawn(false);
+        app.set_page_coming(false);
         app.set_page_band(Image::default());
     }
     if WORKER.with_borrow(Option::is_some) {
@@ -480,13 +473,6 @@ pub fn close() {
 /// Whether a page is drawn in the window now. For checks.
 pub fn on_screen() -> bool {
     actions::main_window().is_some_and(|app| app.get_page_drawn())
-}
-
-/// Shown or hidden as the reader asks, without letting the page go.
-pub fn set_visible(visible: bool) {
-    let Some(app) = actions::main_window() else { return };
-    let drawn = SHOWN.with_borrow(|shown| shown.length > 0);
-    app.set_page_drawn(visible && drawn);
 }
 
 #[cfg(test)]
