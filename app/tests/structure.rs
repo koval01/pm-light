@@ -391,3 +391,22 @@ fn everything_drawn_to_be_pressed_in_the_settings_is_listened_to() {
     let deaf: Vec<_> = rows.iter().filter(|name| !heard(name)).collect();
     assert!(deaf.is_empty(), "drawn, and nothing listens: {deaf:?}");
 }
+
+/// The fuzzers are a workspace of their own, which takes nothing from the app's: without this they would try the
+/// published engine, and not the copy that draws people's mail.
+#[test]
+fn the_fuzzers_build_the_engine_that_ships() {
+    let patched = |file: &str| -> Vec<String> {
+        let text = std::fs::read_to_string(root().join(file)).unwrap();
+        let mut found: Vec<String> = text
+            .lines()
+            .filter(|line| line.starts_with("blitz-") && line.contains("vendor/"))
+            .map(|line| line.replace("../vendor/", "vendor/"))
+            .collect();
+        found.sort();
+        found
+    };
+    let app = patched("Cargo.toml");
+    assert_eq!(app.len(), 2, "{app:?}");
+    assert_eq!(patched("fuzz/Cargo.toml"), app);
+}

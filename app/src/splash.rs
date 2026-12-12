@@ -109,7 +109,8 @@ pub fn frame_svg(pose: &Pose, width: u32, height: u32) -> String {
     if pose.fold < 0.0 {
         svg.push_str(&flap("inner"));
     }
-    if pose.letter_shown > 0.0 {
+    // Shut, it holds no letter: between the flap's tip and the pocket is a gap of half a unit to see one through.
+    if pose.letter_shown > 0.0 && pose.fold < 1.0 {
         let _ = write!(
             svg,
             r#"<g opacity="{}" transform="translate(0 {}) rotate({} 60 61)">{PAPER}</g>"#,
