@@ -37,6 +37,7 @@ python3 -I scripts/left-out.py "$program"
 cargo test -p proton-core -p proton-mail-light --lib --bins --test screens --features proton-mail-light/proofs --locked
 python3 -I scripts/connections.py --self-test
 python3 -I scripts/flatpak-sources.py --self-test
+python3 -I scripts/prune-target.py --self-test
 python3 -I scripts/site.py --check
 python3 -I scripts/store-recipes.py --self-test
 
