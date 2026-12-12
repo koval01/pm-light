@@ -35,14 +35,16 @@ What this client defends against, how, and what it does not. It records the find
 - **A `mailto:` link** can come from any page and only fills in a letter for a person to read. Only recipients, subject
   and body are taken: `attach=` and the like are ignored, the body is escaped, a link over 64 KiB is refused, and a link
   that arrives while the app is locked waits until it is opened.
-- **Signed files** (`signed.rs`, `crypto/certified.rs`): a `.p7s` with its file, a `.p7m` and S/MIME mail are read as
+- **Seals, scans and signed files** are read only by a build with the `proofs` feature, which releases leave out
+  ([PROOFS.md](PROOFS.md)). What follows on them is about such a build.
+- **Signed files** (`proofs/signed.rs`, `crypto/certified.rs`): a `.p7s` with its file, a `.p7m` and S/MIME mail are read as
   CMS. A file over 64 MiB, more than 8 signers or 16 certificates, and BER nested deeper than 48 levels are refused
   before anything is checked; BER is rewritten as DER by a bounded reader of its own, so the strict parser sees only
   DER. SHA-1, MD5 and RSA under 2048 bits are refused rather than checked, and an algorithm not known is never called
   good. Signed attributes must name the content's type and digest exactly once, or the signature says nothing of the
   file. Every name in a certificate is shown without control characters or marks that reorder text. The signatures
   in the tests are made by OpenSSL (`scripts/signed-fixtures.sh`), with keys made up for them alone.
-- **Signed PDFs** (`signed/pdf.rs`): the PDF is not parsed. Each signature is found by its `/ByteRange`, which must
+- **Signed PDFs** (`proofs/signed/pdf.rs`): the PDF is not parsed. Each signature is found by its `/ByteRange`, which must
   start at the start of the file and end inside it, and the hole it leaves must be exactly one hexadecimal string, with
   nothing but zeros after the signature in it; anything else is a signature that cannot be read, shown as such. At most
   8 signatures, and twelve digits to a number. A signature that holds content of its own (a time stamp, or the old form

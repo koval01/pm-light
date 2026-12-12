@@ -28,6 +28,7 @@ fn components() -> Result<(), Box<dyn Error>> {
         "windows" => 'w',
         _ => 'l',
     };
+    let with_proofs = std::env::var_os("CARGO_FEATURE_PROOFS").is_some();
     // A checkout with CRLF must read the same: a component's name ending in `\r` would find no license text.
     let list = std::fs::read_to_string("components/list.tsv")?.replace("\r\n", "\n");
     let mut here = std::collections::BTreeSet::new();
@@ -36,6 +37,7 @@ fn components() -> Result<(), Box<dyn Error>> {
         let fields: Vec<&str> = line.split('\t').collect();
         if let [name, version, _, _, systems] = fields.as_slice()
             && systems.contains(system)
+            && (with_proofs || !systems.contains('p'))
         {
             here.insert(format!("{name} {version}"));
             kept.push_str(line);
@@ -72,7 +74,11 @@ const COMPILER_STACK: usize = 64 * 1024 * 1024;
 
 fn compile_window() -> Result<(), Box<dyn Error>> {
     let compiler = std::thread::Builder::new().name("slint".to_string()).stack_size(COMPILER_STACK).spawn(|| {
+        // The page and the words of the proofs are compiled in by their feature alone: without it `@proofs` is a folder
+        // of the same files with nothing in them, so no text, translation or drawing of theirs is in the program.
+        let proofs = if std::env::var_os("CARGO_FEATURE_PROOFS").is_some() { "ui/proofs" } else { "ui/without_proofs" };
         let config = slint_build::CompilerConfiguration::new()
+            .with_library_paths(std::collections::HashMap::from([("proofs".to_string(), proofs.into())]))
             .with_style("fluent".to_string())
             .with_bundled_translations("lang");
         slint_build::compile_with_config("ui/app.slint", config).map_err(|error| error.to_string())

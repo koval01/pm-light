@@ -40,7 +40,7 @@ fn accounted(list: &str, unshipped: &str) -> (BTreeSet<String>, Vec<String>) {
             problems.push(format!("a line of list.tsv is not five fields: {line}"));
             continue;
         };
-        if license.is_empty() || systems.is_empty() || systems.chars().any(|system| !"mwl".contains(system)) {
+        if license.is_empty() || systems.is_empty() || systems.chars().any(|system| !"mwlp".contains(system)) {
             problems.push(format!("{name} {version} has no license or no system"));
         }
         if !found.insert(format!("{name} {version}")) {

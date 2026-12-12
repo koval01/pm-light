@@ -9,7 +9,11 @@ mod cards;
 use super::{Ctx, rows};
 use crate::{App, Check, CheckCard, CheckFact};
 use cards::{Card, Chosen, Sorted};
-use proton_core::{SheetReport, error::Error, seal, signed};
+use proton_core::{
+    error::Error,
+    proofs::{seal, signed},
+    service::proofs::SheetReport,
+};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::{path::Path, rc::Rc};
 

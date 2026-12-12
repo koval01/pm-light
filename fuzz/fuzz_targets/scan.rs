@@ -3,7 +3,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::scan::read_sheets;
+use proton_core::proofs::scan::read_sheets;
 
 fuzz_target!(|bytes: &[u8]| {
     let _ = read_sheets(bytes);

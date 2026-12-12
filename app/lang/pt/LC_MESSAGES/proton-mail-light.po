@@ -3079,11 +3079,11 @@ msgctxt "Say"
 msgid "Attachments"
 msgstr "Anexos"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check code (QR)"
 msgstr "Código de verificação (QR)"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Later, this app can bring up the original message for comparing with the sheet."
 msgstr "Mais tarde, este app pode exibir a mensagem original para comparação com a folha."
 
@@ -3175,31 +3175,31 @@ msgctxt "Say"
 msgid "Whole thread"
 msgstr "Conversa inteira"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Digital seal (OpenPGP)"
 msgstr "Selo digital (OpenPGP)"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Key fingerprint"
 msgstr "Impressão digital da chave"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Adds a sheet with a code signed by your address's key. Any OpenPGP app can check it."
 msgstr "Adiciona uma folha com um código assinado pela chave do seu endereço. Qualquer app OpenPGP pode verificá-lo."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Public key"
 msgstr "Chave pública"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The message is longer than one code. The rest of its text is in these codes, which PM Light reads."
 msgstr "A mensagem é mais longa que um código. O resto do texto está nestes códigos, que o PM Light lê."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The first code holds this message with an OpenPGP signature. Scan it, check it in any OpenPGP app with the public key below, then compare its text with the letter on paper."
 msgstr "O primeiro código contém esta mensagem com uma assinatura OpenPGP. Escaneie-o, verifique-o em qualquer app OpenPGP com a chave pública abaixo e compare o texto com a carta em papel."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Digital seal"
 msgstr "Selo digital"
 
@@ -3231,7 +3231,7 @@ msgctxt "Say"
 msgid "Lay a ruler against the numbers on the left. If they are off, enter the difference in the shift field."
 msgstr "Coloque uma régua junto aos números à esquerda. Se não coincidirem, informe a diferença no campo de deslocamento."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This message is too long for a digital seal."
 msgstr "Esta mensagem é longa demais para um selo digital."
 
@@ -3244,27 +3244,27 @@ msgid "What to print"
 msgstr "O que imprimir"
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check"
 msgstr "Verificar"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A signature cannot see the paper. Compare the sheet with the sealed text: any difference means the paper was changed."
 msgstr "Uma assinatura não vê o papel. Compare a folha com o texto selado: qualquer diferença significa que o papel foi alterado."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The codes do not fit together: they are damaged, or from different seals."
 msgstr "Os códigos não combinam: estão danificados ou são de selos diferentes."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code does not match: the message changed after printing, or the code is false"
 msgstr "O código não confere: a mensagem mudou após a impressão ou o código é falso"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature is not from {{signer}}. Do not trust this sheet."
 msgstr "A assinatura não é de {{signer}}. Não confie nesta folha."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Genuine signature by {{signer}}"
 msgstr "Assinatura autêntica de {{signer}}"
 
@@ -3272,41 +3272,41 @@ msgctxt "Say"
 msgid "Some files could not be added"
 msgstr "Não foi possível adicionar alguns arquivos"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."
 msgstr "Parte do texto não pôde ser lida: {{have}} de {{need}} códigos. Carregue outro scan ou cole o que um celular leu dos códigos."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code is genuine, and the message is unchanged"
 msgstr "O código é autêntico, e a mensagem não foi alterada"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Proton has no public key for {{signer}}, so the signature cannot be checked."
 msgstr "O Proton não tem uma chave pública para {{signer}}, por isso a assinatura não pode ser verificada."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code with the signature could not be read, so nothing can be confirmed. Load a better scan, or paste what a phone read from it."
 msgstr "O código com a assinatura não pôde ser lido, por isso nada pode ser confirmado. Carregue um scan melhor ou cole o que um celular leu dele."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "No check codes were found."
 msgstr "Nenhum código de verificação encontrado."
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."
 msgstr "No celular: escaneie o primeiro código e verifique o texto em qualquer app OpenPGP, com a chave pública impressa na folha."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Reading…"
 msgstr "Lendo…"
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This account holds no such message."
 msgstr "Não existe essa mensagem nesta conta."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file could not be read. PNG, JPEG and PDF scans work."
 msgstr "Este arquivo não pôde ser lido. São aceitos scans em PNG, JPEG e PDF."
 
@@ -3958,7 +3958,7 @@ msgctxt "Say"
 msgid "Overview"
 msgstr "Visão geral"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check a signature"
 msgstr "Verificar uma assinatura"
 
@@ -5058,262 +5058,262 @@ msgctxt "Say"
 msgid "Portuguese (Brazil)"
 msgstr "Português (Brasil)"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check a printed mail by its codes, or a file signed with a certificate."
 msgstr "Verifique um e-mail impresso pelos seus códigos, ou um ficheiro assinado com um certificado."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Choose files"
 msgstr "Escolher ficheiros"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A scan or photo of a printed mail, or a signed file. A signature kept apart goes with the file it signs: choose both."
 msgstr "Uma digitalização ou fotografia de um e-mail impresso, ou um ficheiro assinado. Uma assinatura à parte vai com o ficheiro que assina: escolha ambos."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "SCANS OF A PRINTOUT"
 msgstr "DIGITALIZAÇÕES DE UMA IMPRESSÃO"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "SIGNED FILES"
 msgstr "FICHEIROS ASSINADOS"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "its file"
 msgstr "o seu ficheiro"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "LATER"
 msgstr "MAIS TARDE"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed PDF"
 msgstr "PDF assinado"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Qualified signatures"
 msgstr "Assinaturas qualificadas"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Choose…"
 msgstr "Escolher…"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A PRINTED MAIL"
 msgstr "UM E-MAIL IMPRESSO"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The check code ties the paper to the mail in your account."
 msgstr "O código de verificação liga o papel ao e-mail da sua conta."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The mail as it was printed."
 msgstr "O e-mail tal como foi impresso."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Seal codes hold the signed text, six to a sheet."
 msgstr "Os códigos de selo guardam o texto assinado, seis por folha."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The fingerprint of the key that signed."
 msgstr "A impressão digital da chave que assinou."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Paste what a phone read from the codes"
 msgstr "Colar o que um telemóvel leu dos códigos"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Hide the pasted codes"
 msgstr "Ocultar os códigos colados"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "One code per line, in any order."
 msgstr "Um código por linha, por qualquer ordem."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Not checked"
 msgstr "Não verificado"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Intact"
 msgstr "Íntegro"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Changed"
 msgstr "Alterado"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Not genuine"
 msgstr "Não autêntico"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Genuine"
 msgstr "Autêntico"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Incomplete"
 msgstr "Incompleto"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed by {{signer}}"
 msgstr "Assinado por {{signer}}"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Changed after {{signer}} signed it"
 msgstr "Alterado depois de {{signer}} o assinar"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature does not match this file"
 msgstr "A assinatura não corresponde a este ficheiro"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "an unnamed signer"
 msgstr "um signatário sem nome"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with SHA-1 or MD5, which can be forged"
 msgstr "Assinado com SHA-1 ou MD5, que podem ser falsificados"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with a key shorter than 2048 bits"
 msgstr "Assinado com uma chave de menos de 2048 bits"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed in a way the app does not check"
 msgstr "Assinado de uma forma que a aplicação não verifica"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with a kind of key the app does not check"
 msgstr "Assinado com um tipo de chave que a aplicação não verifica"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signer's certificate is not in the file"
 msgstr "O certificado do signatário não está no ficheiro"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "File"
 msgstr "Ficheiro"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signer"
 msgstr "Signatário"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Address"
 msgstr "Endereço"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Issued by"
 msgstr "Emitido por"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Valid"
 msgstr "Válido"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{from}} to {{until}}"
 msgstr "de {{from}} a {{until}}"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed on"
 msgstr "Assinado em"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{moment}}, by the signer's clock"
 msgstr "{{moment}}, pelo relógio do signatário"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signing key"
 msgstr "Chave de assinatura"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Fingerprint"
 msgstr "Impressão digital"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Mail sender"
 msgstr "Remetente do e-mail"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Who stands behind this certificate is not confirmed: the app does not yet check issuers you trust, revocation or qualified status."
 msgstr "Não está confirmado quem está por trás deste certificado: a aplicação ainda não verifica emissores de confiança, revogação nem estado qualificado."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate vouches only for itself."
 msgstr "O certificado só responde por si próprio."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A certificate in the file claims to have issued this one, but did not sign it."
 msgstr "Um certificado no ficheiro afirma ter emitido este, mas não o assinou."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate was not valid when it signed."
 msgstr "O certificado não era válido quando assinou."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate is not valid now."
 msgstr "O certificado não é válido agora."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The mail's sender is not the address in the certificate."
 msgstr "O remetente do e-mail não é o endereço do certificado."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The file is larger than 64 MB."
 msgstr "O ficheiro tem mais de 64 MB."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file could not be read as a signature."
 msgstr "Não foi possível ler este ficheiro como assinatura."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file holds no signature."
 msgstr "Este ficheiro não contém nenhuma assinatura."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file is encrypted, not signed. It opens in a mail program with its private key."
 msgstr "Este ficheiro está cifrado, não assinado. Abre num programa de e-mail com a sua chave privada."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This signature is kept apart from the file it signs. Choose both together."
 msgstr "Esta assinatura está separada do ficheiro que assina. Escolha ambos em conjunto."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature names no signer."
 msgstr "A assinatura não indica nenhum signatário."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "More than 8 signers: this is not checked."
 msgstr "Mais de 8 signatários: não é verificado."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "More than 16 certificates: this is not checked."
 msgstr "Mais de 16 certificados: não é verificado."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This mail is not signed with S/MIME."
 msgstr "Este e-mail não está assinado com S/MIME."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A chosen file could not be read."
 msgstr "Não foi possível ler um ficheiro escolhido."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signature in the file"
 msgstr "Assinatura no arquivo"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{number}} of {{count}}"
 msgstr "{{number}} de {{count}}"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Something was added to the file after this signature, and the signature says nothing of it. A PDF viewer can show the version that was signed."
 msgstr "Algo foi acrescentado ao arquivo depois desta assinatura, e a assinatura não diz nada sobre isso. Um leitor de PDF pode mostrar a versão que foi assinada."
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A signature in the file that cannot be read"
 msgstr "Uma assinatura do arquivo que não pode ser lida"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
 msgstr "Esta assinatura assina um carimbo de tempo ou um resumo do arquivo em vez do arquivo, e não é verificada aqui"

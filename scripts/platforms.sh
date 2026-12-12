@@ -51,8 +51,8 @@ docker run --rm \
             [ "$code" -eq 0 ] || { echo "-- failed with $code"; failed=1; }
         }
         mkdir -p /work && cd /work
-        cp -r /source/Cargo.toml /source/Cargo.lock /source/rust-toolchain.toml /source/clippy.toml \
-            /source/LICENSE /source/NOTICE /source/.cargo /source/core /source/app /source/vendor .
+        # The whole project: tests read the workflows, the scripts and the guides beside the code.
+        tar -C /source --exclude=./target --exclude=./.git --exclude=./.claude -cf - . | tar -xf - || exit 1
         rustup show active-toolchain >/dev/null 2>&1
         rustup component add clippy >/dev/null 2>&1
         rustup target add x86_64-pc-windows-gnu >/dev/null 2>&1
@@ -71,7 +71,7 @@ docker run --rm \
         else
             grep -E "^error|collect2|by signal" /tmp/start-build.log | head -20; echo "-- failed to build"; failed=1
         fi
-        step "Linux: clippy" cargo clippy --workspace --all-targets -- -D warnings
-        step "Windows: clippy" cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+        step "Linux: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs -- -D warnings
+        step "Windows: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs --target x86_64-pc-windows-gnu -- -D warnings
         exit $failed
     '

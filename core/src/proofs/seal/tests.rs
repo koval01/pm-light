@@ -226,3 +226,13 @@ fn a_sheet_under_another_title_is_not_a_seal() {
         assert_eq!(assemble(&changed, &[]), Assembly::Damaged, "{other:?}");
     }
 }
+
+/// Found by the fuzzer: the parts a code claims were added up before they were held to the limit.
+#[test]
+fn a_code_that_claims_endless_parts_is_refused() {
+    for total in [MOST_CODES + 1, 14_333_333_333_333_333_333, usize::MAX] {
+        let code = format!("{TEXT_PREFIX}.abc.0.{total}.AAAA");
+        assert!(read_part(&code).is_none(), "{total}");
+    }
+    assert!(read_part(&format!("{TEXT_PREFIX}.abc.0.{MOST_CODES}.AAAA")).is_some());
+}

@@ -2,7 +2,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::{print::parse_check_code, seal};
+use proton_core::proofs::{codes::parse_check_code, seal};
 
 fuzz_target!(|input: (&str, &str)| {
     let (pasted, verified) = input;
