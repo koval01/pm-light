@@ -56,6 +56,8 @@ pub struct Preferences {
     pub list_pages: Option<bool>,
     /// Told that a picture of a mail leaves Proton's encryption, before the first was made.
     pub picture_warned: bool,
+    /// Inside Flatpak's sandbox alone: the desktop agreed to start the app with the system (`startup/portal.rs`).
+    pub starts_with_system: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -92,6 +94,7 @@ impl Default for Preferences {
             gravatar: false,
             list_pages: None,
             picture_warned: false,
+            starts_with_system: false,
         }
     }
 }

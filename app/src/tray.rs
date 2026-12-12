@@ -174,6 +174,11 @@ pub fn install(app: &App) {
         let with_icon = builder.with_icon(icon);
         builder = with_icon;
     }
+    // The panel reads the icon from a file, and of the sandbox's files it sees only those in the shared folder.
+    #[cfg(target_os = "linux")]
+    if let Some(folder) = crate::sandbox::shared_folder() {
+        builder = builder.with_temp_dir_path(folder.join("tray-icon"));
+    }
     match builder.build() {
         Ok(tray) => TRAY.set(Some(tray)),
         Err(_) => log::error!("no tray icon"),

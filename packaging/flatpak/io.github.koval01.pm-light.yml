@@ -1,0 +1,75 @@
+# PM Light as a Flatpak, built from source with no network: scripts/pack-flatpak.sh lays out what this file names
+# (`source`, `cargo-sources.json`, `shared-modules`) beside it and runs flatpak-builder.
+id: io.github.koval01.pm-light
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: pm-light
+rename-desktop-file: pm-light.desktop
+rename-icon: pm-light
+
+finish-args:
+  # Proton, the DNS server, or Tor: docs/NETWORK.md.
+  - --share=network
+  # The window and the web engine inside it are X11's, on a Wayland desktop through XWayland.
+  - --socket=x11
+  - --share=ipc
+  - --device=dri
+  # Sound of the attachments played in the viewer.
+  - --socket=pulseaudio
+  # The session is kept in the desktop's keyring, and nowhere else.
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.freedesktop.Notifications
+  # The tray icon.
+  - --talk-name=org.kde.StatusNotifierWatcher
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - '*.a'
+  - '*.la'
+
+modules:
+  - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
+
+  # The version rust-toolchain.toml pins, since the runtime's own extension is older. Nothing of it is kept.
+  - name: rust
+    buildsystem: simple
+    cleanup:
+      - '*'
+    build-commands:
+      - ./install.sh --prefix=/app/rust --without=rust-docs,clippy-preview,rustfmt-preview,rust-analyzer-preview,llvm-tools-preview --disable-ldconfig
+    sources:
+      - type: archive
+        only-arches:
+          - x86_64
+        url: https://static.rust-lang.org/dist/rust-1.100.0-x86_64-unknown-linux-gnu.tar.xz
+        sha256: 98ee6bec240e1cfe944f17e7092412dc5ef6e008484bb668c6936d35a7d15acd
+      - type: archive
+        only-arches:
+          - aarch64
+        url: https://static.rust-lang.org/dist/rust-1.100.0-aarch64-unknown-linux-gnu.tar.xz
+        sha256: a21f6a21818df07c1e2e7addb570af5444b3fa9dd61e3a207f4fb1c5a5e665c9
+
+  - name: pm-light
+    buildsystem: simple
+    build-options:
+      append-path: /app/rust/bin
+      env:
+        CARGO_HOME: /run/build/pm-light/cargo
+        PROFILE: native
+    build-commands:
+      # Proton's crates come from a git commit, which Cargo takes from the copy beside the source.
+      - git config --global --add safe.directory '*'
+      - git config --global url."file:///run/build/pm-light/cargo/proton-crypto-rs".insteadOf https://github.com/ProtonMail/proton-crypto-rs
+      - cargo build --locked --profile "$PROFILE" -p proton-mail-light --bin pm-light
+      - install -Dm755 "target/$(test "$PROFILE" = dev && echo debug || echo "$PROFILE")/pm-light" /app/bin/pm-light
+      - install -Dm644 packaging/linux/pm-light.desktop -t /app/share/applications
+      - install -Dm644 packaging/flatpak/io.github.koval01.pm-light.metainfo.xml -t /app/share/metainfo
+      - for size in 32 64 128; do install -Dm644 "app/icons/${size}x${size}.png" "/app/share/icons/hicolor/${size}x${size}/apps/pm-light.png"; done
+      - install -Dm644 app/icons/icon.png /app/share/icons/hicolor/512x512/apps/pm-light.png
+      - install -Dm644 LICENSE NOTICE -t /app/share/licenses/io.github.koval01.pm-light
+    sources:
+      - type: dir
+        path: source
+      - cargo-sources.json

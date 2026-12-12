@@ -7596,6 +7596,7 @@ dependencies = [
 name = "proton-mail-light"
 version = "0.2.0"
 dependencies = [
+ "ashpd",
  "auto-launch",
  "base64 0.23.1",
  "block2 0.6.2",
