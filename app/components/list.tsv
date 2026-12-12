@@ -52,7 +52,7 @@ atk-sys	0.18.2	MIT	https://github.com/gtk-rs/gtk3-rs	l
 atomic	0.5.3	Apache-2.0/MIT	https://github.com/Amanieu/atomic-rs	mwl
 atomic-waker	1.1.2	Apache-2.0 OR MIT	https://github.com/smol-rs/atomic-waker	mwl
 atomic_refcell	0.1.14	Apache-2.0 OR MIT	https://github.com/mozilla/atomic_refcell	mwl
-auto-launch	0.6.0	MIT	https://github.com/zzzgydi/auto-launch.git	mwl
+auto-launch	0.6.1	MIT	https://github.com/zzzgydi/auto-launch.git	mwl
 base16ct	0.2.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/base16ct	mwl
 base64	0.22.1	MIT OR Apache-2.0	https://github.com/marshallpierce/rust-base64	mwl
 base64	0.23.1	MIT OR Apache-2.0	https://github.com/marshallpierce/rust-base64	mwl
@@ -419,10 +419,10 @@ itoa	1.0.18	MIT OR Apache-2.0	https://github.com/dtolnay/itoa	mwl
 javascriptcore-rs	1.1.2	MIT	https://github.com/tauri-apps/javascriptcore-rs	l
 javascriptcore-rs-sys	1.1.1	MIT	https://github.com/tauri-apps/javascriptcore-rs	l
 jiff	0.2.46	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
-jiff	1.0.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff	1.1.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
 jiff-core	0.1.8	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
-jiff-core	1.0.2	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
-jiff-static	1.0.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff-core	1.1.1	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
+jiff-static	1.1.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
 jiff-tzdb	0.1.10	Unlicense OR MIT	https://github.com/BurntSushi/jiff	w
 jiff-tzdb	1.0.0	Unlicense OR MIT	https://github.com/BurntSushi/jiff	mwl
 jiff-tzdb-platform	0.1.3	Unlicense OR MIT	https://github.com/BurntSushi/jiff	w
@@ -547,7 +547,7 @@ option-ext	0.2.0	MPL-2.0	https://github.com/soc/option-ext.git	mwl
 ordered-float	2.10.1	MIT	https://github.com/reem/rust-ordered-float	mwl
 ordered-float	5.5.1	MIT	https://github.com/reem/rust-ordered-float	mwl
 ordered-stream	0.2.0	MIT OR Apache-2.0	https://github.com/danieldg/ordered-stream	l
-os_info	3.15.0	MIT	https://github.com/stanislav-tkach/os_info	mwl
+os_info	3.15.0	MIT	https://github.com/stanislav-tkach/os_info	m
 os_str_bytes	6.6.1	MIT OR Apache-2.0	https://github.com/dylni/os_str_bytes	mwl
 owned_ttf_parser	0.25.1	Apache-2.0	https://github.com/alexheretic/owned-ttf-parser	l
 p256	0.13.2	Apache-2.0 OR MIT	https://github.com/RustCrypto/elliptic-curves/tree/master/p256	mwl

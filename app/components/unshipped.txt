@@ -68,7 +68,7 @@ portable-atomic-util 0.2.8
 prettyplease 0.2.37
 r-efi 5.3.0
 r-efi 6.0.0
-rcgen 0.14.10
+rcgen 0.14.11
 redox_syscall 0.2.16
 redox_syscall 0.4.1
 redox_syscall 0.5.18
