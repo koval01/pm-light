@@ -248,7 +248,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     pick_backend()?;
     #[cfg(target_os = "linux")]
     let gtk_started = gtk_loop::start();
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(WORKERS).enable_all().build()?;
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(WORKERS)
+        .on_thread_park(memory::worker_rests)
+        .enable_all()
+        .build()?;
     let _inside = runtime.enter();
     let app = App::new()?;
     look::apply_language();

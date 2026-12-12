@@ -8,7 +8,7 @@ use crate::net::{
     StylesheetLoader,
 };
 use crate::node::scrollbar::ScrollbarFade;
-use crate::node::{ImageData, NodeFlags, RasterImageData, SpecialElementData, Status, TextBrush};
+use crate::node::{ImageData, NodeFlags, SpecialElementData, Status, TextBrush};
 use crate::scrolling::{ScrollAnimationState, ScrollTarget};
 use crate::selection::TextSelection;
 use crate::stylo::{BlitzNode, UserAgentStylesheet, init_stylo_prefs};
@@ -1662,9 +1662,9 @@ impl BaseDocument {
                 self.stylist
                     .force_stylesheet_origins_dirty(style::stylesheets::OriginSet::all());
             }
-            Resource::Image(_kind, width, height, image_data) => {
+            Resource::Image(_kind, image) => {
                 // Create the ImageData and cache it
-                let image = ImageData::Raster(RasterImageData::new(width, height, image_data));
+                let image = ImageData::Raster(image);
 
                 let Some(url) = res.resolved_url.as_ref() else {
                     return;
@@ -1740,6 +1740,21 @@ impl BaseDocument {
 
     /// Cache a loaded image and apply it to all nodes waiting on it
     /// (`<img>` elements, `background-image` layers and `mask-image` layers).
+    /// PATCHED: lets go of the points of pictures the paints since the last call did not draw.
+    pub fn let_go_of_undrawn(&self) {
+        for image in self.image_cache.values() {
+            if let ImageData::Raster(image) = image {
+                image.let_go_of_undrawn();
+            }
+        }
+    }
+
+    /// PATCHED: the bytes the points of the page's pictures take now.
+    pub fn picture_bytes(&self) -> usize {
+        let held = |image: &ImageData| if let ImageData::Raster(image) = image { image.bytes_held() } else { 0 };
+        self.image_cache.values().map(held).sum()
+    }
+
     fn apply_loaded_image(&mut self, url: &str, image: ImageData) {
         // Get all nodes waiting for this image
         let waiting_nodes = self.pending_images.remove(url).unwrap_or_default();

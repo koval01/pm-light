@@ -4,7 +4,10 @@
 
 use crate::App;
 use slint::{ComponentHandle, Timer, TimerMode};
-use std::{cell::RefCell, time::Duration};
+use std::{
+    cell::{Cell, RefCell},
+    time::{Duration, Instant},
+};
 
 const EVERY: Duration = Duration::from_secs(10);
 const SETTLED: Duration = Duration::from_secs(3);
@@ -32,6 +35,27 @@ pub fn give_back() {
 /// A build for AddressSanitizer runs on the system's allocator, which gives back by itself.
 #[cfg(checked_memory)]
 pub const fn give_back() {}
+
+/// How long a worker keeps what it has freed, at the least: giving back takes time of its own.
+const WORKER_KEEPS: Duration = Duration::from_secs(2);
+
+/// Whether a thread that last gave back at `before` does so again `now`.
+fn is_due(before: Option<Instant>, now: Instant) -> bool {
+    before.is_none_or(|before| now.saturating_duration_since(before) >= WORKER_KEEPS)
+}
+
+/// A worker that goes to rest hands back what it has freed: it stays with the thread, where the window's own tidying does
+/// not reach it, and putting a mail's pictures together frees megabytes.
+pub fn worker_rests() {
+    thread_local! {
+        static BEFORE: Cell<Option<Instant>> = const { Cell::new(None) };
+    }
+    let now = Instant::now();
+    if is_due(BEFORE.get(), now) {
+        BEFORE.set(Some(now));
+        give_back();
+    }
+}
 
 /// The system's libraries use their own heap, which keeps holes it could return.
 #[cfg(target_os = "macos")]

@@ -234,6 +234,8 @@ impl Page {
             rows,
         );
         document.set_viewport_scroll(blitz_dom::Point { x: 0.0, y: 0.0 });
+        // Of the pictures only those of this band stay as points: the next band is mostly the same ones.
+        document.let_go_of_undrawn();
         rgba
     }
 
@@ -290,6 +292,12 @@ impl Page {
 
     pub fn clear_selection(&mut self) {
         self.document.clear_text_selection();
+    }
+
+    /// The bytes the points of its pictures take now.
+    #[must_use]
+    pub fn picture_bytes(&self) -> usize {
+        self.document.picture_bytes()
     }
 
     /// Pictures the page carried and was given, and requests answered with nothing.

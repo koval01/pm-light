@@ -22,7 +22,7 @@ use crate::text::{DrawTextContext, TextPaintOptions};
 use crate::{CustomWidgetSceneMap, SELECTION_COLOR};
 use anyrender::{AntiAliasing, PaintScene, Scene};
 use blitz_dom::node::{
-    ListItemLayout, ListItemLayoutPosition, Marker, NodeData, RasterImageData, TextInputData,
+    ListItemLayout, ListItemLayoutPosition, Marker, NodeData, Points, RasterImageData, TextInputData,
     TextNodeData,
 };
 use blitz_dom::{BaseDocument, ElementData, Node, NodeId, local_name};
@@ -301,6 +301,15 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
         parent
             * Affine::translate(Vec2::new(location.x as f64, location.y as f64) * self.scale)
             * node.transform().as_deref().copied().unwrap_or_default()
+    }
+
+    /// PATCHED: whether `place` has any of what is painted now.
+    pub(crate) fn in_paint(&self, transform: Affine, place: Rect) -> bool {
+        let on_screen = transform.transform_rect_bbox(place);
+        on_screen.x1 > self.initial_x
+            && on_screen.y1 > self.initial_y
+            && on_screen.x0 < self.initial_x + self.width as f64
+            && on_screen.y0 < self.initial_y + self.height as f64
     }
 
     fn scrolled_transform(&self, node: &Node, transform: Affine) -> Affine {
@@ -860,15 +869,15 @@ fn svg_viewport_affine(svg: &blitz_dom::node::SvgImageData, width: f32, height: 
 
 /// PATCHED: the picture at the size it takes on the screen, where that is smaller and the mail does not ask for its
 /// points as they are.
-fn reduced(image: &RasterImageData, quality: peniko::ImageQuality, width: f64, height: f64) -> RasterImageData {
+fn reduced(image: &RasterImageData, quality: peniko::ImageQuality, width: f64, height: f64) -> Option<Points> {
     if quality == peniko::ImageQuality::Low {
-        return image.clone();
+        return image.at_size(image.width, image.height);
     }
     image.at_size(width.round().max(1.0) as u32, height.round().max(1.0) as u32)
 }
 
 /// Ensure that the `resized_image` field has a correctly sized image
-fn to_peniko_image(image: &RasterImageData, quality: peniko::ImageQuality) -> peniko::ImageBrush {
+fn to_peniko_image(image: &Points, quality: peniko::ImageQuality) -> peniko::ImageBrush {
     peniko::ImageBrush {
         image: ImageData {
             data: image.data.clone(),
@@ -1489,7 +1498,13 @@ impl ElementCx<'_, '_> {
             };
             let paint_size = compute_object_fit(container_size, Some(object_size), object_fit);
             // PATCHED: a picture drawn smaller than it is, every point of it counted.
-            let image = &reduced(image, quality, paint_size.width as f64, paint_size.height as f64);
+            // One outside what is painted is not asked for its points.
+            if !self.context.in_paint(self.transform, content_box) {
+                return;
+            }
+            let Some(image) = &reduced(image, quality, paint_size.width as f64, paint_size.height as f64) else {
+                return;
+            };
             let object_size = taffy::Size { width: image.width as f32, height: image.height as f32 };
 
             // Compute object-position
