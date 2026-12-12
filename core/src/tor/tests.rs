@@ -191,7 +191,9 @@ async fn live_tor_reaches_proton_and_nothing_else() {
     assert_eq!(tor.status().state, super::TorState::Ready);
     // The right password, asking for somewhere else: the door says no.
     let proxy = reqwest::Proxy::all(tor.proxy_for_proton()).unwrap();
-    let outside = reqwest::Client::builder().proxy(proxy).build().unwrap();
+    // With the usual authorities, so that nothing but the door can be what refuses.
+    let tls = crate::tls::own_dns_config().unwrap();
+    let outside = reqwest::Client::builder().use_preconfigured_tls(tls).proxy(proxy).build().unwrap();
     assert!(outside.get("https://example.com/").send().await.is_err());
     let _ = std::fs::remove_dir_all(folder);
 }
