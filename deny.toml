@@ -2,6 +2,8 @@
 
 [graph]
 all-features = false
+# What a build has only when it asks for it is held to the same rules.
+features = ["proton-mail-light/proofs"]
 
 [advisories]
 # Known, with no fix available here. docs/SECURITY.md explains each.

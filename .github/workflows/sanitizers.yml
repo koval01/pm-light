@@ -54,7 +54,7 @@ jobs:
           ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:detect_stack_use_after_return=1:detect_odr_violation=1:fast_unwind_on_malloc=0
           # What Stylo leaks on purpose, and nothing else: each file says why.
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan.supp
-        run: cargo +nightly test --locked -Zbuild-std -p proton-core --lib --target x86_64-unknown-linux-gnu
+        run: cargo +nightly test --locked -Zbuild-std -p proton-core --features proofs --lib --target x86_64-unknown-linux-gnu
 
   app:
     name: App's unsafe calls under AddressSanitizer on ${{ matrix.os }}
@@ -150,8 +150,8 @@ jobs:
       # cleaning large HTML ran a runner out after forty minutes at Miri's pace, a thousand times slower than a build:
       # those run under AddressSanitizer above and in the fuzzers instead. So do the flood of ten thousand parts, half a
       # second in a build and not done after fifty minutes under Miri, and five thousand nested parts, written out again
-      # for each level and not done after an hour. A filter is matched anywhere in a test's name, so "mime::" also
-      # takes signed::smime::, whose tests check signatures as the seal's do: those pushed the job past two hours.
+      # for each level and not done after an hour. The proofs module, whose
+      # tests check signatures, is not built here.
       - name: Tests
         env:
           MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-tree-borrows
@@ -159,5 +159,4 @@ jobs:
         run: |
           cargo +nightly miri test --locked -p proton-core --lib -- "$MODULE::" \
             --skip mime::tests::a_flood_of_parts_is_cut_off \
-            --skip mime::tests::nesting_past_the_limit_stops_instead_of_overflowing_the_stack \
-            --skip signed::
+            --skip mime::tests::nesting_past_the_limit_stops_instead_of_overflowing_the_stack

@@ -45,7 +45,9 @@ fn the_picture_holds_the_mail_and_nothing_for_paper() {
     let chosen = options(false);
     assert!(chosen.headers);
     assert!(!chosen.images && options(true).images);
-    assert!(!chosen.check_code && !chosen.seal && !chosen.hole_mark && !chosen.technical && !chosen.history);
+    #[cfg(feature = "proofs")]
+    assert!(!chosen.check_code && !chosen.seal);
+    assert!(!chosen.hole_mark && !chosen.technical && !chosen.history);
     assert!(!chosen.new_sheet_each);
     assert_eq!(chosen.fold_marks, proton_core::print::FoldMarks::None);
 }

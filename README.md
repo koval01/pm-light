@@ -67,6 +67,9 @@ scripts/attacks.sh                                   # hostile input, in Docker 
 scripts/mutants.sh                                   # whether the tests notice guarding code broken, in Docker
 ```
 
+Releases leave one part out: codes and seals on a printout, and the page that checks them and files signed with a
+certificate. `--features proofs` builds it in; [docs/PROOFS.md](docs/PROOFS.md) says what it does and why it is off.
+
 The window looks the same everywhere. Mail is drawn by WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.
 Only macOS has been used for real so far. CI builds and starts the app on Windows and Linux too, and draws a made-up
 mail on each.
