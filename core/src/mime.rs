@@ -176,10 +176,7 @@ fn collect_leaves(raw: &[u8], out: &mut MimeResult, depth: usize) {
         out.attachments.push(MimeAttachment {
             name: name.unwrap_or_else(|| "attachment".to_string()),
             mime: kind.to_string(),
-            inline: match placed {
-                None => content_id.is_some(),
-                Some(placed) => placed == DispositionType::Inline,
-            },
+            inline: placed.map_or_else(|| content_id.is_some(), |placed| placed == DispositionType::Inline),
             content_id,
             data,
         });
