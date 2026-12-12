@@ -4,7 +4,10 @@ use super::{
     Attachment, Error, HashMap, IMAGE_CONCURRENCY, Message, Result, Service, StreamExt, Value, encoded, html,
     is_inline_image, on_worker, safety, stream, to_data_url,
 };
-use crate::file_kind::{self, FileKind};
+use crate::{
+    file_kind::{self, FileKind},
+    html::placed::MOST_PLACED,
+};
 
 const LOGO: &str = "logo";
 const GRAVATAR: &str = "gravatar";
@@ -75,8 +78,19 @@ impl Service {
     pub async fn with_remote_images(&self, safe_html: &str, urls: Vec<String>) -> String {
         let fetches =
             urls.into_iter().map(|url| async move { self.remote_image(&url).await.ok().map(|data| (url, data)) });
-        let images: HashMap<String, String> =
-            stream::iter(fetches).buffer_unordered(IMAGE_CONCURRENCY).filter_map(|r| async { r }).collect().await;
+        let mut coming = stream::iter(fetches).buffer_unordered(IMAGE_CONCURRENCY);
+        let mut images = HashMap::new();
+        let mut letters = 0usize;
+        // No more is fetched than a page may hold: a mail can name thousands of pictures.
+        while let Some(fetched) = coming.next().await {
+            let Some((url, data)) = fetched else { continue };
+            letters = letters.saturating_add(data.len());
+            if letters > MOST_PLACED {
+                log::warn!("a mail's pictures were cut at {} of them", images.len());
+                break;
+            }
+            images.insert(url, data);
+        }
         html::with_images(safe_html, &images)
     }
 

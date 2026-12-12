@@ -8,7 +8,7 @@ use super::{
     details, encoded, html, images::settle_inline, is_inline_image, mail_store, on_worker, parse_mime, safety, send,
     stream, text, to_data_url,
 };
-use crate::view::StoredList;
+use crate::{html::placed::Placed, view::StoredList};
 use std::path::Path;
 
 /// Never grouped, as `ALWAYS_MESSAGE_LABELS` in Proton's client.
@@ -380,11 +380,11 @@ impl Service {
         };
 
         let (safe_body, protection) = if is_html {
-            let inlined = self.inline_images(&body, &attachments, id, &m.meta.address_id).await;
+            let (inlined, placed) = self.inline_images(&body, &attachments, id, &m.meta.address_id).await;
             settle_inline(&mut attachments, &body, &inlined);
             // On a worker: a panic on hostile input then costs this one message, not the app.
             let protected = on_worker(move || Ok(html::protect(&inlined))).await?;
-            (protected.html, protected.protection)
+            (placed.fill(&protected.html), protected.protection)
         } else {
             settle_inline(&mut attachments, "", "");
             (String::new(), MailProtection::default())
@@ -427,14 +427,16 @@ impl Service {
         drop(cache);
     }
 
+    /// The mail with a short address for each of its own pictures, and the pictures, to be put there once it is clean.
     pub(super) async fn inline_images(
         &self,
         html: &str,
         attachments: &[Attachment],
         message_id: &str,
         address_id: &str,
-    ) -> String {
+    ) -> (String, Placed) {
         let mut out = html.to_string();
+        let mut placed = Placed::default();
         for attachment in attachments {
             let Some(content_id) = &attachment.content_id else { continue };
             let reference = format!("cid:{content_id}");
@@ -446,11 +448,12 @@ impl Service {
             }
             if let Ok(data) = self.open_attachment(message_id, attachment, address_id).await
                 && safety::is_displayable_image(&attachment.mime, &data)
+                && let Some(with) = placed.stand_in(&out, &reference, to_data_url(&attachment.mime, &data))
             {
-                out = out.replace(&reference, &to_data_url(&attachment.mime, &data));
+                out = with;
             }
         }
-        out
+        (out, placed)
     }
 
     pub(super) async fn open_attachment(&self, message_id: &str, a: &Attachment, address_id: &str) -> Result<Vec<u8>> {

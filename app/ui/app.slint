@@ -1331,6 +1331,11 @@ export component App inherits Window {
                                 font-size: 12px;
                                 wrap: word-wrap;
                             }
+                            // The key may have been changed by Proton too, and then only an update helps.
+                            if root.link == 3: HorizontalLayout {
+                                alignment: start;
+                                JournalLink { text: Say.text("app.releases"); clicked => { Auth.releases-requested(); } }
+                            }
                             HorizontalLayout { alignment: start; JournalLink { clicked => { root.journal-asked(); } } }
                         }
                     }

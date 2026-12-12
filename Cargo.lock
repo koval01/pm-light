@@ -7739,6 +7739,7 @@ dependencies = [
  "parking_lot 0.12.5",
  "proton-core",
  "rand 0.10.4",
+ "resvg",
  "rfd",
  "rustix 1.1.6",
  "serde",

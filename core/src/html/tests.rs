@@ -519,3 +519,13 @@ fn a_held_image_is_released_only_to_the_web() {
     );
     assert!(!release_images(r#"<iframe data-held-src="https://a.io/"></iframe>"#).contains("a.io"));
 }
+
+#[test]
+fn fetched_pictures_stay_within_what_a_page_may_hold() {
+    let picture = format!("data:image/png;base64,{}", "A".repeat(1024 * 1024));
+    let images = HashMap::from([("https://a.io/1".to_string(), picture.clone())]);
+    let held = protect(&r#"<img src="https://a.io/1">"#.repeat(100)).html;
+    let shown = with_images(&held, &images);
+    assert_eq!(shown.matches(&picture).count(), 63);
+    assert_eq!(shown.matches("data-held-src").count(), 37, "what has no room stays held");
+}

@@ -4955,6 +4955,10 @@ msgid "Copy the journal"
 msgstr "Copiar registro"
 
 msgctxt "Say"
+msgid "See if there is a new version"
+msgstr "Ver se há uma versão nova"
+
+msgctxt "Say"
 msgid "Open the journal"
 msgstr "Abrir registro"
 

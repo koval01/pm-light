@@ -223,6 +223,7 @@ static CLEANER: LazyLock<Builder<'static>> = LazyLock::new(|| {
 pub mod attributes;
 mod css;
 pub mod hints;
+pub mod placed;
 pub use css::clean_css;
 
 pub(crate) static PIXEL_STYLE: Pattern =
@@ -461,14 +462,18 @@ pub fn clean_signature(html: &str) -> String {
     for_editor(&CLEANER.clean(html).to_string())
 }
 
-/// Puts fetched images in place. An image that could not be fetched stays blocked.
+/// Puts fetched images in place. One that could not be fetched, or that the page has no room for, stays blocked.
 #[must_use]
 pub fn with_images<S: std::hash::BuildHasher>(html: &str, images: &HashMap<String, String, S>) -> String {
+    let left = Cell::new(placed::MOST_PLACED);
     let result = rewrite_str(
         html,
         RewriteStrSettings {
             element_content_handlers: vec![element!("img", |el| {
-                if let Some(data) = el.get_attribute(HELD_IMAGE).and_then(|url| images.get(&url)) {
+                if let Some(data) = el.get_attribute(HELD_IMAGE).and_then(|url| images.get(&url))
+                    && let Some(less) = left.get().checked_sub(data.len())
+                {
+                    left.set(less);
                     el.set_attribute("src", data)?;
                     el.remove_attribute(HELD_IMAGE);
                 }

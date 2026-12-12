@@ -59,6 +59,7 @@ export global Auth {
     callback verify-done();
     callback verify-moved();
     callback repository-requested();
+    callback releases-requested();
     callback journal-requested();
     callback dns-requested();
     callback tor-requested();
@@ -260,6 +261,8 @@ export component AuthScreen {
     // Where a blocked DNS server or Proton stops a person: at the start of a sign-in, and while waiting for the
     // network. Another DNS server and Tor are offered there, unless this start already goes through Tor.
     property <bool> dns-offered: !Auth.through-tor && (Auth.step == 1 || Auth.step == 5);
+    // Proton's key did not match: someone is in between, or Proton changed its keys and only an update helps.
+    property <bool> releases-offered: (Auth.step == 1 && Auth.error == 2) || (Auth.step == 5 && Auth.waiting-for == 2);
     property <bool> journal-offered: Auth.step == 1 || Auth.step == 2 || Auth.step == 3 || Auth.step == 5;
 
     // How long the waiting screen has been up, for offering a way out of Tor only after a while.
@@ -470,6 +473,14 @@ export component AuthScreen {
                     font-size: 13px;
                     horizontal-alignment: center;
                     wrap: word-wrap;
+                }
+                if root.releases-offered: HorizontalLayout {
+                    alignment: center;
+                    JournalLink {
+                        size: 13px;
+                        text: Say.text("app.releases");
+                        clicked => { Auth.releases-requested(); }
+                    }
                 }
                 if root.error-text() != "" && root.journal-offered: HorizontalLayout {
                     alignment: center;

@@ -4955,6 +4955,10 @@ msgid "Copy the journal"
 msgstr "動作ログをコピー"
 
 msgctxt "Say"
+msgid "See if there is a new version"
+msgstr "新しいバージョンを確認"
+
+msgctxt "Say"
 msgid "Open the journal"
 msgstr "動作ログを開く"
 
