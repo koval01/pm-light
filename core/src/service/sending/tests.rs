@@ -89,6 +89,7 @@ impl Proton {
                 self.sent = Some((self.files.clone(), request.json()));
                 json!({"Code": 1000})
             }
+            ("POST", "/mail/v4/messages/draft/cancel_send") if self.sent.take().is_some() => json!({"Code": 1000}),
             _ => return (404, r#"{"Code":2501,"Error":"unknown"}"#.into()),
         };
         (200, reply.to_string())
@@ -504,4 +505,212 @@ fn a_draft_opened_again_carries_its_picture_once() {
     post.send(&state, SendOptions::default()).unwrap();
     let (_, files) = post.sent().in_the_clear("bob@example.org");
     assert_eq!(files.into_keys().collect::<Vec<_>>(), ["a.txt", "picture-1.png"]);
+}
+
+fn own(id: &str, email: &str, signature: &str, can_send: bool) -> Address {
+    Address { id: id.into(), email: email.into(), display_name: String::new(), signature: signature.into(), can_send }
+}
+
+fn labels() -> ComposeLabels {
+    serde_json::from_value(json!({
+        "dateTime": "", "forwarded": "", "from": "", "date": "", "subject": "", "to": ""
+    }))
+    .unwrap()
+}
+
+#[test]
+fn a_letter_goes_only_from_an_address_that_may_send_and_has_its_keys() {
+    let post = post();
+    let me = post.service.addresses.read()[0].clone();
+    *post.service.addresses.write() =
+        vec![own(keys::ADDRESS, "closed@proton.me", "", false), own("no keys here", "keyless@proton.me", "", true), me];
+    let picked = |email: Option<&str>| post.service.pick_sender(email).map(|address| address.email).ok();
+    for nobody_named in [None, Some("")] {
+        assert_eq!(picked(nobody_named).as_deref(), Some("me@proton.me"));
+    }
+    assert_eq!(picked(Some("ME@proton.me")).as_deref(), Some("me@proton.me"));
+    for refused in ["closed@proton.me", "keyless@proton.me", "someone@else.org"] {
+        assert_eq!(picked(Some(refused)), None, "{refused}");
+    }
+}
+
+#[test]
+fn what_the_camera_wrote_stays_home_only_when_the_account_asks() {
+    let post = post();
+    let mut plain = std::io::Cursor::new(Vec::new());
+    image::RgbImage::new(8, 8).write_to(&mut plain, image::ImageFormat::Jpeg).unwrap();
+    let mut photo = plain.into_inner();
+    // A comment of nine bytes, its own length among them, right after the start of the file.
+    photo.splice(2..2, *b"\xff\xfe\x00\x09at home");
+    let told = |data: &[u8]| data.windows(7).any(|window| window == b"at home");
+    assert!(told(&photo));
+    for remove_metadata in [true, false] {
+        post.service.habits.write().remove_metadata = remove_metadata;
+        let prepared = post.service.prepared_file(photo.clone());
+        assert_eq!(told(&prepared), !remove_metadata);
+        assert_eq!(image::load_from_memory(&prepared).unwrap().width(), 8);
+    }
+}
+
+#[test]
+fn a_new_letter_is_as_the_account_asks_and_an_answer_as_the_mail_it_answers() {
+    let post = post();
+    for (id, html) in [("other", true), ("text", false), ("rich", true)] {
+        let mut message = crate::service::tests::a_message();
+        message.meta.id = id.into();
+        message.html = html;
+        message.safe_body = format!("<p>{id}</p>");
+        message.body = id.into();
+        post.service.keep_message(Arc::new(message));
+    }
+    let begun = |mode, id: Option<&'static str>| {
+        let service = post.service.clone();
+        finishes(async move { service.compose(mode, id, &labels()).await }).unwrap()
+    };
+    for plain_drafts in [true, false] {
+        post.service.habits.write().plain_drafts = plain_drafts;
+        assert_eq!(post.service.new_letters_are_plain(), plain_drafts);
+        assert_eq!(begun(ComposeMode::New, None).plain, plain_drafts);
+        for (id, plain) in [("text", true), ("rich", false)] {
+            let answer = begun(ComposeMode::Reply, Some(id));
+            assert_eq!(answer.plain, plain, "{id}");
+            assert_eq!(answer.parent_id.as_deref(), Some(id));
+            assert!(answer.body.contains(id), "the mail that was asked for is quoted: {}", answer.body);
+        }
+    }
+}
+
+#[test]
+fn the_accounts_font_begins_a_new_letter_and_leaves_a_draft_as_it_was() {
+    let post = post();
+    {
+        let mut habits = post.service.habits.write();
+        habits.plain_drafts = false;
+        habits.font_face = Some("georgia".into());
+        habits.font_size = Some(20);
+    }
+    let mut message = crate::service::tests::a_message();
+    message.meta.id = "saved".into();
+    message.html = true;
+    message.safe_body = "<div>written before</div>".into();
+    post.service.keep_message(Arc::new(message));
+    let begun = |mode, id: Option<&'static str>| {
+        let service = post.service.clone();
+        finishes(async move { service.compose(mode, id, &labels()).await }).unwrap().body
+    };
+    assert!(begun(ComposeMode::New, None).contains("20px"));
+    assert!(!begun(ComposeMode::Draft, Some("saved")).contains("20px"));
+}
+
+#[test]
+fn a_letter_changes_its_signature_with_its_address() {
+    let post = post();
+    *post.service.addresses.write() =
+        vec![own("1", "me@proton.me", "<b>Me</b>", true), own("2", "work@proton.me", "<i>Work</i>", true)];
+    let body = r#"<div>Hello</div><div class="protonmail_signature_block">old</div>"#;
+    let body = compose::replace_signature(body, "<b>Me</b>");
+    for (proton_footer, footer, wanted) in [(true, "Sent with {link}", true), (true, "", false), (false, "Sent", false)]
+    {
+        post.service.habits.write().proton_footer = proton_footer;
+        let html = post.service.switch_signature(&body, "work@proton.me", footer);
+        assert!(html.contains("<div>Hello</div>") && html.contains("<i>Work</i>"), "{html}");
+        assert!(!html.contains("<b>Me</b>"), "{html}");
+        assert_eq!(html.contains("Proton Mail</a>"), wanted, "{html}");
+        assert_eq!(html, compose::replace_signature(&body, &post.service.signing_addresses(footer)[1].signature));
+
+        let mine = &post.service.signing_addresses(footer)[0].signature;
+        let before = compose::plain::replace_signature("Hello", "", mine);
+        assert!(before.contains("Me"), "{before}");
+        let text = post.service.switch_plain_signature(&before, Some("me@proton.me"), "work@proton.me", footer);
+        assert!(!text.contains("Me"), "{text}");
+        assert!(text.starts_with("Hello") && text.contains("Work"), "{text}");
+        assert_eq!(text.contains("Sent"), wanted, "{text}");
+    }
+}
+
+#[test]
+fn a_filter_is_written_out_in_sieve() {
+    let filter = SimpleFilter {
+        field: "subject".into(),
+        value: "invoice".into(),
+        target: Some("archive".into()),
+        mark_read: true,
+        star: false,
+    };
+    let script = post().service.build_sieve(&filter);
+    assert!(script.contains("invoice"), "{script}");
+    assert_eq!(script, sieve::build_sieve(&filter));
+}
+
+#[test]
+fn each_person_is_written_to_once_and_no_time_is_named_for_none() {
+    let post = post();
+    let mut mail = compose::to_outgoing(&letter("x"), SendOptions::default()).unwrap();
+    mail.to = vec!["bob@example.org".into(), " bob@example.org ".into(), String::new(), " ".into()];
+    mail.cc = vec!["bob@example.org".into(), "eve@example.org".into()];
+    (mail.delay_seconds, mail.expires_in) = (Some(0), Some(0));
+    let service = post.service.clone();
+    finishes(async move { service.send(&mail).await }).unwrap();
+    let sent = post.sent();
+    let written_to: Vec<&String> = sent.package["Addresses"].as_object().unwrap().keys().collect();
+    assert_eq!(written_to, ["bob@example.org", "eve@example.org"]);
+    assert_eq!(sent.body, json!({"Packages": [null]}));
+}
+
+#[test]
+fn a_letter_to_nobody_does_not_leave() {
+    let post = post();
+    let mut mail = compose::to_outgoing(&letter("x"), SendOptions::default()).unwrap();
+    mail.to = vec![" ".into()];
+    let service = post.service.clone();
+    assert!(finishes(async move { service.send(&mail).await }).is_err());
+    assert!(post.proton.lock().draft.is_null(), "not even a draft is made");
+}
+
+#[test]
+fn a_letter_is_taken_back_at_the_server_or_the_person_is_told() {
+    let post = post();
+    let id = post.send(&letter("x"), SendOptions::default()).unwrap();
+    let cancelled = || {
+        let (service, id) = (post.service.clone(), id.clone());
+        finishes(async move { service.cancel_send(&id).await })
+    };
+    cancelled().unwrap();
+    assert!(post.proton.lock().sent.is_none());
+    assert!(cancelled().is_err(), "too late is said, not hidden");
+}
+
+/// A DNS server on this machine, which knows one domain that takes mail and one that says it takes none.
+#[test]
+fn a_domain_is_asked_whether_it_takes_mail() {
+    use hickory_proto::{
+        op::{Message, OpCode},
+        rr::{Name, RData, Record, RecordType, rdata::MX},
+    };
+    let socket = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+    let way = crate::dns::server::Server::Own(crate::dns::server::Own::Plain(socket.local_addr().unwrap()));
+    std::thread::spawn(move || {
+        let mut room = [0; 4096];
+        while let Ok((length, from)) = socket.recv_from(&mut room) {
+            let asked = Message::from_vec(&room[..length]).unwrap();
+            let mut reply = Message::response(asked.metadata.id, OpCode::Query);
+            let query = asked.queries[0].clone();
+            let host = if query.name().to_ascii().starts_with("takes") { "mx.example.org." } else { "." };
+            if query.query_type() == RecordType::MX {
+                let rdata = RData::MX(MX::new(10, Name::from_ascii(host).unwrap()));
+                reply.add_answers([Record::from_rdata(query.name().clone(), 60, rdata)]);
+            }
+            reply.add_query(query);
+            socket.send_to(&reply.to_vec().unwrap(), from).unwrap();
+        }
+    });
+    let service =
+        Service::undecided("http://127.0.0.1:1", Arc::new(crate::service::tests::Memory::default()), Box::new(|_| {}));
+    service.choose_way(&crate::client::Way::Direct(way)).unwrap();
+    let takes = |domain: &'static str| {
+        let service = service.clone();
+        finishes(async move { service.domain_accepts_mail(domain).await }).unwrap()
+    };
+    assert!(takes("takes.example.org"));
+    assert!(!takes("refuses.example.org"));
 }

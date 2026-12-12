@@ -75,3 +75,15 @@ fn encryption_is_off_only_by_a_good_key_that_says_so() {
     assert!(!encryption_is_off(&[row(1 | 4, "barred, but obsolete"), row(3, "good")]), "two keys do not add up");
     assert!(!encryption_is_off(&[]));
 }
+
+#[test]
+fn a_letter_calls_its_files_signed_only_when_every_one_is() {
+    let file = |signed| Uploaded {
+        id: "1".into(),
+        session_key: RawSessionKey { key: vec![0; 32], algorithm: "aes256" },
+        signed,
+    };
+    assert_eq!(signature_mode(&[]), 1);
+    assert_eq!(signature_mode(&[file(true), file(true)]), 1);
+    assert_eq!(signature_mode(&[file(true), file(false)]), 0);
+}
