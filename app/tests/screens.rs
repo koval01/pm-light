@@ -336,15 +336,23 @@ fn settings_pages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     shoot_at("settings-large", 1280, 820, 1.0);
     shoot_at("settings-4k-200", 1920, 1080, 2.0);
     app.global::<Settings>().set_open(false);
+    #[cfg(feature = "proofs")]
+    check_pages(app, shoot_at);
+    app.global::<Settings>().set_open(false);
+}
+
+/// Only a build with the proofs has the page to draw.
+#[cfg(feature = "proofs")]
+fn check_pages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     check_page(app, false);
     shoot_at("check-small", 900, 580, 1.0);
     shoot_at("check-large", 1280, 820, 1.0);
     check_page(app, true);
     shoot_at("check-answers-large", 1280, 1400, 1.0);
-    app.global::<Settings>().set_open(false);
 }
 
 /// The page that checks printouts and signed files: empty, and with the answers for a file with two signers.
+#[cfg(feature = "proofs")]
 fn check_page(app: &App, answered: bool) {
     let fact = |label: &str, value: &str, mono: bool| CheckFact { label: label.into(), value: value.into(), mono };
     let card = |tone: &str, badge: &str, headline: &str, facts: Vec<CheckFact>, notes: &[&str]| CheckCard {
