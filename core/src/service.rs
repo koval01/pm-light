@@ -82,7 +82,7 @@ fn encoded(value: &str) -> String {
     form_urlencoded::byte_serialize(value.as_bytes()).collect()
 }
 
-fn is_inline_image(mime: &str) -> bool {
+pub(crate) fn is_inline_image(mime: &str) -> bool {
     // Bytes, because a hostile type may put a multi-byte character across this cut.
     let Some((kind, subtype)) = mime.as_bytes().split_at_checked(6) else { return false };
     kind.eq_ignore_ascii_case(b"image/")

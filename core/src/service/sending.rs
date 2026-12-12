@@ -3,7 +3,8 @@
 use super::{
     Address, Attachment, ComposeLabels, ComposeMode, ComposeState, Deserialize, Engine, Error, Form, Message, Method,
     Outgoing, OwnAddress, Part, PasswordProtection, RECIPIENT_INTERNAL, Recipient, Result, STANDARD, SavedDraft,
-    SendOptions, Service, SimpleFilter, Uploaded, Value, api, compose, join_all, json, on_worker, send, sieve, text,
+    SendOptions, Service, SimpleFilter, Uploaded, Value, api, compose, encoded, join_all, json, on_worker, send, sieve,
+    text,
 };
 
 impl Service {
@@ -43,6 +44,13 @@ impl Service {
         struct Stored {
             #[serde(rename = "ID")]
             id: String,
+            #[serde(rename = "Attachments", default)]
+            attachments: Vec<StoredFile>,
+        }
+        #[derive(Deserialize)]
+        struct StoredFile {
+            #[serde(rename = "ID")]
+            id: String,
         }
         let sender = self.pick_sender(mail.from.as_deref())?;
         let crypto = self.crypto.clone();
@@ -53,7 +61,61 @@ impl Service {
             Some(id) => self.client.put(&format!("/mail/v4/messages/{id}"), payload).await?,
             None => self.client.post("/mail/v4/messages", payload).await?,
         };
-        Ok((reply.message.id, sender, material))
+        let Stored { id, attachments } = reply.message;
+        // A file taken out of the letter after it was saved is still in the draft, and would go with it.
+        for file in attachments.iter().filter(|file| !mail.existing.iter().any(|kept| kept.id == file.id)) {
+            log::debug!("a file taken out of a draft leaves the server");
+            let path = format!("/mail/v4/attachments/{}?MessageID={}", encoded(&file.id), encoded(&id));
+            self.client.act(Method::DELETE, &path).await?;
+        }
+        Ok((id, sender, material))
+    }
+
+    /// Files are let go only when everything they were for has been done: until then it can be tried again.
+    fn forget_staged(&self, mail: &Outgoing) {
+        let mut staged = self.staged.lock();
+        for file in &mail.files {
+            staged.remove(&file.staged_id);
+        }
+    }
+
+    /// Uploads one file of the draft, encrypted and signed. With a `content_id` it is a picture inside the text.
+    async fn upload_one(
+        &self,
+        draft_id: &str,
+        sender: &Address,
+        file: (&str, &str, Option<&str>),
+        data: Vec<u8>,
+    ) -> Result<(Uploaded, Attachment)> {
+        #[derive(Deserialize)]
+        struct Reply {
+            #[serde(rename = "Attachment")]
+            attachment: api::ApiAttachment,
+        }
+        let (name, mime, content_id) = file;
+        let crypto = self.crypto.clone();
+        let address = sender.id.clone();
+        let material = on_worker(move || crypto.encrypt_attachment(&data, &address)).await?;
+        let mime = if mime.is_empty() { "application/octet-stream" } else { mime };
+        let form = || {
+            let blob =
+                |bytes: &[u8]| Part::bytes(bytes.to_vec()).file_name("blob").mime_str("application/octet-stream");
+            let form = Form::new()
+                .text("Filename", name.to_string())
+                .text("MessageID", draft_id.to_string())
+                .text("MIMEType", mime.to_string())
+                .text("ContentID", content_id.unwrap_or_default().to_string())
+                .text("Disposition", if content_id.is_some() { "inline" } else { "attachment" });
+            match (blob(&material.key_packets), blob(&material.data_packet), blob(&material.signature)) {
+                (Ok(keys), Ok(data), Ok(signature)) => {
+                    form.part("KeyPackets", keys).part("DataPacket", data).part("Signature", signature)
+                }
+                _ => form,
+            }
+        };
+        let reply: Reply = self.client.upload("/mail/v4/attachments", &form).await?;
+        let attachment = api::to_attachment(&reply.attachment);
+        Ok((Uploaded { id: reply.attachment.id, session_key: material.session_key, signed: true }, attachment))
     }
 
     pub(super) async fn upload(
@@ -62,45 +124,18 @@ impl Service {
         draft_id: &str,
         sender: &Address,
     ) -> Result<(Vec<Uploaded>, Vec<Attachment>)> {
-        #[derive(Deserialize)]
-        struct Reply {
-            #[serde(rename = "Attachment")]
-            attachment: api::ApiAttachment,
-        }
         let mut uploaded = Vec::new();
         let mut attachments = Vec::new();
         for file in &mail.files {
-            // Kept until the upload succeeds, so that a failed one can be retried.
             let data = self
                 .staged
                 .lock()
                 .get(&file.staged_id)
                 .cloned()
                 .ok_or_else(|| Error::other(format!("{} is no longer available", file.name)))?;
-            let crypto = self.crypto.clone();
-            let address = sender.id.clone();
-            let material = on_worker(move || crypto.encrypt_attachment(&data, &address)).await?;
-            let mime = if file.mime.is_empty() { "application/octet-stream" } else { &file.mime };
-            let form = || {
-                let blob =
-                    |bytes: &[u8]| Part::bytes(bytes.to_vec()).file_name("blob").mime_str("application/octet-stream");
-                let form = Form::new()
-                    .text("Filename", file.name.clone())
-                    .text("MessageID", draft_id.to_string())
-                    .text("MIMEType", mime.to_string())
-                    .text("ContentID", "")
-                    .text("Disposition", "attachment");
-                match (blob(&material.key_packets), blob(&material.data_packet), blob(&material.signature)) {
-                    (Ok(keys), Ok(data), Ok(signature)) => {
-                        form.part("KeyPackets", keys).part("DataPacket", data).part("Signature", signature)
-                    }
-                    _ => form,
-                }
-            };
-            let reply: Reply = self.client.upload("/mail/v4/attachments", &form).await?;
-            self.staged.lock().remove(&file.staged_id);
-            attachments.push(api::to_attachment(&reply.attachment));
-            uploaded.push(Uploaded { id: reply.attachment.id, session_key: material.session_key, signed: true });
+            let (sent, attachment) = self.upload_one(draft_id, sender, (&file.name, &file.mime, None), data).await?;
+            attachments.push(attachment);
+            uploaded.push(sent);
         }
         Ok((uploaded, attachments))
     }
@@ -109,6 +144,7 @@ impl Service {
         let mail = compose::draft_outgoing(state);
         let (id, sender, _) = self.store_draft(&mail).await?;
         let (_, attachments) = self.upload(&mail, &id, &sender).await?;
+        self.forget_staged(&mail);
         self.forget_message(&id);
         Ok(SavedDraft { id, attachments })
     }
@@ -192,8 +228,15 @@ impl Service {
 
     pub(super) async fn recipient_key(&self, email: String) -> Result<Recipient> {
         let (kind, keys) = self.public_keys(&email).await?;
-        let public_key =
-            (kind == RECIPIENT_INTERNAL).then(|| send::encryption_key_of(&keys).map(str::to_string)).flatten();
+        if kind != RECIPIENT_INTERNAL {
+            return Ok(Recipient { email, public_key: None });
+        }
+        let public_key = send::encryption_key_of(&keys).map(str::to_string);
+        // Ordinary mail inside Proton is only for those who turned encryption off themselves. With no key that can be
+        // used, the letter stays here instead of going out open.
+        if public_key.is_none() && !send::encryption_is_off(&keys) {
+            return Err(Error::other("This person's keys cannot be used for encryption"));
+        }
         Ok(Recipient { email, public_key })
     }
 
@@ -211,8 +254,18 @@ impl Service {
             return Err(Error::other("There is nobody to send this to"));
         }
 
+        let (body, pictures) = if mail.mime == "text/html" {
+            compose::pictures::take_out(&mail.body)
+        } else {
+            (mail.body.clone(), Vec::new())
+        };
+        let mail = &Outgoing { body, ..mail.clone() };
         let (id, sender, material) = self.store_draft(mail).await?;
         let (mut uploaded, _) = self.upload(mail, &id, &sender).await?;
+        for picture in pictures {
+            let file = (picture.name.as_str(), picture.mime.as_str(), Some(picture.content_id.as_str()));
+            uploaded.push(self.upload_one(&id, &sender, file, picture.data).await?.0);
+        }
         for attachment in &mail.existing {
             let packets = STANDARD.decode(&attachment.key_packets).map_err(Error::crypto)?;
             let session_key = self.crypto.session_key(&packets, &sender.id)?;
@@ -255,6 +308,7 @@ impl Service {
             crate::mapping::put(&mut body, "ExpiresIn", json!(expires));
         }
         self.client.act_with(Method::POST, &format!("/mail/v4/messages/{id}"), body).await?;
+        self.forget_staged(mail);
         Ok(id)
     }
 
@@ -262,3 +316,6 @@ impl Service {
         self.client.act(Method::POST, &format!("/mail/v4/messages/{id}/cancel_send")).await
     }
 }
+
+#[cfg(test)]
+mod tests;
