@@ -157,3 +157,13 @@ fn a_tab_is_hidden_with_the_label_as_proton_has_it() {
     assert_eq!(shown_change(&label, true).get("Display"), Some(&json!(1)));
     assert_eq!(shown_change(&json!(null), true), json!({"Name": null, "Color": null, "Display": 1, "Notify": null}));
 }
+
+#[test]
+fn categories_are_read_from_a_list_and_from_labels_under_their_ids() {
+    let label = |id: &str| serde_json::json!({"ID": id, "Display": 1});
+    let list = serde_json::json!({"Labels": [label("21"), label("24")]});
+    let named = serde_json::json!({"Labels": {"21": label("21"), "24": label("24")}});
+    let ids = |reply| from_labels(reply).iter().map(|category| category.id).collect::<Vec<_>>();
+    assert_eq!(ids(&list), ["24", "21"]);
+    assert_eq!(ids(&named), ["24", "21"]);
+}

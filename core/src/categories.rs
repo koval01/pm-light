@@ -55,17 +55,27 @@ fn flag(value: Option<&Value>) -> bool {
     value.is_some_and(|value| value.as_bool().unwrap_or_else(|| value.as_i64().is_some_and(|number| number != 0)))
 }
 
-/// The categories among the account's system folders, `GET core/v4/labels?Type=4`, in Proton's order. Anything else
-/// there is left out.
+/// The categories in an answer of labels, in Proton's order. Anything else there is left out. Asked for by their ids,
+/// labels may come as a list or under their ids, and Proton's client reads either.
 #[must_use]
 pub fn from_labels(reply: &Value) -> Vec<Category> {
-    let labels = reply.get("Labels").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
     ALL.iter()
         .filter_map(|(id, name)| {
-            let label = labels.iter().find(|label| label.get("ID").and_then(Value::as_str) == Some(id))?;
+            let label = label_in(reply, id)?;
             Some(Category { id, name, shown: flag(label.get("Display")) })
         })
         .collect()
+}
+
+/// One label of an answer, by its id.
+#[must_use]
+pub fn label_in<'a>(reply: &'a Value, id: &str) -> Option<&'a Value> {
+    let is_it = |label: &&Value| label.get("ID").and_then(Value::as_str) == Some(id);
+    match reply.get("Labels")? {
+        Value::Array(list) => list.iter().find(is_it),
+        Value::Object(named) => named.values().find(is_it),
+        _ => None,
+    }
 }
 
 /// Whether an organization lets its people use categories, from `GET core/v4/organizations/settings`. Anything

@@ -59,10 +59,12 @@ docker run --rm \
         step "Linux: tests" cargo test --workspace
         echo "== Linux: start"
         if cargo build -p proton-mail-light > /tmp/start-build.log 2>&1; then
-            PML_JOURNAL_ECHO=1 RUST_BACKTRACE=1 xvfb-run -a -s "-screen 0 1440x900x24" \
-                timeout 30 /target/debug/pm-light --check-picture=/tmp/picture.png --check-window > /tmp/start.log 2>&1
-            code=$?
-            if [ "$code" -eq 124 ]; then echo "ran for 30 seconds"; else echo "-- quit by itself with $code"; failed=1; fi
+            # As in linux-packages.sh: what xvfb-run answers may be about its own folder, not the program.
+            PML_JOURNAL_ECHO=1 RUST_BACKTRACE=1 xvfb-run -a -s "-screen 0 1440x900x24" sh -c \
+                "timeout 30 /target/debug/pm-light --check-picture=/tmp/picture.png --check-window; echo \$? > /tmp/ended" \
+                > /tmp/start.log 2>&1
+            code=$(cat /tmp/ended 2>/dev/null || echo "no screen to start on")
+            if [ "$code" = 124 ]; then echo "ran for 30 seconds"; else echo "-- quit by itself with $code"; failed=1; fi
             cat /tmp/picture.png.txt 2>/dev/null || { echo "-- no picture check"; failed=1; }
             grep -q "^width=[1-9]" /tmp/picture.png.txt 2>/dev/null || { echo "-- the mail picture was not drawn"; failed=1; }
             grep -qx "revived=true" /tmp/picture.png.txt 2>/dev/null || { echo "-- the mail picture did not come back after its engine was ended"; failed=1; }

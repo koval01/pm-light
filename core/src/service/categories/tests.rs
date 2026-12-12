@@ -6,7 +6,10 @@ use crate::{
     view::{Filters, View, ViewUpdate},
 };
 use parking_lot::Mutex;
-use std::sync::Arc;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 use zeroize::Zeroizing;
 
 /// How an account stands: whether it pays, whether it chose categories, which are shown, how its organization
@@ -54,29 +57,32 @@ fn listed(path: &str) -> String {
     format!(r#"{{"Code":1000,"Total":3,"Messages":[{}]}}"#, rows.join(","))
 }
 
-fn proton(account: Account) -> Server {
-    serve(move |path, _| {
-        let answer = match path.split('?').next().unwrap_or_default() {
-            "/core/v4/users" => {
-                (200, format!(r#"{{"Code":1000,"User":{{"Subscribed":{}}}}}"#, u8::from(account.subscribed)))
-            }
-            "/mail/v4/settings" => (
-                200,
-                format!(
-                    r#"{{"Code":1000,"MailSettings":{{"MailCategoryView":{},"ViewMode":{}}}}}"#,
-                    account.chosen,
-                    u8::from(!account.conversations)
-                ),
+fn answer(account: Account, path: &str) -> (u16, String) {
+    match path.split('?').next().unwrap_or_default() {
+        "/core/v4/users" => {
+            (200, format!(r#"{{"Code":1000,"User":{{"Subscribed":{}}}}}"#, u8::from(account.subscribed)))
+        }
+        "/mail/v4/settings" => (
+            200,
+            format!(
+                r#"{{"Code":1000,"MailSettings":{{"MailCategoryView":{},"ViewMode":{}}}}}"#,
+                account.chosen,
+                u8::from(!account.conversations)
             ),
-            "/core/v4/organizations/settings" => {
-                (200, format!(r#"{{"Code":1000,"MailCategoryViewEnabled":{}}}"#, account.organization_allows))
-            }
-            "/core/v4/labels" => (account.labels_answer, labels(account.shown)),
-            "/mail/v4/messages" | "/mail/v4/conversations" => (200, listed(path)),
-            _ => (200, r#"{"Code":1000,"Counts":[]}"#.to_string()),
-        };
-        Some(answer)
-    })
+        ),
+        "/core/v4/organizations/settings" => {
+            (200, format!(r#"{{"Code":1000,"MailCategoryViewEnabled":{}}}"#, account.organization_allows))
+        }
+        // To this client the system folders come without the categories.
+        "/core/v4/labels" => (200, r#"{"Code":1000,"Labels":[{"ID":"0","Type":4,"Display":1}]}"#.into()),
+        "/core/v4/labels/by-ids" => (account.labels_answer, labels(account.shown)),
+        "/mail/v4/messages" | "/mail/v4/conversations" => (200, listed(path)),
+        _ => (200, r#"{"Code":1000,"Counts":[]}"#.to_string()),
+    }
+}
+
+fn proton(account: Account) -> Server {
+    serve(move |path, _| Some(answer(account, path)))
 }
 
 type Updates = Arc<Mutex<Vec<ViewUpdate>>>;
@@ -418,5 +424,73 @@ fn primary_and_what_is_no_category_cannot_be_hidden() {
         results
     });
     assert!(results.iter().all(Result::is_err));
-    assert!(!server.seen.lock().iter().any(|path| path.starts_with("/core/v4/labels/")));
+    assert!(
+        !server.seen.lock().iter().any(|path| path.starts_with("/core/v4/labels/") && path != "/core/v4/labels/by-ids")
+    );
+}
+
+/// A server that answers `wrong` at `path` until told to be well, and as Proton does otherwise.
+fn failing_at(path: &'static str, wrong: u16, account: Account) -> (Server, Arc<AtomicBool>) {
+    let well = Arc::new(AtomicBool::new(false));
+    let now = well.clone();
+    let server = serve(move |asked, _| {
+        let fails = asked.split('?').next() == Some(path) && !now.load(Ordering::Relaxed);
+        Some(if fails { (wrong, r#"{"Code":2000}"#.to_string()) } else { answer(account, asked) })
+    });
+    (server, well)
+}
+
+fn times_asked(server: &Server, path: &str) -> usize {
+    server.seen.lock().iter().filter(|asked| asked.split('?').next() == Some(path)).count()
+}
+
+const PAYING: Account = Account { subscribed: true, organization_allows: true, ..FREE };
+
+#[test]
+fn an_answer_that_did_not_arrive_is_asked_again_and_the_tabs_come() {
+    for path in ["/mail/v4/settings", "/core/v4/labels/by-ids", "/core/v4/organizations/settings", "/core/v4/users"] {
+        let (server, well) = failing_at(path, 503, PAYING);
+        let (service, updates) = mailbox_at(&server.base);
+        let (again, shown) = (service.clone(), updates.clone());
+        finishes(async move {
+            futures::join!(again.read_habits(), again.read_categories());
+            again.view_open("inbox").await;
+            assert_eq!(last(&shown).category, None, "{path}");
+            assert!(!again.read_missed_categories().await, "{path} still fails");
+            well.store(true, Ordering::Relaxed);
+            assert!(again.read_missed_categories().await, "{path}");
+            assert!(!again.read_missed_categories().await, "{path} was asked once it had answered");
+        });
+        assert_eq!(last(&updates).category.as_deref(), Some("24"), "{path}");
+        drop(service);
+    }
+}
+
+#[test]
+fn a_search_under_way_is_not_taken_away_by_tabs_that_come_late() {
+    let (server, well) = failing_at("/core/v4/labels/by-ids", 503, FREE);
+    let (service, updates) = mailbox_at(&server.base);
+    finishes(async move {
+        futures::join!(service.read_habits(), service.read_categories());
+        service.view_open("inbox").await;
+        service.view_filter(Filters { unread: true, ..Filters::default() }).await;
+        well.store(true, Ordering::Relaxed);
+        assert!(service.read_missed_categories().await);
+    });
+    assert_eq!(last(&updates).category, None, "the filtered list was swapped under the person");
+}
+
+#[test]
+fn a_refusal_is_not_asked_again_and_a_failure_only_a_few_times() {
+    for (wrong, most) in [(422, 1), (500, 6)] {
+        let (server, _well) = failing_at("/core/v4/labels/by-ids", wrong, FREE);
+        let (service, _) = mailbox_at(&server.base);
+        finishes(async move {
+            futures::join!(service.read_habits(), service.read_categories());
+            for _ in 0..12 {
+                assert!(!service.read_missed_categories().await);
+            }
+        });
+        assert_eq!(times_asked(&server, "/core/v4/labels/by-ids"), most, "{wrong}");
+    }
 }

@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// The folder that has categories.
-const INBOX: &str = "inbox";
+pub(super) const INBOX: &str = "inbox";
 
 pub type ViewListener = Box<dyn Fn(&ViewUpdate) + Send + Sync>;
 

@@ -32,23 +32,16 @@ pub fn shorter(first: Option<Duration>, second: Option<Duration>) -> Option<Dura
 
 #[cfg(target_os = "macos")]
 mod system {
+    use objc2_core_graphics::{CGEventSource, CGEventSourceStateID, CGEventType};
     use std::time::Duration;
 
-    /// `kCGEventSourceStateCombinedSessionState`: input from every source of this login session.
-    const COMBINED_SESSION: i32 = 0;
     /// `kCGAnyInputEventType`.
-    const ANY_INPUT: u32 = u32::MAX;
+    const ANY_INPUT: CGEventType = CGEventType(u32::MAX);
 
-    #[link(name = "CoreGraphics", kind = "framework")]
-    unsafe extern "C" {
-        fn CGEventSourceSecondsSinceLastEventType(source: i32, kind: u32) -> f64;
-    }
-
+    /// Input from every source of this login session.
     pub fn since_last_input() -> Option<Duration> {
-        // Safety: takes two numbers and returns one; it reads no memory of ours and asks for no permission.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let seconds = unsafe { CGEventSourceSecondsSinceLastEventType(COMBINED_SESSION, ANY_INPUT) };
-        super::from_seconds(seconds)
+        let session = CGEventSourceStateID::CombinedSessionState;
+        super::from_seconds(CGEventSource::seconds_since_last_event_type(session, ANY_INPUT))
     }
 }
 

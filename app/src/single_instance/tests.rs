@@ -177,6 +177,27 @@ mod windows {
     }
 
     #[test]
+    fn an_identifier_is_read_into_the_bytes_windows_keeps() {
+        assert_eq!(user::bytes_of("S-1-5-18").unwrap(), [1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0]);
+        let person = user::bytes_of("S-1-5-21-1004336348-1177238915-682003330-512").unwrap();
+        assert_eq!(person.len(), 28);
+        assert_eq!(person.get(..12).unwrap(), [1, 5, 0, 0, 0, 0, 0, 5, 21, 0, 0, 0]);
+        assert_eq!(person.get(12..16).unwrap(), 1_004_336_348_u32.to_le_bytes());
+        assert_eq!(person.get(24..).unwrap(), [0, 2, 0, 0]);
+        assert_eq!(user::bytes_of("S-1-0x10000000000-7").unwrap(), [1, 1, 1, 0, 0, 0, 0, 0, 7, 0, 0, 0]);
+    }
+
+    #[test]
+    fn what_is_no_identifier_is_no_one() {
+        let long = format!("S-1-5{}", "-1".repeat(16));
+        for written in ["", "S-", "S-1", "S-1-5", "S-2-5-18", "1-5-18", "S-1-5-", "S-1-5-x", "S-1-5-4294967296", &long]
+        {
+            assert_eq!(user::bytes_of(written), None, "{written}");
+        }
+        assert_eq!(user::bytes_of("S-1-0x1000000000000-1"), None);
+    }
+
+    #[test]
     fn each_person_has_a_pipe_of_their_own() {
         let (one, other) = (place::named_for(&[1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0]), place::named_for(&[1, 2, 0xab]));
         assert_eq!(one, "org.koval-dev.proton-mail-light.010100000000000512000000");

@@ -1097,7 +1097,7 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: &str) {
     *CURRENT.lock() = Some(row.clone());
     if let Some(window) = app.upgrade() {
         select(&window, &row);
-        reader::clear(&window);
+        reader::clear_for(&window, id);
         window.set_has_mail(true);
         window.set_opening(true);
         // The webview sits above the skeleton, and still holds the mail being left.
