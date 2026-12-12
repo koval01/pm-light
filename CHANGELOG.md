@@ -43,6 +43,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Security
 
+- Connections agree on their keys in a way a quantum computer cannot undo later (X25519 with ML-KEM), wherever the
+  other side knows it, as Proton does. The cryptography of connections is AWS-LC now, in place of `ring`.
 - The app lock now also comes after the minutes chosen with no key pressed and no pointer moved. Before, it came only
   when the window lost focus or the machine slept, so a window left in front stayed open however long no one was there.
 - Saving a remote desktop file, an Excel add-in, a OneNote page, a ClickOnce application, a search connector and other

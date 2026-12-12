@@ -24,6 +24,8 @@ What this client defends against, how, and what it does not. It records the find
   text, focus and pastes, as plain messages that Rust reads, and what enters it is cleaned further by `for_editor`: no
   `<style>`, no `id`, `name` or foreign `class`, and the box contains whatever inline styles remain.
 - **The connection** accepts only Proton's own keys, speaks TLS 1.3 alone, ignores proxies, and follows no redirects.
+  Its keys are agreed with X25519 and ML-KEM together, which Proton's servers take: a recording of the traffic cannot
+  be opened later by a quantum computer. The same is offered to the DNS server and to Tor's relays.
   No answer is read past 128 MiB, and no file past 512 MiB, counted after unpacking.
   A refused key is shown as a possible interception, not as a lost connection, and no fallback relaxes the check.
   Sign-in has a second layer: Proton's SRP modulus is verified, and the session is taken only after the server proves
@@ -201,6 +203,7 @@ What this client defends against, how, and what it does not. It records the find
 | ------------------------------------------------------ | -------------------------------------------------- | ---------------------------- |
 | A hacked or coerced authority issues a cert for Proton | The key must be one of Proton's three              | Rogue CA test, and live      |
 | A local CA added by a company or malware               | The system's trust store is never read             | Roots are built into the app |
+| Recording traffic for a quantum computer to open later  | X25519 with ML-KEM is offered first, on every connection | What the client says first is read in a test, and a live one sees Proton agree |
 | Forcing TLS 1.2                                        | TLS 1.3 only                                       | A TLS 1.2 server test        |
 | A proxy variable on the machine                        | Proxies are ignored                                | A proxy test                 |
 | A false DNS answer for Proton                          | DNS over TLS, and the key check above regardless   | False server test            |

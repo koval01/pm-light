@@ -63,13 +63,18 @@ pub fn serve<B: AsRef<str>>(answer: impl Fn(&str, usize) -> Option<(u16, B)> + S
     Server { base, seen }
 }
 
+/// A client for a server on this machine. It trusts no one over TLS, and has to be told so: no cryptography is assumed.
+pub fn plain_client() -> reqwest::ClientBuilder {
+    reqwest::Client::builder().no_proxy().use_preconfigured_tls(crate::tls::pinned_config(&[]).unwrap())
+}
+
 /// A server anyone could set up on the network: valid TLS, for the right name, from no one trusted.
 /// The flag is raised if it ever gets to read a request.
 pub fn false_server(name: &str) -> (SocketAddr, Arc<AtomicBool>) {
     let key = rcgen::KeyPair::generate().unwrap();
     let certificate = rcgen::CertificateParams::new(vec![name.to_string()]).unwrap().self_signed(&key).unwrap();
     let private = rustls::pki_types::PrivateKeyDer::try_from(key.serialize_der()).unwrap();
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = crate::tls::provider();
     let config = rustls::ServerConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .unwrap()
