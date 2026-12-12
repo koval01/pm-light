@@ -338,7 +338,7 @@ hashlink	0.12.2	MIT OR Apache-2.0	https://github.com/djc/hashlink	mwl
 heck	0.4.1	MIT OR Apache-2.0	https://github.com/withoutboats/heck	l
 heck	0.5.0	MIT OR Apache-2.0	https://github.com/withoutboats/heck	mwl
 hex	0.4.3	MIT OR Apache-2.0	https://github.com/KokaKiwi/rust-hex	mwl
-hickory-proto	0.26.3	MIT OR Apache-2.0	https://github.com/hickory-dns/hickory-dns	mwl
+hickory-proto	0.26.4	MIT OR Apache-2.0	https://github.com/hickory-dns/hickory-dns	mwl
 hkdf	0.12.4	MIT OR Apache-2.0	https://github.com/RustCrypto/KDFs/	mwl
 hkdf	0.13.0	MIT OR Apache-2.0	https://github.com/RustCrypto/KDFs/	mwl
 hmac	0.12.1	MIT OR Apache-2.0	https://github.com/RustCrypto/MACs	mwl
@@ -406,7 +406,7 @@ inout	0.2.6	MIT OR Apache-2.0	https://github.com/RustCrypto/utils	mwl
 input	0.10.0	MIT	https://github.com/Drakulix/input.rs	l
 input-sys	1.19.0	MIT	https://github.com/Drakulix/input.rs/tree/master/input-sys	l
 instant	0.1.13	BSD-3-Clause	https://github.com/sebcrozet/instant	mwl
-interprocess	2.4.9	0BSD OR Apache-2.0	https://github.com/kotauskas/interprocess	mwl
+interprocess	2.4.11	0BSD OR Apache-2.0	https://github.com/kotauskas/interprocess	mwl
 inventory	0.3.25	MIT OR Apache-2.0	https://github.com/dtolnay/inventory	mwl
 io-lifetimes	1.0.11	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	https://github.com/sunfishcode/io-lifetimes	l
 ipnet	2.12.2	MIT OR Apache-2.0	https://github.com/krisprice/ipnet	mwl
@@ -978,7 +978,7 @@ winnow	0.5.40	MIT	https://github.com/winnow-rs/winnow	mwl
 winnow	1.0.4	MIT	https://github.com/winnow-rs/winnow	mwl
 write-fonts	0.50.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	m
 writeable	0.6.4	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-wry	0.57.3	Apache-2.0 OR MIT	https://github.com/tauri-apps/wry	mwl
+wry	0.57.4	Apache-2.0 OR MIT	https://github.com/tauri-apps/wry	mwl
 wyz	0.5.1	MIT	https://github.com/myrrlyn/wyz	mwl
 x11	2.21.0	MIT	https://github.com/AltF02/x11-rs.git	l
 x11-dl	2.21.0	MIT	https://github.com/AltF02/x11-rs.git	l
