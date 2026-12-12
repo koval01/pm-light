@@ -176,9 +176,10 @@ impl Page {
     /// Parses `html` and lays it out for `sight`, unless it is past the limits. Nothing is laid out before it is
     /// measured: parsing does not recurse, laying out does.
     pub fn open(html: &str, fonts: &Fonts, sight: Sight) -> Result<Self, Refused> {
-        let pictures = Arc::new(Pictures::default());
+        let (html, apart) = pictures::set_apart(html);
+        let pictures = Arc::new(Pictures::of(apart));
         let document = HtmlDocument::from_html(
-            html,
+            &html,
             DocumentConfig {
                 viewport: Some(viewport(sight, sight.scale)),
                 base_url: Some(BASE.to_string()),
