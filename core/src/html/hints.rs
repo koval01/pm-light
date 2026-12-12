@@ -85,6 +85,36 @@ fn word(element: &Element<'_, '_>, name: &str) -> Option<String> {
     element.get_attribute(name).map(|value| value.trim().to_ascii_lowercase())
 }
 
+/// A table's or a cell's height as the least it may be, which is what browsers make of it. Blitz took it for the whole
+/// height, so that what did not fit lay over the rest of the mail, or past the page's end.
+fn least_height(element: &mut Element<'_, '_>) -> Result<String, lol_html::errors::AttributeNameError> {
+    let asked = element.get_attribute("height");
+    element.remove_attribute("height");
+    let hint = asked
+        .filter(|value| !value.trim().ends_with('%'))
+        .and_then(|value| pixels(&value))
+        .filter(|height| *height > 0)
+        .map_or_else(String::new, |height| format!("min-height:{height}px;"));
+    let Some(style) = element.get_attribute("style") else { return Ok(hint) };
+    let named = |wanted: &str| {
+        style
+            .split(';')
+            .filter_map(|declaration| declaration.split_once(':'))
+            .filter(|(name, _)| name.trim().eq_ignore_ascii_case(wanted))
+            .map(|(_, value)| value.split('!').next().unwrap_or_default().trim())
+            .next_back()
+    };
+    let Some(height) = named("height") else { return Ok(hint) };
+    let is_length = height.bytes().next().is_some_and(|b| b.is_ascii_digit())
+        && height.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.');
+    let mut own = format!("{};height:auto!important", style.trim_end_matches([';', ' ']));
+    if is_length && named("min-height").is_none() {
+        let _ = write!(own, ";min-height:{height}");
+    }
+    element.set_attribute("style", &own)?;
+    Ok(hint)
+}
+
 /// What an open table gives its cells.
 #[derive(Clone, Copy, Default)]
 struct Table {
@@ -228,7 +258,8 @@ pub fn hints(html: &str) -> Hinted {
                     fonts.borrow_mut().mark(el, &declarations)
                 }),
                 element!("table", move |el| {
-                    let (declarations, opened) = table(el);
+                    let (mut declarations, opened) = table(el);
+                    declarations.push_str(&least_height(el)?);
                     tables.borrow_mut().tables.push(opened);
                     let closing = tables.clone();
                     if let Some(handlers) = el.end_tag_handlers() {
@@ -242,7 +273,8 @@ pub fn hints(html: &str) -> Hinted {
                 }),
                 element!("td, th", move |el| {
                     let around = cells.borrow().tables.last().copied().unwrap_or_default();
-                    let declarations = cell(el, around);
+                    let mut declarations = cell(el, around);
+                    declarations.push_str(&least_height(el)?);
                     cells.borrow_mut().mark(el, &declarations)
                 }),
                 element!("tr", move |el| {

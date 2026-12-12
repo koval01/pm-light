@@ -256,3 +256,27 @@ fn a_mail_opens_only_at_what_its_row_settled() -> io::Result<()> {
     assert!(!body.contains("service.message("), "opening a mail reads an id of its own");
     Ok(())
 }
+
+/// macOS draws a field's caret in the selection's colour made solid, so a clear one comes out black: a field whose text
+/// and caret the window draws itself showed a second caret in its corner. Such a field gives its own no width.
+#[test]
+fn a_field_with_a_clear_selection_draws_no_caret() {
+    let folder = root().join("app/ui");
+    let mut seen = 0;
+    for entry in fs::read_dir(folder).expect("the interface") {
+        let path = entry.expect("a file").path();
+        if path.extension().is_none_or(|extension| extension != "slint") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).expect("a file of the interface");
+        for field in text.split("TextInput {").skip(1) {
+            // The field's own settings come before its first block.
+            let own = field.split('{').next().unwrap_or_default();
+            if own.contains("selection-background-color: transparent;") {
+                seen += 1;
+                assert!(own.contains("text-cursor-width: 0px;"), "{}: {own}", path.display());
+            }
+        }
+    }
+    assert!(seen > 0, "no such field is left, and nor is the need for this test");
+}

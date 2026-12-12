@@ -122,6 +122,18 @@ newsletter was drawn by Blitz in a debug build on macOS: no error in the journal
 selecting and copying text and opening a link in the browser were tried by hand and worked. Screen readers do not
 reach the mail yet, and the long run has not been run with Blitz.
 
+Found on 2026-12-12 in a build read with real mail, on macOS at one pixel to a point:
+
+- **Letters.** Blitz hints them unless built with `apple-font-embolden`, which turns hinting off on macOS and thickens
+  them as the system does. Without it they came out thin and unevenly spaced; with it a sample of eight fonts and
+  colours looks as in WebKit. `sans-serif` and `serif` stand for Arial and Times New Roman there: Helvetica and Times,
+  the system's choice, hold no room between lines, which WebKit adds for them by name. A mail that names Helvetica
+  itself and no line height still has its lines closer than in WebKit.
+- **The length of a page.** It ended with the pane where a mail gives `html` or `body` a height or hides their
+  overflow, was not measured again when the pane grew, and left out what overflows a table. A cell's height was all it
+  could have, where browsers take it for the least (`html::hints`). A height a mail's own style sheet gives a cell is
+  not rewritten: the page reaches to the end, but what follows the cell may lie over it.
+
 ## Hostile input
 
 Crafted mails went through `html::protect` and then Blitz, in Docker as `scripts/attacks.sh` runs hostile input: built

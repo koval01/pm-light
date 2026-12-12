@@ -494,8 +494,12 @@ fn sign_in(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     shoot_at("sign-in-longest-small-de", 900, 580, 1.0);
     slint::select_bundled_translation("en").expect("English");
     auth.set_session_ended(false);
-    // Waiting for the network, with no error: both ways out at the foot.
+    // The code of a second step: one caret, in the first cell.
     auth.set_error(0);
+    auth.set_code_cells(model(vec![SharedString::default(); 6]));
+    auth.set_step(2);
+    shoot_at("sign-in-code-small", 900, 580, 1.0);
+    // Waiting for the network, with no error: both ways out at the foot.
     auth.set_step(5);
     shoot_at("waiting-small", 900, 580, 1.0);
     // The lock's own error offers no journal.

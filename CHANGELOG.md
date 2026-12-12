@@ -50,6 +50,11 @@ A fixed vulnerability is always listed, with its advisory.
 - A file that cannot be read, or cannot be fetched for a forward, is said so in the letter's window. It was left out
   without a word.
 - A letter with files that failed to save or send can be tried again: the second try said its files were gone.
+- On macOS the text of a mail is drawn as the system draws it. Its letters were thin and unevenly spaced, and lines
+  stood too close where a mail asks for a font that is not installed.
+- A mail is shown to its end. One that measures itself by the window, or puts much into a table cell of a set height,
+  could end in the middle of a line.
+- The code of a second step has one caret: macOS drew another, black, in the corner of the field.
 
 ### Security
 

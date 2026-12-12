@@ -350,13 +350,19 @@ fn moved(app: &App) {
     }
 }
 
+/// The reader's page around a cleaned mail, with what Blitz needs written out for it.
+fn page_of(number: u64, html: &str) -> String {
+    let hinted = proton_core::html::hints::hints(html);
+    let style = format!("{}{}", proton_core::page::WHOLE_LENGTH, hinted.style);
+    crate::mail_view::document(number, &hinted.html, &style)
+}
+
 /// Draws a new mail. It appears when its first band has been painted.
 pub fn show(app: &App, html: &str) {
     let number = NEXT.get().wrapping_add(1);
     NEXT.set(number);
     let sight = sight_of(app);
-    let hinted = proton_core::html::hints::hints(html);
-    let page = crate::mail_view::document(number, &hinted.html, &hinted.style);
+    let page = page_of(number, html);
     SHOWN.set(Shown { number, sight: Some(sight), ..Shown::default() });
     app.set_page_drawn(false);
     app.set_page_cursor(0);

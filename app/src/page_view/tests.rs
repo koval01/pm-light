@@ -116,3 +116,10 @@ fn a_band_far_down_a_long_page_stands_where_the_scroll_says() {
     // Past what a u16 counts, where the band stood still.
     assert!((band_top(99_000, 100_000, 2.0) + 500.0).abs() < f32::EPSILON);
 }
+
+#[test]
+fn the_page_is_as_long_as_the_mail_and_its_cells_grow() {
+    let page = page_of(7, r#"<table><tr><td height="200">x</td></tr></table>"#);
+    assert!(page.contains(proton_core::page::WHOLE_LENGTH), "{page}");
+    assert!(page.contains("min-height:200px;"), "{page}");
+}

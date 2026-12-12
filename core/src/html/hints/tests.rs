@@ -119,3 +119,25 @@ fn a_border_with_no_number_draws_one_pixel() {
     assert!(hinted.style.contains("border:1px outset gray;"), "{}", hinted.style);
     assert_eq!(declarations_for(&hinted, ">a<"), "border:1px inset gray;");
 }
+
+#[test]
+fn a_height_becomes_the_least_one() {
+    let hinted =
+        hints(r#"<table><tr><td height="200">a</td><td height="100%">b</td><td height="0">c</td></tr></table>"#);
+    assert_eq!(hinted.style, format!(":where(.{CLASS}0){{min-height:200px;}}"));
+    assert!(!hinted.html.contains("height"), "{}", hinted.html);
+    for (style, becomes) in [
+        ("height:20px", "height:20px;height:auto!important;min-height:20px"),
+        (
+            "color:red; HEIGHT : 1.5em !important ; ",
+            "color:red; HEIGHT : 1.5em !important;height:auto!important;min-height:1.5em",
+        ),
+        ("height:50%", "height:50%;height:auto!important"),
+        ("height:calc(1px + 2px)", "height:calc(1px + 2px);height:auto!important"),
+        ("height:9px;min-height:4px", "height:9px;min-height:4px;height:auto!important"),
+        ("line-height:20px;max-height:9px", "line-height:20px;max-height:9px"),
+    ] {
+        let hinted = hints(&format!(r#"<table><tr><td style="{style}">a</td></tr></table>"#));
+        assert!(hinted.html.contains(&format!(r#"style="{becomes}""#)), "{style}: {}", hinted.html);
+    }
+}
