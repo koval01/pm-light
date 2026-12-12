@@ -304,6 +304,8 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Medium   | Secrets stayed in memory: passwords, and the key secret in saved sessions                              | `Zeroizing` on each path                                |
 | Medium   | A token refresh landing during a lock could save the session unsealed, or bring it back into memory    | Secrets go first, and a refresh after a lock is dropped |
 | Medium   | On Windows, two mails opened in a row could send the mail view's earlier page to Edge, unasked         | The view's own pages never go out as links              |
+| Medium   | A file taken out of a letter after a save stayed in the draft at Proton, which the letter was then sent from | What the draft holds and the letter does not is deleted before sending, and a refused deletion stops it |
+| Medium   | A letter to someone at Proton with no usable key went out as ordinary mail, and nothing said so        | It is not sent, unless that person turned encryption off |
 | Medium   | The app password could be guessed without limit                                                        | A pause and persistent freezes                          |
 | Medium   | The app locked only when its window lost focus or the machine slept: a window left in front stayed open however long no one was there | Time with no key, click or move of the pointer counts too, as the system counts it on macOS and Windows |
 | Medium   | Remote desktop files, Excel add-ins, OneNote pages, ClickOnce, search connectors and others from Outlook's blocked list were saved with no warning | They are on the runnable list                           |

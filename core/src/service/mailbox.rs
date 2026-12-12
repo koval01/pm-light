@@ -5,8 +5,8 @@ use super::{
     Arc, Attachment, Counts, Deserialize, Engine, Error, Folder, KEPT_THREADS, ListOptions, MIME_CACHE_MESSAGES,
     MailChange, MailProtection, MailStore, Message, MessageMeta, MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES,
     OPENED_MESSAGES, Ordering, PathBuf, PublicKeyRow, Result, STANDARD, Service, StreamExt, Value, api, body_text,
-    details, encoded, html, is_inline_image, mail_store, on_worker, parse_mime, safety, send, stream, text,
-    to_data_url,
+    details, encoded, html, images::settle_inline, is_inline_image, mail_store, on_worker, parse_mime, safety, send,
+    stream, text, to_data_url,
 };
 use crate::view::StoredList;
 use std::path::Path;
@@ -276,7 +276,9 @@ impl Service {
             // Without its files a message is asked for again, or they could not be saved later.
             self.remember_mime_files(id, files?);
         }
-        let message = message.filter(|message| !self.must_ask_again(message))?;
+        let mut message = message.filter(|message| !self.must_ask_again(message))?;
+        // Mail stored before this was settled.
+        settle_inline(&mut message.attachments, &message.body, &message.safe_body);
         self.keep_message(Arc::new(message));
         self.kept_message(id)
     }
@@ -377,10 +379,12 @@ impl Service {
 
         let (safe_body, protection) = if is_html {
             let inlined = self.inline_images(&body, &attachments, id, &m.meta.address_id).await;
+            settle_inline(&mut attachments, &body, &inlined);
             // On a worker: a panic on hostile input then costs this one message, not the app.
             let protected = on_worker(move || Ok(html::protect(&inlined))).await?;
             (protected.html, protected.protection)
         } else {
+            settle_inline(&mut attachments, "", "");
             (String::new(), MailProtection::default())
         };
 

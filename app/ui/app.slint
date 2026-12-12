@@ -2820,6 +2820,7 @@ export component ComposeWindow inherits Window {
         if root.failed == 3 { return @tr("Add a recipient"); }
         if root.failed == 4 { return Say.text("error.badTime"); }
         if root.failed == 5 { return Say.text("error.pastTime"); }
+        if root.failed == 6 { return Say.text("error.filesLeftOut"); }
         if root.status == 1 { return @tr("Saving…"); }
         if root.status == 2 { return @tr("Saved"); }
         if root.status == 3 { return @tr("Could not save"); }
