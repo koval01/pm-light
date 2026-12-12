@@ -304,6 +304,7 @@ pub fn publish(service: &Arc<Service>, app: &Weak<App>, update: &ViewUpdate) {
         remember_scale(&app);
         app.set_updated(updated.unwrap_or_default().into());
         app.set_category(category.into());
+        counts::show_listed_unread(&app);
         app.set_failed(failed);
         app.set_loading(refreshing);
         if !loading {
@@ -526,7 +527,7 @@ pub fn list_title(app: &Weak<App>, id: &str) {
                 folders.set_row_data(index, folder);
             }
         }
-        counts::show_folder_unread(&app);
+        counts::show_listed_unread(&app);
     });
 }
 
