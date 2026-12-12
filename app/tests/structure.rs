@@ -26,7 +26,6 @@ const STILL_LONG: &[(&str, usize)] = &[
 const UNSAFE_READ: &[&str] = &[
     "app/src/idle.rs",
     "app/src/incoming.rs",
-    "app/src/look.rs",
     "app/src/mail_picture/check/ending.rs",
     "app/src/mail_picture/macos.rs",
     "app/src/mail_picture/windows.rs",
@@ -35,10 +34,8 @@ const UNSAFE_READ: &[&str] = &[
     "app/src/menu.rs",
     "app/src/modal.rs",
     "app/src/notifications.rs",
-    "app/src/print_view.rs",
     "app/src/protection.rs",
     "app/src/session.rs",
-    "app/src/single_instance/user.rs",
     "app/src/switches.rs",
     "app/src/tray.rs",
     "app/src/webviews/ends.rs",

@@ -62,16 +62,7 @@ pub fn go_away() {
 
 #[cfg(target_os = "macos")]
 fn panel_is_open(app: &App) -> bool {
-    use objc2::{msg_send, rc::Retained, runtime::AnyObject};
-    use objc2_app_kit::NSWindow;
-
-    crate::modal::native_window(app.window()).is_some_and(|window| {
-        let window: &NSWindow = &window;
-        // Safety: a plain property of a window of this program, read on the main thread.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let sheet: Option<Retained<AnyObject>> = unsafe { msg_send![window, attachedSheet] };
-        sheet.is_some()
-    })
+    crate::modal::native_window(app.window()).is_some_and(|window| window.attachedSheet().is_some())
 }
 
 #[cfg(target_os = "macos")]

@@ -4,17 +4,10 @@
 
 use super::dib;
 use crate::App;
+use clipboard_win::{Clipboard, formats::CF_DIB, raw, register_format};
 use std::path::Path;
 use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
 use windows_core::HSTRING;
-use windows_sys::Win32::{
-    Foundation::GlobalFree,
-    System::{
-        DataExchange::{CloseClipboard, EmptyClipboard, OpenClipboard, RegisterClipboardFormatW, SetClipboardData},
-        Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock},
-        Ole::CF_DIB,
-    },
-};
 use wry::{WebView, WebViewExtWindows};
 
 pub const CAN_SHARE: bool = false;
@@ -57,36 +50,6 @@ pub fn capture(view: &WebView, width: f64, height: f64, then: impl FnOnce(Option
     asked.is_ok()
 }
 
-/// Copies `bytes` into memory the clipboard can own, under `format`. True once the clipboard has it.
-///
-/// # Safety
-///
-/// The clipboard is open, on this thread.
-unsafe fn place(format: u32, bytes: &[u8]) -> bool {
-    // Safety: the memory is the size of `bytes`, locked before it is written and unlocked after; the clipboard owns it
-    // once taken, and it is freed here only when it was not.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe {
-        let memory = GlobalAlloc(GMEM_MOVEABLE, bytes.len());
-        if memory.is_null() {
-            return false;
-        }
-        let target = GlobalLock(memory).cast::<u8>();
-        if target.is_null() {
-            GlobalFree(memory);
-            return false;
-        }
-        std::ptr::copy_nonoverlapping(bytes.as_ptr(), target, bytes.len());
-        GlobalUnlock(memory);
-        if SetClipboardData(format, memory).is_null() {
-            // Not taken: still ours to free.
-            GlobalFree(memory);
-            return false;
-        }
-        true
-    }
-}
-
 /// For the check, on CI's machine: the system's clipboard.
 pub fn copy_checked(png: &[u8]) -> bool {
     copy(png)
@@ -94,20 +57,15 @@ pub fn copy_checked(png: &[u8]) -> bool {
 
 pub fn copy(png: &[u8]) -> bool {
     let Some(bitmap) = image::load_from_memory(png).ok().map(|picture| dib(&picture.to_rgba8())) else { return false };
-    let name: Vec<u16> = "PNG".encode_utf16().chain(Some(0)).collect();
-    // Safety: the clipboard is opened, filled and closed on this thread; each handle is checked.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe {
-        if OpenClipboard(std::ptr::null_mut()) == 0 {
-            return false;
-        }
-        EmptyClipboard();
-        let png_format = RegisterClipboardFormatW(name.as_ptr());
-        let as_png = png_format != 0 && place(png_format, png);
-        let as_bitmap = place(u32::from(CF_DIB), &bitmap);
-        CloseClipboard();
-        as_png || as_bitmap
+    // Open for this program until it is dropped, at the end.
+    let Ok(_open) = Clipboard::new() else { return false };
+    // Emptied once, so that both forms stand side by side.
+    if raw::empty().is_err() {
+        return false;
     }
+    let as_png = register_format("PNG").is_some_and(|format| raw::set_without_clear(format.get(), png).is_ok());
+    let as_bitmap = raw::set_without_clear(CF_DIB, &bitmap).is_ok();
+    as_png || as_bitmap
 }
 
 pub const fn share(_app: &App, _path: &Path) -> bool {
