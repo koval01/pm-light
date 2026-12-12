@@ -70,8 +70,9 @@ rand = "0.10"
 rqrr = "0.11"
 rxing = { version = "0.9", default-features = false, features = ["decoders", "encoding_rs", "multi_barcode_readers", "qrcode"] }
 regex = "1"
-reqwest = { version = "0.12", default-features = false, features = ["gzip", "http2", "json", "multipart", "rustls-tls-webpki-roots", "socks"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+reqwest = { version = "0.12", default-features = false, features = ["gzip", "http2", "json", "multipart", "rustls-tls-webpki-roots-no-provider", "socks"] }
+# AWS-LC and not ring: only it has the key exchange that a quantum computer cannot undo later from a recording.
+rustls = { version = "0.23.48", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 rustls-webpki = "0.103"
 sha2 = "0.11"
 webpki-roots = "1"
@@ -98,7 +99,7 @@ sha2-for-signatures = { package = "sha2", version = "0.10", default-features = f
 [dev-dependencies]
 scraper = "0.29"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
-rcgen = { version = "0.14", default-features = false, features = ["crypto", "ring"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
