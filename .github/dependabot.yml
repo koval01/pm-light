@@ -32,6 +32,17 @@ updates:
       - dependency-name: crypto-bigint
       - dependency-name: glib
       - dependency-name: lru
+      # Held by what they are shared with: fontique by Slint (app/Cargo.toml says why they must match), and the arithmetic
+      # of signed files by the versions OpenPGP and the CMS structures are built on (core/Cargo.toml). They move when
+      # those do. Security updates still come.
+      - dependency-name: fontique
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: rsa
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: p256
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: p384
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     commit-message:
       prefix: deps
 
