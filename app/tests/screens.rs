@@ -195,6 +195,8 @@ fn mail_rows() -> ModelRc<MailRow> {
         tint: slint::Color::from_rgb_u8(0x3b, 0x6e, 0xd6),
         age: group.max(1),
         unread,
+        // Unread and starred at once, where the dot and the star stand side by side.
+        starred: sender == "Example Shop",
         has_files: id == "b",
         thread: if id == "c" { 3 } else { 0 },
         expires,

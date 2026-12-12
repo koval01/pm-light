@@ -20,6 +20,7 @@ A fixed vulnerability is always listed, with its advisory.
   Sans CJK.
 - Tor can be turned on from the sign-in screen, beside the DNS server, for someone who first chose to connect directly
   and then found their network blocks the DNS server or Proton. The app starts again through Tor.
+- A dot in the theme's colour at the end of each unread mail in the list.
 
 ### Changed
 
