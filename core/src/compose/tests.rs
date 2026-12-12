@@ -55,6 +55,7 @@ fn message() -> Message {
         html: false,
         attachments: vec![],
         from_proton: Some(false),
+        official: Some(false),
     }
 }
 

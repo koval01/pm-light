@@ -73,6 +73,7 @@ fn message() -> Message {
         html: true,
         attachments: Vec::new(),
         from_proton: Some(false),
+        official: Some(false),
     }
 }
 

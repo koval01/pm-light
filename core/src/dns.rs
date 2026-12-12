@@ -66,7 +66,7 @@ fn decode(bytes: &[u8]) -> Result<(ResponseCode, Vec<Record>)> {
 
 /// Proton's own hosts may be named in the journal. Any other name is a recipient's domain or the
 /// person's own, and says who they write to.
-fn is_protons(host: &str) -> bool {
+pub(crate) fn is_protons(host: &str) -> bool {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
     ["proton.me", "protonmail.ch", "protonmail.com"]
         .iter()

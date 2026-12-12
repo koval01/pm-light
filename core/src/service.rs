@@ -205,6 +205,8 @@ pub struct Service {
     habits: RwLock<Habits>,
     /// The inbox's categories, kept from when they were last read.
     categories: RwLock<crate::categories::Categories>,
+    /// What of them did not arrive, to be asked again.
+    categories_missed: Mutex<categories::Missed>,
 }
 
 /// While set, whatever is saved is sealed under this key. Gone from memory whenever the app locks.
@@ -275,6 +277,7 @@ impl Service {
             next_on_move: AtomicBool::new(false),
             habits: RwLock::new(Habits::default()),
             categories: RwLock::default(),
+            categories_missed: Mutex::default(),
         });
         let weak = Arc::downgrade(&service);
         service.client.on_session_change(Box::new(move |change| {

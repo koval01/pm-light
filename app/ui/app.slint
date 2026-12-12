@@ -590,6 +590,12 @@ export component App inherits Window {
     in property <[image]> flight-frames;
     in property <bool> has-mail;
     in property <bool> opening;
+    // Another mail of the conversation on screen is on its way: what stands above the mail stays until it comes, with
+    // the list of the conversation as it was left.
+    in property <bool> within-thread;
+    // Proton itself sent the mail that is open, and nothing speaks against it.
+    in property <bool> official;
+    private property <bool> header-away: root.opening && !root.within-thread;
     in property <bool> plain;
     in property <bool> empty-body;
     in property <bool> images-held;
@@ -1623,19 +1629,19 @@ export component App inherits Window {
                     padding-top: 6px;
                     padding-bottom: 12px;
                     spacing: 12px;
-                    if root.opening: VerticalLayout {
+                    if root.header-away: VerticalLayout {
                         spacing: 10px;
                         Skeleton { tick: root.tick; width: 62%; height: 20px; }
                         Skeleton { tick: root.tick; width: 34%; height: 12px; }
                     }
-                    if !root.opening: Text {
+                    if !root.header-away: Text {
                         text: root.subject;
                         color: Theme.foreground;
                         font-size: 19px;
                         font-weight: 700;
                         wrap: word-wrap;
                     }
-                    if !root.opening: HorizontalLayout {
+                    if !root.header-away: HorizontalLayout {
                         spacing: 12px;
                         Avatar {
                             initials: root.sender-initials;
@@ -1654,6 +1660,21 @@ export component App inherits Window {
                                 padding-left: 5px;
                                 spacing: 6px;
                                 Text { text: root.sender; color: Theme.foreground; font-size: 13px; font-weight: 600; overflow: elide; }
+                                if root.official: Rectangle {
+                                    border-radius: 4px;
+                                    background: Theme.accent.with-alpha(0.16);
+                                    HorizontalLayout {
+                                        padding-left: 6px;
+                                        padding-right: 6px;
+                                        Text {
+                                            text: @tr("Mail from Proton itself" => "Official");
+                                            color: Theme.accent;
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
                                 if root.signature == 1: Icon {
                                     source: @image-url("icons/shield-check.svg");
                                     tint: #4fb286;
@@ -1731,21 +1752,21 @@ export component App inherits Window {
                             }
                         }
                     }
-                    if !root.opening && root.to-people.length > 0: PeopleLine {
+                    if !root.header-away && root.to-people.length > 0: PeopleLine {
                         label: @tr("to");
                         people: root.to-people;
                         left: root.to-left;
                         copied(email) => { root.copy-address(email); }
                         more => { root.info-requested(1); }
                     }
-                    if !root.opening && root.cc-people.length > 0: PeopleLine {
+                    if !root.header-away && root.cc-people.length > 0: PeopleLine {
                         label: @tr("cc");
                         people: root.cc-people;
                         left: root.cc-left;
                         copied(email) => { root.copy-address(email); }
                         more => { root.info-requested(1); }
                     }
-                    if !root.opening && root.expires-at != "": HorizontalLayout {
+                    if !root.header-away && root.expires-at != "": HorizontalLayout {
                         spacing: 8px;
                         padding-top: 2px;
                         Icon {
@@ -1762,17 +1783,17 @@ export component App inherits Window {
                             overflow: elide;
                         }
                     }
-                    if !root.opening && root.unsubscribable: Notice {
+                    if !root.header-away && root.unsubscribable: Notice {
                         text: @tr("This is a mailing list");
                         action: @tr("Unsubscribe");
                         clicked => { root.act("unsubscribe"); }
                     }
-                    if !root.opening && root.receipt-asked: Notice {
+                    if !root.header-away && root.receipt-asked: Notice {
                         text: @tr("The sender asks you to confirm you read this");
                         action: @tr("Confirm");
                         clicked => { root.act("receipt"); }
                     }
-                    if !root.opening && root.thread.length > 1: VerticalLayout {
+                    if !root.header-away && root.thread.length > 1: VerticalLayout {
                         spacing: 2px;
                         HorizontalLayout {
                             alignment: start;
@@ -1836,7 +1857,7 @@ export component App inherits Window {
                             }
                         }
                     }
-                    if !root.opening && root.files.length > 0: Rectangle {
+                    if !root.header-away && root.files.length > 0: Rectangle {
                         // As many as fit in a row, and the rest below: no file may end up out of reach.
                         property <int> across: max(1, floor((self.width + 8px) / 244px));
                         height: ceil(root.files.length / self.across) * 54px - 8px;
