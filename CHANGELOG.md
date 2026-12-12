@@ -61,6 +61,8 @@ A fixed vulnerability is always listed, with its advisory.
   one of them.
 - Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
 - An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
+- Tor (`arti`) 0.49, and with it SQLite 3.54.1 for Tor's own cache of the network: the older SQLite could show stale
+  memory when it opened files someone else had prepared (CVE-2026-119375), which nothing but the app writes there.
 - `hickory-proto` 0.26.4: a DNS answer that claims more questions than it holds no longer makes the app set memory aside
   for them (GHSA-jwf5-j4q9-4jj8).
 - `serde_json` 1.0.157: a crafted JSON text no longer overflows the stack past the nesting limit
