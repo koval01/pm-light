@@ -6,12 +6,14 @@ use std::path::{Path, PathBuf};
 
 /// Flatpak puts this file at the root of every sandbox. Unlike a variable of the environment, whoever starts the
 /// program outside a sandbox cannot set it without being able to write there.
+#[cfg(target_os = "linux")]
 const ABOUT: &str = "/.flatpak-info";
 const SECTION: &str = "[Application]";
 const NAME: &str = "name=";
 const LONGEST: usize = 255;
 
 /// The app's name in Flatpak, or `None` outside a sandbox.
+#[cfg(target_os = "linux")]
 pub fn name() -> Option<String> {
     name_in(&std::fs::read_to_string(ABOUT).ok()?)
 }
@@ -35,6 +37,7 @@ fn name_in(about: &str) -> Option<String> {
 
 /// The folder Flatpak gives the app under the person's runtime folder: the same for every copy of it, at the same path
 /// outside the sandbox.
+#[cfg(target_os = "linux")]
 pub fn shared_folder() -> Option<PathBuf> {
     Some(shared_under(&dirs::runtime_dir()?, &name()?))
 }
