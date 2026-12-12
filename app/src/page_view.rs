@@ -8,14 +8,17 @@
 
 use crate::{App, actions, look, numbers, preferences};
 use proton_core::page::{Cursor, Fonts, Page, STACK, Sight, TALLEST_BAND};
-use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer, Weak};
+use slint::{ComponentHandle, Image, Rgb8Pixel, SharedPixelBuffer, Weak};
 use std::{
     cell::{Cell, RefCell},
     sync::mpsc,
 };
 
+mod band;
 mod glide;
+mod room;
 mod scroll;
+use band::{Band, band_around, band_top, runs_out};
 use scroll::{glided, scroll_to, scrolled_at, stand, wheel};
 pub use scroll::{scroll_page, wheel_speaks};
 
@@ -52,13 +55,6 @@ impl Ask {
     }
 }
 
-/// Rows of the page, in the screen's pixels.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct Band {
-    top: u32,
-    rows: u32,
-}
-
 /// What the page in the window is: its number, its pane, its length, how far it is scrolled, and the band shown.
 #[derive(Default)]
 struct Shown {
@@ -71,6 +67,14 @@ struct Shown {
     waiting: bool,
     pressed: Option<(f64, f64)>,
     dragged: bool,
+}
+
+impl Shown {
+    /// Waits for another page in this one's place: the band to paint of it first.
+    fn renewed(&mut self, number: u64, sight: Sight) -> Band {
+        (self.number, self.sight, self.waiting, self.pressed) = (number, Some(sight), true, None);
+        band_around(self.scrolled, sight.height, self.length)
+    }
 }
 
 thread_local! {
@@ -94,12 +98,6 @@ fn logical(pixels: u32, scale: f32) -> f32 {
     crate::numbers::float(pixels.min(u32::from(u16::MAX))) / scale.max(f32::EPSILON)
 }
 
-/// Where the band starts, from the top of the pane. The difference first: a long mail at two pixels to a point is past
-/// what either count alone may be, and the band then stood still at its own top.
-fn band_top(top: u32, scrolled: u32, scale: f32) -> f32 {
-    if top >= scrolled { logical(top - scrolled, scale) } else { -logical(scrolled - top, scale) }
-}
-
 fn sight_of(app: &App) -> Sight {
     let scale = app.window().scale_factor();
     Sight {
@@ -107,22 +105,6 @@ fn sight_of(app: &App) -> Sight {
         height: device(app.get_body_height(), scale).max(1),
         scale: f64::from(scale) * f64::from(look::mail_text()),
     }
-}
-
-/// The band to paint for a page scrolled to `scrolled`: a screen above and below the pane, within the page.
-fn band_around(scrolled: u32, pane: u32, length: u32) -> Band {
-    let rows = pane.saturating_mul(3).clamp(1, TALLEST_BAND);
-    let top = scrolled.saturating_sub(pane).min(length.saturating_sub(rows));
-    Band { top, rows: rows.min(length.saturating_sub(top)).max(1) }
-}
-
-/// Whether the band no longer holds what is in sight with half a screen to spare, where there is more page.
-const fn runs_out(band: Band, scrolled: u32, pane: u32, length: u32) -> bool {
-    let (start, end) = (band.top, band.top.saturating_add(band.rows));
-    let spare = pane / 2;
-    let short_above = start > 0 && scrolled < start.saturating_add(spare);
-    let short_below = end < length && scrolled.saturating_add(pane).saturating_add(spare) > end;
-    short_above || short_below
 }
 
 /// The thread that holds the page, made at the first need and again after a panic ended it.
@@ -162,7 +144,7 @@ pub fn warm_up() {
 
 /// What came back from the page's thread, on the window's.
 enum Told {
-    Drawn { number: u64, length: u32, band: Band, pixels: SharedPixelBuffer<Rgba8Pixel> },
+    Drawn { number: u64, length: u32, band: Band, pixels: SharedPixelBuffer<Rgb8Pixel> },
     Refused { number: u64 },
     Cursor(Cursor),
     Link(String),
@@ -199,7 +181,7 @@ fn work(asks: &mpsc::Receiver<Ask>) {
     let fonts = Fonts::system();
     let mut page: Option<(u64, Page)> = None;
     let mut cursor = Cursor::Default;
-    while let Ok(first) = asks.recv() {
+    while let Some(first) = room::next(asks, room::QUIET, crate::memory::give_back) {
         let mut batch = vec![first];
         batch.extend(asks.try_iter());
         for ask in latest(batch) {
@@ -275,7 +257,7 @@ fn paint(page: &mut Option<(u64, Page)>, number: u64, band: Band) {
     let rows = band.rows.min(length.saturating_sub(band.top)).max(1);
     let width = open.sight().width.max(1);
     let rgba = open.paint(band.top, rows);
-    let pixels = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&rgba, width, rows);
+    let pixels = room::opaque(&rgba, width, rows);
     tell(Told::Drawn { number, length, band: Band { top: band.top, rows }, pixels });
 }
 
@@ -297,7 +279,7 @@ fn heard(told: Told) {
     match told {
         Told::Drawn { number, length, band, pixels } => {
             if taken(number, length, band) {
-                app.set_page_band(Image::from_rgba8(pixels));
+                app.set_page_band(Image::from_rgb8(pixels));
                 app.set_page_drawn(true);
                 app.set_page_coming(false);
                 moved(&app);
@@ -374,6 +356,18 @@ pub fn show(app: &App, html: &str) {
     app.set_page_cursor(0);
     let band = Band { top: 0, rows: sight.height.saturating_mul(2).clamp(1, TALLEST_BAND) };
     send(Ask::Open { number, html: page, sight, band });
+}
+
+/// Draws the mail on screen anew. The page that is there stays, where it was scrolled to, until this one is painted.
+pub fn replace(app: &App, html: &str) {
+    if !app.get_page_drawn() {
+        return show(app, html);
+    }
+    let number = NEXT.get().wrapping_add(1);
+    NEXT.set(number);
+    let sight = sight_of(app);
+    let band = SHOWN.with_borrow_mut(|shown| shown.renewed(number, sight));
+    send(Ask::Open { number, html: page_of(number, html), sight, band });
 }
 
 /// The pane moved or changed size, or the scale did: laid out again for a new width.

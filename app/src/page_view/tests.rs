@@ -135,3 +135,17 @@ fn a_page_left_for_another_mail_does_not_come_back_when_its_last_band_is_painted
     assert!(!taken(7, 500, band), "the old mail would stand beside the next one's placeholders");
     assert_eq!(SHOWN.with_borrow(|shown| shown.length), 0);
 }
+
+#[test]
+fn a_page_drawn_anew_stands_where_the_old_one_was_scrolled_to() {
+    let sight = Sight { width: 800, height: 1000, scale: 1.0 };
+    let mut shown =
+        Shown { number: 3, length: 20_000, scrolled: 5000, band: Band { top: 4000, rows: 3000 }, ..Shown::default() };
+    assert_eq!(shown.renewed(4, sight), Band { top: 4000, rows: 3000 });
+    assert_eq!(
+        (shown.number, shown.scrolled, shown.length),
+        (4, 5000, 20_000),
+        "the old page went before the new came"
+    );
+    assert!(shown.waiting, "another band would be asked of a page not there yet");
+}

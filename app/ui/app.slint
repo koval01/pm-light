@@ -718,6 +718,10 @@ export component App inherits Window {
     callback answer-tor(bool, bool);
     callback open-tor-settings();
     in-out property <int> list-scroll;
+    // A step of the keys is taking the list along: the row it chose, by its place, comes into sight and ends it.
+    in-out property <bool> list-seeking;
+    in property <int> list-sought;
+    private property <int> list-tries;
     callback row-toggled(string);
     callback row-starred(string, bool);
     callback check-all(bool);
@@ -1378,6 +1382,20 @@ export component App inherits Window {
                     changed asked-to-scroll => {
                         mails.content-y = min(0px, max(mails.height - mails.content-height, mails.content-y - root.list-scroll * mails.height * 0.85));
                     }
+                    // The list holds only the rows in sight, so a chosen one far from them is first gone to roughly.
+                    Timer {
+                        interval: 30ms;
+                        running: root.list-seeking;
+                        triggered => {
+                            root.list-tries += 1;
+                            if root.list-sought >= root.rows.length || root.list-tries > 3 {
+                                root.list-tries = 0;
+                                root.list-seeking = false;
+                                return;
+                            }
+                            mails.content-y = min(0px, max(mails.height - mails.content-height, mails.height / 2 - mails.content-height * (root.list-sought + 0.5) / root.rows.length));
+                        }
+                    }
                     mails := ListView {
                         changed content-y => {
                             if root.has-more && root.list-pages == 0 && !root.loading && !root.paging
@@ -1386,7 +1404,21 @@ export component App inherits Window {
                                 root.load-more();
                             }
                         }
-                        for mail in root.rows: MailItem {
+                        for mail in root.rows: row := MailItem {
+                            property <bool> sought: mail.selected && root.list-seeking;
+                            // The rest of the row beside it stays in sight too, as there is more to come that way.
+                            property <length> beside: Theme.compact ? 50px : 62px;
+                            function come-into-sight() {
+                                if mails.content-y + row.y < row.beside {
+                                    mails.content-y = min(0px, row.beside - row.y);
+                                } else if mails.content-y + row.y + row.height + row.beside > mails.height {
+                                    mails.content-y = min(0px, max(mails.height - mails.content-height, mails.height - row.y - row.height - row.beside));
+                                }
+                                root.list-tries = 0;
+                                root.list-seeking = false;
+                            }
+                            init => { if row.sought { row.come-into-sight(); } }
+                            changed sought => { if row.sought { row.come-into-sight(); } }
                             mail: mail;
                             heading: root.heading(mail.group);
                             tick: mail.logo-pending ? root.tick : 0ms;

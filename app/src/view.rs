@@ -474,6 +474,9 @@ pub fn failed(app: &Weak<App>) {
     });
 }
 
+pub mod pictures;
+pub use pictures::show_images;
+
 thread_local! {
     static LAST_GROUP: Cell<i32> = const { Cell::new(0) };
     static KEYWORD: RefCell<String> = const { RefCell::new(String::new()) };
@@ -641,7 +644,7 @@ pub fn lines_of(body: &str) -> Vec<(String, String)> {
     pieces
 }
 
-fn fill_reader(app: &App, message: &Message, held_back: Option<&str>) {
+fn fill_reader(app: &App, message: &Message, held_back: Option<&str>, pictures_coming: bool) {
     let name = message.meta.from.name.clone().filter(|name| !name.is_empty());
     let name = name.unwrap_or_else(|| message.meta.from.email.clone());
     app.set_subject(message.meta.subject.as_str().into());
@@ -671,7 +674,8 @@ fn fill_reader(app: &App, message: &Message, held_back: Option<&str>) {
     app.set_plain(!message.html);
     app.set_opening(false);
     if message.html && text {
-        mail_view::show_finished(app, held_back.unwrap_or(&message.safe_body));
+        let html = held_back.unwrap_or(&message.safe_body);
+        if pictures_coming { pictures::wait(app, html) } else { mail_view::show_finished(app, html) }
     } else {
         mail_view::close();
         let lines: Vec<BodyLine> = lines_of(&message.body)
@@ -996,25 +1000,6 @@ pub fn labels() -> Vec<(String, String)> {
 }
 static TRACKERS: LazyLock<Mutex<HashMap<String, String>>> = LazyLock::new(Mutex::default);
 
-/// Images come through Proton's proxy and arrive as part of the page, so the webview stays
-/// unable to fetch anything itself, and a sender never sees this computer's address.
-pub fn show_images(service: &Arc<Service>, app: &Weak<App>) {
-    let Some(message) = OPEN.lock().clone() else { return };
-    if let Some(window) = app.upgrade() {
-        window.set_images_loading(true);
-    }
-    let (service, app) = (service.clone(), app.clone());
-    tokio::spawn(async move {
-        let urls = message.protection.images.iter().map(|image| image.url.clone()).collect();
-        let html = service.with_remote_images(&message.safe_body, urls).await;
-        let _ = app.upgrade_in_event_loop(move |app| {
-            app.set_images_held(false);
-            app.set_images_loading(false);
-            mail_view::show(&app, &html);
-        });
-    });
-}
-
 /// The open mail leaves the screen: nothing may act on it after this, nor bring it back. Left by going to another
 /// folder, it stayed the current one: closing settings opened it again, and a conversation the folder does not hold
 /// was asked for as a message, which Proton refuses. Printing, snoozing and its headers reached it too.
@@ -1068,6 +1053,9 @@ pub fn step(service: &Arc<Service>, app: &Weak<App>, delta: i32) {
     }
     if let Some(row) = rows.row_data(next) {
         window.invoke_pulse();
+        // The list goes along, or the chosen mail leaves the window at its edge.
+        window.set_list_sought(i32::try_from(next).unwrap_or(i32::MAX));
+        window.set_list_seeking(true);
         step_to(service, app, &window, row.id.to_string());
     }
 }
@@ -1173,9 +1161,10 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: &str) {
             app.set_threats(threats);
             app.set_starred(shown.meta.starred);
             let remote = !shown.protection.images.is_empty();
-            app.set_images_held(remote || held_back.is_some());
+            let coming = remote && !hide && held_back.is_none();
+            app.set_images_held(!coming && (remote || held_back.is_some()));
             app.set_images_loading(false);
-            fill_reader(&app, &shown, held_back.as_deref());
+            fill_reader(&app, &shown, held_back.as_deref(), coming);
             reader::fill(&app, &shown);
             log::info!(
                 "a message opened in {} ms: {} files, {} pictures inside, {} remote pictures, {} cleaned links, {} threats",
@@ -1186,7 +1175,7 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: &str) {
                 shown.protection.links.len(),
                 shown.protection.threats
             );
-            if remote && !hide && held_back.is_none() {
+            if coming {
                 app.invoke_show_images();
             }
             reader::load_thread(&conversation, &weak, &shown);
