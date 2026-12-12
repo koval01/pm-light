@@ -19,7 +19,7 @@ use blitz_html::HtmlDocument;
 use blitz_traits::shell::{ColorScheme, Viewport};
 use peniko::{Fill, color::palette::css::WHITE, kurbo::Rect};
 use pictures::Pictures;
-use std::sync::Arc;
+use std::{cell::RefCell, sync::Arc};
 
 /// The stack a thread needs to lay out and paint a page within the limits below: sixteen times what 2,051 levels
 /// took. Only addresses are reserved, not memory.
@@ -45,7 +45,11 @@ pub const READER_STYLE: &str = "html:root,html:root>body{height:auto!important;m
     :where(mark){background-color:#ff0}q::before,q::after{content:'\"'}";
 
 /// Fonts, found once per thread and shared by every page made on it.
-pub struct Fonts(FontContext);
+pub struct Fonts {
+    found: FontContext,
+    /// `found` with what a page needs besides, made for the first page: the fonts in it are copies, megabytes of them.
+    ready: RefCell<Option<FontContext>>,
+}
 
 impl Fonts {
     /// The system's fonts. Finding them takes from 0.1 to 0.6 s the first time.
@@ -54,19 +58,37 @@ impl Fonts {
         use parley::fontique::{Blob, Collection, CollectionOptions, SourceCache};
         let mut context = FontContext {
             source_cache: SourceCache::new_shared(),
-            collection: Collection::new(CollectionOptions { shared: true, system_fonts: true }),
+            // Not shared: what is put into a copy made for pages would stay in this one.
+            collection: Collection::new(CollectionOptions { shared: false, system_fonts: true }),
         };
         context.collection.register_fonts(Blob::new(Arc::new(blitz_dom::BULLET_FONT) as _), None);
-        #[cfg(target_os = "macos")]
-        fonts::give_room(&mut context);
         symbols::add(&mut context);
-        Self(context)
+        Self { found: context, ready: RefCell::default() }
+    }
+
+    /// For a page about to be made.
+    fn for_page(&self) -> FontContext {
+        let mut ready = self.ready.borrow_mut();
+        ready
+            .get_or_insert_with(|| {
+                #[cfg_attr(not(target_os = "macos"), expect(unused_mut, reason = "only macOS's fonts need room"))]
+                let mut context = self.found.clone();
+                #[cfg(target_os = "macos")]
+                fonts::give_room(&mut context);
+                context
+            })
+            .clone()
+    }
+
+    /// No page is open: the copies made for pages go, and come back with the next one.
+    pub fn rest(&self) {
+        self.ready.take();
     }
 
     /// One font for every family: for a system with none, as in the containers of the tests.
     #[must_use]
     pub fn only(font: &[u8]) -> Self {
-        Self(blitz_dom::build_single_font_ctx(font))
+        Self { found: blitz_dom::build_single_font_ctx(font), ready: RefCell::default() }
     }
 }
 
@@ -161,7 +183,7 @@ impl Page {
                 viewport: Some(viewport(sight, sight.scale)),
                 base_url: Some(BASE.to_string()),
                 net_provider: Some(pictures.clone()),
-                font_ctx: Some(fonts.0.clone()),
+                font_ctx: Some(fonts.for_page()),
                 style_threading: StyleThreading::Sequential,
                 ..DocumentConfig::default()
             },

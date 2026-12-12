@@ -101,3 +101,15 @@ fn a_picture_drawn_at_many_sizes_is_taken_out_of_its_file_a_few_times_only() {
     let _ = page.paint(0, 300);
     assert_eq!(page.picture_bytes(), made, "another paint made other sizes");
 }
+
+#[test]
+fn fonts_at_rest_hold_nothing_made_for_pages() {
+    let fonts = fonts();
+    assert!(fonts.ready.borrow().is_none(), "made before any page asked");
+    let height = |fonts: &Fonts| Page::open("<p>a line", fonts, PLACE).expect("within the limits").height();
+    let before = height(&fonts);
+    assert!(fonts.ready.borrow().is_some(), "made anew for every page");
+    fonts.rest();
+    assert!(fonts.ready.borrow().is_none());
+    assert_eq!(height(&fonts), before, "a page after a rest is laid out with other fonts");
+}

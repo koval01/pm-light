@@ -184,7 +184,14 @@ fn work(asks: &mpsc::Receiver<Ask>) {
     let fonts = Fonts::system();
     let mut page: Option<(u64, Page)> = None;
     let mut cursor = Cursor::Default;
-    while let Some(first) = room::next(asks, room::QUIET, crate::memory::give_back) {
+    loop {
+        let tidy = || {
+            if page.is_none() {
+                fonts.rest();
+            }
+            crate::memory::give_back();
+        };
+        let Some(first) = room::next(asks, room::QUIET, tidy) else { return };
         let mut batch = vec![first];
         batch.extend(asks.try_iter());
         for ask in latest(batch) {
