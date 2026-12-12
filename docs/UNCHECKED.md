@@ -148,9 +148,10 @@ verification page through Tor, and anything of Tor on Windows. Not done: bridges
 
 ## Known gaps on Linux
 
-- The menus that open from the window (More, labels, snooze, the sender list) are system menus, and `muda` can show
-  one only over a GTK window. The window is winit's, so on Linux these menus do not open at all. They need a menu drawn
-  by Slint there.
+- The menus that open from the window (More, Move to, labels, snooze, the sender list, and choices in the settings)
+  open as a frameless window of the app's own (`popup.rs`), since `muda` can show a system menu only over a GTK window.
+  Opening and closing one is checked under a virtual screen (`--check-window`, `scripts/platforms.sh`); choosing from
+  them and dismissing them by clicking outside have not yet been tried on a real Linux desktop with a window manager.
 
 ## Not looked at yet
 

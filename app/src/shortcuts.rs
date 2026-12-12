@@ -68,15 +68,27 @@ impl CustomApplicationHandler for AnyLayout {
     fn window_event(
         &mut self,
         _event_loop: &ActiveEventLoop,
-        _window_id: WindowId,
+        window_id: WindowId,
         _winit_window: Option<&Window>,
         slint_window: Option<&slint::Window>,
         event: &WindowEvent,
     ) -> EventResult {
+        #[cfg(not(target_os = "linux"))]
+        let _ = window_id;
         if is_input(event) {
             crate::idle::touched();
         }
         match event {
+            #[cfg(target_os = "linux")]
+            WindowEvent::CursorMoved { position, .. } => {
+                crate::popup::pointer_moved(window_id, position.x, position.y);
+                EventResult::Propagate
+            }
+            #[cfg(target_os = "linux")]
+            WindowEvent::MouseInput { state: ElementState::Pressed, .. } => {
+                crate::popup::pressed_in(window_id);
+                EventResult::Propagate
+            }
             WindowEvent::ScaleFactorChanged { .. } => {
                 // The system's word on the scale leaves out the zoom.
                 slint::Timer::single_shot(std::time::Duration::ZERO, || {
@@ -87,6 +99,19 @@ impl CustomApplicationHandler for AnyLayout {
                 EventResult::Propagate
             }
             WindowEvent::Focused(focused) => {
+                #[cfg(target_os = "linux")]
+                {
+                    use slint::{ComponentHandle, winit_030::WinitWindowAccessor};
+                    crate::popup::focus_changed(window_id, *focused);
+                    // A closing menu may lose focus after the main window has already taken it back.
+                    let main_focused = !*focused
+                        && crate::actions::main_window().and_then(|app| {
+                            app.window().with_winit_window(slint::winit_030::winit::window::Window::has_focus)
+                        }) == Some(true);
+                    if main_focused {
+                        return EventResult::Propagate;
+                    }
+                }
                 autolock::window_focused(*focused);
                 if *focused {
                     sync::request_check();

@@ -13,6 +13,7 @@ import { Check, CheckCard, CheckFact } from "check.slint";
 import { CodeLine, CodePiece, Field, Segmented, Settings, SettingsMode, SettingsRow, SettingsSection, SmallButton, Switch, TabRow } from "settings.slint";
 import { DayCell, MomentWindow } from "moment.slint";
 import { NameWindow } from "name.slint";
+import { MenuLine, MenuWindow } from "menu.slint";
 import { AccountCard, AccountPanel } from "account.slint";
 import { Tour, TourSpot } from "tour.slint";
 import { ListChoice, Pager } from "list_pages.slint";
@@ -134,7 +135,7 @@ export struct ContactHint {
     email: string,
 }
 
-export { Auth, Categories, Check, CheckCard, CheckFact, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
+export { Auth, Categories, Check, MenuLine, MenuWindow, CheckCard, CheckFact, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
 
 // What the menu bar says. The menu is the system's, so its words travel through Rust.
 export global Menus {

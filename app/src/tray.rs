@@ -1,21 +1,20 @@
-//! System menus: the tray, and the menu behind the three dots. Both belong to the system, so they
-//! are the same on screen as any other program's, and nothing in the window can sit above them.
+//! The tray icon and the menus that open from the window. On macOS and Windows those menus are
+//! the system's own; on Linux, where a system menu needs a GTK window, `popup.rs` opens a small
+//! window of the app's own from the same list of entries.
 
-use crate::{App, actions, mail_picture, menu, palette, print_dialog, view};
+use crate::{App, actions, mail_picture, menu, palette, popup::Entry, print_dialog, view};
 use image::ImageFormat;
 use proton_core::timing::SnoozeChoice;
 use slint::{ComponentHandle, Weak};
 use std::cell::RefCell;
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use tray_icon::menu::{CheckMenuItem, ContextMenu};
 use tray_icon::{
     Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent,
-    menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem},
+    menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem},
 };
-// Linux has no way yet to show a system menu over a winit window: see docs/UNCHECKED.md.
 #[cfg(any(target_os = "macos", target_os = "windows"))]
-use tray_icon::menu::ContextMenu;
-use wry::raw_window_handle::HasWindowHandle;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-use wry::raw_window_handle::RawWindowHandle;
+use wry::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 /// Single-colour on macOS, so that the system can tint it for a light or dark menu bar.
 const ICON: &[u8] =
@@ -47,6 +46,7 @@ type Chosen = Box<dyn FnOnce(&App, usize)>;
 thread_local! {
     static CHOOSING: RefCell<Option<Chosen>> = const { RefCell::new(None) };
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     static MORE: RefCell<Option<Menu>> = const { RefCell::new(None) };
     #[cfg(target_os = "macos")]
     static BAR: RefCell<Option<Menu>> = const { RefCell::new(None) };
@@ -225,96 +225,104 @@ fn dock_badge(text: Option<&str>) {
 #[cfg(not(target_os = "macos"))]
 const fn dock_badge(_text: Option<&str>) {}
 
-/// A list to pick from, as the system's own menu, at the pointer.
+fn plain_choices(options: &[String]) -> Vec<Entry> {
+    options.iter().enumerate().map(|(position, option)| Entry::item(format!("{CHOICE}{position}"), option)).collect()
+}
+
+fn marked_choices(options: &[String], marked: Option<usize>) -> Vec<Entry> {
+    options
+        .iter()
+        .enumerate()
+        .map(|(position, option)| Entry::tick(format!("{CHOICE}{position}"), option, Some(position) == marked))
+        .collect()
+}
+
+/// A list to pick from, at the pointer.
 pub fn choose(app: &App, options: &[String], chosen: impl FnOnce(&App, usize) + 'static) {
-    let menu = Menu::new();
-    for (position, option) in options.iter().enumerate() {
-        let _ = menu.append(&MenuItem::with_id(format!("{CHOICE}{position}"), option, true, None));
-    }
+    let entries = plain_choices(options);
     CHOOSING.set(Some(Box::new(chosen)));
-    show(app, menu);
+    show(app, &entries);
 }
 
 /// The same, with `marked` ticked: the one in use.
 pub fn choose_marked(app: &App, options: &[String], marked: Option<usize>, chosen: impl FnOnce(&App, usize) + 'static) {
-    let menu = Menu::new();
-    for (position, option) in options.iter().enumerate() {
-        let id = format!("{CHOICE}{position}");
-        let _ = if Some(position) == marked {
-            menu.append(&CheckMenuItem::with_id(id, option, true, true, None))
-        } else {
-            menu.append(&MenuItem::with_id(id, option, true, None))
-        };
-    }
+    let entries = marked_choices(options, marked);
     CHOOSING.set(Some(Box::new(chosen)));
-    show(app, menu);
+    show(app, &entries);
 }
 
 pub fn show_more(app: &App) {
-    let menu = Menu::new();
-    let details = item(DETAILS, &app.get_word_details());
-    let protection = item(PROTECTION, &app.get_word_protection());
-    let headers = item(HEADERS, &app.get_word_headers());
-    let source = item(SOURCE, &app.get_word_source());
-    let save = item(SAVE_EML, &app.get_word_save_eml());
-    let print = item(PRINT, &app.get_word_print());
-    let picture = item(COPY_PICTURE, &app.get_word_copy_picture());
-    let block = item(BLOCK, &app.get_word_block_sender());
-    let line = PredefinedMenuItem::separator();
-    if menu.append_items(&[&details, &protection, &headers, &source, &line, &save, &print, &picture]).is_err() {
-        return;
+    let mut entries = vec![
+        Entry::item(DETAILS, app.get_word_details().as_str()),
+        Entry::item(PROTECTION, app.get_word_protection().as_str()),
+        Entry::item(HEADERS, app.get_word_headers().as_str()),
+        Entry::item(SOURCE, app.get_word_source().as_str()),
+        Entry::Rule,
+        Entry::item(SAVE_EML, app.get_word_save_eml().as_str()),
+        Entry::item(PRINT, app.get_word_print().as_str()),
+        Entry::item(COPY_PICTURE, app.get_word_copy_picture().as_str()),
+    ];
+    if mail_picture::can_share() {
+        entries.push(Entry::item(SHARE, app.get_word_share().as_str()));
     }
-    if crate::mail_picture::can_share() && menu.append(&item(SHARE, &app.get_word_share())).is_err() {
-        return;
-    }
-    if menu.append(&block).is_err() {
-        return;
-    }
-    show(app, menu);
+    entries.push(Entry::item(BLOCK, app.get_word_block_sender().as_str()));
+    show(app, &entries);
 }
 
 pub fn show_action_menu(app: &App, kind: &str) {
-    let menu = Menu::new();
-    match kind {
-        "snooze" => {
-            for (id, text) in [
-                (LATER, app.get_word_later()),
-                (TOMORROW, app.get_word_tomorrow()),
-                (NEXT_WEEK, app.get_word_next_week()),
-            ] {
-                let _ = menu.append(&item(id, &text));
-            }
-        }
-        "move" => {
-            for (id, name) in crate::categories::move_targets(app) {
+    let entries = match kind {
+        "snooze" => vec![
+            Entry::item(LATER, app.get_word_later().as_str()),
+            Entry::item(TOMORROW, app.get_word_tomorrow().as_str()),
+            Entry::item(NEXT_WEEK, app.get_word_next_week().as_str()),
+        ],
+        "move" => crate::categories::move_targets(app)
+            .into_iter()
+            .map(|(id, name)| {
                 let name = if id == "inbox" { app.get_word_inbox().to_string() } else { name };
-                let _ = menu.append(&MenuItem::with_id(format!("{MOVE}{id}"), name, true, None));
-            }
-        }
+                Entry::item(format!("{MOVE}{id}"), name)
+            })
+            .collect(),
         _ => {
             let applied = view::current_labels();
-            for (id, name) in view::labels() {
-                let on = applied.contains(&id);
-                let _ = menu.append(&CheckMenuItem::with_id(format!("{LABEL}{id}"), name, true, on, None));
-            }
+            view::labels()
+                .into_iter()
+                .map(|(id, name)| {
+                    let on = applied.contains(&id);
+                    Entry::tick(format!("{LABEL}{id}"), name, on)
+                })
+                .collect()
         }
-    }
-    show(app, menu);
+    };
+    show(app, &entries);
 }
 
 pub fn show_from_menu(window: &slint::Window, addresses: &[String]) {
+    let entries: Vec<Entry> = addresses.iter().map(|email| Entry::item(format!("{FROM}{email}"), email)).collect();
+    show_in(window, &entries);
+}
+
+fn show(app: &App, entries: &[Entry]) {
+    show_in(app.window(), entries);
+}
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+fn system_menu(entries: &[Entry]) -> Option<Menu> {
     let menu = Menu::new();
-    for email in addresses {
-        let _ = menu.append(&MenuItem::with_id(format!("{FROM}{email}"), email, true, None));
+    for entry in entries {
+        let added = match entry {
+            Entry::Item { id, text, tick: None } => menu.append(&MenuItem::with_id(id, text, true, None)),
+            Entry::Item { id, text, tick: Some(on) } => menu.append(&CheckMenuItem::with_id(id, text, true, *on, None)),
+            Entry::Rule => menu.append(&PredefinedMenuItem::separator()),
+        };
+        added.ok()?;
     }
-    show_in(window, menu);
+    Some(menu)
 }
 
-fn show(app: &App, menu: Menu) {
-    show_in(app.window(), menu);
-}
-
-fn show_in(window: &slint::Window, menu: Menu) {
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+fn show_in(window: &slint::Window, entries: &[Entry]) {
+    let Some(menu) = system_menu(entries) else { return };
     let window = window.window_handle();
     let Ok(handle) = window.window_handle() else { return };
     match handle.as_raw() {
@@ -334,6 +342,18 @@ fn show_in(window: &slint::Window, menu: Menu) {
     }
     MORE.set(Some(menu));
 }
+
+#[cfg(target_os = "linux")]
+fn show_in(window: &slint::Window, entries: &[Entry]) {
+    crate::popup::show(window, entries, |id| {
+        if let Some(app) = actions::main_window() {
+            handle(&app, id);
+        }
+    });
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+fn show_in(_window: &slint::Window, _entries: &[Entry]) {}
 
 #[cfg(test)]
 mod tests;
