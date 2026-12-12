@@ -27,6 +27,8 @@ A fixed vulnerability is always listed, with its advisory.
   the macOS bundle `PM Light.app`. The session, settings and saved mail stay where they were, a login item made under
   the old name is moved to the new one, and printed seals of earlier versions are still read.
 - The language is chosen from a list.
+- The entrance to Tor that the app keeps for itself is read by the Tor Project's own crate, and the names of files in the
+  store of read mail come from HMAC. Mail kept under the old names is let go once and kept again as it is opened.
 - When the DNS server or Proton does not answer a sign-in, the message names the ways around it: another DNS server, or
   Tor.
 

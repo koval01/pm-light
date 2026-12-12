@@ -237,7 +237,7 @@ impl Service {
     pub(super) fn open_mail_store(&self) {
         let Some(dir) = self.mail_dir.lock().clone() else { return };
         let key = self.store_key.lock().get_or_insert_with(mail_store::new_key).clone();
-        let Some(store) = MailStore::open(&dir, key).map(Arc::new) else { return };
+        let Some(store) = MailStore::open(&dir, &key).map(Arc::new) else { return };
         *self.mail_store.write() = Some(store.clone());
         drop(tokio::task::spawn_blocking(move || store.prune()));
     }
