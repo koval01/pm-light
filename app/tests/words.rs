@@ -57,6 +57,12 @@ fn quoted_after(text: &str, start: &str) -> Vec<String> {
 /// translated twice, and each is a text of its own.
 type Key = (String, String);
 
+/// The files where Rust finds a text by its key: the app's, and those of the proofs, which only their feature builds in.
+fn said() -> String {
+    let files = ["ui/say.slint", "ui/proofs/words.slint"];
+    files.map(|file| fs::read_to_string(app().join(file)).expect("the words")).concat()
+}
+
 /// Context and English to translation, for one language.
 fn translations(language: &str) -> HashMap<Key, String> {
     let path = app().join("lang").join(language).join("LC_MESSAGES/proton-mail-light.po");
@@ -147,7 +153,7 @@ const SAME_MEANING: [&str; 19] = [
 
 #[test]
 fn keys_that_share_english_mean_the_same() {
-    let say = fs::read_to_string(app().join("ui/say.slint")).expect("the words");
+    let say = said();
     let mut keys_of: HashMap<String, Vec<String>> = HashMap::new();
     for line in say.lines() {
         let Some(key) = quoted_after(line, "if key == \"").into_iter().next() else { continue };
@@ -233,7 +239,7 @@ fn a_translation_keeps_what_rust_fills_in() {
 
 #[test]
 fn every_key_rust_asks_for_exists() {
-    let say = fs::read_to_string(app().join("ui/say.slint")).expect("the words");
+    let say = said();
     let known: HashSet<String> = quoted_after(&say, "if key == \"").into_iter().collect();
     assert!(known.len() > 100, "the words did not load");
     let mut asked = Vec::new();

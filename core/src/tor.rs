@@ -36,8 +36,8 @@ pub(crate) fn door_for_fuzzing(bytes: &[u8], with_passwords: bool) {
             return;
         }
         let read = tokio::time::timeout(std::time::Duration::from_secs(1), socks::handshake(&mut door, &entry)).await;
-        if let Ok(Ok(Some((purpose, target, port)))) = read {
-            let _ = socks::may_go(purpose, &target, port);
+        if let Ok(Ok(Some(asked))) = read {
+            let _ = socks::may_go(asked.purpose, &asked.target, asked.port);
         }
     });
 }
@@ -165,6 +165,8 @@ pub struct Tor {
 impl Tor {
     /// Starts Tor in the background and opens the door to it. Requests that come before Tor is ready wait for it.
     pub async fn start(folder: &Path) -> Result<Arc<Self>> {
+        // Tor takes the program's own cryptography, and the first one named stays: a second start changes nothing.
+        let _ = crate::tls::provider().as_ref().clone().install_default();
         let mut builder = TorClientConfig::builder();
         builder
             .storage()

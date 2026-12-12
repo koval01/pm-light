@@ -130,7 +130,9 @@ pub fn options(images: bool) -> PrintOptions {
         technical: false,
         history: false,
         new_sheet_each: false,
+        #[cfg(feature = "proofs")]
         check_code: false,
+        #[cfg(feature = "proofs")]
         seal: false,
         hole_mark: false,
         ..PrintOptions::default()

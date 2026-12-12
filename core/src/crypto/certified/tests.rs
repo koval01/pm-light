@@ -1,15 +1,15 @@
 use super::{Hash, Refused, Scheme, key_kind, verify};
 
-const LETTER: &[u8] = include_bytes!("../../signed/fixtures/letter.txt");
-const CHANGED: &[u8] = include_bytes!("../../signed/fixtures/letter-changed.txt");
-const RSA: &[u8] = include_bytes!("../../signed/fixtures/raw/rsa.der");
-const EC256: &[u8] = include_bytes!("../../signed/fixtures/raw/ec256.der");
-const EC384: &[u8] = include_bytes!("../../signed/fixtures/raw/ec384.der");
-const WEAK: &[u8] = include_bytes!("../../signed/fixtures/raw/weak.der");
-const ED25519: &[u8] = include_bytes!("../../signed/fixtures/raw/ed25519.der");
+const LETTER: &[u8] = include_bytes!("../../proofs/signed/fixtures/letter.txt");
+const CHANGED: &[u8] = include_bytes!("../../proofs/signed/fixtures/letter-changed.txt");
+const RSA: &[u8] = include_bytes!("../../proofs/signed/fixtures/raw/rsa.der");
+const EC256: &[u8] = include_bytes!("../../proofs/signed/fixtures/raw/ec256.der");
+const EC384: &[u8] = include_bytes!("../../proofs/signed/fixtures/raw/ec384.der");
+const WEAK: &[u8] = include_bytes!("../../proofs/signed/fixtures/raw/weak.der");
+const ED25519: &[u8] = include_bytes!("../../proofs/signed/fixtures/raw/ed25519.der");
 
 fn signature(name: &str) -> Vec<u8> {
-    let path = format!("{}/src/signed/fixtures/raw/{name}.sig", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/src/proofs/signed/fixtures/raw/{name}.sig", env!("CARGO_MANIFEST_DIR"));
     std::fs::read(path).unwrap()
 }
 

@@ -1,5 +1,7 @@
 // Rust asks here for text by a key. A new key goes here and into both files in `app/lang`.
 
+import { ProofWords } from "@proofs/words.slint";
+
 export global Say {
     public pure function text(key: string) -> string {
         if key == "account.ends" { return @tr("active until {{date}}"); }
@@ -49,71 +51,6 @@ export global Say {
         if key == "categories.updates" { return @tr("Automatic confirmations and alerts"); }
         if key == "categories.use" { return @tr("Use email categories"); }
         if key == "categories.useHint" { return @tr("Proton sorts the mail in the inbox into categories, and each has a tab above the list."); }
-        if key == "check.about" { return @tr("Check a printed mail by its codes, or a file signed with a certificate."); }
-        if key == "check.address" { return @tr("Address"); }
-        if key == "check.algorithm" { return @tr("Signed in a way the app does not check"); }
-        if key == "check.changed" { return @tr("Changed"); }
-        if key == "check.changedAfter" { return @tr("Changed after {{signer}} signed it"); }
-        if key == "check.choose" { return @tr("Choose files"); }
-        if key == "check.chooseButton" { return @tr("Choose…"); }
-        if key == "check.chooseHint" { return @tr("A scan or photo of a printed mail, or a signed file. A signature kept apart goes with the file it signs: choose both."); }
-        if key == "check.encrypted" { return @tr("This file is encrypted, not signed. It opens in a mail program with its private key."); }
-        if key == "check.file" { return @tr("File"); }
-        if key == "check.fingerprint" { return @tr("Fingerprint"); }
-        if key == "check.forged" { return @tr("Not genuine"); }
-        if key == "check.forgedHeadline" { return @tr("The signature does not match this file"); }
-        if key == "check.genuine" { return @tr("Genuine"); }
-        if key == "check.incomplete" { return @tr("Incomplete"); }
-        if key == "check.intact" { return @tr("Intact"); }
-        if key == "check.issuer" { return @tr("Issued by"); }
-        if key == "check.issuerFalse" { return @tr("A certificate in the file claims to have issued this one, but did not sign it."); }
-        if key == "check.key" { return @tr("Signing key"); }
-        if key == "check.keyKind" { return @tr("Signed with a kind of key the app does not check"); }
-        if key == "check.later" { return @tr("LATER"); }
-        if key == "check.inPdf" { return @tr("Signature in the file"); }
-        if key == "check.signatureOf" { return @tr("{{number}} of {{count}}"); }
-        if key == "check.addedAfter" { return @tr("Something was added to the file after this signature, and the signature says nothing of it. A PDF viewer can show the version that was signed."); }
-        if key == "check.unreadableSignature" { return @tr("A signature in the file that cannot be read"); }
-        if key == "check.notOfFile" { return @tr("This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"); }
-        if key == "check.noCertificate" { return @tr("The signer's certificate is not in the file"); }
-        if key == "check.noContent" { return @tr("This signature is kept apart from the file it signs. Choose both together."); }
-        if key == "check.noSigners" { return @tr("The signature names no signer."); }
-        if key == "check.notChecked" { return @tr("Not checked"); }
-        if key == "check.notSigned" { return @tr("This file holds no signature."); }
-        if key == "check.notSignedMail" { return @tr("This mail is not signed with S/MIME."); }
-        if key == "check.notValidNow" { return @tr("The certificate is not valid now."); }
-        if key == "check.notValidThen" { return @tr("The certificate was not valid when it signed."); }
-        if key == "check.otherSender" { return @tr("The mail's sender is not the address in the certificate."); }
-        if key == "check.pasteHide" { return @tr("Hide the pasted codes"); }
-        if key == "check.pasteHint" { return @tr("One code per line, in any order."); }
-        if key == "check.pasteShow" { return @tr("Paste what a phone read from the codes"); }
-        if key == "check.qualified" { return @tr("Qualified signatures"); }
-        if key == "check.sample" { return @tr("A PRINTED MAIL"); }
-        if key == "check.sampleCode" { return @tr("The check code ties the paper to the mail in your account."); }
-        if key == "check.sampleKey" { return @tr("The fingerprint of the key that signed."); }
-        if key == "check.sampleSeal" { return @tr("Seal codes hold the signed text, six to a sheet."); }
-        if key == "check.sampleText" { return @tr("The mail as it was printed."); }
-        if key == "check.scans" { return @tr("SCANS OF A PRINTOUT"); }
-        if key == "check.selfSigned" { return @tr("The certificate vouches only for itself."); }
-        if key == "check.sender" { return @tr("Mail sender"); }
-        if key == "check.signedBy" { return @tr("Signed by {{signer}}"); }
-        if key == "check.signedFiles" { return @tr("SIGNED FILES"); }
-        if key == "check.signedOn" { return @tr("Signed on"); }
-        if key == "check.signedPdf" { return @tr("Signed PDF"); }
-        if key == "check.signer" { return @tr("Signer"); }
-        if key == "check.signerClock" { return @tr("{{moment}}, by the signer's clock"); }
-        if key == "check.someone" { return @tr("an unnamed signer"); }
-        if key == "check.theFile" { return @tr("its file"); }
-        if key == "check.tooLarge" { return @tr("The file is larger than 64 MB."); }
-        if key == "check.tooManyCertificates" { return @tr("More than 16 certificates: this is not checked."); }
-        if key == "check.tooManySigners" { return @tr("More than 8 signers: this is not checked."); }
-        if key == "check.unreadable" { return @tr("This file could not be read as a signature."); }
-        if key == "check.unreadableFile" { return @tr("A chosen file could not be read."); }
-        if key == "check.untrusted" { return @tr("Who stands behind this certificate is not confirmed: the app does not yet check issuers you trust, revocation or qualified status."); }
-        if key == "check.valid" { return @tr("Valid"); }
-        if key == "check.validRange" { return @tr("{{from}} to {{until}}"); }
-        if key == "check.weakHash" { return @tr("Signed with SHA-1 or MD5, which can be forged"); }
-        if key == "check.weakKey" { return @tr("Signed with a key shorter than 2048 bits"); }
         if key == "common.cancel" { return @tr("Cancel"); }
         if key == "common.create" { return @tr("Create"); }
         if key == "common.loading" { return @tr("Loading…"); }
@@ -455,8 +392,6 @@ export global Say {
         if key == "picture.warnText" { return @tr("A picture of a mail is no longer encrypted. Whoever gets it, and the app it goes through, can read it. This is said only once."); }
         if key == "picture.warnTitle" { return @tr("The picture leaves Proton's encryption"); }
         if key == "print.attachments" { return @tr("Attachments"); }
-        if key == "print.checkCode" { return @tr("Check code (QR)"); }
-        if key == "print.checkCodeHint" { return @tr("Later, this app can bring up the original message for comparing with the sheet."); }
         if key == "print.dateFormat" { return @tr("%Y-%m-%d %H:%M"); }
         if key == "print.earlierMail" { return @tr("Earlier messages from this address: {{count}}"); }
         if key == "print.encryption" { return @tr("Encryption"); }
@@ -479,13 +414,6 @@ export global Say {
         if key == "print.scopeSelected" { return @tr("Selected ({{count}})"); }
         if key == "print.scopeSelectedThreads" { return @tr("Their threads"); }
         if key == "print.scopeThread" { return @tr("Whole thread"); }
-        if key == "print.seal" { return @tr("Digital seal (OpenPGP)"); }
-        if key == "print.sealFingerprint" { return @tr("Key fingerprint"); }
-        if key == "print.sealHint" { return @tr("Adds a sheet with a code signed by your address's key. Any OpenPGP app can check it."); }
-        if key == "print.sealKey" { return @tr("Public key"); }
-        if key == "print.sealMore" { return @tr("The message is longer than one code. The rest of its text is in these codes, which PM Light reads."); }
-        if key == "print.sealText" { return @tr("The first code holds this message with an OpenPGP signature. Scan it, check it in any OpenPGP app with the public key below, then compare its text with the letter on paper."); }
-        if key == "print.sealTitle" { return @tr("Digital seal"); }
         if key == "print.shift" { return @tr("Move marks down, mm"); }
         if key == "print.size" { return @tr("Size"); }
         if key == "print.systemHint" { return @tr("Paper size, orientation and scale are set in the system's print dialog. To place marks exactly, print a test sheet and compare it with a ruler."); }
@@ -495,24 +423,8 @@ export global Say {
         if key == "print.testText" { return @tr("Lay a ruler against the numbers on the left. If they are off, enter the difference in the shift field."); }
         if key == "print.testTitle" { return @tr("Test sheet"); }
         if key == "print.title" { return @tr("Print"); }
-        if key == "print.tooLongToSeal" { return @tr("This message is too long for a digital seal."); }
         if key == "print.tooMany" { return @tr("Too many messages at once. Print at most {{limit}}."); }
         if key == "print.what" { return @tr("What to print"); }
-        if key == "printCheck.check" { return @tr("Check"); }
-        if key == "printCheck.compare" { return @tr("A signature cannot see the paper. Compare the sheet with the sealed text: any difference means the paper was changed."); }
-        if key == "printCheck.damaged" { return @tr("The codes do not fit together: they are damaged, or from different seals."); }
-        if key == "printCheck.differs" { return @tr("The code does not match: the message changed after printing, or the code is false"); }
-        if key == "printCheck.forged" { return @tr("The signature is not from {{signer}}. Do not trust this sheet."); }
-        if key == "printCheck.genuine" { return @tr("Genuine signature by {{signer}}"); }
-        if key == "printCheck.incomplete" { return @tr("Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."); }
-        if key == "printCheck.matches" { return @tr("The code is genuine, and the message is unchanged"); }
-        if key == "printCheck.noKey" { return @tr("Proton has no public key for {{signer}}, so the signature cannot be checked."); }
-        if key == "printCheck.noSignature" { return @tr("The code with the signature could not be read, so nothing can be confirmed. Load a better scan, or paste what a phone read from it."); }
-        if key == "printCheck.nothing" { return @tr("No check codes were found."); }
-        if key == "printCheck.phone" { return @tr("On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."); }
-        if key == "printCheck.reading" { return @tr("Reading…"); }
-        if key == "printCheck.unknown" { return @tr("This account holds no such message."); }
-        if key == "printCheck.unreadableScan" { return @tr("This file could not be read. PNG, JPEG and PDF scans work."); }
         if key == "privacy.breachAlerts" { return @tr("Dark web monitoring"); }
         if key == "privacy.breachAlertsHint" { return @tr("Proton tells you when your address appears in a leak."); }
         if key == "privacy.crashReports" { return @tr("Send crash reports"); }
@@ -700,7 +612,6 @@ export global Say {
         if key == "tabs.nothingFound" { return @tr("Nothing found"); }
         if key == "tabs.openInProton" { return @tr("Open on Proton's website"); }
         if key == "tabs.overview" { return @tr("Overview"); }
-        if key == "tabs.printCheck" { return @tr("Check a signature"); }
         if key == "tabs.privacy" { return @tr("Email privacy"); }
         if key == "tabs.recovery" { return @tr("Recovery"); }
         if key == "tabs.referral" { return @tr("Refer a friend"); }
@@ -753,6 +664,6 @@ export global Say {
         if key == "dns.title" { return @tr("DNS server"); }
         if key == "connection.dns" { return @tr("Names are looked up by"); }
         if key == "connection.dnsAnswer" { return @tr("DNS answer"); }
-        return key;
+        return ProofWords.text(key);
     }
 }

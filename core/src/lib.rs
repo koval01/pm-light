@@ -30,20 +30,20 @@ pub mod mailto;
 pub mod mapping;
 pub mod mime;
 pub mod model;
+pub mod official;
 pub mod page;
 mod pattern;
 pub mod print;
 mod probe;
+#[cfg(feature = "proofs")]
+pub mod proofs;
 pub mod ranking;
 pub mod request_log;
 pub mod safety;
-pub mod scan;
-pub mod seal;
 pub mod search;
 pub mod send;
 pub mod service;
 pub mod sieve;
-pub mod signed;
 #[cfg(test)]
 mod test_server;
 pub mod text;
@@ -72,4 +72,4 @@ pub fn hex(bytes: &[u8]) -> String {
         .collect()
 }
 pub use error::{Error, Link, Result};
-pub use service::{AuthStep, PrintCheck, PrintScope, SealCheck, Service, SessionStore, SheetReport};
+pub use service::{AuthStep, PrintScope, Service, SessionStore};

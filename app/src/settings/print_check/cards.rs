@@ -2,11 +2,12 @@
 //! Every text comes through `say`, by key; names from files and certificates are shown as one line each.
 
 use proton_core::{
-    PrintCheck, SealCheck,
+    proofs::{
+        seal::SealedMail,
+        signed::{self, Failure, Holder, Report, Unsupported, Verdict, Vouched},
+    },
     safety::shown_line,
-    seal::SealedMail,
-    service::{SheetReport, SignedAnswer},
-    signed::{self, Failure, Holder, Report, Unsupported, Verdict, Vouched},
+    service::proofs::{PrintCheck, SealCheck, SheetReport, SignedAnswer},
 };
 
 const LONGEST_NAME: usize = 80;

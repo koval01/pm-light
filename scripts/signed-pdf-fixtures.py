@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Makes the signed PDFs that core/src/signed/pdf/tests.rs checks.
+"""Makes the signed PDFs that core/src/proofs/signed/pdf/tests.rs checks.
 
 The PDF is written here by hand, and each signature is made by OpenSSL over the bytes its /ByteRange names, as
 PAdES has it, with the CAdES attributes it asks for: a signer the app did not write. Poppler's pdfsig calls each one
 valid but the changed one. Every key and certificate is made up on the spot for this and signs
 nothing else. Run it again only to add a case; the files are kept in the repository.
 
-    scripts/signed-pdf-fixtures.py            # writes core/src/signed/fixtures/pdf-*.pdf
+    scripts/signed-pdf-fixtures.py            # writes core/src/proofs/signed/fixtures/pdf-*.pdf
 """
 
 import hashlib

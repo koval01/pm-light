@@ -59,8 +59,10 @@ pub enum Error {
     CannotMove,
     #[error("too many messages to print at once")]
     TooManyToPrint { limit: usize },
+    #[cfg(feature = "proofs")]
     #[error("this message is too long to seal")]
     TooLongToSeal,
+    #[cfg(feature = "proofs")]
     #[error("this file is not a readable scan")]
     UnreadableScan,
     #[error("not a time")]
@@ -117,7 +119,9 @@ impl Error {
             Self::SessionEnded => "sessionEnded",
             Self::CannotMove => "cannotMove",
             Self::TooManyToPrint { .. } => "tooManyToPrint",
+            #[cfg(feature = "proofs")]
             Self::TooLongToSeal => "tooLongToSeal",
+            #[cfg(feature = "proofs")]
             Self::UnreadableScan => "unreadableScan",
             Self::BadTime => "badTime",
             Self::PastTime => "pastTime",

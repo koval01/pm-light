@@ -24,6 +24,8 @@ What this client defends against, how, and what it does not. It records the find
   text, focus and pastes, as plain messages that Rust reads, and what enters it is cleaned further by `for_editor`: no
   `<style>`, no `id`, `name` or foreign `class`, and the box contains whatever inline styles remain.
 - **The connection** accepts only Proton's own keys, speaks TLS 1.3 alone, ignores proxies, and follows no redirects.
+  Its keys are agreed with X25519 and ML-KEM together, which Proton's servers take: a recording of the traffic cannot
+  be opened later by a quantum computer. The same is offered to the DNS server and to Tor's relays.
   No answer is read past 128 MiB, and no file past 512 MiB, counted after unpacking.
   A refused key is shown as a possible interception, not as a lost connection, and no fallback relaxes the check.
   Sign-in has a second layer: Proton's SRP modulus is verified, and the session is taken only after the server proves
@@ -33,14 +35,16 @@ What this client defends against, how, and what it does not. It records the find
 - **A `mailto:` link** can come from any page and only fills in a letter for a person to read. Only recipients, subject
   and body are taken: `attach=` and the like are ignored, the body is escaped, a link over 64 KiB is refused, and a link
   that arrives while the app is locked waits until it is opened.
-- **Signed files** (`signed.rs`, `crypto/certified.rs`): a `.p7s` with its file, a `.p7m` and S/MIME mail are read as
+- **Seals, scans and signed files** are read only by a build with the `proofs` feature, which releases leave out
+  ([PROOFS.md](PROOFS.md)). What follows on them is about such a build.
+- **Signed files** (`proofs/signed.rs`, `crypto/certified.rs`): a `.p7s` with its file, a `.p7m` and S/MIME mail are read as
   CMS. A file over 64 MiB, more than 8 signers or 16 certificates, and BER nested deeper than 48 levels are refused
   before anything is checked; BER is rewritten as DER by a bounded reader of its own, so the strict parser sees only
   DER. SHA-1, MD5 and RSA under 2048 bits are refused rather than checked, and an algorithm not known is never called
   good. Signed attributes must name the content's type and digest exactly once, or the signature says nothing of the
   file. Every name in a certificate is shown without control characters or marks that reorder text. The signatures
   in the tests are made by OpenSSL (`scripts/signed-fixtures.sh`), with keys made up for them alone.
-- **Signed PDFs** (`signed/pdf.rs`): the PDF is not parsed. Each signature is found by its `/ByteRange`, which must
+- **Signed PDFs** (`proofs/signed/pdf.rs`): the PDF is not parsed. Each signature is found by its `/ByteRange`, which must
   start at the start of the file and end inside it, and the hole it leaves must be exactly one hexadecimal string, with
   nothing but zeros after the signature in it; anything else is a signature that cannot be read, shown as such. At most
   8 signatures, and twelve digits to a number. A signature that holds content of its own (a time stamp, or the old form
@@ -201,6 +205,7 @@ What this client defends against, how, and what it does not. It records the find
 | ------------------------------------------------------ | -------------------------------------------------- | ---------------------------- |
 | A hacked or coerced authority issues a cert for Proton | The key must be one of Proton's three              | Rogue CA test, and live      |
 | A local CA added by a company or malware               | The system's trust store is never read             | Roots are built into the app |
+| Recording traffic for a quantum computer to open later  | X25519 with ML-KEM is offered first, on every connection | What the client says first is read in a test, and a live one sees Proton agree |
 | Forcing TLS 1.2                                        | TLS 1.3 only                                       | A TLS 1.2 server test        |
 | A proxy variable on the machine                        | Proxies are ignored                                | A proxy test                 |
 | A false DNS answer for Proton                          | DNS over TLS, and the key check above regardless   | False server test            |
@@ -211,6 +216,26 @@ What this client defends against, how, and what it does not. It records the find
 | A false server at sign-in                              | SRP: the server must prove itself                  | Compared before any session  |
 
 The journal records a refused certificate, and the app says so on screen instead of "no connection".
+
+### Where the keys come from
+
+All of them are in `core/src/tls.rs`, as the SHA-256 of a public key in Base64. A certificate may be renewed as often
+as its owner likes, as Proton does every few months: while the key stays, so does the trust.
+
+| What                                 | Source                                                                                   | How it was checked |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------ |
+| Proton's three keys, `PROTON_PINS`   | The source of Proton's own Bridge: `TrustedAPIPins` in `internal/dialer/dialer_pinning.go` of `ProtonMail/proton-bridge`, the part headed `proton.me`: the current key, the hot backup and the cold backup | The current one is the key `mail-api.proton.me` shows. The backups are in no use, so Bridge's word is all there is for them |
+| Proton's onion site, `ONION_PINS`    | Proton publishes no list. They are the key the site itself showed through Tor, and the key of its issuer, DigiCert EV RSA CA G2 | The onion address is itself the key of the site's owner, so no one else could have answered there |
+| Public DNS services, `*_ROOTS`       | The authorities each service uses, out of Mozilla's list of trusted roots, which the crate `webpki-roots` builds into the app | The services' live certificates chain to them |
+
+Proton does not say when it will change its keys. `.github/workflows/proton-keys.yml` compares the three with Bridge's
+source and with the key in use, every day (`scripts/proton-keys.py`), and a difference fails the run, which reaches the
+owner by mail. A key new in Bridge is the early warning. The onion site is not in that check.
+
+When it fails: compare with Bridge's source by hand, in the browser, take its list into `PROTON_PINS`, see the live
+tests pass (`cargo test -p proton-core live_ -- --ignored`), and make a release. Never take a key from a server's
+answer alone, as someone in between could have given it, and never add a way to connect without the check: whoever is
+in between would be the one to set it off.
 
 ## Checks
 
@@ -371,7 +396,8 @@ with no sanitizer in front of them.
   OpenPGP, checked with GnuPG from a printed page.
 - **The simple check code** only ties a sheet to a message in this account, and proves nothing to anyone outside it.
 - **Pins can go stale.** If Proton retires all three keys, the client reports that it cannot reach Proton until an
-  update. That is the price of the check, and Proton's Bridge pays it too.
+  update. That is the price of the check, and Proton's Bridge pays it too. A daily check gives warning of it
+  ([Where the keys come from](#where-the-keys-come-from)).
 - **Printing** puts each cleaned mail inside two nested shadow roots of a webview out of sight, so a mail's styles reach
   only its own part of the printout.
 - **Windows and Linux** compile and pass the logic tests, but no one has run the app on them. On Windows there is no

@@ -117,7 +117,7 @@ fn real_tls() -> (SocketAddr, ClientConfig) {
     let made = rcgen::generate_simple_self_signed(vec![HOST.to_string()]).unwrap();
     let certificate = made.cert.der().clone();
     let key = rustls::pki_types::PrivateKeyDer::try_from(made.signing_key.serialize_der()).unwrap();
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = crate::tls::provider();
     let server_config = Arc::new(
         rustls::ServerConfig::builder_with_provider(provider.clone())
             .with_safe_default_protocol_versions()

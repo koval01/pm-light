@@ -200,6 +200,8 @@ export component CodeField {
         color: transparent;
         selection-background-color: transparent;
         selection-foreground-color: transparent;
+        // The cells draw the caret. macOS draws this one in the selection's colour made solid, black for a clear one.
+        text-cursor-width: 0px;
         single-line: true;
         edited => { root.edited(); }
         init => {

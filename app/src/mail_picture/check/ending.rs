@@ -9,10 +9,10 @@ pub fn end_page_processes() -> usize {
 
 #[cfg(unix)]
 fn end(pid: u32) -> bool {
-    let Ok(pid) = libc::pid_t::try_from(pid) else { return false };
-    // Safety: takes two numbers; the process is one of the program's own engine, found just before.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe { libc::kill(pid, libc::SIGKILL) == 0 }
+    use rustix::process::{Pid, Signal, kill_process};
+
+    let pid = i32::try_from(pid).ok().and_then(Pid::from_raw);
+    pid.is_some_and(|pid| kill_process(pid, Signal::KILL).is_ok())
 }
 
 #[cfg(windows)]

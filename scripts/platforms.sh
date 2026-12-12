@@ -31,7 +31,7 @@ docker run --rm \
         failed=0
         apt-get update -qq && apt-get install -y -qq --no-install-recommends \
             build-essential curl ca-certificates file pkg-config git \
-            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxkbcommon-dev libxkbcommon-x11-0 \
             libfontconfig1-dev libdbus-1-dev libssl-dev gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 \
             xvfb xauth lld >/dev/null
         # rustup-init of a fixed version, run only if its SHA-256 is the one written here.
@@ -51,18 +51,20 @@ docker run --rm \
             [ "$code" -eq 0 ] || { echo "-- failed with $code"; failed=1; }
         }
         mkdir -p /work && cd /work
-        cp -r /source/Cargo.toml /source/Cargo.lock /source/rust-toolchain.toml /source/clippy.toml \
-            /source/LICENSE /source/NOTICE /source/.cargo /source/core /source/app /source/vendor .
+        # The whole project: tests read the workflows, the scripts and the guides beside the code.
+        tar -C /source --exclude=./target --exclude=./.git --exclude=./.claude -cf - . | tar -xf - || exit 1
         rustup show active-toolchain >/dev/null 2>&1
         rustup component add clippy >/dev/null 2>&1
         rustup target add x86_64-pc-windows-gnu >/dev/null 2>&1
         step "Linux: tests" cargo test --workspace
         echo "== Linux: start"
         if cargo build -p proton-mail-light > /tmp/start-build.log 2>&1; then
-            PML_JOURNAL_ECHO=1 RUST_BACKTRACE=1 xvfb-run -a -s "-screen 0 1440x900x24" \
-                timeout 30 /target/debug/pm-light --check-picture=/tmp/picture.png --check-window > /tmp/start.log 2>&1
-            code=$?
-            if [ "$code" -eq 124 ]; then echo "ran for 30 seconds"; else echo "-- quit by itself with $code"; failed=1; fi
+            # As in linux-packages.sh: what xvfb-run answers may be about its own folder, not the program.
+            PML_JOURNAL_ECHO=1 RUST_BACKTRACE=1 xvfb-run -a -s "-screen 0 1440x900x24" sh -c \
+                "timeout 30 /target/debug/pm-light --check-picture=/tmp/picture.png --check-window; echo \$? > /tmp/ended" \
+                > /tmp/start.log 2>&1
+            code=$(cat /tmp/ended 2>/dev/null || echo "no screen to start on")
+            if [ "$code" = 124 ]; then echo "ran for 30 seconds"; else echo "-- quit by itself with $code"; failed=1; fi
             cat /tmp/picture.png.txt 2>/dev/null || { echo "-- no picture check"; failed=1; }
             grep -q "^width=[1-9]" /tmp/picture.png.txt 2>/dev/null || { echo "-- the mail picture was not drawn"; failed=1; }
             grep -qx "revived=true" /tmp/picture.png.txt 2>/dev/null || { echo "-- the mail picture did not come back after its engine was ended"; failed=1; }
@@ -71,7 +73,7 @@ docker run --rm \
         else
             grep -E "^error|collect2|by signal" /tmp/start-build.log | head -20; echo "-- failed to build"; failed=1
         fi
-        step "Linux: clippy" cargo clippy --workspace --all-targets -- -D warnings
-        step "Windows: clippy" cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+        step "Linux: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs -- -D warnings
+        step "Windows: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs --target x86_64-pc-windows-gnu -- -D warnings
         exit $failed
     '

@@ -9,4 +9,4 @@
 *.asc text eol=lf
 
 # Signed files and what they sign: a signature covers the bytes, line endings and all.
-core/src/signed/fixtures/** binary
+core/src/proofs/signed/fixtures/** binary

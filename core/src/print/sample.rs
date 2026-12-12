@@ -73,6 +73,7 @@ fn message() -> Message {
         html: true,
         attachments: Vec::new(),
         from_proton: Some(false),
+        official: Some(false),
     }
 }
 
@@ -80,7 +81,8 @@ fn message() -> Message {
 #[must_use]
 pub fn sample_document(options: &PrintOptions, labels: &PrintLabels) -> PrintDocument {
     let message = message();
-    let item = PrintItem { message: &message, body: message.safe_body.clone(), earlier: None, seal: None };
+    let item =
+        PrintItem { message: &message, body: message.safe_body.clone(), earlier: None, codes: super::Codes::default() };
     document(&[item], options, labels)
 }
 

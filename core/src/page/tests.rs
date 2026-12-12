@@ -172,6 +172,7 @@ fn scrolling_cost() {
 }
 
 #[cfg(test)]
+mod browsers;
 mod hostile;
 
 /// Newsletters stack their columns on a narrow screen by making each cell a block, under a media query.
@@ -198,4 +199,102 @@ fn colour_emoji_are_drawn() {
     let rgba = Page::open(html, &Fonts::system(), PANE).expect("a page").paint(0, 400);
     let coloured = rgba.as_chunks::<4>().0.iter().filter(|p| p[0].abs_diff(p[2]) > 60).count();
     assert!(coloured > 1000, "{coloured} coloured pixels");
+}
+
+/// Nine hundred points of grey, then a red mark: a page that ends early loses the mark.
+const LONG: &str = r#"<div style="width:300px;height:900px;background:#eee"></div><div style="width:300px;height:20px;background:#ff0000"></div>"#;
+
+/// A mail as the reader opens it: through `hints`, with the page's own rule for its length.
+fn as_read(body: &str, height: u32) -> Page {
+    let hinted = crate::html::hints::hints(&body.replace('@', LONG));
+    let html = format!(
+        "<!doctype html><html><head><style>{READER_STYLE}{}</style></head><body>{}</body></html>",
+        hinted.style, hinted.html
+    );
+    Page::open(&html, &fonts(), Sight { height, ..PANE }).expect("a page within the limits")
+}
+
+/// The rows of the page painted red.
+fn red_rows(page: &mut Page) -> usize {
+    let rows = page.height().max(1);
+    let rgba = page.paint(0, rows);
+    rgba.as_chunks::<4>().0.chunks(1200).filter(|row| row.contains(&[255, 0, 0, 255])).count()
+}
+
+#[test]
+fn a_mail_is_as_long_as_what_is_in_it() {
+    for body in [
+        "@",
+        "<style>html,body{height:100%}</style>@",
+        "<style>html,body{height:100%;overflow:hidden}</style>@",
+        "<style>body{height:100%!important;overflow-x:hidden}</style>@",
+        "<style>body,#t,#c{height:100%!important}</style><table id=t height='100%'><tr><td id=c>@</td></tr></table>",
+        "<table height=200><tr><td>@</td></tr></table>",
+        "<table><tr><td height=200>@</td></tr></table>",
+        "<table><tr><td style='height:200px'>@</td></tr></table>",
+        "<table style='height:200px'><tr><td>@</td></tr></table>",
+        // A height from the mail's own sheet is not rewritten: the page still reaches to the end.
+        "<style>.c{height:200px}</style><table><tr><td class=c>@</td></tr></table>",
+    ] {
+        let mut page = as_read(body, 400);
+        assert_eq!(red_rows(&mut page), 40, "{body}: {} rows", page.height());
+    }
+}
+
+#[test]
+fn what_follows_a_tall_cell_lies_under_it() {
+    for body in [
+        "<table><tr><td height=200>@</td></tr></table><p>after</p>",
+        "<table><tr><td style='height:200px;color:#000'>@</td></tr></table><p>after</p>",
+    ] {
+        let page = as_read(body, 400);
+        assert!(page.height() > 2 * 930, "{body}: {}", page.height());
+    }
+}
+
+#[test]
+fn a_cell_still_takes_the_height_it_asks_for() {
+    for body in
+        ["<table><tr><td height=200>x</td></tr></table>", "<table><tr><td style='height:200px'>x</td></tr></table>"]
+    {
+        let height = as_read(body, 100).height();
+        assert!((400..460).contains(&height), "{body}: {height}");
+    }
+}
+
+#[test]
+fn a_pane_that_grows_shows_more_of_a_mail_measured_by_it() {
+    let mut page = as_read("<div style='height:100vh;overflow:hidden'>@</div>", 200);
+    let low = page.height();
+    page.resize(Sight { height: 1000, ..PANE });
+    assert!(page.height() >= low + 800, "{low} and then {}", page.height());
+}
+
+/// macOS does not hint letters and draws them a little thicker than their outline. Blitz does the same only when asked
+/// by its `apple-font-embolden` feature: this line then takes 908 whole pixels of ink, and 766 without it.
+#[cfg(target_os = "macos")]
+#[test]
+fn letters_are_drawn_as_macos_draws_them() {
+    let fonts = Fonts::system();
+    let html = "<body style='margin:0;font:15px Arial'>Many thanks for your letter, illimitable";
+    let sight = Sight { width: 300, height: 30, scale: 1.0 };
+    let mut page = Page::open(html, &fonts, sight).expect("a page");
+    let rgba = page.paint(0, 30);
+    let ink: u32 = rgba.as_chunks::<4>().0.iter().map(|p| 255 - u32::from(p[0])).sum();
+    assert!((860..960).contains(&(ink / 255)), "{}", ink / 255);
+}
+
+/// Apple's Helvetica leaves no room between lines, and WebKit gives it what Arial has.
+#[cfg(target_os = "macos")]
+#[test]
+fn lines_of_helvetica_stand_as_far_apart_as_those_of_arial() {
+    let fonts = Fonts::system();
+    let height = |family: &str| {
+        let html = format!("<!doctype html><body style='margin:0;font:40px {family}'>a<br>b<br>c<br>d<br>e");
+        Page::open(&html, &fonts, Sight { width: 300, height: 30, scale: 1.0 }).expect("a page").height()
+    };
+    let arial = height("Arial");
+    for family in ["Helvetica", "sans-serif"] {
+        assert!(height(family).abs_diff(arial) <= 5, "{family}: {} beside {arial}", height(family));
+    }
 }

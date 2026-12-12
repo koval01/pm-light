@@ -349,6 +349,7 @@ fn nobody_to_send_to_is_an_error() {
     assert!(send::build_package(f.crypto.as_ref(), "text/html", &body, &[], &[], None).is_err());
 }
 
+#[cfg(feature = "proofs")]
 #[test]
 fn a_clear_signature_is_the_standard_format_and_reads_back() {
     let f = fixture();
@@ -359,6 +360,7 @@ fn a_clear_signature_is_the_standard_format_and_reads_back() {
     assert_eq!(read.trim_end(), "From: a@b.c\n\nHello");
 }
 
+#[cfg(feature = "proofs")]
 #[test]
 fn a_clear_signature_holds_only_for_its_text_and_key() {
     let f = fixture();
@@ -415,6 +417,10 @@ fn a_recipient_whose_key_ran_out_can_still_be_written_to() {
 
 /// A signature says what it was made for. One over a key, over nothing or over a time is no signature of a text, even
 /// where its bytes fit.
+<<<<<<< HEAD
+=======
+#[cfg(feature = "proofs")]
+>>>>>>> origin/main
 #[test]
 fn a_signature_made_for_something_else_is_none_of_a_text() {
     let signer = include_str!("proton_vectors/signer_public.asc").to_string();

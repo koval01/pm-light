@@ -77,7 +77,7 @@ async fn a_closed_port_is_told_as_one() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
     drop(listener);
-    let http = reqwest::Client::builder().no_proxy().build().unwrap();
+    let http = crate::test_server::plain_client().build().unwrap();
     let error = http.get(format!("http://{address}/{SECRET}")).send().await.unwrap_err();
     let words = failure(&error);
     assert!(words.starts_with("connecting, I/O ConnectionRefused (system code"), "{words}");
@@ -95,7 +95,7 @@ fn a_cause_wrapped_twice_is_said_once() {
 #[tokio::test]
 async fn a_name_not_found_is_told_from_a_failed_connection() {
     let dns = crate::dns::Dns::new(&crate::dns::server::Server::System).unwrap();
-    let http = reqwest::Client::builder().no_proxy().dns_resolver(std::sync::Arc::new(dns)).build().unwrap();
+    let http = crate::test_server::plain_client().dns_resolver(std::sync::Arc::new(dns)).build().unwrap();
     // A label over 63 bytes is no name at all: nothing is asked of anyone.
     let error = http.get(format!("http://{}.example/", "a".repeat(80))).send().await.unwrap_err();
     let words = failure(&error);
@@ -121,7 +121,7 @@ fn server(act: impl Fn(std::net::TcpStream) + Send + 'static) -> String {
 async fn silence_after_connecting_is_told_from_a_failed_connection() {
     let held = parking_lot::Mutex::new(Vec::new());
     let base = server(move |stream| held.lock().push(stream));
-    let http = reqwest::Client::builder().no_proxy().timeout(std::time::Duration::from_millis(300)).build().unwrap();
+    let http = crate::test_server::plain_client().timeout(std::time::Duration::from_millis(300)).build().unwrap();
     let words = failure(&http.get(format!("{base}/{SECRET}")).send().await.unwrap_err());
     assert!(words.starts_with("timed out waiting"), "{words}");
     assert!(!words.contains(SECRET));
@@ -134,7 +134,7 @@ async fn an_answer_cut_short_is_told_as_one() {
     let base = server(|mut stream| {
         let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nshort");
     });
-    let http = reqwest::Client::builder().no_proxy().build().unwrap();
+    let http = crate::test_server::plain_client().build().unwrap();
     let response = http.get(&base).send().await.unwrap();
     let words = failure(&response.bytes().await.unwrap_err());
     assert!(words.starts_with("reading the answer"), "{words}");
@@ -147,7 +147,7 @@ async fn a_refused_redirect_is_named() {
     let base = server(|mut stream| {
         let _ = stream.write_all(b"HTTP/1.1 302 Found\r\nLocation: /elsewhere\r\nContent-Length: 0\r\n\r\n");
     });
-    let http = reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::limited(0)).build().unwrap();
+    let http = crate::test_server::plain_client().redirect(reqwest::redirect::Policy::limited(0)).build().unwrap();
     let words = failure(&http.get(&base).send().await.unwrap_err());
     assert!(words.starts_with("a redirect"), "{words}");
 }

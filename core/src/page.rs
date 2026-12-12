@@ -6,8 +6,11 @@
 //! out, and a page that is too deep, too large or too long is refused: the reader then shows it as plain text. Use a
 //! page only on a thread with `STACK` of stack. The limits come from hostile mail run in Docker (docs/BLITZ.md).
 
+#[cfg(target_os = "macos")]
+mod fonts;
 pub mod pictures;
 mod reach;
+mod symbols;
 
 use anyrender::{AntiAliasing, PaintScene as _, render_to_buffer};
 use anyrender_vello_cpu::VelloCpuImageRenderer;
@@ -34,6 +37,12 @@ const LEAST_FIT: f64 = 0.5;
 /// A base no address joins to anything real, and which `pictures` refuses. Blitz's own is a `data:` address, and a
 /// relative address that cannot be joined to its base makes it panic.
 const BASE: &str = "https://mail.invalid/";
+/// For the page's styles: it is as long as what is in it.
+///
+/// A mail may give `html` and `body` the height of the window, or
+/// hide what overflows them, and the page then ended with its pane. The quotes are those a browser puts round `<q>`.
+pub const READER_STYLE: &str = "html:root,html:root>body{height:auto!important;max-height:none!important;overflow:visible!important}\
+    :where(mark){background-color:#ff0}q::before,q::after{content:'\"'}";
 
 /// Fonts, found once per thread and shared by every page made on it.
 pub struct Fonts(FontContext);
@@ -48,6 +57,9 @@ impl Fonts {
             collection: Collection::new(CollectionOptions { shared: true, system_fonts: true }),
         };
         context.collection.register_fonts(Blob::new(Arc::new(blitz_dom::BULLET_FONT) as _), None);
+        #[cfg(target_os = "macos")]
+        fonts::give_room(&mut context);
+        symbols::add(&mut context);
         Self(context)
     }
 
@@ -167,7 +179,7 @@ impl Page {
         let have = f64::from(self.sight.width) / self.sight.scale;
         let root = self.document.root_element();
         let own = root.scroll_width().max(root.final_layout().size.width);
-        let need = f64::from(own.max(reach::right_edge(&self.document)));
+        let need = f64::from(own.max(reach::edges(&self.document).right));
         if have > 0.0 && need > have + 0.5 {
             self.scale = self.sight.scale * (have / need).max(LEAST_FIT);
             self.resolve();
@@ -176,19 +188,17 @@ impl Page {
 
     fn resolve(&mut self) {
         self.document.set_viewport(viewport(self.sight, self.scale));
-        self.document.resolve(0.0);
+        self.document.resolve_at_time_origin();
         // Pictures named in CSS are asked for while styles resolve, and arrive for the next pass.
-        self.document.resolve(0.0);
+        self.document.resolve_at_time_origin();
     }
 
-    /// The pane changed: laid out again only if its width or scale did.
+    /// The pane changed: laid out again, for its height too. A mail may measure itself by it (`vh`), and one opened while
+    /// the pane was still low would end there.
     pub fn resize(&mut self, sight: Sight) {
-        let width_changed = sight.width != self.sight.width || (sight.scale - self.sight.scale).abs() > f64::EPSILON;
-        self.sight = sight;
-        if width_changed {
+        if sight != self.sight {
+            self.sight = sight;
             self.lay_out();
-        } else {
-            self.document.set_viewport(viewport(sight, self.scale));
         }
     }
 
@@ -200,7 +210,8 @@ impl Page {
     #[must_use]
     pub fn height(&self) -> u32 {
         let root = self.document.root_element();
-        let css = f64::from(root.final_layout().size.height).max(f64::from(root.scroll_height()));
+        let own = root.final_layout().size.height.max(root.scroll_height());
+        let css = f64::from(own.max(reach::edges(&self.document).bottom));
         whole(css * self.scale, u32::MAX)
     }
 

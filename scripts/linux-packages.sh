@@ -46,7 +46,7 @@ else
         "$builder" bash -euc '
             apt-get update -qq && apt-get install -y -qq --no-install-recommends \
                 build-essential curl ca-certificates pkg-config git rpm lld \
-                libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev libxkbcommon-dev \
+                libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxkbcommon-dev \
                 libfontconfig1-dev libdbus-1-dev libssl-dev >/dev/null
             # rustup-init of a fixed version, run only if its SHA-256 is the one written here, as in platforms.sh.
             case "$(uname -m)" in
@@ -77,10 +77,12 @@ start='
     [ -z "$missing" ] || { echo "-- libraries missing:"; echo "$missing"; exit 1; }
     test -f /usr/share/applications/pm-light.desktop || { echo "-- no menu entry"; exit 1; }
     test -f /usr/share/icons/hicolor/512x512/apps/pm-light.png || { echo "-- no icon"; exit 1; }
-    code=0
-    PML_JOURNAL_ECHO=1 xvfb-run -a -s "-screen 0 1440x900x24" timeout 30 pm-light --check-picture=/tmp/picture.png \
-        > /tmp/start.log 2>&1 || code=$?
-    if [ "$code" -ne 124 ]; then
+    # How the program ended is written down beside it: xvfb-run answers with an error of its own when the folder of its
+    # screen cannot be removed afterwards, and that says nothing of the program.
+    PML_JOURNAL_ECHO=1 xvfb-run -a -s "-screen 0 1440x900x24" sh -c \
+        "timeout 30 pm-light --check-picture=/tmp/picture.png; echo \$? > /tmp/ended" > /tmp/start.log 2>&1 || true
+    code=$(cat /tmp/ended 2>/dev/null || echo "no screen to start on")
+    if [ "$code" != 124 ]; then
         echo "-- quit by itself with $code"; grep -viE "^\s*$" /tmp/start.log | cut -c1-300 | tail -20; exit 1
     fi
     cat /tmp/picture.png.txt 2>/dev/null || { echo "-- no picture check"; exit 1; }

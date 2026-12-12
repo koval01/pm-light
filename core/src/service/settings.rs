@@ -76,7 +76,9 @@ impl Service {
 
     /// Once, when the mailbox opens. Each change here brings them up to date.
     pub async fn read_habits(&self) {
-        if let Ok(raw) = self.raw_mail_settings().await {
+        let raw = self.raw_mail_settings().await;
+        self.categories_missed.lock().settings = raw.as_ref().is_err_and(|error| error.link().is_some());
+        if let Ok(raw) = raw {
             self.keep_habits(&raw);
         }
     }

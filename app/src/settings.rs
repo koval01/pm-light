@@ -11,6 +11,7 @@ mod guarded_pages;
 mod languages;
 mod lock_page;
 mod mail_pages;
+#[cfg(feature = "proofs")]
 mod print_check;
 mod program_pages;
 pub mod rows;
@@ -127,6 +128,7 @@ impl Ctx {
             Error::CannotMove => self.say("error.cannotMove"),
             Error::BadTime => self.say("error.badTime"),
             Error::PastTime => self.say("error.pastTime"),
+            #[cfg(feature = "proofs")]
             Error::UnreadableScan => self.say("printCheck.unreadableScan"),
             Error::InvalidAddress(address) => self.say_with("error.badAddress", &[("address", address)]),
             other => other.to_string(),
@@ -259,6 +261,7 @@ fn draw(ctx: &Ctx, id: &str) {
         "folders" => mail_pages::folders(ctx),
         "forwarding" => mail_pages::forwarding(ctx),
         "filters" => filter_pages::filters(ctx),
+        #[cfg(feature = "proofs")]
         "printCheck" => print_check::page(ctx),
         "referral" => program_pages::referral(ctx),
         "apps" => program_pages::apps(ctx),
@@ -463,6 +466,7 @@ pub fn connect(service: &Arc<Service>, app: &App) {
             hear(&hearing, &tab, &id, part, value);
         }
     });
+    #[cfg(feature = "proofs")]
     print_check::connect(&ctx, app);
     let (typing, weak) = (ctx, app.as_weak());
     settings.on_edited(move |id| {

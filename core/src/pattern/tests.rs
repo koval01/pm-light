@@ -1,4 +1,4 @@
-use super::{BytesPattern, Pattern};
+use super::Pattern;
 use std::{fs, path::Path};
 
 fn patterns() -> Vec<&'static Pattern> {
@@ -9,16 +9,11 @@ fn patterns() -> Vec<&'static Pattern> {
         &crate::html::PIXEL_STYLE,
         &crate::html::TAG,
         &crate::mime::ENCODED_WORD,
-        &crate::mime::EXTENDED,
         &crate::sieve::highlight::TOKEN,
         &crate::text::ENTITY,
         &crate::text::SPACES,
         &crate::text::TOKEN,
     ]
-}
-
-fn byte_patterns() -> Vec<&'static BytesPattern> {
-    vec![&crate::mime::BLANK_LINE, &crate::mime::FOLDED]
 }
 
 fn written(folder: &Path, needle: &str) -> usize {
@@ -40,14 +35,12 @@ fn written(folder: &Path, needle: &str) -> usize {
 #[test]
 fn every_pattern_compiles() {
     assert!(patterns().iter().all(|pattern| pattern.compiles()));
-    assert!(byte_patterns().iter().all(|pattern| pattern.compiles()));
 }
 
 #[test]
 fn every_pattern_in_the_code_is_listed_here() {
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     assert_eq!(written(&source, " Pattern::new("), patterns().len(), "list a new Pattern above");
-    assert_eq!(written(&source, " BytesPattern::new("), byte_patterns().len(), "list a new BytesPattern above");
 }
 
 #[test]

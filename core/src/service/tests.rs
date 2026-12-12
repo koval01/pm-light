@@ -609,6 +609,7 @@ pub(super) fn a_kept_message(id: &str) -> Arc<Message> {
         html: false,
         attachments: Vec::new(),
         from_proton: Some(false),
+        official: Some(false),
     })
 }
 
@@ -650,6 +651,18 @@ fn mail_stored_before_the_sender_was_kept_is_asked_for_again_when_it_matters() {
     *service.habits.write() = Habits { hide_embedded: true, ..Habits::default() };
     assert!(service.must_ask_again(&old));
     assert!(!service.must_ask_again(&a_kept_message("new")));
+}
+
+#[test]
+fn protons_own_mail_stored_before_it_could_be_marked_is_asked_for_again() {
+    let (service, _) = signed_in();
+    let mut old = (*a_kept_message("old")).clone();
+    old.official = None;
+    assert!(!service.must_ask_again(&old), "no one else's mail is ever marked");
+    old.from_proton = Some(true);
+    assert!(service.must_ask_again(&old));
+    old.official = Some(false);
+    assert!(!service.must_ask_again(&old), "asked once, and answered");
 }
 
 #[test]
@@ -1188,40 +1201,4 @@ fn every_staged_file_has_an_id_of_its_own() {
     let ids: std::collections::BTreeSet<String> = (0..100).map(|_| service.stage_file(vec![1])).collect();
     assert_eq!(ids.len(), 100);
     assert!(ids.iter().all(|id| id.len() == 32));
-}
-
-fn signed_fixture(name: &str) -> Vec<u8> {
-    std::fs::read(format!("{}/src/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
-}
-
-#[test]
-fn signed_files_are_checked_each_on_its_own() {
-    let (service, _) = signed_in();
-    let letter = signed_fixture("letter.txt");
-    let files = vec![
-        (signed_fixture("rsa-sha256.p7s"), Some(letter)),
-        (b"not a signature".to_vec(), None),
-        (signed_fixture("ec256-attached.p7m"), None),
-        (signed_fixture("rsa-sha256.p7s"), Some(signed_fixture("letter-changed.txt"))),
-    ];
-    let answers = runtime().block_on(service.check_signed(files)).unwrap();
-    let verdicts: Vec<_> = answers
-        .iter()
-        .map(|answer| {
-            answer
-                .as_ref()
-                .map(|report| report.signers.first().map(|signer| signer.verdict))
-                .map_err(|failure| *failure)
-        })
-        .collect();
-    assert_eq!(
-        verdicts,
-        [
-            Ok(Some(crate::signed::Verdict::Intact)),
-            Err(crate::signed::Failure::Unreadable),
-            Ok(Some(crate::signed::Verdict::Intact)),
-            Ok(Some(crate::signed::Verdict::Changed)),
-        ]
-    );
-    assert!(runtime().block_on(service.check_signed(Vec::new())).unwrap().is_empty());
 }

@@ -6,22 +6,18 @@
 
 use crate::{
     model::{Address, Message},
-    seal::Seal,
     text::escape,
 };
-use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use qrcode::{EcLevel, QrCode, render::svg};
+use qrcode::{EcLevel, QrCode};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::fmt::Write;
-use url::form_urlencoded;
 
 /// How far one CSS millimetre lands on paper. WebKit shrinks a page less than CSS asks when it
 /// prints, measured on macOS through `NSPrintOperation`. WebView2 prints true to size.
 #[cfg(not(windows))]
-const MM_ON_PAPER: f64 = 1.07;
+pub(crate) const MM_ON_PAPER: f64 = 1.07;
 #[cfg(windows)]
-const MM_ON_PAPER: f64 = 1.0;
+pub(crate) const MM_ON_PAPER: f64 = 1.0;
 
 const TOP_MARGIN_MM: f64 = 18.0;
 const BOTTOM_MARGIN_MM: f64 = 16.0;
@@ -33,19 +29,6 @@ const HOLE_MM: f64 = 148.5;
 const MAX_SHIFT_MM: f64 = 20.0;
 const RULER_STEP_MM: u32 = 10;
 const RULER_END_MM: u32 = 270;
-/// Printed size of the check code. It floats beside the heading, so the mail itself does not move.
-const CODE_MM: f64 = 24.0;
-/// The signed code, large enough for a phone to read from a desk.
-const SIGNED_CODE_MM: f64 = 110.0;
-/// A code holding more of the text, which a 300 dpi scan reads well.
-const TEXT_CODE_MM: f64 = 72.0;
-const CODES_ON_A_SHEET: usize = 6;
-/// Where anyone can get a Proton address's public key, with no account.
-const KEY_ADDRESS: &str = "https://api.protonmail.ch/pks/lookup?op=get&search=";
-const CODE_PREFIX: &str = "PML1";
-const FINGERPRINT_CONTEXT: &[u8] = b"proton-mail-light print 1\0";
-/// Longer than any Proton id, so a pasted page of text is refused before anything is asked.
-const LONGEST_ID: usize = 200;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -84,8 +67,10 @@ pub struct PrintOptions {
     /// Moves the marks down, for a printer that does not feed true.
     pub shift_mm: f64,
     /// A QR code that ties the sheet to the message it came from.
+    #[cfg(feature = "proofs")]
     pub check_code: bool,
     /// A last sheet of signed codes holding the message itself.
+    #[cfg(feature = "proofs")]
     pub seal: bool,
 }
 
@@ -102,7 +87,9 @@ impl Default for PrintOptions {
             fold_marks: FoldMarks::None,
             hole_mark: false,
             shift_mm: 0.0,
+            #[cfg(feature = "proofs")]
             check_code: false,
+            #[cfg(feature = "proofs")]
             seal: false,
         }
     }
@@ -125,10 +112,15 @@ pub struct PrintLabels {
     pub earlier_mail: String,
     pub test_title: String,
     pub test_text: String,
+    #[cfg(feature = "proofs")]
     pub seal_title: String,
+    #[cfg(feature = "proofs")]
     pub seal_text: String,
+    #[cfg(feature = "proofs")]
     pub seal_key: String,
+    #[cfg(feature = "proofs")]
     pub seal_fingerprint: String,
+    #[cfg(feature = "proofs")]
     pub seal_more: String,
 }
 
@@ -138,16 +130,17 @@ pub struct PrintItem<'a> {
     pub body: String,
     /// How many messages this sender wrote before this one, if asked for and known.
     pub earlier: Option<u64>,
-    /// Its seal, if one was asked for.
-    pub seal: Option<SealSheet>,
+    /// What proves the printout, where the build has it and the person asked for it.
+    pub codes: Codes,
 }
 
-/// What a person needs to check a seal without this app.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SealSheet {
-    pub seal: Seal,
-    pub signer: String,
-    pub fingerprint: String,
+/// The codes of one message as markup, made by the `proofs` module. A build without it leaves both empty.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Codes {
+    /// The simple check code, beside the heading.
+    pub beside_heading: String,
+    /// The signed codes, on sheets of their own after the mail.
+    pub last_sheets: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -175,99 +168,6 @@ fn addresses(list: &[Address]) -> String {
 
 fn date_text(milliseconds: u64, format: &str) -> String {
     crate::timing::clock_text(i64::try_from(milliseconds / 1000).unwrap_or(0), format)
-}
-
-/// What a printed message says, in a form that nothing can blur: every part is counted by length,
-/// so moving text from one field to the next changes the result.
-#[must_use]
-pub fn fingerprint(m: &Message) -> String {
-    let mut hash = Sha256::new();
-    hash.update(FINGERPRINT_CONTEXT);
-    let mut part = |bytes: &[u8]| {
-        hash.update((bytes.len() as u64).to_le_bytes());
-        hash.update(bytes);
-    };
-    part(m.meta.from.email.as_bytes());
-    for person in m.meta.to.iter().chain(&m.cc) {
-        part(person.email.as_bytes());
-    }
-    part(&m.meta.date.to_le_bytes());
-    part(m.meta.subject.as_bytes());
-    part(m.body.as_bytes());
-    for file in &m.attachments {
-        part(file.name.as_bytes());
-        part(&file.size.to_le_bytes());
-    }
-    URL_SAFE_NO_PAD.encode(hash.finalize())
-}
-
-#[must_use]
-pub fn check_code(m: &Message) -> String {
-    format!("{CODE_PREFIX}.{}.{}", m.meta.id, fingerprint(m))
-}
-
-/// What a scanned code holds, or nothing if it is not one of ours. It may be anything: the id goes
-/// into a request, so only the characters of a Proton id get through.
-#[must_use]
-pub fn parse_check_code(code: &str) -> Option<(&str, &str)> {
-    let mut parts = code.trim().split('.');
-    let (prefix, id, fingerprint) = (parts.next()?, parts.next()?, parts.next()?);
-    let id_is_clean = |id: &str| {
-        !id.is_empty()
-            && id.len() <= LONGEST_ID
-            && id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'=' | b'+' | b'/'))
-    };
-    (prefix == CODE_PREFIX && parts.next().is_none() && id_is_clean(id) && !fingerprint.is_empty())
-        .then_some((id, fingerprint))
-}
-
-fn code_image(text: &str, size_mm: f64, level: EcLevel) -> String {
-    let Ok(code) = QrCode::with_error_correction_level(text, level) else { return String::new() };
-    let svg = code.render::<svg::Color<'_>>().quiet_zone(true).build();
-    let size = size_mm / MM_ON_PAPER;
-    // An XML declaration comes first, which HTML has no place for. Its attributes differ between versions of the crate.
-    let drawing = svg.find("<svg ").and_then(|at| svg.get(at..)).unwrap_or_default();
-    drawing.replacen("<svg ", &format!(r#"<svg style="width:{size:.2}mm;height:{size:.2}mm" "#), 1)
-}
-
-fn check_code_image(m: &Message) -> String {
-    format!(r#"<div class="check-code">{}</div>"#, code_image(&check_code(m), CODE_MM, EcLevel::M))
-}
-
-fn seal_sheet(sheet: Option<&SealSheet>, labels: &PrintLabels) -> String {
-    let Some(sheet) = sheet else { return String::new() };
-    let total = sheet.seal.text_codes.len();
-    let cell = |code: &str, caption: String| {
-        let image = code_image(code, TEXT_CODE_MM, EcLevel::Q);
-        format!(r#"<figure class="seal-cell">{image}<figcaption>{caption}</figcaption></figure>"#)
-    };
-    let cells: Vec<String> = sheet
-        .seal
-        .text_codes
-        .iter()
-        .enumerate()
-        .map(|(index, code)| cell(code, format!("{}/{total}", index + 1)))
-        .collect();
-    // Whole sheets of them: WebKit cuts a code in two where a grid runs off the end of a page.
-    let more = cells.chunks(CODES_ON_A_SHEET).fold(String::new(), |mut more, sheet_of_codes| {
-        // Writing to a String cannot fail.
-        let _ = write!(more, r#"<div class="seal-codes seal-page">{}</div>"#, sheet_of_codes.concat());
-        more
-    });
-    // On the other side of the sheet: a streak down the paper cannot take both.
-    let copy = format!(r#"<div class="seal-codes seal-copy">{}</div>"#, cell(&sheet.seal.statement, "PGP".to_string()));
-    let note = if cells.is_empty() { String::new() } else { format!("<p>{}</p>", escape(&labels.seal_more)) };
-    let more = format!("{note}{copy}{more}");
-    let key: String = form_urlencoded::byte_serialize(sheet.signer.as_bytes()).collect();
-    format!(
-        r#"<div class="seal-sheet"><h2>{}</h2><p>{}</p>{}<p class="seal-key">{}: {KEY_ADDRESS}{key}<br>{}: {}</p>{more}</div>"#,
-        escape(&labels.seal_title),
-        escape(&labels.seal_text),
-        code_image(&sheet.seal.statement, SIGNED_CODE_MM, EcLevel::Q),
-        escape(&labels.seal_key),
-        escape(&labels.seal_fingerprint),
-        escape(&sheet.fingerprint),
-    )
 }
 
 fn row(name: &str, value: &str) -> String {
@@ -312,8 +212,7 @@ fn history_row(item: &PrintItem<'_>, labels: &PrintLabels) -> String {
 
 fn heading(item: &PrintItem<'_>, options: &PrintOptions, labels: &PrintLabels) -> String {
     let m = item.message;
-    let code = if options.check_code { check_code_image(m) } else { String::new() };
-    let subject = format!("{code}<h1>{}</h1>", escape(&m.meta.subject));
+    let subject = format!("{}<h1>{}</h1>", item.codes.beside_heading, escape(&m.meta.subject));
     let mut rows = String::new();
     if options.headers {
         rows.push_str(&header_rows(item, labels));
@@ -372,6 +271,10 @@ fn fit(options: &PrintOptions) -> String {
     } else {
         ""
     };
+    #[cfg(feature = "proofs")]
+    let codes = crate::proofs::codes::STYLE;
+    #[cfg(not(feature = "proofs"))]
+    let codes = "";
     // A filter over the page would turn its text into a blurred picture, so text stays type.
     let gray = if options.grayscale {
         ".print-body img{filter:grayscale(1) contrast(1.1)}\
@@ -385,19 +288,7 @@ fn fit(options: &PrintOptions) -> String {
          .print-head th{{text-align:left;font-weight:600;padding:.4mm 4mm .4mm 0;vertical-align:top;white-space:nowrap}}\
          .print-head td{{padding:.4mm 0;overflow-wrap:anywhere}}\
          .print-head hr{{border:0;border-top:.25mm solid #888;margin:3mm 0 5mm;clear:both}}\
-         .check-code{{float:right;margin:0 0 2mm 4mm}}\
-         .seal-sheet{{break-before:page}}\
-         .seal-sheet h2{{font-size:13pt;margin:0 0 2mm}}\
-         .seal-sheet p{{font-size:9pt;margin:0 0 3mm}}\
-         .seal-sheet>svg{{display:block;margin:0 0 3mm}}\
-         .seal-key{{font-size:8pt;line-height:1.4;overflow-wrap:anywhere}}\
-         .seal-codes{{display:grid;grid-template-columns:repeat(2,max-content);gap:4mm 6mm;justify-content:start}}\
-         .seal-page{{break-before:page}}\
-         .seal-copy{{grid-template-columns:max-content;justify-content:end}}\
-         .seal-cell{{margin:0;break-inside:avoid}}\
-         .seal-cell svg{{display:block}}\
-         .seal-cell figcaption{{font-size:8pt;text-align:center}}\
-         .seal-key{{overflow-wrap:anywhere}}\
+         {codes}\
          .history{{margin:2mm 0 0;font-weight:600}}\
          .print-body{{overflow-wrap:anywhere}}\
          .print-body *{{max-width:100%!important;box-sizing:border-box}}\
@@ -442,7 +333,7 @@ pub fn document(items: &[PrintItem<'_>], options: &PrintOptions, labels: &PrintL
             r#"{}<div class="print-body">{}</div>{}"#,
             heading(item, options, labels),
             item.body,
-            seal_sheet(item.seal.as_ref(), labels)
+            item.codes.last_sheets
         ),
     });
     PrintDocument { style: style(options), fit: fit(options), parts: parts.collect() }
@@ -471,4 +362,4 @@ mod sample;
 pub use sample::sample_document;
 
 #[cfg(test)]
-mod tests;
+pub mod tests;

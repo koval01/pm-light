@@ -31,9 +31,63 @@ fn decodes_quoted_printable() {
     assert_eq!(parse_mime(raw).text.as_deref(), Some("éx=y"));
 }
 
+/// An equals sign that encodes nothing stays; one at the very end is a line that went on, and goes.
 #[test]
 fn keeps_a_stray_equals_sign() {
-    assert_eq!(decode_quoted_printable(b"a=zb="), b"a=zb=");
+    assert_eq!(decode_body(b"a=zb=", Some("quoted-printable")), b"a=zb");
+    assert_eq!(decode_body(b"1=2, 3=3", Some("Quoted-Printable ")), b"1=2, 3=3");
+    for text in ["=4z", "=z4", "a=4z=41", "=4\u{e9}", "=\u{e9}4", "=4=41"] {
+        let expected = text.replace("=41", "A");
+        assert_eq!(decode_body(text.as_bytes(), Some("quoted-printable")), expected.as_bytes(), "{text}");
+    }
+}
+
+/// Some senders name this encoding and then leave letters as they are.
+#[test]
+fn letters_left_as_they_are_in_quoted_printable_stay() {
+    let raw = "Content-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: quoted-printable\n\nCafé =3D caf=C3=A9 \u{1F600}";
+    assert_eq!(parse_mime(raw.as_bytes()).text.as_deref(), Some("Café = café \u{1F600}"));
+}
+
+#[test]
+fn a_body_that_cannot_be_decoded_is_empty_and_an_unknown_encoding_changes_nothing() {
+    assert_eq!(decode_body(b"AQID!!!!BAU=x", Some("base64")), b"");
+    assert_eq!(decode_body(b"a=41", Some("x-uuencode")), b"a=41");
+    assert_eq!(decode_body(b"a=41\xff", None), b"a=41\xff");
+}
+
+/// One part with headers no one can read used to be read past; it must not take the mail with it.
+#[test]
+fn a_part_with_broken_headers_leaves_the_rest_readable() {
+    for broken in [" odd: folded\n\nx", "\rX: y\n\nx"] {
+        let raw = format!(
+            "Content-Type: multipart/mixed; boundary=b\n\n--b\n{broken}\n--b\nContent-Type: text/html\n\n<p>good</p>\n--b--"
+        );
+        let read = parse_mime(raw.as_bytes());
+        assert_eq!(read.html.as_deref(), Some("<p>good</p>"), "{broken:?}");
+        assert!(read.text.is_some_and(|text| text.contains('x')), "{broken:?}");
+    }
+}
+
+/// An inner boundary that starts as the outer one does is not the outer one.
+#[test]
+fn a_boundary_is_matched_whole() {
+    let raw = b"Content-Type: multipart/mixed; boundary=b\n\n--b\nContent-Type: multipart/mixed; boundary=b2\n\n--b2\nContent-Type: a/one\n\n1\n--b2\nContent-Type: a/two\n\n2\n--b2--\n--b--";
+    let kinds: Vec<String> = parse_mime(raw).attachments.into_iter().map(|file| file.mime).collect();
+    assert_eq!(kinds, ["a/one", "a/two"]);
+}
+
+#[test]
+fn what_a_disposition_says_decides_over_a_content_id() {
+    let inline = |disposition: &str| {
+        let raw = format!("Content-Type: image/png\nContent-ID: <a@b>\n{disposition}\n\nx");
+        parse_mime(raw.as_bytes()).attachments.first().map(|file| (file.inline, file.content_id.clone().unwrap()))
+    };
+    let id = "a@b".to_string();
+    assert_eq!(inline("X: y"), Some((true, id.clone())));
+    assert_eq!(inline("Content-Disposition: inline"), Some((true, id.clone())));
+    assert_eq!(inline("Content-Disposition: attachment; filename=\"a;b.png\""), Some((false, id.clone())));
+    assert_eq!(inline("Content-Disposition: something"), Some((false, id)));
 }
 
 #[test]
@@ -84,12 +138,19 @@ fn a_boundary_with_regex_characters_is_literal() {
 fn decodes_encoded_words() {
     assert_eq!(decode_encoded_words("=?UTF-8?B?Y2Fmw6k=?=.pdf"), "café.pdf");
     assert_eq!(decode_encoded_words("=?utf-8?q?a_b=3D?="), "a b=");
+    assert_eq!(decode_encoded_words("a =?nonsense?q?b?= c =?utf-8?q?"), "a =?nonsense?q?b?= c =?utf-8?q?");
 }
 
 #[test]
 fn reads_an_rfc_5987_file_name() {
-    let d = "attachment; filename*=UTF-8''caf%C3%A9.txt";
-    assert_eq!(file_name(d, "").as_deref(), Some("café.txt"));
+    let name = |disposition: &str| {
+        let raw = format!("Content-Type: a/b; name=old\nContent-Disposition: attachment; {disposition}\n\nx");
+        parse_mime(raw.as_bytes()).attachments.remove(0).name
+    };
+    assert_eq!(name("filename*=UTF-8''caf%C3%A9.txt"), "café.txt");
+    assert_eq!(name("filename*0*=UTF-8''caf%C3; filename*1*=%A9; filename*2=.txt"), "café.txt");
+    assert_eq!(name("filename=\"a;b.txt\""), "a;b.txt");
+    assert_eq!(name("size=3"), "old");
 }
 
 #[test]
@@ -107,6 +168,33 @@ fn nesting_past_the_limit_stops_instead_of_overflowing_the_stack() {
     assert_eq!(parse_mime(raw.as_bytes()).text, None);
 }
 
+/// The last level allowed is read, and the one after it is not.
+#[test]
+fn nesting_is_read_up_to_the_limit() {
+    let nested = |levels: usize| {
+        let mut raw = String::from("Content-Type: text/plain\n\nburied");
+        for i in 0..levels {
+            raw = format!("Content-Type: multipart/mixed; boundary=b{i}\n\n--b{i}\n{raw}\n--b{i}--\n");
+        }
+        parse_mime(raw.as_bytes()).text
+    };
+    assert_eq!(nested(MAX_DEPTH).as_deref(), Some("buried"));
+    assert_eq!(nested(MAX_DEPTH + 1), None);
+}
+
+/// Any one of the three makes a file of a text, which otherwise would be shown as the mail itself.
+#[test]
+fn a_text_sent_as_a_file_is_a_file() {
+    for header in
+        ["Content-Disposition: attachment", "Content-Disposition: inline; filename=a.txt", "Content-ID: <a@b>"]
+    {
+        for kind in ["text/plain", "text/html"] {
+            let read = parse_mime(format!("Content-Type: {kind}\n{header}\n\nx").as_bytes());
+            assert_eq!((read.text, read.html, read.attachments.len()), (None, None, 1), "{kind}, {header}");
+        }
+    }
+}
+
 #[test]
 fn a_flood_of_parts_is_cut_off() {
     let part = "--b\nContent-Type: application/x\nContent-Disposition: attachment; filename=a\n\nx\n";
@@ -119,5 +207,5 @@ fn junk_cannot_panic_the_parser() {
     for raw in [&b"\xff\xfe\x00"[..], b"Content-Type: multipart/mixed; boundary=", b":::\n\n", b""] {
         let _ = parse_mime(raw);
     }
-    assert_eq!(decode_quoted_printable(b"=\xff=\xd0"), b"=\xff=\xd0");
+    assert_eq!(decode_body(b"=\xff=\xd0", Some("quoted-printable")), b"=\xff=\xd0");
 }

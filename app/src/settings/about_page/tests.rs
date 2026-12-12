@@ -40,6 +40,15 @@ fn the_components_of_this_system_are_listed() {
     assert!(COMPONENTS.lines().all(|line| line.rsplit('\t').next().is_some_and(|systems| systems.contains(system))));
 }
 
+/// A build lists only what is in it: the crates of the `proofs` feature are named by the build that has them.
+#[test]
+fn the_crates_of_the_proofs_are_listed_only_with_them() {
+    let listed = |name: &str| COMPONENTS.lines().any(|line| line.split('\t').next() == Some(name));
+    for name in ["rqrr", "cms", "x509-cert", "reed-solomon-erasure"] {
+        assert_eq!(listed(name), cfg!(feature = "proofs"), "{name}");
+    }
+}
+
 #[test]
 fn the_license_texts_come_with_the_program() {
     let texts = String::from_utf8(liblzma::decode_all(NOTICES).expect("the texts decompress")).expect("text");

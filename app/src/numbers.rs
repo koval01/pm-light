@@ -26,6 +26,13 @@ pub fn pixels(value: f32) -> u32 {
     whole
 }
 
+/// A row of a page as the screen has it, from where a movement is: pages reach far past `pixels`.
+pub fn row(value: f64) -> u32 {
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped to 0..=u32::MAX just before")]
+    let whole = value.round().clamp(0.0, f64::from(u32::MAX)) as u32;
+    whole
+}
+
 /// A scale factor, a few pixels to a point, as the toolkit takes it: well inside an `f32`.
 pub fn scale(value: f64) -> f32 {
     #[expect(clippy::cast_possible_truncation, reason = "clamped to 1/64..=64 just before, far inside an f32")]

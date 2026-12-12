@@ -17,7 +17,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-proton-core = { path = "../core", features = ["fuzzing"] }
+proton-core = { path = "../core", features = ["fuzzing", "proofs"] }
 serde_json = "1"
 
 [workspace]

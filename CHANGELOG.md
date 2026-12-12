@@ -8,10 +8,17 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Added
 
+- [A guide to the network](docs/NETWORK.md): every address the app connects to, rules for a firewall, and how to check
+  it yourself. A test fails when the code names an address the guide does not.
+- A Flatpak for every Linux distribution that has Flatpak, whatever its version. The app runs in a sandbox that lets
+  through the network, the window, sound, the keyring, notifications and the tray icon, and none of your files: the ones
+  you attach or save go through the system's own file window.
+- Mail that Proton itself sent is marked "Official". Proton's server has to say so, the address has to be Proton's, and
+  nothing may speak against the mail: a failed check of its sender, a suspicion, spam, an import or a forward.
 - Linux packages: a `.deb` for Debian and Ubuntu and an `.rpm` for Fedora, which bring in the libraries the app needs
   and put it in the menu, also as a handler of `mailto:` links. The plain archive stays. CI installs both on clean
   systems and starts the app from them on every push.
-- The page that checks a printout is now "Check a signature", and it also checks files signed with X.509
+- In a build with the `proofs` feature: the page that checks a printout is now "Check a signature", and it also checks files signed with X.509
   certificates: a `.p7s` with its file, a `.p7m`, S/MIME mail, and the signatures inside a PDF (PAdES). Each signer
   gets an answer of its own, with the certificate's facts. A PDF added to after a signature says so. Who stands behind
   a certificate is not confirmed yet, and the page says that on every answer.
@@ -20,18 +27,39 @@ A fixed vulnerability is always listed, with its advisory.
   Sans CJK.
 - Tor can be turned on from the sign-in screen, beside the DNS server, for someone who first chose to connect directly
   and then found their network blocks the DNS server or Proton. The app starts again through Tor.
+- A dot in the theme's colour at the end of each unread mail in the list.
 
 ### Changed
 
+- Codes and seals on a printout, and the page that checks them, are no longer in the released app: few need them, and
+  they bring readers of scans, PDF and certificates that mail does without. They stay in the source and are built in
+  with `--features proofs` ([docs/PROOFS.md](docs/PROOFS.md)). A message prints as before, without the two boxes.
 - The app is now called PM Light, and Proton's name is used only to say what it works with. The program is `pm-light`,
   the macOS bundle `PM Light.app`. The session, settings and saved mail stay where they were, a login item made under
   the old name is moved to the new one, and printed seals of earlier versions are still read.
 - The language is chosen from a list.
+- The entrance to Tor that the app keeps for itself is read by the Tor Project's own crate, and the names of files in the
+  store of read mail come from HMAC. Mail kept under the old names is let go once and kept again as it is opened.
 - When the DNS server or Proton does not answer a sign-in, the message names the ways around it: another DNS server, or
   Tor.
 
 ### Fixed
 
+- In Settings, Appearance, the choices of what draws mail and of pages or one long list did nothing when pressed.
+- The mail just left no longer stands beside the placeholders of the next one while that loads.
+- A mouse's wheel and the keys move a mail drawn by Blitz smoothly, where it jumped step by step.
+- A mail whose pictures load by themselves opens with them, where it was drawn without them first and then blinked.
+  Pictures that take long come into the page without a blank moment, and where it was scrolled to.
+- Pictures that came after another mail was opened no longer put the earlier mail's text under its heading.
+- The list goes along when mails are stepped through with the keys.
+- Pictures a mail shows smaller than they are keep their thin lines.
+- After a run through many mails the app gives back the memory their pages took.
+- On macOS the keyboard's language no longer comes up where a field of the sign-in had been.
+- The inbox's categories are shown: the list this app looked for them in comes to it without them, so the
+  tabs were missing on accounts that use them. When their answer does not arrive, it is asked for again.
+- Choosing a mail in the list of a conversation no longer closes that list.
+- A file name split over several pieces, as some mail programs send long names, is put together again.
+- The Linux packages no longer ask for `libxdo`, which the app has not used since it took Slint 1.19.
 - On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in
   the settings) now open as a menu of the app's own, at the pointer and above the mail's page: system menus there need
   a GTK window, and never opened over the app's.
@@ -48,9 +76,19 @@ A fixed vulnerability is always listed, with its advisory.
 - A file that cannot be read, or cannot be fetched for a forward, is said so in the letter's window. It was left out
   without a word.
 - A letter with files that failed to save or send can be tried again: the second try said its files were gone.
+- On macOS the text of a mail is drawn as the system draws it. Its letters were thin and unevenly spaced, and lines
+  stood too close where a mail asks for a font that is not installed.
+- A mail is shown to its end. One that measures itself by the window, or puts much into a table cell of a set height,
+  could end in the middle of a line.
+- Mails drawn without the system's web engine look as they do in a browser: columns take the widths they ask for, lines
+  between the rows of a table are all there, captions, lettered lists, rules and quotation marks are shown, signs such
+  as arrows and stars are no longer empty boxes, and a picture that is held back leaves a frame with its words.
+- The code of a second step has one caret: macOS drew another, black, in the corner of the field.
 
 ### Security
 
+- Connections agree on their keys in a way a quantum computer cannot undo later (X25519 with ML-KEM), wherever the
+  other side knows it, as Proton does. The cryptography of connections is AWS-LC now, in place of `ring`.
 - A file taken out of a letter after the letter was saved is taken out of the draft at Proton too. It stayed there, and
   the draft was sent with it still inside.
 - A letter to someone at Proton whose keys cannot be used is not sent. It went as ordinary mail, readable by the server.

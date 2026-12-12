@@ -1,13 +1,14 @@
 use super::{Card, Chosen, Job, Sorted, failure_key, sheet_cards, signed_cards, sort};
 use proton_core::{
-    PrintCheck, SealCheck,
-    seal::SealedMail,
-    service::SheetReport,
-    signed::{self, Failure},
+    proofs::{
+        seal::SealedMail,
+        signed::{self, Failure},
+    },
+    service::proofs::{PrintCheck, SealCheck, SheetReport},
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    let core = concat!(env!("CARGO_MANIFEST_DIR"), "/../core/src/signed/fixtures/");
+    let core = concat!(env!("CARGO_MANIFEST_DIR"), "/../core/src/proofs/signed/fixtures/");
     std::fs::read(format!("{core}{name}")).unwrap()
 }
 
@@ -95,7 +96,7 @@ fn a_name_that_tries_tricks_is_shown_as_one_plain_line() {
     assert_eq!(jobs[0].name, "evils7p.exe .p7m");
 }
 
-fn answers(jobs: &[Job]) -> Vec<proton_core::service::SignedAnswer> {
+fn answers(jobs: &[Job]) -> Vec<proton_core::service::proofs::SignedAnswer> {
     jobs.iter().map(|job| signed::check(&job.signature, job.content.as_deref())).collect()
 }
 

@@ -10,6 +10,8 @@ mod lock;
 mod mailbox;
 mod print;
 mod programs;
+#[cfg(feature = "proofs")]
+pub mod proofs;
 mod protection;
 mod rows;
 mod sending;
@@ -203,6 +205,8 @@ pub struct Service {
     habits: RwLock<Habits>,
     /// The inbox's categories, kept from when they were last read.
     categories: RwLock<crate::categories::Categories>,
+    /// What of them did not arrive, to be asked again.
+    categories_missed: Mutex<categories::Missed>,
 }
 
 /// While set, whatever is saved is sealed under this key. Gone from memory whenever the app locks.
@@ -273,6 +277,7 @@ impl Service {
             next_on_move: AtomicBool::new(false),
             habits: RwLock::new(Habits::default()),
             categories: RwLock::default(),
+            categories_missed: Mutex::default(),
         });
         let weak = Arc::downgrade(&service);
         service.client.on_session_change(Box::new(move |change| {
@@ -363,7 +368,7 @@ fn number(value: &Value, name: &str) -> u64 {
     value.get(name).and_then(Value::as_u64).unwrap_or(0)
 }
 
-pub use print::{PrintCheck, PrintScope, SealCheck, SheetReport, SignedAnswer};
+pub use print::PrintScope;
 pub use sensitive::{Confirmation, TotpSetup};
 
 #[cfg(test)]

@@ -95,6 +95,16 @@ fn overriding_scale_factor() -> Option<f32> {
 /// overrides the factor: then it is converted here, at Slint's factor, so winit does not
 /// convert it at the system's. Without the override the logical size is left to winit, which
 /// knows the monitor the window lands on before Slint does.
+/// PATCHED: where the caret is said to be when there is none, in points from the window's corner.
+#[cfg(target_os = "macos")]
+const NO_CARET: f64 = -100_000.0;
+
+/// PATCHED: whether the focus goes to something that takes no text, from a field that is no longer there to say so.
+#[cfg(enable_accesskit)]
+fn leaves_text(old: Option<&ItemRc>, new: Option<&ItemRc>) -> bool {
+    old.is_none() && new.is_none_or(|item| item.downcast::<corelib::items::TextInput>().is_none())
+}
+
 fn size_for_winit(size: winit::dpi::Size) -> winit::dpi::Size {
     match overriding_scale_factor() {
         Some(sf) => size.to_physical::<u32>(sf as f64).into(),
@@ -2407,7 +2417,16 @@ impl WindowAdapterInternal for WinitWindowAdapter {
                     props
                 }
                 corelib::window::InputMethodRequest::Disable => {
-                    return winit_window.set_ime_allowed(false);
+                    winit_window.set_ime_allowed(false);
+                    // PATCHED: macOS asks a window for its caret whether or not a field has the focus, to show
+                    // the keyboard's language beside it, and winit answers with the last place it was given: the
+                    // mark came up where a field had once been. Now that place is far from every screen.
+                    #[cfg(target_os = "macos")]
+                    winit_window.set_ime_cursor_area(
+                        winit::dpi::LogicalPosition::new(NO_CARET, NO_CARET),
+                        winit::dpi::LogicalSize::new(0.0, 0.0),
+                    );
+                    return;
                 }
                 corelib::window::InputMethodRequest::Update(props) => props,
                 _ => return,
@@ -2513,6 +2532,11 @@ impl WindowAdapterInternal for WinitWindowAdapter {
 
     #[cfg(enable_accesskit)]
     fn handle_focus_change(&self, _old: Option<ItemRc>, _new: Option<ItemRc>) {
+        // PATCHED: a field that went together with its screen never hears that it lost the focus, so nothing said
+        // that no text is being written any more.
+        if leaves_text(_old.as_ref(), _new.as_ref()) {
+            self.input_method_request(corelib::window::InputMethodRequest::Disable);
+        }
         let Some(accesskit_adapter_cell) = self.accesskit_adapter() else { return };
         if let Ok(mut a) = accesskit_adapter_cell.try_borrow_mut() {
             a.handle_focus_item_change();

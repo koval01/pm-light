@@ -11,7 +11,7 @@ use rustls::{
         WebPkiServerVerifier,
         danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
     },
-    crypto::ring,
+    crypto::{CryptoProvider, aws_lc_rs},
     pki_types::{CertificateDer, ServerName, UnixTime},
 };
 use sha2::{Digest, Sha256};
@@ -135,6 +135,15 @@ pub const GOOGLE_ROOTS: &[&str] = &["GTS Root R1", "GTS Root R3", "GTS Root R4"]
 pub const OPENDNS_ROOTS: &[&str] =
     &["IdenTrust Commercial Root CA 1", "DigiCert Global Root G2", "DigiCert Global Root G3"];
 
+/// The cryptography of every connection.
+///
+/// It offers X25519 together with ML-KEM first: what is recorded today cannot be opened by a quantum computer later. A
+/// server that does not know it gets the usual exchange.
+#[must_use]
+pub fn provider() -> Arc<CryptoProvider> {
+    Arc::new(aws_lc_rs::default_provider())
+}
+
 fn named_roots(wanted: &[&str]) -> RootCertStore {
     let names =
         |subject: &[u8]| wanted.iter().any(|name| subject.windows(name.len()).any(|part| part == name.as_bytes()));
@@ -145,8 +154,7 @@ fn named_roots(wanted: &[&str]) -> RootCertStore {
 
 /// For a public DNS service: the named roots alone, and HTTP/2 only, which is all Quad9 speaks.
 pub fn dns_config(roots: &[&str]) -> Result<ClientConfig, Error> {
-    let provider = Arc::new(ring::default_provider());
-    let mut config = ClientConfig::builder_with_provider(provider)
+    let mut config = ClientConfig::builder_with_provider(provider())
         .with_protocol_versions(ONLY_TLS13)?
         .with_root_certificates(named_roots(roots))
         .with_no_client_auth();
@@ -159,7 +167,7 @@ pub fn dns_config(roots: &[&str]) -> Result<ClientConfig, Error> {
 pub fn own_dns_config() -> Result<ClientConfig, Error> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let mut config = ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+    let mut config = ClientConfig::builder_with_provider(provider())
         .with_safe_default_protocol_versions()?
         .with_root_certificates(roots)
         .with_no_client_auth();
@@ -168,8 +176,7 @@ pub fn own_dns_config() -> Result<ClientConfig, Error> {
 }
 
 fn pinned_verifier(pins: &[&str], issuers_too: bool, roots: RootCertStore) -> Result<Pinned, Error> {
-    let provider = Arc::new(ring::default_provider());
-    let usual = WebPkiServerVerifier::builder_with_provider(Arc::new(roots), provider)
+    let usual = WebPkiServerVerifier::builder_with_provider(Arc::new(roots), provider())
         .build()
         .map_err(|e| Error::General(e.to_string()))?;
     Ok(Pinned { usual, pins: pins.iter().map(ToString::to_string).collect(), issuers_too })
@@ -188,7 +195,7 @@ fn pinned_config_with(pins: &'static [&'static str], issuers_too: bool) -> Resul
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let verifier = pinned_verifier(pins, issuers_too, roots)?;
-    let mut config = ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+    let mut config = ClientConfig::builder_with_provider(provider())
         .with_protocol_versions(ONLY_TLS13)?
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(verifier))

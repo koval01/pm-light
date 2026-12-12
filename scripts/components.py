@@ -2,7 +2,8 @@
 """Writes what the program is built from, for the About page and for the bundle.
 
 app/components/list.tsv      every crate that can end up in the program: name, version, license, where its
-                             source is, and the systems it is built into (m macOS, w Windows, l Linux)
+                             source is, and the systems it is built into (m macOS, w Windows, l Linux), with a p
+                             where only a build with the `proofs` feature has it
 app/components/unshipped.txt the crates of Cargo.lock that are only for building or testing, or for other systems
 app/components/notices.txt   the license and notice files those crates carry, each text once, with the crates
                              that carry it
@@ -24,11 +25,12 @@ SYSTEMS = [("m", "aarch64-apple-darwin"), ("m", "x86_64-apple-darwin"), ("w", "x
 NOTICE_FILE = re.compile(r"^(licen[cs]e|copying|notice|copyright|authors)([-._].*)?$", re.IGNORECASE)
 
 
-def metadata(target=None):
+def metadata(target=None, proofs=True):
     platform = ["--filter-platform", target] if target else []
+    chosen = ["--features", f"{APP}/proofs"] if proofs else []
     found = subprocess.run(
         ["cargo", "metadata", "--format-version", "1", "--locked", "--manifest-path", str(ROOT / "Cargo.toml")]
-        + platform,
+        + platform + chosen,
         check=True,
         capture_output=True,
         text=True,
@@ -67,10 +69,11 @@ def notice_files(package):
 def main():
     meta = metadata()
     ids = shipped(meta)
-    systems = {}
+    systems, without = {}, set()
     for letter, target in SYSTEMS:
         for found in shipped(metadata(target)):
             systems.setdefault(found, set()).add(letter)
+        without |= shipped(metadata(target, proofs=False))
     packages = sorted(meta["packages"], key=lambda package: (package["name"], package["version"]))
     rows, unshipped, texts, shown = [], [], {}, {}
     for package in packages:
@@ -84,6 +87,7 @@ def main():
         license_name = package.get("license") or "see its license file"
         source = package.get("repository") or package.get("homepage") or ""
         built_into = "".join(letter for letter in "mwl" if letter in systems.get(package["id"], set()))
+        built_into += "" if package["id"] in without else "p"
         rows.append("\t".join([package["name"], package["version"], license_name, source, built_into]))
         files = notice_files(package)
         if not files:

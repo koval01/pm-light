@@ -23,3 +23,11 @@ fn out_of_range_values_are_held_at_the_edges() {
     assert_eq!(place(f64::NEG_INFINITY), -65_535);
     assert_eq!(place(-1e12), -65_535);
 }
+
+#[test]
+fn a_row_of_a_page_goes_past_what_a_picture_can_be() {
+    assert_eq!(row(250_000.4), 250_000);
+    assert_eq!(row(-3.0), 0);
+    assert_eq!(row(f64::NAN), 0);
+    assert_eq!(row(f64::INFINITY), u32::MAX);
+}

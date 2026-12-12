@@ -20,11 +20,12 @@ FILES=(
     core/src/html/attributes.rs
     core/src/html/css.rs
     core/src/mailto.rs
-    core/src/scan.rs
+    core/src/proofs/scan.rs
     core/src/send.rs
     core/src/service/sending.rs
     core/src/compose/pictures.rs
     core/src/mail_store.rs
+    core/src/mime.rs
     core/src/tls.rs
     core/src/vault.rs
     core/src/dns.rs
@@ -39,12 +40,12 @@ FILES=(
     core/src/service/sensitive.rs
     core/src/service/protection.rs
     core/src/crypto/certified.rs
-    core/src/signed.rs
-    core/src/signed/ber.rs
-    core/src/signed/algorithm.rs
-    core/src/signed/holder.rs
-    core/src/signed/smime.rs
-    core/src/signed/pdf.rs
+    core/src/proofs/signed.rs
+    core/src/proofs/signed/ber.rs
+    core/src/proofs/signed/algorithm.rs
+    core/src/proofs/signed/holder.rs
+    core/src/proofs/signed/smime.rs
+    core/src/proofs/signed/pdf.rs
 )
 MUTANTS_VERSION=27.1.0
 
@@ -95,7 +96,7 @@ run "test -x /cargo/bin/cargo-mutants || cargo install --locked --quiet cargo-mu
     chown -R $(id -u):$(id -g) /cargo /work"
 
 files="${FILES[*]/#/--file }"
-run "cd /work/src && CARGO_NET_OFFLINE=true cargo mutants -p proton-core $files ${limits[*]:-} --in-place \
+run "cd /work/src && CARGO_NET_OFFLINE=true cargo mutants -p proton-core --features proofs $files ${limits[*]:-} --in-place \
     --no-shuffle --timeout 120 --output /out -- --lib" --network none --cap-drop ALL --security-opt no-new-privileges \
     --user "$(id -u):$(id -g)" ||
     status=$?

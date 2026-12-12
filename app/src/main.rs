@@ -53,6 +53,8 @@ mod protection;
 mod reader;
 mod recipients;
 mod rescale;
+#[cfg(any(target_os = "linux", test))]
+mod sandbox;
 mod screen_tour;
 mod search;
 mod session;

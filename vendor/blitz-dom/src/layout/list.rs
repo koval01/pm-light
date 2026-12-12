@@ -1,6 +1,7 @@
 use blitz_traits::node_id::NodeId;
 use markup5ever::local_name;
 use parley::FontFamily;
+use parley_web::{CaseTransform, InlineBuilder};
 use style::computed_values::list_style_type::T as ListStyleType;
 use style::{
     computed_values::list_style_position::T as ListStylePosition, counter_style::CounterStyle,
@@ -10,7 +11,7 @@ use stylo_taffy::CopyStyleGetters;
 use crate::{
     BaseDocument,
     node::{ListItemLayout, ListItemLayoutPosition, Marker},
-    stylo_to_parley,
+    text::parley::stylo_to_parley,
 };
 
 pub(super) const BULLET_FONT_FAMILY: &str = "Bullet, monospace, sans-serif";
@@ -36,6 +37,17 @@ pub(super) fn collect_list_item_children(
             let node = &mut doc.nodes[child];
             if let Some(element_data) = node.element_data_mut() {
                 element_data.list_item_data = None;
+            }
+            // PATCHED: an item that shows no mark is counted all the same.
+            let is_list = node.element_data().is_some_and(|element| {
+                matches!(element.name.local, local_name!("ol") | local_name!("ul"))
+            });
+            if !is_list
+                && node
+                    .primary_styles()
+                    .is_some_and(|style| style.get_box().display.is_list_item())
+            {
+                *index += 1;
             }
         }
     }
@@ -74,14 +86,20 @@ fn node_list_item_child(
     let styles = node.primary_styles().unwrap();
     let list_style_type = styles.get_list_style_type();
     let list_style_position = styles.clone_list_style_position();
-    let marker = marker_for_style(list_style_type, index)?;
+    let mut marker = marker_for_style(list_style_type, index)?;
+    // PATCHED: its point stands on the other side in text written from the right.
+    if let Marker::String(text) = &mut marker
+        && styles.clone_direction() == style::computed_values::direction::T::Rtl
+    {
+        text.insert(0, '\u{200f}');
+    }
 
     let position = match list_style_position {
         ListStylePosition::Inside => ListItemLayoutPosition::Inside,
         ListStylePosition::Outside => {
             let mut parley_style = stylo_to_parley::style(child_id, &styles);
             // The UA stylesheet gives `::marker` `white-space: pre` (CSS Lists 3
-            // §3.1). Without it the tree builder collapses the trailing space of
+            // §3.1). Without it the builder collapses the trailing space of
             // "1. " away and an outside marker ends flush against the item text.
             parley_style.white_space_collapse = parley::WhiteSpaceCollapse::Preserve;
 
@@ -89,24 +107,27 @@ fn node_list_item_child(
                 parley_style.font_family = font_family;
             }
 
-            // Create a parley tree builder
             let mut font_ctx = doc.font_ctx.lock().unwrap();
-            let mut builder = doc.layout_ctx.tree_builder(
-                &mut font_ctx,
-                doc.viewport.scale(),
-                true,
-                &parley_style,
+            let runs = doc
+                .layout_ctx
+                .style_run_builder(&mut font_ctx, doc.viewport.scale(), true);
+            let mut builder = InlineBuilder::new(
+                runs,
+                &mut doc.inline_scratch,
+                parley_style,
+                CaseTransform::NONE,
+                String::new(),
             );
-
             match &marker {
                 Marker::Char(char) => {
                     let mut buf = [0u8; 4];
-                    builder.push_text(char.encode_utf8(&mut buf));
+                    builder.push_generated_text(child_id, char.encode_utf8(&mut buf));
                 }
-                Marker::String(str) => builder.push_text(str),
+                Marker::String(str) => builder.push_generated_text(child_id, str),
             };
 
-            let mut layout = builder.build().0;
+            let mut layout = parley::Layout::new();
+            builder.build_into(&mut layout);
             let width = layout.calculate_content_widths().max;
             layout.break_all_lines(Some(width));
 
@@ -126,12 +147,18 @@ fn marker_for_style(list_style_type: &ListStyleType, index: usize) -> Option<Mar
     Some(match &list_style_type.0 {
         CounterStyle::None => return None,
         CounterStyle::Name(name) => match &*name.0 {
-            "lower-alpha" => {
+            // PATCHED: Roman numerals, and the other names of the alphabets. Upstream drew a box for each.
+            "lower-roman" => Marker::String(format!("{}. ", roman_marker(index + 1))),
+            "upper-roman" => {
+                Marker::String(format!("{}. ", roman_marker(index + 1).to_ascii_uppercase()))
+            }
+            "decimal-leading-zero" => Marker::String(format!("{:02}. ", index + 1)),
+            "lower-alpha" | "lower-latin" => {
                 let mut marker = String::new();
                 build_alpha_marker(index, &mut marker);
                 Marker::String(format!("{marker}. "))
             }
-            "upper-alpha" => {
+            "upper-alpha" | "upper-latin" => {
                 let mut marker = String::new();
                 build_alpha_marker(index, &mut marker);
                 Marker::String(format!("{}. ", marker.to_ascii_uppercase()))
@@ -143,7 +170,7 @@ fn marker_for_style(list_style_type: &ListStyleType, index: usize) -> Option<Mar
             "square" => Marker::Char('▪'),
             "disclosure-open" => Marker::Char('▾'),
             "disclosure-closed" => Marker::Char('▸'),
-            _ => Marker::Char('□'),
+            _ => Marker::String(format!("{}. ", index + 1)),
         },
         CounterStyle::String(atom_string) => Marker::String(atom_string.as_ref().to_string()),
         CounterStyle::Symbols { symbols, .. } => {
@@ -165,6 +192,37 @@ fn marker_for_style(list_style_type: &ListStyleType, index: usize) -> Option<Mar
             }
         }
     })
+}
+
+/// PATCHED: a number in Roman numerals, or in digits where they have no way to write it.
+fn roman_marker(ordinal: usize) -> String {
+    const SIGNS: [(usize, &str); 13] = [
+        (1000, "m"),
+        (900, "cm"),
+        (500, "d"),
+        (400, "cd"),
+        (100, "c"),
+        (90, "xc"),
+        (50, "l"),
+        (40, "xl"),
+        (10, "x"),
+        (9, "ix"),
+        (5, "v"),
+        (4, "iv"),
+        (1, "i"),
+    ];
+    if !(1..4000).contains(&ordinal) {
+        return ordinal.to_string();
+    }
+    let mut left = ordinal;
+    let mut marker = String::new();
+    for (value, sign) in SIGNS {
+        while left >= value {
+            marker.push_str(sign);
+            left -= value;
+        }
+    }
+    marker
 }
 
 fn cjk_decimal_marker(ordinal: usize) -> String {

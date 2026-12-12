@@ -26,12 +26,18 @@ writes it, and a release waits until all of them do:
 4. **Secrets** (passwords, keys, tokens, decrypted mail) are in types that erase themselves, never in a log, an error, an
    argument, a file name or a URL, and on disk only sealed. They leave the process only for Proton.
 5. **No new way out.** A new connection, process, file outside the app's folder, or page that may reach the network is
-   listed in its test (`network_paths.rs`, `structure.rs`) and in `docs/SECURITY.md`, with who could abuse it.
+   listed in its test (`network_paths.rs`, `structure.rs`) and in `docs/SECURITY.md`, with who could abuse it. An
+   address the app connects to is also in `docs/NETWORK.md`, by which people set their firewalls.
 6. **It fails closed.** A check that cannot be made refuses. There is no fallback to something weaker, and no silent one.
-7. **`unsafe` only where it has been read**, with a `Safety` comment that names every condition, and run under a
-   sanitizer. The core has none outside its tests, and `forbid(unsafe_code)` keeps it so.
+7. **No `unsafe` where anything else will do.** It is written only once it is proven that neither the standard library
+   nor a known crate does the same safely. Then the block has a `Safety` comment that names every condition, its file's
+   count and reason are in `app/tests/structure.rs`, where the counts may only go down, and it runs under a sanitizer.
+   The core has none outside its tests, and `forbid(unsafe_code)` keeps it so.
 8. **A dependency is an attacker's way in.** A new one needs a reason the standard library or what is already here cannot
-   answer, no build script that was not read, and an owner who still answers. Less is better.
+   answer, no build script that was not read, and an owner who still answers. Less is better, with one exception:
+   cryptography, network protocols and the reading of hostile formats come from established crates with public
+   advisories, not from here, so that a flaw found anywhere is heard of and closed, and there is less of our own to
+   audit. Ours are only the glue and the policy: which keys, hosts and algorithms are accepted, and what is refused.
 9. **Every fixed vulnerability** leaves a test that fails without the fix, an entry in `docs/SECURITY.md`, and one in the
    changelog.
 10. **A measurement of memory or speed** that would loosen any of these is no reason to loosen it.
@@ -93,8 +99,9 @@ any change to the dependencies run `scripts/components.py`: `app/tests/component
 
 ## Words
 
-`app/ui/say.slint` holds each interface text in English, by key. A new key goes into it and into both
-`app/lang/{ru,de}/LC_MESSAGES/proton-mail-light.po`, braces doubled where Rust fills a value in. `app/tests/words.rs`
+`app/ui/say.slint` holds each interface text in English, by key. The words of the proofs are in
+`app/ui/proofs/words.slint`, under the context `ProofWords`. A new key goes into one of the two and into
+every `app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/proton-mail-light.po`, braces doubled where Rust fills a value in. `app/tests/words.rs`
 fails on a missing or empty translation, placeholders that differ, and a key the code asks for that does not exist.
 
 ## Journal and failures
@@ -113,6 +120,7 @@ fails on a missing or empty translation, placeholders that differ, and a key the
 ## Commands
 
 ```bash
+cargo run -p proton-mail-light --features proofs      # with printed codes and the check of signatures (PROOFS.md)
 scripts/check.sh                                     # dependencies, lints, tests: before every build
 scripts/bundle-macos.sh                              # check, build and bundle in target/native, signed
 cargo run -p proton-mail-light                       # the app, built for debugging
@@ -232,7 +240,7 @@ screen, and it never touches the real Keychain entries.
   the whole document: it turns the text into a blurred picture. It also cuts a grid row in two at the end of a sheet,
   whatever `break-inside` says, so seal codes go in whole sheets of six. Check any change by printing through WebKit to
   a PDF and measuring it. A check code knows nothing of the paper: never word a result as if it did.
-- **Seals.** `core/src/seal.rs` writes standard OpenPGP clear signatures, so that any tool can check them. Two decoders
+- **Seals.** Only in a build with the `proofs` feature ([PROOFS.md](PROOFS.md)). `core/src/proofs/seal.rs` writes standard OpenPGP clear signatures, so that any tool can check them. Two decoders
   read a sheet, whole and block by block, because a code among its neighbours can be missed. Spare codes are
   Reed-Solomon over the text's parts. A signed line must not end in a space: GnuPG refuses the signature while our own
   library accepts it. Any change here is checked with GnuPG, from text read back off a printed page. `scan.rs` reads a
@@ -386,4 +394,4 @@ screen, and it never touches the real Keychain entries.
   `// nosemgrep: <rule>` alone on the line right above the code, as Semgrep reads only that line. The program's
   arguments and its own path are read only through `app/src/program.rs`.
 - `app/tests/structure.rs` holds the shape: tests in `name/tests.rs`, a `//!` line atop every file, at most 500 lines
-  a file (the few longer ones may only shrink), `unsafe` only in the files listed there, and none in the core.
+  a file (the few longer ones may only shrink), `unsafe` only in the files listed there, as many blocks as listed, and none in the core.

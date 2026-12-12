@@ -22,6 +22,11 @@ fn a_search_also_looks_in_what_a_tab_is_about() {
 }
 
 #[test]
+fn the_page_that_checks_proofs_is_there_only_in_a_build_that_has_it() {
+    assert_eq!(find("printCheck").is_some(), cfg!(feature = "proofs"));
+}
+
+#[test]
 fn tab_ids_are_not_repeated() {
     let mut ids: Vec<&str> = all().map(|tab| tab.id).collect();
     ids.sort_unstable();

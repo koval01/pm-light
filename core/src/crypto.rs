@@ -1,17 +1,19 @@
 //! All OpenPGP work, on Proton's own Rust crates. Key objects never leave this file: callers name
 //! an address and pass bytes, which also keeps private keys out of every other module.
 
+#[cfg(feature = "proofs")]
 pub mod certified;
 
 use crate::error::{Error, Result};
 use parking_lot::RwLock;
+#[cfg(feature = "proofs")]
+use proton_crypto_account::proton_crypto::crypto::{Verifier, VerifierSync};
 use proton_crypto_account::{
     keys::{AddressKeys, LockedKey, UnlockedAddressKey, UnlockedUserKey, UserKeys},
     proton_crypto::{
         crypto::{
             AccessKeyInfo, DataEncoding, Decryptor, DecryptorSync, Encryptor, EncryptorSync, PGPMessage,
             PGPProviderSync, SessionKeyAlgorithm, Signer, SignerSync, UnixTimestamp, VerificationError, VerifiedData,
-            Verifier, VerifierSync,
         },
         new_pgp_provider, new_srp_provider,
         srp::SRPProvider,
@@ -104,8 +106,10 @@ pub trait Crypto: Send + Sync {
     fn encrypt_for_password(&self, text: &str, password: &str) -> Result<String>;
     fn sign_with_user_key(&self, text: &str) -> Result<String>;
     /// A standard OpenPGP clear-signed message, by this address's primary key.
+    #[cfg(feature = "proofs")]
     fn clearsign(&self, text: &str, address_id: &str) -> Result<String>;
     /// What a clear-signed message says, if one of these keys signed it.
+    #[cfg(feature = "proofs")]
     fn clearsigned_text(&self, armored: &str, armored_keys: &[String]) -> Option<String>;
     fn login_proof(&self, username: &str, password: &str, info: &AuthInfo) -> Result<LoginProof>;
     /// `(salt, verifier)` for a new password: the server can check it but never learns it.
@@ -399,6 +403,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
         String::from_utf8(message).map_err(Error::crypto)
     }
 
+    #[cfg(feature = "proofs")]
     #[expect(clippy::significant_drop_tightening, reason = "the keys are borrowed from the guard until the end")]
     fn clearsign(&self, text: &str, address_id: &str) -> Result<String> {
         let keyring = self.keyring.read();
@@ -413,6 +418,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
         String::from_utf8(signed).map_err(Error::crypto)
     }
 
+    #[cfg(feature = "proofs")]
     fn clearsigned_text(&self, armored: &str, armored_keys: &[String]) -> Option<String> {
         let keys: Vec<P::PublicKey> =
             armored_keys.iter().filter_map(|key| self.pgp.public_key_import(key, DataEncoding::Armor).ok()).collect();

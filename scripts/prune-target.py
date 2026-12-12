@@ -6,16 +6,25 @@ the old one stays, a gigabyte and a half of incremental state and object files e
 builds of the app and grew to 47 GB. This keeps the newest few of each of our crates and tests, which covers what
 `check.sh` builds (the program, its tests, and clippy's check of both), and leaves the dependencies alone. Anything
 it removes is only built again when it is needed.
+
+Cargo lays builds out in one of two ways: all crates' files in `deps`, or a folder for each crate in `build` with one
+for each build in it. Both are read. `CARGO_TARGET_DIR` is followed: several checkouts that build into one folder each
+add their builds to it, and once filled a disk with 245 GB that this script never looked at.
+
+    python3 -I scripts/prune-target.py
+    python3 -I scripts/prune-target.py --self-test
 """
 
 import os
 import re
 import shutil
 import sys
+import tempfile
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGET = ROOT / "target"
+TARGET = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
 # What check.sh builds of a crate: clippy's check of the program and of its tests, the tests, the program.
 KEPT = 4
 # Incremental state only makes the next build of a configuration faster, at a gigabyte and more each for the app:
@@ -30,6 +39,16 @@ def own_names() -> set[str]:
         place = ROOT / folder
         if place.is_dir():
             names.update(entry.stem.replace("-", "_") for entry in place.iterdir() if entry.suffix == ".rs")
+    return names
+
+
+def own_packages() -> set[str]:
+    """The packages built from this repository, the patched ones in `vendor` too: each checkout builds its own."""
+    names = set()
+    for manifest in [*ROOT.glob("*/Cargo.toml"), *ROOT.glob("vendor/*/Cargo.toml")]:
+        package = tomllib.loads(manifest.read_text(encoding="utf-8")).get("package")
+        if package:
+            names.add(package["name"])
     return names
 
 
@@ -96,18 +115,61 @@ def prune(folder: Path, names: set[str], kept: int = KEPT) -> int:
     return freed
 
 
+def prune_packages(folder: Path, packages: set[str], kept: int = KEPT) -> int:
+    """In `build`: of each thing built of a package, a library, a program, a test, all but the newest builds."""
+    freed = 0
+    for package in packages:
+        if not (folder / package).is_dir():
+            continue
+        builds: dict[str, list[Path]] = {}
+        for build in (folder / package).iterdir():
+            # The fingerprint is named after what was built: `bin-pm-light.json`.
+            made = sorted(entry.stem for entry in (build / "fingerprint").glob("*.json"))
+            if made:
+                builds.setdefault(" ".join(made), []).append(build)
+        for same in builds.values():
+            same.sort(key=lambda build: newest([*(build / "fingerprint").iterdir()]), reverse=True)
+            freed += sum(remove(old) for old in same[kept:])
+    return freed
+
+
+def self_test() -> int:
+    with tempfile.TemporaryDirectory() as made:
+        folder = Path(made)
+        for number in range(6):
+            for package, unit in (("ours", "bin-app"), ("ours", "test-one"), ("theirs", "lib-x")):
+                mark = folder / package / f"{unit}{number}" / "fingerprint" / f"{unit}.json"
+                mark.parent.mkdir(parents=True)
+                mark.write_text("x" * 10)
+                os.utime(mark, (number, number))
+        freed = prune_packages(folder, {"ours", "absent"}, kept=2)
+        left = sorted(entry.name for entry in (folder / "ours").iterdir())
+        assert left == ["bin-app4", "bin-app5", "test-one4", "test-one5"], left
+        assert len(list((folder / "theirs").iterdir())) == 6, "another's crate was touched"
+        assert freed == 80, freed
+    packages = own_packages()
+    assert {"proton-core", "proton-mail-light", "softbuffer"} <= packages, packages
+    print("the cleaning of target works")
+    return 0
+
+
 def main() -> int:
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
     if not TARGET.is_dir():
         return 0
-    names = own_names()
+    names, packages = own_names(), own_packages()
     freed = 0
     for profile in TARGET.iterdir():
         if profile.is_dir():
             freed += prune(profile / "deps", names) + prune(profile / "incremental", names, KEPT_INCREMENTAL)
+            freed += prune_packages(profile / "build", packages)
             for triple in profile.iterdir():
                 # Builds for another system keep their own profiles one level down.
                 if triple.is_dir() and (triple / "deps").is_dir() and triple.name not in ("deps", "incremental"):
                     freed += prune(triple / "deps", names) + prune(triple / "incremental", names, KEPT_INCREMENTAL)
+                if triple.is_dir() and (triple / "build").is_dir():
+                    freed += prune_packages(triple / "build", packages)
     print(f"== old builds let go: {freed / 1024**3:.1f} GB")
     return 0
 

@@ -1,0 +1,8 @@
+// In place of proofs/words.slint in a build without the `proofs` feature: no words, and no tab.
+
+export global ProofWords {
+    out property <string> tab;
+    public pure function text(key: string) -> string {
+        return key;
+    }
+}

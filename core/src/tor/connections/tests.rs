@@ -12,7 +12,7 @@ fn counted() -> (Connections, Arc<AtomicUsize>, watch::Sender<u64>) {
     let count = made.clone();
     let build = move || {
         count.fetch_add(1, Ordering::Relaxed);
-        Ok(reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).build()?)
+        Ok(crate::test_server::plain_client().redirect(reqwest::redirect::Policy::none()).build()?)
     };
     let first = build().unwrap();
     (Connections { build: Box::new(build), current: Mutex::new((0, first)), cuts: Some(cuts) }, made, cut)

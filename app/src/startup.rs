@@ -3,6 +3,9 @@
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use std::path::{Path, PathBuf};
 
+#[cfg(target_os = "linux")]
+pub mod portal;
+
 const NAME: &str = "PM Light";
 /// The name login items had before the app was renamed. One left under it would start the program from where it was,
 /// and settings would say the app does not start with the system.
@@ -61,6 +64,10 @@ const fn others_may_change(_path: &Path) -> bool {
 }
 
 pub fn enabled() -> bool {
+    #[cfg(target_os = "linux")]
+    if crate::sandbox::name().is_some() {
+        return portal::enabled();
+    }
     place().and_then(|path| launcher(&path)).is_some_and(|launcher| launcher.is_enabled().unwrap_or(false))
 }
 
@@ -116,6 +123,11 @@ fn carry(former: &impl Item, make_current: impl FnOnce() -> bool) -> Carried {
 
 /// Moves a login item made under the former name to the current one, at start and off the window's thread.
 pub fn carry_over() {
+    // The former name never came as a Flatpak, and in its sandbox there is no login item to find.
+    #[cfg(target_os = "linux")]
+    if crate::sandbox::name().is_some() {
+        return;
+    }
     let spawned = std::thread::Builder::new().name("login item".to_string()).spawn(|| {
         crate::guard::contain("login item", || {
             let Some(former) = place().and_then(|path| launcher_named(FORMER_NAME, &path)) else { return };
