@@ -37,6 +37,9 @@ modules:
     buildsystem: simple
     cleanup:
       - '*'
+    build-options:
+      strip: false
+      no-debuginfo: true
     build-commands:
       - ./install.sh --prefix=/app/rust --without=rust-docs,clippy-preview,rustfmt-preview,rust-analyzer-preview,llvm-tools-preview --disable-ldconfig
     sources:
@@ -59,9 +62,8 @@ modules:
         CARGO_HOME: /run/build/pm-light/cargo
         PROFILE: native
     build-commands:
-      # Proton's crates come from a git commit, which Cargo takes from the copy beside the source.
-      - git config --global --add safe.directory '*'
-      - git config --global url."file:///run/build/pm-light/cargo/proton-crypto-rs".insteadOf https://github.com/ProtonMail/proton-crypto-rs
+      # Proton's crates are unpacked from its repository, and Cargo takes a folder of crates only with this file in each.
+      - for crate in cargo/git/*/*/Cargo.toml; do echo '{"files":{}}' > "$(dirname "$crate")/.cargo-checksum.json"; done
       - cargo build --locked --profile "$PROFILE" -p proton-mail-light --bin pm-light
       - install -Dm755 "target/$(test "$PROFILE" = dev && echo debug || echo "$PROFILE")/pm-light" /app/bin/pm-light
       - install -Dm644 packaging/linux/pm-light.desktop -t /app/share/applications
