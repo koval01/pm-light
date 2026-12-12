@@ -31,7 +31,10 @@ writes it, and a release waits until all of them do:
 7. **`unsafe` only where it has been read**, with a `Safety` comment that names every condition, and run under a
    sanitizer. The core has none outside its tests, and `forbid(unsafe_code)` keeps it so.
 8. **A dependency is an attacker's way in.** A new one needs a reason the standard library or what is already here cannot
-   answer, no build script that was not read, and an owner who still answers. Less is better.
+   answer, no build script that was not read, and an owner who still answers. Less is better, with one exception:
+   cryptography, network protocols and the reading of hostile formats come from established crates with public
+   advisories, not from here, so that a flaw found anywhere is heard of and closed, and there is less of our own to
+   audit. Ours are only the glue and the policy: which keys, hosts and algorithms are accepted, and what is refused.
 9. **Every fixed vulnerability** leaves a test that fails without the fix, an entry in `docs/SECURITY.md`, and one in the
    changelog.
 10. **A measurement of memory or speed** that would loosen any of these is no reason to loosen it.
