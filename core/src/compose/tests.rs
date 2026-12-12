@@ -167,6 +167,7 @@ fn a_draft_restores_its_fields_and_attachments() {
         mime: "x".into(),
         key_packets: "k".into(),
         signed: true,
+        signature: None,
         inline: false,
         content_id: None,
         previewable: false,

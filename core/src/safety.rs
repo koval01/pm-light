@@ -355,4 +355,4 @@ pub fn safe_file_name(name: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests;
+pub mod tests;

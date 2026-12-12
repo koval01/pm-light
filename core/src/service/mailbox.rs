@@ -8,7 +8,7 @@ use super::{
     details, encoded, html, images::settle_inline, is_inline_image, mail_store, on_worker, parse_mime, safety, send,
     stream, text, to_data_url,
 };
-use crate::{html::placed::Placed, view::StoredList};
+use crate::{crypto::SignatureStatus, html::placed::Placed, view::StoredList};
 use std::path::Path;
 
 /// Never grouped, as `ALWAYS_MESSAGE_LABELS` in Proton's client.
@@ -289,6 +289,7 @@ impl Service {
     pub(super) fn must_ask_again(&self, message: &Message) -> bool {
         (message.from_proton.is_none() && self.habits().hide_embedded)
             || (message.from_proton == Some(true) && message.official.is_none())
+            || message.attachments.iter().any(|file| file.signed && file.signature.is_none())
     }
 
     pub(super) fn store_list(&self, folder: &str, list: &StoredList) {
@@ -352,8 +353,8 @@ impl Service {
         let senders = self.sender_keys_of(&m.meta.sender.address).await;
 
         let crypto = self.crypto.clone();
-        let (armored, address_id) = (m.body.clone(), m.meta.address_id.clone());
-        let opened = on_worker(move || crypto.decrypt_message(&armored, &address_id, &senders)).await?;
+        let (armored, address_id, keys) = (m.body.clone(), m.meta.address_id.clone(), senders.clone());
+        let opened = on_worker(move || crypto.decrypt_message(&armored, &address_id, &keys)).await?;
 
         let mut attachments: Vec<_> = m.attachments.iter().map(api::to_attachment).collect();
         let (body, is_html) = if m.mime_type.starts_with("multipart/") {
@@ -366,6 +367,7 @@ impl Service {
                 mime: file.mime.clone(),
                 key_packets: String::new(),
                 signed: false,
+                signature: None,
                 inline: file.inline,
                 content_id: file.content_id.clone(),
                 previewable: safety::can_preview(&file.mime),
@@ -380,7 +382,7 @@ impl Service {
         };
 
         let (safe_body, protection) = if is_html {
-            let (inlined, placed) = self.inline_images(&body, &attachments, id, &m.meta.address_id).await;
+            let (inlined, placed) = self.inline_images(&body, &attachments, id, &m.meta.address_id, &senders).await;
             settle_inline(&mut attachments, &body, &inlined);
             // On a worker: a panic on hostile input then costs this one message, not the app.
             let protected = on_worker(move || Ok(html::protect(&inlined))).await?;
@@ -434,6 +436,7 @@ impl Service {
         attachments: &[Attachment],
         message_id: &str,
         address_id: &str,
+        senders: &[String],
     ) -> (String, Placed) {
         let mut out = html.to_string();
         let mut placed = Placed::default();
@@ -448,6 +451,8 @@ impl Service {
             }
             if let Ok(data) = self.open_attachment(message_id, attachment, address_id).await
                 && safety::is_displayable_image(&attachment.mime, &data)
+                // One that was changed on its way is not shown as part of the mail, and stays among the files.
+                && self.signature_of(attachment, &data, senders).await != SignatureStatus::Invalid
                 && let Some(with) = placed.stand_in(&out, &reference, to_data_url(&attachment.mime, &data))
             {
                 out = with;

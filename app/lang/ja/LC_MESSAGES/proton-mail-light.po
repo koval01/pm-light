@@ -4959,6 +4959,10 @@ msgid "See if there is a new version"
 msgstr "新しいバージョンを確認"
 
 msgctxt "Say"
+msgid "The signature of this file does not match it: the file may have been changed after it was sent. Ask the sender before you trust it."
+msgstr "このファイルの署名が内容と一致しません。送信後に変更された可能性があります。信用する前に送信者に確認してください。"
+
+msgctxt "Say"
 msgid "Open the journal"
 msgstr "動作ログを開く"
 

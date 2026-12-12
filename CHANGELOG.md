@@ -109,6 +109,14 @@ A fixed vulnerability is always listed, with its advisory.
 
 - Where a number in the app's own code grows past what it can hold, the app stops that task rather than go on with a
   wrong number. Only test builds did so before.
+- The signature a sender makes over each attachment is now checked. If it does not fit the file, the app says so before
+  the file is saved and above its preview, and a picture that fails is not drawn inside the mail. Before, a file changed
+  on its way opened like any other.
+- A mail that names one of its pictures thousands of times no longer fills the memory. All the pictures inside one mail
+  may take 64 MiB together.
+- A sender's logo can no longer name files on the computer, nor ask to be drawn larger than it is shown.
+- The authorities trusted for the DNS services and the onion address are known by their keys, no longer by their names,
+  and an issuer counts only if it signed the certificate.
 - Connections agree on their keys in a way a quantum computer cannot undo later (X25519 with ML-KEM), wherever the
   other side knows it, as Proton does. The cryptography of connections is AWS-LC now, in place of `ring`.
 - A file taken out of a letter after the letter was saved is taken out of the draft at Proton too. It stayed there, and

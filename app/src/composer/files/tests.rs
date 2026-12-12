@@ -13,6 +13,7 @@ fn on_server(id: &str) -> Attachment {
         mime: String::new(),
         key_packets: String::new(),
         signed: true,
+        signature: None,
         inline: false,
         content_id: None,
         previewable: false,

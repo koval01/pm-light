@@ -4,6 +4,7 @@ mod account;
 mod categories;
 mod changes;
 mod contacts;
+mod files;
 mod images;
 mod import;
 mod lists_read;

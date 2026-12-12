@@ -40,6 +40,7 @@ pub struct Attachment {
     pub mime: String,
     pub key_packets: String,
     pub signed: bool,
+    pub signature: Option<String>, // In armor. A signed file has none only in mail stored before it was kept.
     pub inline: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub content_id: Option<String>,

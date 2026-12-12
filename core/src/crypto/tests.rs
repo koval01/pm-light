@@ -105,6 +105,12 @@ pub fn signed_modulus() -> String {
     vectors["modulus"].as_str().unwrap().to_string()
 }
 
+/// A detached signature as Proton's server gives it, in armor.
+pub fn armored_signature(signature: &[u8]) -> String {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    format!("-----BEGIN PGP SIGNATURE-----\n\n{}\n-----END PGP SIGNATURE-----\n", STANDARD.encode(signature))
+}
+
 fn other_public_key() -> String {
     let pgp = new_pgp_provider();
     let secret = engine().key_secret(PASSWORD, &[locked_user_key()], &salts()).unwrap();
@@ -181,6 +187,23 @@ fn an_attachment_survives_the_round_trip() {
     let a = f.crypto.encrypt_attachment(&data, ADDRESS).unwrap();
     assert_eq!(f.crypto.decrypt_attachment(&a.key_packets, &a.data_packet, ADDRESS).unwrap(), data);
     assert!(!a.signature.is_empty());
+}
+
+/// Anyone with a person's public key can encrypt a file to them, and only its signature tells whose it is.
+#[test]
+fn a_file_changed_after_it_was_signed_is_found_out() {
+    let f = fixture();
+    let a = f.crypto.encrypt_attachment(b"the contract", ADDRESS).unwrap();
+    let signature = armored_signature(&a.signature);
+    let keys = std::slice::from_ref(&f.public_key);
+    assert_eq!(f.crypto.file_signature(b"the contract", &signature, keys), SignatureStatus::Valid);
+    assert_eq!(f.crypto.file_signature(b"the Contract", &signature, keys), SignatureStatus::Invalid);
+    assert_eq!(f.crypto.file_signature(b"the contract", &signature, &[]), SignatureStatus::Unknown, "no key to ask");
+    let other = [other_public_key()];
+    assert_eq!(f.crypto.file_signature(b"the contract", &signature, &other), SignatureStatus::Unknown, "not theirs");
+    for broken in ["", "junk", "-----BEGIN PGP SIGNATURE-----"] {
+        assert_eq!(f.crypto.file_signature(b"the contract", broken, keys), SignatureStatus::Invalid, "{broken}");
+    }
 }
 
 #[test]

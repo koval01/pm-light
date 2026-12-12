@@ -333,6 +333,8 @@ All are fixed unless listed under [Known limits](#known-limits).
 | High     | A header name with a Kelvin sign, or a type with a multi-byte character at byte 6, panicked on slicing | Checked cuts; clippy denies string slicing              |
 | Medium   | `ht\ntps://`, `https:host` and similar images escaped the hold on remote images; CSP stopped the fetch | Addresses are read the way a browser reads them         |
 | Medium   | A name like `a.exe.` or `a.e\u{202e}xe` passed the program check and was saved as `a.exe`              | The check judges the name that reaches the disk         |
+| Medium   | One picture of a mail, named in it thousands of times, was written out whole at each place: a small mail could fill the memory and end the app, even when only read ahead | A picture's place is marked while the mail is cleaned, and all of a mail's pictures together may take 64 MiB |
+| Medium   | The signature a sender makes over each attachment was never checked: a file changed on its way opened and saved like any other | Checked with the sender's keys when a file is opened or saved, with a warning if it does not fit, and a picture that fails is not drawn in the mail |
 | Medium   | Redirects were followed with the session's headers                                                     | Redirects are refused                                   |
 | Medium   | Any trusted certificate for proton.me was accepted                                                     | Proton's keys are pinned                                |
 | Medium   | Secrets stayed in memory: passwords, and the key secret in saved sessions                              | `Zeroizing` on each path                                |
@@ -356,6 +358,8 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Low      | A mail over 4 MB cut inside a character showed as empty instead of as plain text                       | Cut at the character before                             |
 | Low      | A login item could point into a folder anyone may write, where another account could place a program once the app was gone | Refused on macOS and Linux                  |
 | Low      | `prctl` got `int` where it reads `unsigned long`, and a private WebKit class was sent `key` without being asked whether it has one | The widths it reads; the class is asked, and the answer must be a string |
+| Low      | A sender's logo in SVG could name picture files on this computer, which were then read and drawn, and could ask for a picture of any size (whether Proton lets such a logo through was not tried) | Logos are drawn with nothing to look files up with, at the size they are shown |
+| Low      | The onion address's issuer was looked for among all the certificates sent, one that had signed nothing included | Only an issuer that signed the certificate counts |
 | Low      | A sender's display name could add lines to a contact's vCard                                           | Line breaks are escaped, control characters dropped     |
 | Low      | `CON` and other device names, invisible characters and padding survived in saved file names            | Handled, and a long name keeps its extension            |
 | Low      | A link dialog showed `https://bank.example@evil.example/` with no hint of the real host                | The host comes first                                    |
@@ -366,6 +370,9 @@ with no sanitizer in front of them.
 
 ## Known limits
 
+- **A signature that is gone.** A file with no signature, or with one by a key that is not the sender's, opens with no
+  warning: files from outside Proton have none, and a forwarded file may carry the signature of whoever made it. Whoever
+  can take a signature away, Proton's server above all, is not noticed by this check.
 - **`servo_arc` under Stacked Borrows.** Miri (`.github/workflows/sanitizers.yml`) finds `servo_arc` 0.4.3, which
   `lol_html`'s CSS selectors use when the mail is cleaned, writing through a reference made for zero bytes, which the
   older Stacked Borrows model forbids and Miri itself calls experimental. The check runs under Tree Borrows, the newer

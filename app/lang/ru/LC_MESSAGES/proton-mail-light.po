@@ -4963,6 +4963,10 @@ msgid "See if there is a new version"
 msgstr "Проверить, нет ли новой версии"
 
 msgctxt "Say"
+msgid "The signature of this file does not match it: the file may have been changed after it was sent. Ask the sender before you trust it."
+msgstr "Подпись этого файла не сходится с ним: возможно, файл изменили после отправки. Прежде чем доверять ему, спросите отправителя."
+
+msgctxt "Say"
 msgid "Open the journal"
 msgstr "Открыть журнал"
 
