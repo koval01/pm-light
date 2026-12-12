@@ -48,7 +48,7 @@ class Refused(Exception):
 
 
 def sources(lock, archives):
-    found, repositories, config = [], {}, CONFIG
+    found, marks, repositories, config = [], [], {}, CONFIG
     for package in lock.get("package", []):
         name, version, source = package["name"], package["version"], package.get("source")
         if source is None:
@@ -82,6 +82,14 @@ def sources(lock, archives):
             raise Refused(f"{url}: no archive of {commit} is written in ARCHIVES")
         if repositories.setdefault(url, (short, commit)) != (short, commit):
             raise Refused(f"{url}: at two commits")
+        # Each crate lies in the folder of its name. Those without this file are not asked for, and the manifest takes
+        # them away before the build.
+        marks.append({
+            "type": "inline",
+            "contents": json.dumps({"files": {}}),
+            "dest": f"cargo/git/{short}/{name}",
+            "dest-filename": ".cargo-checksum.json",
+        })
     for url, (short, commit) in repositories.items():
         found.append({
             "type": "archive",
@@ -91,6 +99,7 @@ def sources(lock, archives):
             "dest": f"cargo/git/{short}",
         })
         config += REPOSITORY.format(url=url, commit=commit, name=short)
+    found += marks
     found.append({"type": "inline", "contents": config, "dest": "cargo", "dest-filename": "config.toml"})
     return found
 
@@ -102,11 +111,12 @@ def self_test():
     git = {"name": "two", "version": "1.0.0", "source": f"git+https://github.com/a/b?rev={commit}#{commit}"}
     own = {"name": "own", "version": "0.1.0"}
     made = sources({"package": [own, crate, git, dict(git, name="three")]}, archives)
-    assert [entry["type"] for entry in made] == ["archive", "inline", "archive", "inline"], made
+    assert [entry["type"] for entry in made] == ["archive", "inline", "archive"] + ["inline"] * 3, made
     assert made[0]["sha256"] == checksum and made[0]["url"].endswith("/one/one-1.0.0+x.crate")
     assert json.loads(made[1]["contents"]) == {"package": checksum, "files": {}}
     assert made[2]["sha256"] == archives[commit] and made[2]["url"] == f"https://github.com/a/b/archive/{commit}.tar.gz"
-    config = tomllib.loads(made[3]["contents"])["source"]
+    assert [entry["dest"] for entry in made[3:5]] == ["cargo/git/b/two", "cargo/git/b/three"]
+    config = tomllib.loads(made[5]["contents"])["source"]
     assert config["crates-io"]["replace-with"] == "vendored"
     assert config[f"https://github.com/a/b?rev={commit}"]["replace-with"] == "b"
     assert config["b"]["directory"].endswith("/cargo/git/b")

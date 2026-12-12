@@ -62,8 +62,8 @@ modules:
         CARGO_HOME: /run/build/pm-light/cargo
         PROFILE: native
     build-commands:
-      # Proton's crates are unpacked from its repository, and Cargo takes a folder of crates only with this file in each.
-      - for crate in cargo/git/*/*/Cargo.toml; do echo '{"files":{}}' > "$(dirname "$crate")/.cargo-checksum.json"; done
+      # Of the crates in Proton's repository only those Cargo.lock names stay: cargo-sources.json put this file in each.
+      - for crate in cargo/git/*/*/Cargo.toml; do folder=$(dirname "$crate"); test -f "$folder/.cargo-checksum.json" || rm -r "$folder"; done
       - cargo build --locked --profile "$PROFILE" -p proton-mail-light --bin pm-light
       - install -Dm755 "target/$(test "$PROFILE" = dev && echo debug || echo "$PROFILE")/pm-light" /app/bin/pm-light
       - install -Dm644 packaging/linux/pm-light.desktop -t /app/share/applications
