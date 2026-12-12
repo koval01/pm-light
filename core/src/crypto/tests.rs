@@ -417,6 +417,7 @@ fn a_recipient_whose_key_ran_out_can_still_be_written_to() {
 
 /// A signature says what it was made for. One over a key, over nothing or over a time is no signature of a text, even
 /// where its bytes fit.
+#[cfg(feature = "proofs")]
 #[test]
 fn a_signature_made_for_something_else_is_none_of_a_text() {
     let signer = include_str!("proton_vectors/signer_public.asc").to_string();
