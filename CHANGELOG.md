@@ -8,6 +8,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Added
 
+- [A guide to the network](docs/NETWORK.md): every address the app connects to, rules for a firewall, and how to check
+  it yourself. A test fails when the code names an address the guide does not.
 - Linux packages: a `.deb` for Debian and Ubuntu and an `.rpm` for Fedora, which bring in the libraries the app needs
   and put it in the menu, also as a handler of `mailto:` links. The plain archive stays. CI installs both on clean
   systems and starts the app from them on every push.

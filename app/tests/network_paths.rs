@@ -199,3 +199,108 @@ fn blitz_comes_without_its_network() {
         assert!(!lock.contains(&format!("name = \"{crate_name}\"\n")), "{crate_name} came in");
     }
 }
+
+/// Every host the shipped code names after `https://`, and whether the app connects to it. One it connects to has to be
+/// in the guide people set their firewalls by.
+const HOSTS: &[(&str, Reached)] = &[
+    ("mail-api.proton.me", Reached::ByTheApp),
+    ("mail-api.protonmailrmez3lotccipshtkleegetolb73fuirgj7r4o4vfu7ozyd.onion", Reached::ByTheApp),
+    ("www.gravatar.com", Reached::ByProton),
+    ("account.proton.me", Reached::InTheBrowser),
+    ("proton.me", Reached::InTheBrowser),
+    ("github.com", Reached::InTheBrowser),
+    ("play.google.com", Reached::InTheBrowser),
+    ("apps.apple.com", Reached::InTheBrowser),
+    ("protonmail.ch", Reached::Never),
+    ("api.protonmail.ch", Reached::Never),
+    ("mail.invalid", Reached::Never),
+    ("example.com", Reached::Never),
+];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reached {
+    ByTheApp,
+    /// Proton's image proxy fetches it.
+    ByProton,
+    /// A link the person opens.
+    InTheBrowser,
+    /// A name in a request, in a printout or in a sample.
+    Never,
+}
+
+/// The hosts after each `https://` in code, with comments left out. One put together at run time has no name here.
+fn hosts_in(code: &str) -> Vec<String> {
+    let mut hosts = Vec::new();
+    for line in code.lines().filter(|line| !line.trim_start().starts_with("//")) {
+        for piece in line.split("https://").skip(1) {
+            let host: String =
+                piece.chars().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-')).collect();
+            if host.contains('.') {
+                hosts.push(host);
+            }
+        }
+    }
+    hosts
+}
+
+fn guide() -> String {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("the project");
+    fs::read_to_string(root.join("docs/NETWORK.md")).expect("the guide to the network")
+}
+
+#[test]
+fn every_host_in_the_code_is_known_and_the_guide_names_those_reached() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("the project");
+    let mut seen = std::collections::BTreeSet::new();
+    for folder in ["core/src", "app/src"] {
+        for path in files(&root.join(folder)) {
+            let Some(code) = shipped(&path) else { continue };
+            for host in hosts_in(&code) {
+                assert!(
+                    HOSTS.iter().any(|(known, _)| *known == host),
+                    "{} names {host}: say in HOSTS who reaches it, and in docs/NETWORK.md if the app does",
+                    path.display()
+                );
+                seen.insert(host);
+            }
+        }
+    }
+    let guide = guide();
+    for (host, reached) in HOSTS {
+        assert!(seen.contains(*host), "{host} is no longer in the code: take it out of HOSTS");
+        if matches!(reached, Reached::ByTheApp | Reached::ByProton) {
+            assert!(guide.contains(&format!("`{host}`")), "docs/NETWORK.md does not name {host}");
+        }
+    }
+}
+
+#[test]
+fn hosts_are_read_from_code_and_not_from_comments() {
+    let code = "// https://comment.example\nlet a = \"https://one.example/path\"; let b = \"https://two.example\";\nformat!(\"https://{host}\")";
+    assert_eq!(hosts_in(code), ["one.example", "two.example"]);
+}
+
+#[test]
+fn the_guide_names_every_dns_server_with_its_addresses() {
+    use proton_core::dns::server::{CLOUDFLARE, GOOGLE, OPENDNS, QUAD9};
+    let guide = guide();
+    for service in [&QUAD9, &CLOUDFLARE, &GOOGLE, &OPENDNS] {
+        let row = guide.lines().find(|line| line.contains(&format!("`{}`", service.host))).expect("a row of its own");
+        for address in service.addresses() {
+            assert!(row.contains(&format!("`{}`", address.ip())), "the row of {} lacks {}", service.name, address.ip());
+        }
+        assert_eq!(row.matches('`').count(), 2 + 2 * service.addresses().len(), "{} has too many", service.name);
+    }
+}
+
+#[test]
+fn the_guide_names_the_page_of_protons_check() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("the project");
+    let code = fs::read_to_string(root.join("app/src/verify.rs")).expect("the page's source");
+    let host = code
+        .split("const PAGE_HOST: &str = \"")
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .expect("the page's host");
+    assert!(guide().contains(&format!("`{host}`")), "docs/NETWORK.md does not name {host}");
+}

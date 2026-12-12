@@ -50,7 +50,35 @@ the macOS one is not notarized, so the system stops the first start:
   with the libraries listed below installed by hand. The packages need glibc 2.39 or newer, as on Ubuntu 24.04 and
   Debian 13.
 
-If a program will not start on your system, build it from source as below: it is the same code.
+### Check the download before you start it
+
+Do this before unpacking or opening the file, every time. A mail client holds your session and your keys, and the systems
+cannot vouch for these programs, since they are unsigned.
+
+Compare the file's SHA-256 with its line in `SHA256SUMS`, or with the one GitHub shows beside the file on the release page:
+
+```bash
+shasum -a 256 pm-light-*-macos.zip          # macOS
+sha256sum pm-light-*-linux-x64.*            # Linux
+```
+
+```powershell
+Get-FileHash pm-light-*-windows-x64.zip     # Windows
+```
+
+If they differ in even one character, delete the file and do not start it. If they match, the file arrived as it was
+published, which does not yet say who built it. [GitHub's command line](https://cli.github.com) does: it checks that
+this repository's own workflow built the file.
+
+```bash
+gh attestation verify <file> --repo koval01/pm-light
+```
+
+### Better: build it yourself
+
+If you know your way around a terminal, build the app from source, as [below](#running): it is strongly recommended.
+Then you trust the code you can read and not a file someone built, and the system does not stop the first start of a
+program made on the same machine. It is also the way out when a program will not start on your system.
 
 ## Running
 
@@ -121,6 +149,8 @@ audit and the known limits.
   warning, and saved files are marked as downloaded (quarantine on macOS, Zone.Identifier on Windows).
 - **Links.** Only web and mail addresses leave the app, and tracking parameters are removed.
 - **Connection.** Only Proton's own keys are accepted, as its Bridge pins them, and redirects are refused.
+- **Network.** The app connects to Proton and its DNS server, or to Tor, and to nothing else. [docs/NETWORK.md](docs/NETWORK.md)
+  lists every address, with firewall rules and ways to check it.
 - **Session.** A session revoked elsewhere ends locally at once. Losing the network pauses sync; `/tests/ping`
   notices when it returns.
 - **Local data.** Read mail is kept on disk for the next start, each file sealed on its own, and signing out erases it.
