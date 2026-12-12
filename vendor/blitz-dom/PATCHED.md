@@ -31,9 +31,13 @@ mail when the preferences choose it over the system's web view (`core/src/page.r
   box; an unknown name counts in digits, as CSS says. An item that shows no mark is counted, and in text written from
   the right the point stands on the left of its number.
 
-- `src/node/reduced.rs`, new: a picture drawn smaller than it is, made that size with every point counted and kept for
-  the next paint, four sizes of each at most. `vendor/blitz-paint` asks for it. Points taken here and there broke thin
-  lines and small signs.
+- `src/node/reduced.rs`, new: a picture is held as its file, and its points are made at the size it is drawn, every
+  point counted, when `vendor/blitz-paint` asks. Those the last paint drew stay for the next one, four sizes of each at
+  most, and the rest are let go (`let_go_of_undrawn`, in `src/document.rs` for the page). Upstream decodes every picture
+  as it comes and holds all of their points: a mail of twelve photographs took 72 MB. Points taken here and there also
+  broke thin lines and small signs.
+- `src/net.rs` and `src/util.rs`: only a picture's size is read as it comes. One that is broken past its header leaves
+  its place empty, where upstream would show its words.
 
 `core/src/html` keeps spans and colours within these bounds too, for the system's web view and in case this patch
 is dropped. The hostile mails of `scripts/attacks.sh` (`core/src/page/tests/hostile.rs`) run against both.

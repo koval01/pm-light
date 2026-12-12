@@ -337,6 +337,11 @@ screen, and it never touches the real Keychain entries.
   shared context registers a protocol once, and a second webview would be refused.
 - **A webview's data folder.** Every webview is made through `webviews::page` or `webviews::proton`. Without a folder,
   WebView2 writes beside the program, which fails under Program Files.
+- **Memory that is free and still counted.** A figure far above what the program holds is the allocator's, not a leak.
+  Count what is live before looking for who holds it. A test of one part says little: the page alone took 48 MB where
+  the app took 300, for the rest came from the threads that gather, seal and put pictures together.
+- **A property nobody reads.** Slint works out a binding only when something reads it, so one out of sight keeps its old
+  value, and a list in it stays alive. The splash's frames stayed that way: empty the list itself.
 - **An engine's process that ends.** Ended in Task Manager or Activity Monitor, crashed or out of memory, it left a
   webview black until the app started again. `webviews::page` and `webviews::proton` take a `Keeper`, and
   `webviews/ends.rs` hears the end on each system (wry's web content handler on macOS, `ProcessFailed` by its kind on
