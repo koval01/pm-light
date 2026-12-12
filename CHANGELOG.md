@@ -34,6 +34,7 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- A file name split over several pieces, as some mail programs send long names, is put together again.
 - The Linux packages no longer ask for `libxdo`, which the app has not used since it took Slint 1.19.
 - On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in
   the settings) now open as a menu of the app's own, at the pointer and above the mail's page: system menus there need
