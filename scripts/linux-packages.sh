@@ -46,7 +46,7 @@ else
         "$builder" bash -euc '
             apt-get update -qq && apt-get install -y -qq --no-install-recommends \
                 build-essential curl ca-certificates pkg-config git rpm lld \
-                libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev libxkbcommon-dev \
+                libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxkbcommon-dev \
                 libfontconfig1-dev libdbus-1-dev libssl-dev >/dev/null
             # rustup-init of a fixed version, run only if its SHA-256 is the one written here, as in platforms.sh.
             case "$(uname -m)" in

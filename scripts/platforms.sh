@@ -31,7 +31,7 @@ docker run --rm \
         failed=0
         apt-get update -qq && apt-get install -y -qq --no-install-recommends \
             build-essential curl ca-certificates file pkg-config git \
-            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxkbcommon-dev libxkbcommon-x11-0 \
             libfontconfig1-dev libdbus-1-dev libssl-dev gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 \
             xvfb xauth lld >/dev/null
         # rustup-init of a fixed version, run only if its SHA-256 is the one written here.
