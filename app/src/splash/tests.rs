@@ -17,12 +17,24 @@ fn a_turn_ends_where_it_began() {
 #[test]
 fn the_letter_goes_in_while_the_flap_is_open() {
     assert!(pose(0.12).fold < -0.99, "{:?}", pose(0.12));
-    assert!(pose(0.34).letter_y > 7.9);
+    assert!(pose(0.34).letter_y > 11.9);
     assert!(pose(0.46).fold > 0.99);
     assert!(pose(0.78).lift > 0.99, "{:?}", pose(0.78));
     for step in 0..100 {
         let moment = pose(crate::numbers::float(step) / 100.0);
         assert!((-1.0..=1.0).contains(&moment.fold) && (0.0..=1.0).contains(&moment.lift), "{moment:?}");
+    }
+}
+
+/// Once the flap is shut nothing of the letter shows: the frame is the same as one without a letter.
+#[test]
+fn a_shut_envelope_hides_its_letter() {
+    for moment in [0.47, 0.5, 0.6, 0.76, 0.9, 0.99].map(pose) {
+        assert!(moment.letter_shown > 0.99 && moment.fold > 0.99, "{moment:?}");
+        let picture = |moment| drawn(&frame_svg(&moment, 352, 484)).expect("a frame");
+        let (with, without) = (picture(moment), picture(super::Pose { letter_shown: 0.0, ..moment }));
+        let seen = with.as_bytes().iter().zip(without.as_bytes()).filter(|(a, b)| a.abs_diff(**b) > 2).count();
+        assert_eq!(seen, 0, "{moment:?}");
     }
 }
 

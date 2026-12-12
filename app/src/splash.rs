@@ -38,7 +38,7 @@ const PAPER: &str = r##"<rect x="24" y="30" width="72" height="62" rx="6" fill="
 pub struct Pose {
     /// 1 is shut, -1 wide open: the flap turns over on its hinge.
     pub fold: f32,
-    /// How far the letter has come down, in units, and how far it is turned, in degrees.
+    /// How far the letter is below where it is drawn, in units, and how far it is turned, in degrees.
     pub letter_y: f32,
     pub letter_turn: f32,
     pub letter_shown: f32,
@@ -68,7 +68,8 @@ pub fn pose(phase: f32) -> Pose {
     let rise = eased(ramp(phase, 0.52, 0.76)) * (1.0 - eased(ramp(phase, 0.80, 0.98)));
     Pose {
         fold: 2.0f32.mul_add(shut, 2.0f32.mul_add(-open, 1.0)),
-        letter_y: 60.0f32.mul_add(down, -52.0),
+        // To 42, below the top of the shut flap at 40: at 38 its edge stood out over the envelope.
+        letter_y: 64.0f32.mul_add(down, -52.0),
         letter_turn: -10.0 * (1.0 - down),
         letter_shown: ramp(phase, 0.06, 0.12),
         squash: (ramp(phase, 0.44, 0.56) * PI).sin(),

@@ -1,7 +1,7 @@
 //! Scrolling the page Blitz draws: by the wheel, the trackpad, the keys and the bar beside it.
 
-use super::glide::Glide;
-use super::{SHOWN, device, moved};
+use super::glide::{FINE, Glide, STEPS};
+use super::{SHOWN, moved};
 use crate::{App, actions, numbers};
 use slint::{ComponentHandle, winit_030::winit::event::MouseScrollDelta};
 use std::{cell::Cell, time::Instant};
@@ -38,11 +38,11 @@ fn room() -> f64 {
 }
 
 /// Sends the page on by so many of the screen's pixels. The window calls `glided` at each frame until it stands.
-fn glide(app: &App, by: f64) {
+fn glide(app: &App, by: f64, stiff: f64) {
     let now = Instant::now();
     let (mut glide, last) =
         GLIDE.get().unwrap_or_else(|| (Glide::from(SHOWN.with_borrow(|shown| f64::from(shown.scrolled))), now));
-    glide.push(by, room());
+    glide.push(by, room(), stiff);
     GLIDE.set(Some((glide, last)));
     app.set_page_gliding(true);
 }
@@ -66,15 +66,11 @@ pub fn wheel_speaks(delta: &MouseScrollDelta) {
     IN_STEPS.set(matches!(delta, MouseScrollDelta::LineDelta(..)));
 }
 
-/// The wheel or the trackpad moved by `dy` of the toolkit's lengths.
+/// The wheel or the trackpad moved by `dy` of the toolkit's lengths. Parts of a pixel count too: a slow hand moves by
+/// less than one at a time, and a page that left them out stood still and then started.
 pub(super) fn wheel(app: &App, dy: f32) {
-    let scale = app.window().scale_factor();
-    if IN_STEPS.get() {
-        return glide(app, -f64::from(dy) * f64::from(scale));
-    }
-    let by = device(dy.abs(), scale);
-    let now = SHOWN.with_borrow(|shown| shown.scrolled);
-    scroll_to(app, if dy > 0.0 { now.saturating_sub(by) } else { now.saturating_add(by) });
+    let by = -f64::from(dy) * f64::from(app.window().scale_factor());
+    glide(app, by, if IN_STEPS.get() { STEPS } else { FINE });
 }
 
 /// A key scrolls by most of a screen, as it did in the web view.
@@ -82,7 +78,7 @@ pub fn scroll_page(direction: i32) {
     let Some(app) = actions::main_window() else { return };
     let pane = SHOWN.with_borrow(|shown| shown.sight.map_or(0, |sight| sight.height));
     let by = f64::from(pane.saturating_mul(17) / 20);
-    glide(&app, if direction < 0 { -by } else { by });
+    glide(&app, if direction < 0 { -by } else { by }, STEPS);
 }
 
 #[cfg(test)]
