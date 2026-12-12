@@ -280,3 +280,48 @@ fn a_field_with_a_clear_selection_draws_no_caret() {
     }
     assert!(seen > 0, "no such field is left, and nor is the need for this test");
 }
+
+/// The names of the rows a settings page draws to be pressed, and where each is drawn.
+fn pressed_rows(text: &str) -> Vec<String> {
+    let kinds = ["segmented(", "switch(", "choice(", "button(", "danger(", "link("];
+    let mut found = Vec::new();
+    for kind in kinds {
+        for (at, _) in text.match_indices(kind) {
+            // A part of a longer name is another function.
+            let before = text.get(..at).and_then(|text| text.chars().next_back());
+            if before.is_some_and(|letter| letter.is_alphanumeric() || letter == '_') {
+                continue;
+            }
+            let rest = text.get(at + kind.len()..).unwrap_or_default().trim_start();
+            if let Some((name, _)) = rest.strip_prefix('"').and_then(|rest| rest.split_once('"')) {
+                found.push(name.to_string());
+            }
+        }
+    }
+    found
+}
+
+/// Two choices of the page of looks were drawn, and pressing them did nothing: no one had listed them.
+#[test]
+fn everything_drawn_to_be_pressed_in_the_settings_is_listened_to() {
+    let folder = root().join("app/src/settings");
+    let mut all = String::new();
+    for file in fs::read_dir(&folder).expect("the settings").flatten() {
+        if file.path().extension().is_some_and(|kind| kind == "rs") {
+            all.push_str(&fs::read_to_string(file.path()).expect("a page"));
+        }
+    }
+    let rows = pressed_rows(&all);
+    assert!(rows.len() > 20 && rows.iter().any(|name| name == "mail-engine"), "the rows are not found: {rows:?}");
+    let heard = |name: &str| {
+        // `flag:telemetry` is taken by what comes before the colon.
+        if let Some((kind, _)) = name.split_once(':') {
+            return all.contains(&format!("strip_prefix(\"{kind}:\")"));
+        }
+        [format!("\"{name}\" =>"), format!("\"{name}\" |"), format!("| \"{name}\""), format!("== \"{name}\"")]
+            .iter()
+            .any(|form| all.contains(form.as_str()))
+    };
+    let deaf: Vec<_> = rows.iter().filter(|name| !heard(name)).collect();
+    assert!(deaf.is_empty(), "drawn, and nothing listens: {deaf:?}");
+}

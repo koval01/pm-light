@@ -32,6 +32,11 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- In Settings, Appearance, the choices of what draws mail and of pages or one long list did nothing when pressed.
+- The mail just left no longer stands beside the placeholders of the next one while that loads.
+- A mouse's wheel and the keys move a mail drawn by Blitz smoothly, where it jumped step by step.
+- Pictures a mail shows smaller than they are keep their thin lines.
+- On macOS the keyboard's language no longer comes up where a field of the sign-in had been.
 - A file name split over several pieces, as some mail programs send long names, is put together again.
 - The Linux packages no longer ask for `libxdo`, which the app has not used since it took Slint 1.19.
 - On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in

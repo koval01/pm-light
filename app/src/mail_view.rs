@@ -394,9 +394,16 @@ pub fn on_screen() -> bool {
 }
 
 /// The webview sits above everything the toolkit draws, so a panel over the mail means hiding it.
+///
+/// Blitz's page lies among the window's own drawing and has nothing to make way for, so there it is hidden only when
+/// its mail is left, and is let go. Kept, it was laid out again for the pane beside the next mail's placeholders, and
+/// showed itself there once painted.
 pub fn set_visible(visible: bool) {
     if crate::page_view::chosen() {
-        return crate::page_view::set_visible(visible);
+        if !visible {
+            crate::page_view::close();
+        }
+        return;
     }
     WAITING.set(false);
     VIEW.with_borrow(|view| {

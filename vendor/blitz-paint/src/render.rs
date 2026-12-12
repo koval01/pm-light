@@ -858,6 +858,15 @@ fn svg_viewport_affine(svg: &blitz_dom::node::SvgImageData, width: f32, height: 
     Affine::new([t.sx, t.ky, t.kx, t.sy, t.tx, t.ty].map(f64::from))
 }
 
+/// PATCHED: the picture at the size it takes on the screen, where that is smaller and the mail does not ask for its
+/// points as they are.
+fn reduced(image: &RasterImageData, quality: peniko::ImageQuality, width: f64, height: f64) -> RasterImageData {
+    if quality == peniko::ImageQuality::Low {
+        return image.clone();
+    }
+    image.at_size(width.round().max(1.0) as u32, height.round().max(1.0) as u32)
+}
+
 /// Ensure that the `resized_image` field has a correctly sized image
 fn to_peniko_image(image: &RasterImageData, quality: peniko::ImageQuality) -> peniko::ImageBrush {
     peniko::ImageBrush {
@@ -1479,6 +1488,9 @@ impl ElementCx<'_, '_> {
                 height: image.height as f32,
             };
             let paint_size = compute_object_fit(container_size, Some(object_size), object_fit);
+            // PATCHED: a picture drawn smaller than it is, every point of it counted.
+            let image = &reduced(image, quality, paint_size.width as f64, paint_size.height as f64);
+            let object_size = taffy::Size { width: image.width as f32, height: image.height as f32 };
 
             // Compute object-position
             let x_offset = object_position.horizontal.resolve(

@@ -571,6 +571,11 @@ export component App inherits Window {
     // The mail's page when Blitz draws it, inside the window: a band of the page, where it starts from the pane's top
     // (above it once scrolled), how tall it is, the whole page's length, how far it is scrolled, and the pointer.
     in property <bool> page-drawn;
+    // Asked for and not painted yet: placeholders stand where it will be, as they do while the mail itself loads.
+    in property <bool> page-coming;
+    // On its way to where the wheel or a key sent it: the window says so at each of its frames.
+    in property <bool> page-gliding;
+    callback page-glided();
     in property <image> page-band;
     in property <length> page-band-top;
     in property <length> page-band-height;
@@ -1881,7 +1886,26 @@ export component App inherits Window {
                 }
                 body-area := Rectangle {
                     vertical-stretch: 1;
-                    if root.page-drawn: Rectangle {
+                    if root.opening || root.page-coming: VerticalLayout {
+                        x: 0px;
+                        y: 0px;
+                        width: parent.width;
+                        padding: 22px;
+                        spacing: 14px;
+                        alignment: start;
+                        for part in [0.92, 0.78, 0.86, 0.41, 0, 0.88, 0.95, 0.57]: HorizontalLayout {
+                            height: 11px;
+                            alignment: start;
+                            Skeleton { tick: root.tick; width: (body-area.width - 44px) * part; }
+                        }
+                    }
+                    if root.page-gliding: Rectangle {
+                        property <duration> frame: animation-tick();
+                        width: 0px;
+                        height: 0px;
+                        changed frame => { root.page-glided(); }
+                    }
+                    if root.page-drawn && !root.opening: Rectangle {
                         width: parent.width;
                         height: parent.height;
                         clip: true;

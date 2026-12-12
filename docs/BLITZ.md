@@ -139,6 +139,8 @@ below became a test (`core/src/page/tests/browsers.rs`) and is gone:
   could have, where browsers take it for the least (`html::hints`).
 - **Tables.** Widths in percent, collapsed borders, captions, and cells over several rows: `vendor/blitz-dom` and
   `vendor/blitz-paint`, whose `PATCHED.md` say what changed.
+- **Pictures drawn smaller.** The renderer takes a few points of a picture for each pixel, so at a sixth of its size a
+  picture lost thin lines. Each is now brought to its size first, every point counted (`node/reduced.rs`).
 - **The small things.** `type` on lists, Roman numerals, the place and size of bullets, `<q>`, `<mark>`, `<hr>`, the
   shades of raised and sunk borders, and a frame with the words of a picture that is not shown.
 

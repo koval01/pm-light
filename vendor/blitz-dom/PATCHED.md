@@ -31,6 +31,10 @@ mail when the preferences choose it over the system's web view (`core/src/page.r
   box; an unknown name counts in digits, as CSS says. An item that shows no mark is counted, and in text written from
   the right the point stands on the left of its number.
 
+- `src/node/reduced.rs`, new: a picture drawn smaller than it is, made that size with every point counted and kept for
+  the next paint, four sizes of each at most. `vendor/blitz-paint` asks for it. Points taken here and there broke thin
+  lines and small signs.
+
 `core/src/html` keeps spans and colours within these bounds too, for the system's web view and in case this patch
 is dropped. The hostile mails of `scripts/attacks.sh` (`core/src/page/tests/hostile.rs`) run against both.
 

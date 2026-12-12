@@ -1,4 +1,4 @@
-use super::{ALMOST_OPAQUE, ElementCx, to_image_quality, to_peniko_image};
+use super::{ALMOST_OPAQUE, ElementCx, reduced, to_image_quality, to_peniko_image};
 use crate::color::{Color, ToColorColor};
 use crate::gradient::to_peniko_gradient;
 use anyrender::{AntiAliasing, NonUniformRoundedRect, PaintScene};
@@ -544,6 +544,11 @@ impl ElementCx<'_, '_> {
 
         let bg_pos = (bg_pos.to_vec2() * self.scale).to_point();
         let bg_size = bg_size * self.scale;
+
+        // PATCHED: a picture drawn smaller than it is, every point of it counted.
+        let image_data = &reduced(image_data, quality, bg_size.width, bg_size.height);
+        let image_width = image_data.width as f64;
+        let image_height = image_data.height as f64;
 
         let x_ratio = bg_size.width / image_width;
         let y_ratio = bg_size.height / image_height;

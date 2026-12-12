@@ -236,3 +236,58 @@ fn signs_no_text_font_has_are_drawn() {
         );
     }
 }
+
+/// Black lines a point thick, six points apart, on white: a picture whose points are lost if only some are looked at.
+fn striped(clear: bool) -> String {
+    use base64::Engine;
+    let picture = image::RgbaImage::from_fn(120, 120, |_, y| match (y % 6, clear) {
+        (2, _) => image::Rgba([0, 0, 0, 255]),
+        (_, true) => image::Rgba([255, 0, 0, 0]),
+        _ => image::Rgba([255; 4]),
+    });
+    let mut png = std::io::Cursor::new(Vec::new());
+    picture.write_to(&mut png, image::ImageFormat::Png).unwrap();
+    format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png.into_inner()))
+}
+
+#[test]
+fn a_picture_drawn_smaller_keeps_its_thin_lines() {
+    for clear in [false, true] {
+        let address = striped(clear);
+        let image = Drawn::new(&format!(r#"<img src="{address}" width="20" height="20" style="display:block">"#));
+        let behind = Drawn::new(&format!(
+            r#"<div style="width:20px;height:20px;background:url({address}) 0 0/20px 20px no-repeat"></div>"#
+        ));
+        for drawn in [image, behind] {
+            for y in 2..18 {
+                // A sixth of the points are black, so each row is a light grey, with nothing of a clear point's red.
+                let [red, green, blue, _] = drawn.at(10, y);
+                assert!((190..=235).contains(&red), "row {y} of a picture with clear parts {clear}: {red}");
+                assert_eq!((red, red), (green, blue), "row {y}: the colour of clear points came through");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_picture_that_asks_for_its_points_as_they_are_keeps_them() {
+    let drawn = Drawn::new(&format!(
+        r#"<img src="{}" width="20" height="20" style="display:block;image-rendering:pixelated">"#,
+        striped(false)
+    ));
+    assert!((2..18).all(|y| matches!(drawn.at(10, y)[0], 0 | 255)));
+}
+
+#[test]
+fn a_half_clear_picture_drawn_smaller_keeps_its_colour() {
+    use base64::Engine;
+    let mut png = std::io::Cursor::new(Vec::new());
+    let picture = image::RgbaImage::from_pixel(120, 120, image::Rgba([255, 0, 0, 128]));
+    picture.write_to(&mut png, image::ImageFormat::Png).unwrap();
+    let address = base64::engine::general_purpose::STANDARD.encode(png.into_inner());
+    let drawn = Drawn::new(&format!(
+        r#"<img src="data:image/png;base64,{address}" width="20" height="20" style="display:block">"#
+    ));
+    let [red, green, blue, _] = drawn.at(10, 10);
+    assert!(red > 250 && (120..=135).contains(&green) && green == blue, "{red} {green} {blue}");
+}

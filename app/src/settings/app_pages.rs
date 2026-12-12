@@ -109,9 +109,11 @@ fn window_rows(ctx: &Ctx, chosen: &preferences::Preferences) -> Vec<crate::Setti
     rows
 }
 
-fn apply_look(ctx: &Ctx, app: &App, id: &str, value: i32) {
+/// Writes what was chosen on the page of looks into `preferences`, and says whether `id` is of that page. The only
+/// list of them: beside a second one, two choices were drawn and did nothing.
+fn set_look(preferences: &mut preferences::Preferences, id: &str, value: i32) -> bool {
     let chosen = u8::try_from(value).unwrap_or(0);
-    preferences::change(|preferences| match id {
+    match id {
         "theme" => preferences.theme = chosen,
         "palette" => preferences.palette = chosen,
         "density" => preferences.compact = value == 1,
@@ -121,7 +123,19 @@ fn apply_look(ctx: &Ctx, app: &App, id: &str, value: i32) {
         "list-style" => preferences.list_pages = Some(value == 0),
         "close-to-tray" => preferences.close_to_tray = value == 1,
         "menu-bar-icon" => preferences.menu_bar_icon = value == 1,
-        _ => preferences.zoom = look::ZOOMS.get(index(value)).copied().unwrap_or(100),
+        "zoom" => preferences.zoom = look::ZOOMS.get(index(value)).copied().unwrap_or(100),
+        _ => return false,
+    }
+    true
+}
+
+/// A choice on the page of looks. False for an `id` of another page.
+fn apply_look(ctx: &Ctx, app: &App, id: &str, value: i32) -> bool {
+    if !set_look(&mut preferences::get(), id, value) {
+        return false;
+    }
+    preferences::change(|preferences| {
+        set_look(preferences, id, value);
     });
     look::apply(app);
     if id == "zoom" {
@@ -139,6 +153,7 @@ fn apply_look(ctx: &Ctx, app: &App, id: &str, value: i32) {
         tray::show_unread(app, u64::try_from(app.get_inbox_unread()).unwrap_or(0));
     }
     appearance(ctx);
+    true
 }
 
 fn date_options(ctx: &Ctx) -> Vec<String> {
@@ -384,10 +399,10 @@ pub fn keyboard(ctx: &Ctx) {
 
 pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
     let Some(app) = ctx.app.upgrade() else { return };
+    if apply_look(ctx, &app, id, value) {
+        return;
+    }
     match id {
-        "theme" | "palette" | "zoom" | "density" | "mail-text" | "layout" | "close-to-tray" | "menu-bar-icon" => {
-            apply_look(ctx, &app, id, value);
-        }
         "language" => super::languages::pick(ctx, &app),
         "clock" => change_time(ctx, &app, TimeSetting::TimeFormat, &words(ctx, &CLOCKS)),
         "date" => change_time(ctx, &app, TimeSetting::DateFormat, &date_options(ctx)),
@@ -462,3 +477,6 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
         _ => log::debug!("nothing listens on {tab}"),
     }
 }
+
+#[cfg(test)]
+mod tests;

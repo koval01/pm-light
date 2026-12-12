@@ -123,3 +123,15 @@ fn the_page_is_as_long_as_the_mail_and_its_cells_grow() {
     assert!(page.contains(proton_core::page::READER_STYLE), "{page}");
     assert!(page.contains("min-height:200px;"), "{page}");
 }
+
+#[test]
+fn a_page_left_for_another_mail_does_not_come_back_when_its_last_band_is_painted() {
+    let band = Band { top: 0, rows: 100 };
+    SHOWN.set(Shown { number: 7, ..Shown::default() });
+    NEXT.set(7);
+    assert!(taken(7, 500, band), "a band of the page on screen");
+    // What choosing another mail does first. The pane then changes its size, and the old page was painted for it.
+    crate::mail_view::set_visible(false);
+    assert!(!taken(7, 500, band), "the old mail would stand beside the next one's placeholders");
+    assert_eq!(SHOWN.with_borrow(|shown| shown.length), 0);
+}

@@ -13,6 +13,8 @@ The crate as published on crates.io, with the changes below, each marked `PATCHE
 - `src/render.rs`, `first_line`: a mark stands beside the first line of its item where that text lies in a box within
   the item, as it does before an inner list. It stood at the item's top.
 - `src/render.rs`, `draw_marker`: in text written from the right the marks stand on the right.
+- `src/render.rs`, `reduced`, and `src/render/background.rs`: pictures drawn smaller than they are, unless the mail asks
+  for their points as they are, come from `RasterImageData::at_size`.
 - `src/color.rs` and `src/render/background.rs`: no warnings about code the app's features leave unused.
 
 Drop a change once Blitz does the same itself: `core/src/page/tests/browsers.rs` says whether it does.

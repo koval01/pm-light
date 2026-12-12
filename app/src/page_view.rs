@@ -14,6 +14,11 @@ use std::{
     sync::mpsc,
 };
 
+mod glide;
+mod scroll;
+use scroll::{glided, scroll_to, scrolled_at, stand, wheel};
+pub use scroll::{scroll_page, wheel_speaks};
+
 /// How far a press may move and still be a click, in the screen's pixels.
 const STILL: f64 = 4.0;
 
@@ -93,13 +98,6 @@ fn logical(pixels: u32, scale: f32) -> f32 {
 /// what either count alone may be, and the band then stood still at its own top.
 fn band_top(top: u32, scrolled: u32, scale: f32) -> f32 {
     if top >= scrolled { logical(top - scrolled, scale) } else { -logical(scrolled - top, scale) }
-}
-
-/// How far the page is scrolled when the bar stands at `share` of its way, which a drag past an end may leave.
-fn scrolled_at(share: f32, length: u32, pane: u32) -> u32 {
-    let part = u64::from(numbers::pixels(share * f32::from(u16::MAX)));
-    let room = u64::from(length.saturating_sub(pane));
-    u32::try_from((room * part + u64::from(u16::MAX / 2)) / u64::from(u16::MAX)).unwrap_or(u32::MAX)
 }
 
 fn sight_of(app: &App) -> Sight {
@@ -281,28 +279,34 @@ fn paint(page: &mut Option<(u64, Page)>, number: u64, band: Band) {
     tell(Told::Drawn { number, length, band: Band { top: band.top, rows }, pixels });
 }
 
+/// Takes in a band that was painted, unless it is of a page since let go.
+fn taken(number: u64, length: u32, band: Band) -> bool {
+    SHOWN.with_borrow_mut(|shown| {
+        if shown.number != number {
+            return false;
+        }
+        shown.length = length;
+        shown.band = band;
+        shown.waiting = false;
+        true
+    })
+}
+
 fn heard(told: Told) {
     let Some(app) = actions::main_window() else { return };
     match told {
         Told::Drawn { number, length, band, pixels } => {
-            let current = SHOWN.with_borrow_mut(|shown| {
-                if shown.number != number {
-                    return false;
-                }
-                shown.length = length;
-                shown.band = band;
-                shown.waiting = false;
-                true
-            });
-            if current {
+            if taken(number, length, band) {
                 app.set_page_band(Image::from_rgba8(pixels));
                 app.set_page_drawn(true);
+                app.set_page_coming(false);
                 moved(&app);
             }
         }
         Told::Refused { number } => {
             if SHOWN.with_borrow(|shown| shown.number == number) {
                 app.set_page_drawn(false);
+                app.set_page_coming(false);
                 show_as_text(&app);
             }
         }
@@ -364,7 +368,9 @@ pub fn show(app: &App, html: &str) {
     let sight = sight_of(app);
     let page = page_of(number, html);
     SHOWN.set(Shown { number, sight: Some(sight), ..Shown::default() });
+    stand(app);
     app.set_page_drawn(false);
+    app.set_page_coming(true);
     app.set_page_cursor(0);
     let band = Band { top: 0, rows: sight.height.saturating_mul(2).clamp(1, TALLEST_BAND) };
     send(Ask::Open { number, html: page, sight, band });
@@ -384,27 +390,6 @@ pub fn place(app: &App) {
     if let Some(ask) = ask {
         send(ask);
     }
-}
-
-fn scroll_to(app: &App, scrolled: u32) {
-    SHOWN.with_borrow_mut(|shown| shown.scrolled = scrolled);
-    moved(app);
-}
-
-/// The wheel or the trackpad moved by `dy` of the toolkit's lengths.
-fn wheel(app: &App, dy: f32) {
-    let scale = app.window().scale_factor();
-    let by = device(dy.abs(), scale);
-    let now = SHOWN.with_borrow(|shown| shown.scrolled);
-    scroll_to(app, if dy > 0.0 { now.saturating_sub(by) } else { now.saturating_add(by) });
-}
-
-/// A key scrolls by most of a screen, as it did in the web view.
-pub fn scroll_page(direction: i32) {
-    let Some(app) = actions::main_window() else { return };
-    let (now, pane) = SHOWN.with_borrow(|shown| (shown.scrolled, shown.sight.map_or(0, |sight| sight.height)));
-    let by = pane.saturating_mul(17) / 20;
-    scroll_to(&app, if direction < 0 { now.saturating_sub(by) } else { now.saturating_add(by) });
 }
 
 /// A point of the pane, in the toolkit's lengths, as a point of the page in the screen's pixels.
@@ -467,6 +452,12 @@ pub fn wire(app: &App) {
             SHOWN.with_borrow(|shown| scrolled_at(share, shown.length, shown.sight.map_or(0, |sight| sight.height)));
         scroll_to(&app, to);
     });
+    let weak = app.as_weak();
+    app.on_page_glided(move || {
+        if let Some(app) = weak.upgrade() {
+            glided(&app);
+        }
+    });
     app.on_page_copy_asked(|| send(Ask::Copy));
 }
 
@@ -475,7 +466,9 @@ pub fn close() {
     NEXT.set(NEXT.get().wrapping_add(1));
     SHOWN.set(Shown { number: NEXT.get(), ..Shown::default() });
     if let Some(app) = actions::main_window() {
+        stand(&app);
         app.set_page_drawn(false);
+        app.set_page_coming(false);
         app.set_page_band(Image::default());
     }
     if WORKER.with_borrow(Option::is_some) {
@@ -486,13 +479,6 @@ pub fn close() {
 /// Whether a page is drawn in the window now. For checks.
 pub fn on_screen() -> bool {
     actions::main_window().is_some_and(|app| app.get_page_drawn())
-}
-
-/// Shown or hidden as the reader asks, without letting the page go.
-pub fn set_visible(visible: bool) {
-    let Some(app) = actions::main_window() else { return };
-    let drawn = SHOWN.with_borrow(|shown| shown.length > 0);
-    app.set_page_drawn(visible && drawn);
 }
 
 #[cfg(test)]

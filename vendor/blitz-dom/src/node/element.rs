@@ -916,6 +916,8 @@ pub struct RasterImageData {
     pub height: u32,
     /// The raw image data in RGBA8 format
     pub data: Blob<u8>,
+    /// PATCHED: the same picture at the smaller sizes it was drawn at.
+    pub(super) reduced: super::reduced::Reduced,
 }
 impl RasterImageData {
     pub fn new(width: u32, height: u32, data: Arc<Vec<u8>>) -> Self {
@@ -923,6 +925,7 @@ impl RasterImageData {
             width,
             height,
             data: Blob::new(data),
+            reduced: Default::default(),
         }
     }
 }
