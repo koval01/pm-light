@@ -63,7 +63,7 @@ Version: $version
 Architecture: $deb_arch
 Maintainer: Yaroslav Koval <yaroslav@koval-dev.org>
 Installed-Size: $(du -sk "$deb" | cut -f1)
-Depends: libc6 (>= $glibc), libgcc-s1, libwebkit2gtk-4.1-0, libjavascriptcoregtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, libglib2.0-0t64 | libglib2.0-0, libsoup-3.0-0, libcairo2, libpango-1.0-0, libgdk-pixbuf-2.0-0, libxdo3, libxkbcommon-x11-0, libxkbcommon0, libdbus-1-3, libfontconfig1
+Depends: libc6 (>= $glibc), libgcc-s1, libwebkit2gtk-4.1-0, libjavascriptcoregtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, libglib2.0-0t64 | libglib2.0-0, libsoup-3.0-0, libcairo2, libpango-1.0-0, libgdk-pixbuf-2.0-0, libxkbcommon-x11-0, libxkbcommon0, libdbus-1-3, libfontconfig1
 Recommends: libayatana-appindicator3-1, gnome-keyring | kwalletmanager | keepassxc
 Section: mail
 Priority: optional

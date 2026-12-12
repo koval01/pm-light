@@ -61,6 +61,7 @@ image = { version = "0.25", default-features = false, features = ["bmp", "gif", 
 imagesize = "0.15.0"
 infer = "0.22.0"
 lol_html = "2"
+mailparse = "0.19"
 parking_lot = "0.12"
 # Not the newest commit of the branch but the one before it: Proton moves its last one, "Configure proton registry", on top
 # of every update, and the commit it leaves behind is then on no branch.

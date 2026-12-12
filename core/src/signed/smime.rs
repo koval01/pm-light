@@ -3,8 +3,9 @@
 //! the signer saw it.
 
 use super::{Failure, Report};
-use crate::mime::{decode_encoded_words, decode_transfer, header_param, parse_headers, split_header_body};
+use crate::mime::decode_body;
 use crate::safety::shown_line;
+use mailparse::{MailHeaderMap, parse_content_type, parse_headers};
 
 /// How far into a file to look for the headers of a mail.
 const HEAD: usize = 16 * 1024;
@@ -13,41 +14,41 @@ const LONGEST_SENDER: usize = 120;
 /// Whether `bytes` start as a mail does: header lines, one of them a `Content-Type`.
 pub fn is_mail(bytes: &[u8]) -> bool {
     let head = bytes.get(..HEAD.min(bytes.len())).unwrap_or_default();
-    let (headers, _) = split_header_body(head);
-    if headers.first().is_none_or(|first| !first.is_ascii_alphabetic()) {
+    if head.first().is_none_or(|first| !first.is_ascii_alphabetic()) {
         return false;
     }
-    parse_headers(headers).contains_key("content-type")
+    parse_headers(head).is_ok_and(|(headers, _)| headers.get_first_header("content-type").is_some())
 }
 
 pub fn check(mail: &[u8]) -> Result<Report, Failure> {
     let mail = crlf(mail);
-    let (head, body) = split_header_body(&mail);
-    let headers = parse_headers(head);
-    let sender = headers.get("from").map(|from| shown_line(&decode_encoded_words(from), LONGEST_SENDER));
-    let kind = headers.get("content-type").ok_or(Failure::NotSignedMail)?;
-    let media = kind.split(';').next().unwrap_or_default().trim().to_ascii_lowercase();
-    let mut report = match media.as_str() {
+    let (headers, start) = parse_headers(&mail).map_err(|_| Failure::Unreadable)?;
+    let body = mail.get(start..).unwrap_or_default();
+    let sender = headers.get_first_value("from").map(|from| shown_line(&from, LONGEST_SENDER));
+    let kind = headers.get_first_value("content-type").ok_or(Failure::NotSignedMail)?;
+    let kind = parse_content_type(&kind);
+    let param = |name: &str| kind.params.get(name).map(|value| value.to_ascii_lowercase());
+    let mut report = match kind.mimetype.as_str() {
         "multipart/signed" => {
-            let protocol = header_param(kind, "protocol").unwrap_or_default().to_ascii_lowercase();
+            let protocol = param("protocol").unwrap_or_default();
             if !matches!(protocol.as_str(), "application/pkcs7-signature" | "application/x-pkcs7-signature") {
                 return Err(Failure::NotSignedMail);
             }
-            let boundary = header_param(kind, "boundary").ok_or(Failure::Unreadable)?;
-            let (signed, signature) = two_parts(body, &boundary).ok_or(Failure::Unreadable)?;
-            let (signature_head, signature_body) = split_header_body(signature);
-            let signature_headers = parse_headers(signature_head);
-            let encoding = signature_headers.get("content-transfer-encoding").map(String::as_str);
-            super::read(&decode_transfer(signature_body, encoding), Some(signed))?
+            let boundary = kind.params.get("boundary").ok_or(Failure::Unreadable)?;
+            let (signed, signature) = two_parts(body, boundary).ok_or(Failure::Unreadable)?;
+            let (signature_headers, start) = parse_headers(signature).map_err(|_| Failure::Unreadable)?;
+            let encoding = signature_headers.get_first_value("content-transfer-encoding");
+            let signature = decode_body(signature.get(start..).unwrap_or_default(), encoding.as_deref());
+            super::read(&signature, Some(signed))?
         }
         "application/pkcs7-mime" | "application/x-pkcs7-mime" => {
-            match header_param(kind, "smime-type").map(|kind| kind.to_ascii_lowercase()).as_deref() {
+            match param("smime-type").as_deref() {
                 None | Some("signed-data") => {}
                 Some("enveloped-data" | "authenveloped-data") => return Err(Failure::Encrypted),
                 Some(_) => return Err(Failure::NotSignedMail),
             }
-            let encoding = headers.get("content-transfer-encoding").map(String::as_str);
-            super::read(&decode_transfer(body, encoding), None)?
+            let encoding = headers.get_first_value("content-transfer-encoding");
+            super::read(&decode_body(body, encoding.as_deref()), None)?
         }
         _ => return Err(Failure::NotSignedMail),
     };
