@@ -59,7 +59,7 @@ base16ct	0.2.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/mast
 base64	0.22.1	MIT OR Apache-2.0	https://github.com/marshallpierce/rust-base64	mwl
 base64	0.23.1	MIT OR Apache-2.0	https://github.com/marshallpierce/rust-base64	mwl
 base64ct	1.8.3	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats	mwl
-bcrypt	0.17.1	MIT	https://github.com/Keats/rust-bcrypt	mwl
+bcrypt	0.19.3	MIT	https://github.com/Keats/rust-bcrypt	mwl
 bincode	2.0.1	MIT	https://github.com/bincode-org/bincode	mwl
 bit-set	0.10.0	Apache-2.0 OR MIT	https://github.com/contain-rs/bit-set	mwl
 bit-vec	0.9.1	Apache-2.0 OR MIT	https://github.com/contain-rs/bit-vec	mwl
@@ -81,6 +81,7 @@ block-padding	0.3.3	MIT OR Apache-2.0	https://github.com/RustCrypto/utils	mwl
 block2	0.5.1	MIT	https://github.com/madsmtm/objc2	m
 block2	0.6.2	MIT	https://github.com/madsmtm/objc2	m
 blocking	1.7.0	Apache-2.0 OR MIT	https://github.com/smol-rs/blocking	l
+blowfish	0.10.0	MIT OR Apache-2.0	https://github.com/RustCrypto/block-ciphers	mwl
 blowfish	0.9.1	MIT OR Apache-2.0	https://github.com/RustCrypto/block-ciphers	mwl
 borsh	1.8.1	MIT OR Apache-2.0	https://github.com/near/borsh-rs	mwl
 bs58	0.5.1	MIT/Apache-2.0	https://github.com/Nullus157/bs58-rs	mwl
@@ -152,8 +153,10 @@ crossbeam-epoch	0.9.21	MIT OR Apache-2.0	https://github.com/crossbeam-rs/crossbe
 crossbeam-queue	0.3.14	MIT OR Apache-2.0	https://github.com/crossbeam-rs/crossbeam	mwl
 crossbeam-utils	0.8.23	MIT OR Apache-2.0	https://github.com/crossbeam-rs/crossbeam	mwl
 crypto-bigint	0.5.5	Apache-2.0 OR MIT	https://github.com/RustCrypto/crypto-bigint	mwl
+crypto-bigint	0.7.12	Apache-2.0 OR MIT	https://github.com/RustCrypto/crypto-bigint	mwl
 crypto-common	0.1.7	MIT OR Apache-2.0	https://github.com/RustCrypto/traits	mwl
 crypto-common	0.2.2	MIT OR Apache-2.0	https://github.com/RustCrypto/traits	mwl
+crypto-primes	0.7.2	Apache-2.0 OR MIT	https://github.com/entropyxyz/crypto-primes	mwl
 cssparser	0.36.0	MPL-2.0	https://github.com/servo/rust-cssparser	mwl
 cssparser	0.37.0	MPL-2.0	https://github.com/servo/rust-cssparser	mwl
 cssparser	0.38.0	MPL-2.0	https://github.com/servo/rust-cssparser	mwl
@@ -303,7 +306,7 @@ gdkx11-sys	0.18.2	MIT	https://github.com/gtk-rs/gtk3-rs	l
 generic-array	0.14.7	MIT	https://github.com/fizyk20/generic-array.git	mwl
 gethostname	1.1.0	Apache-2.0	https://codeberg.org/swsnr/gethostname.rs.git	l
 getrandom	0.2.17	MIT OR Apache-2.0	https://github.com/rust-random/getrandom	mwl
-getrandom	0.3.4	MIT OR Apache-2.0	https://github.com/rust-random/getrandom	mwl
+getrandom	0.3.4	MIT OR Apache-2.0	https://github.com/rust-random/getrandom	l
 getrandom	0.4.3	MIT OR Apache-2.0	https://github.com/rust-random/getrandom	mwl
 getset	0.1.7	MIT	https://github.com/jbaublitz/getset	mwl
 ghash	0.5.1	Apache-2.0 OR MIT	https://github.com/RustCrypto/universal-hashes	mwl
@@ -475,6 +478,7 @@ malloc_size_of_derive	0.1.3	MIT OR Apache-2.0	https://github.com/bholley/malloc_
 maplit	1.0.2	MIT/Apache-2.0	https://github.com/bluss/maplit	mwl
 markup5ever	0.40.0	MIT OR Apache-2.0	https://github.com/servo/html5ever	mwl
 md-5	0.10.6	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes	mwl
+md-5	0.11.0	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes	mwl
 memchr	2.8.3	Unlicense OR MIT	https://github.com/BurntSushi/memchr	mwl
 memmap2	0.9.12	MIT OR Apache-2.0	https://github.com/RazrFalcon/memmap2-rs	mwl
 memoffset	0.9.1	MIT	https://github.com/Gilnaa/memoffset	mwl
@@ -621,10 +625,10 @@ proc-macro-error	1.0.4	MIT OR Apache-2.0	https://gitlab.com/CreepySkeleton/proc-
 proc-macro-error-attr	1.0.4	MIT OR Apache-2.0	https://gitlab.com/CreepySkeleton/proc-macro-error	l
 proc-macro2	1.0.107	MIT OR Apache-2.0	https://github.com/dtolnay/proc-macro2	mwl
 profiling	1.0.18	MIT OR Apache-2.0	https://github.com/aclysma/profiling	mwl
-proton-crypto	0.14.1	MIT		mwl
-proton-crypto-account	0.20.1	MIT		mwl
-proton-rpgp	0.9.0	MIT		mwl
-proton-srp	0.8.4	MIT		mwl
+proton-crypto	0.15.0	MIT		mwl
+proton-crypto-account	0.20.2	MIT		mwl
+proton-rpgp	0.10.0	MIT		mwl
+proton-srp	0.9.0	MIT		mwl
 pulldown-cmark	0.13.6	MIT	https://github.com/raphlinus/pulldown-cmark	mwl
 pwd-grp	1.0.2	MIT	https://gitlab.torproject.org/tpo/core/rust-pwd-grp	ml
 pxfm	0.1.30	BSD-3-Clause OR Apache-2.0	https://github.com/awxkee/pxfm	mwl
