@@ -9,7 +9,7 @@ fn folder(name: &str) -> PathBuf {
 #[test]
 fn what_goes_in_comes_out_and_is_not_readable_on_disk() {
     let dir = folder("round");
-    let store = MailStore::open(&dir, new_key()).unwrap();
+    let store = MailStore::open(&dir, &new_key()).unwrap();
     store.put("mail", "id-1", &"a secret subject");
     assert_eq!(store.get::<String>("mail", "id-1").unwrap(), "a secret subject");
     let file = fs::read_dir(&dir).unwrap().next().unwrap().unwrap();
@@ -24,7 +24,7 @@ fn what_goes_in_comes_out_and_is_not_readable_on_disk() {
 fn another_key_opens_nothing_and_a_damaged_file_goes() {
     let dir = folder("keys");
     let key = new_key();
-    let store = MailStore::open(&dir, key).unwrap();
+    let store = MailStore::open(&dir, &key).unwrap();
     store.put("mail", "a", &1);
     let path = fs::read_dir(&dir).unwrap().next().unwrap().unwrap().path();
     let mut bytes = fs::read(&path).unwrap();
@@ -34,7 +34,7 @@ fn another_key_opens_nothing_and_a_damaged_file_goes() {
     assert!(store.get::<u32>("mail", "a").is_none());
     assert!(!path.exists());
     store.put("mail", "a", &1);
-    let stranger = MailStore::open(&dir, new_key()).unwrap();
+    let stranger = MailStore::open(&dir, &new_key()).unwrap();
     assert!(stranger.get::<u32>("mail", "a").is_none());
     erase(&dir);
 }
@@ -42,7 +42,7 @@ fn another_key_opens_nothing_and_a_damaged_file_goes() {
 #[test]
 fn a_file_cannot_pose_as_another() {
     let dir = folder("swap");
-    let store = MailStore::open(&dir, new_key()).unwrap();
+    let store = MailStore::open(&dir, &new_key()).unwrap();
     store.put("mail", "a", &1);
     store.put("mail", "b", &2);
     fs::copy(store.path(&store.name("mail", "a")), store.path(&store.name("mail", "b"))).unwrap();
@@ -53,7 +53,7 @@ fn a_file_cannot_pose_as_another() {
 #[test]
 fn the_same_mail_never_lies_on_disk_the_same_way() {
     let dir = folder("nonce");
-    let store = MailStore::open(&dir, new_key()).unwrap();
+    let store = MailStore::open(&dir, &new_key()).unwrap();
     let read = || {
         let file = fs::read_dir(&dir).unwrap().next().unwrap().unwrap();
         fs::read(file.path()).unwrap()
@@ -66,11 +66,11 @@ fn the_same_mail_never_lies_on_disk_the_same_way() {
 }
 
 /// A store key as the Keychain keeps it, and a mail the store wrote with it before an update of what makes keys and
-/// nonces (rand 0.8): the file's name, from SHA-256 of the key, the kind, a zero and the id, then its bytes, the nonce
-/// and the sealed text.
+/// nonces (rand 0.8): the file's name, then its bytes, the nonce and the sealed text. The name is HMAC-SHA-256 of the
+/// kind, a zero and the id; it and the seal over it were made by Python's `hmac` and by libsodium, not by this code.
 const KEPT_KEY: &str = "5b0e3c9a71d24f86e1a03b57c9d82e146fa0b3c58d71e29f04a6b8c3d5e7f912";
-const KEPT_NAME: &str = "8813093a74933bb60cc41e0e163aebd740e6f9d88b02261e4cb51fdea572779a";
-const KEPT_MAIL: &str = "c8a7c21663a16bd39015697611ef7bbd986cf16fcb1eb2fe27819f083cf279c983d1d10fe9807fd19cd20988149d2beaf501314bbd35fde7228c5e2a2427a0af2f";
+const KEPT_NAME: &str = "d13c2c96c93860ddf86ccf78a5c70a61b915c871ec646f17256cd2636d9be816";
+const KEPT_MAIL: &str = "c8a7c21663a16bd39015697611ef7bbd986cf16fcb1eb2fe27819f083cf279c983d1d10fe9807fd19cd20988149d2beaf52a5f777393bec3867056a495afd7623c";
 
 fn bytes_of(hex: &str) -> Vec<u8> {
     hex.as_bytes().chunks(2).map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()).collect()
@@ -83,8 +83,33 @@ fn a_mail_kept_before_an_update_still_opens() {
     key.copy_from_slice(&bytes_of(KEPT_KEY));
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join(format!("{KEPT_NAME}.{EXTENSION}")), bytes_of(KEPT_MAIL)).unwrap();
-    let store = MailStore::open(&dir, key).unwrap();
+    let store = MailStore::open(&dir, &key).unwrap();
     assert_eq!(store.get::<String>("mail", "id-1").as_deref(), Some("a mail kept from before"));
+    erase(&dir);
+}
+
+/// Before names came from HMAC they were a plain hash of the key and the id, and such files can be found no more.
+#[test]
+fn files_under_the_old_names_go() {
+    let dir = folder("old-names");
+    let store = MailStore::open(&dir, &new_key()).unwrap();
+    store.put("mail", "id-1", &1);
+    let old = dir.join("8813093a74933bb60cc41e0e163aebd740e6f9d88b02261e4cb51fdea572779a.sealed");
+    fs::write(&old, b"x").unwrap();
+    store.prune();
+    assert!(!old.exists());
+    assert_eq!(store.get::<u32>("mail", "id-1"), Some(1));
+    erase(&dir);
+}
+
+/// "ab" with "c" must not be found as "a" with "bc", nor with another key.
+#[test]
+fn no_two_mails_share_a_name() {
+    let dir = folder("names");
+    let (one, other) = (MailStore::open(&dir, &new_key()).unwrap(), MailStore::open(&dir, &new_key()).unwrap());
+    assert_eq!(one.name("ab", "c"), one.name("ab", "c"));
+    assert_ne!(one.name("ab", "c"), one.name("a", "bc"));
+    assert_ne!(one.name("ab", "c"), other.name("ab", "c"));
     erase(&dir);
 }
 
@@ -106,7 +131,7 @@ fn aged(store: &MailStore, id: &str, age: Duration) -> PathBuf {
 #[test]
 fn a_forgotten_mail_is_gone_from_disk() {
     let dir = folder("forget");
-    let store = MailStore::open(&dir, new_key()).unwrap();
+    let store = MailStore::open(&dir, &new_key()).unwrap();
     store.put("mail", "a", &1);
     store.put("mail", "b", &2);
     store.forget("mail", "a");
@@ -119,7 +144,7 @@ fn a_forgotten_mail_is_gone_from_disk() {
 #[test]
 fn a_mail_past_its_age_goes_and_a_fresh_one_stays() {
     let dir = folder("age");
-    let store = MailStore::open(&dir, new_key()).unwrap();
+    let store = MailStore::open(&dir, &new_key()).unwrap();
     let old = aged(&store, "old", MOST_AGE + Duration::from_hours(1));
     let fresh = aged(&store, "fresh", MOST_AGE.checked_sub(Duration::from_hours(1)).unwrap());
     store.prune();
@@ -130,7 +155,7 @@ fn a_mail_past_its_age_goes_and_a_fresh_one_stays() {
 #[test]
 fn the_oldest_go_first_until_the_rest_fits() {
     let dir = folder("size");
-    let store = MailStore::open(&dir, new_key()).unwrap();
+    let store = MailStore::open(&dir, &new_key()).unwrap();
     let paths: Vec<PathBuf> =
         (1..=3).map(|day| aged(&store, &format!("m{day}"), Duration::from_hours(day * 24))).collect();
     let one = fs::metadata(&paths[0]).unwrap().len();

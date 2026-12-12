@@ -7,8 +7,9 @@ use chacha20poly1305::{
     KeyInit, XChaCha20Poly1305, XNonce,
     aead::{Aead, Payload},
 };
+use hmac::{Hmac, Mac};
 use serde::{Serialize, de::DeserializeOwned};
-use sha2::{Digest, Sha256};
+use sha2::Sha256;
 use std::{
     fs::{self, OpenOptions},
     io::Write,
@@ -21,7 +22,9 @@ pub const KEY_BYTES: usize = 32;
 pub type StoreKey = Zeroizing<[u8; KEY_BYTES]>;
 
 const NONCE_BYTES: usize = 24;
-const EXTENSION: &str = "sealed";
+const EXTENSION: &str = "mail";
+/// What files were called while their names were a plain hash. No name leads to one any more.
+const OLD_EXTENSION: &str = "sealed";
 const MOST_BYTES: u64 = 256 * 1024 * 1024;
 const MOST_AGE: Duration = Duration::from_hours(720);
 
@@ -35,27 +38,27 @@ pub fn new_key() -> StoreKey {
 pub struct MailStore {
     dir: PathBuf,
     cipher: XChaCha20Poly1305,
-    key: StoreKey,
+    names: Hmac<Sha256>,
 }
 
 impl MailStore {
     #[must_use]
-    pub fn open(dir: &Path, key: StoreKey) -> Option<Self> {
+    pub fn open(dir: &Path, key: &StoreKey) -> Option<Self> {
         fs::create_dir_all(dir).ok()?;
         #[cfg(unix)]
         fs::set_permissions(dir, std::os::unix::fs::PermissionsExt::from_mode(0o700)).ok()?;
         let cipher = XChaCha20Poly1305::new_from_slice(key.as_slice()).ok()?;
-        Some(Self { dir: dir.to_path_buf(), cipher, key })
+        let names = <Hmac<Sha256> as KeyInit>::new_from_slice(key.as_slice()).ok()?;
+        Some(Self { dir: dir.to_path_buf(), cipher, names })
     }
 
     /// Ids are the account's business too, so names come from the key and reveal nothing.
     fn name(&self, kind: &str, id: &str) -> String {
-        let mut hash = Sha256::new();
-        hash.update(self.key.as_slice());
-        hash.update(kind.as_bytes());
-        hash.update([0]);
-        hash.update(id.as_bytes());
-        crate::hex(&hash.finalize())
+        let mut name = self.names.clone();
+        name.update(kind.as_bytes());
+        name.update(&[0]);
+        name.update(id.as_bytes());
+        crate::hex(&name.finalize().into_bytes())
     }
 
     fn path(&self, name: &str) -> PathBuf {
@@ -123,7 +126,8 @@ impl MailStore {
         let mut total = 0;
         for (modified, size, path) in files {
             total += size;
-            if is_old(modified) || total > most_bytes {
+            let left_over = path.extension().is_some_and(|extension| extension == OLD_EXTENSION);
+            if left_over || is_old(modified) || total > most_bytes {
                 let _ = fs::remove_file(path);
             }
         }

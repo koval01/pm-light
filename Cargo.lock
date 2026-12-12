@@ -2422,6 +2422,7 @@ dependencies = [
  "const-oid 0.10.2",
  "crypto-common 0.2.2",
  "ctutils",
+ "zeroize",
 ]
 
 [[package]]
@@ -7557,6 +7558,7 @@ dependencies = [
  "fontique 0.13.0",
  "futures",
  "hickory-proto",
+ "hmac 0.13.0",
  "image",
  "imagesize",
  "infer",
@@ -7588,6 +7590,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "sha2 0.11.1",
+ "subtle",
  "thiserror 2.0.21",
  "tokio",
  "tor-geoip",
@@ -7595,6 +7598,7 @@ dependencies = [
  "tor-netdir",
  "tor-proto",
  "tor-rtcompat",
+ "tor-socksproto",
  "tracing",
  "unicode-normalization",
  "url",

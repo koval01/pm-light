@@ -36,8 +36,8 @@ pub(crate) fn door_for_fuzzing(bytes: &[u8], with_passwords: bool) {
             return;
         }
         let read = tokio::time::timeout(std::time::Duration::from_secs(1), socks::handshake(&mut door, &entry)).await;
-        if let Ok(Ok(Some((purpose, target, port)))) = read {
-            let _ = socks::may_go(purpose, &target, port);
+        if let Ok(Ok(Some(asked))) = read {
+            let _ = socks::may_go(asked.purpose, &asked.target, asked.port);
         }
     });
 }

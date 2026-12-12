@@ -70,6 +70,7 @@ async fn asked(bytes: Vec<u8>, entry: Entry) -> Option<(Purpose, Target, u16)> {
     });
     let (mut stream, _) = listener.accept().await.unwrap();
     let result = handshake(&mut stream, &entry).await.ok().flatten();
+    let result = result.map(|asked| (asked.purpose, asked.target, asked.port));
     drop(stream);
     client.await.unwrap();
     result
@@ -126,6 +127,40 @@ async fn a_page_needs_no_password_but_only_connect_is_done() {
     bind.extend_from_slice(b"x.y");
     bind.extend_from_slice(&443u16.to_be_bytes());
     assert_eq!(asked(bind, Entry::Open(Purpose::Page)).await, None);
+}
+
+/// SOCKS4 has no password, so it may not be the way around one, nor a way in where none is asked for.
+#[tokio::test]
+async fn the_older_protocol_is_turned_away() {
+    let mut older = vec![4, 1, 1, 187, 0, 0, 0, 1, 0];
+    older.extend_from_slice(b"mail-api.proton.me\0");
+    assert_eq!(asked(older.clone(), doors()).await, None);
+    assert_eq!(asked(older.clone(), Entry::Open(Purpose::Page)).await, None);
+    let answer = answered(older, Entry::Open(Purpose::Page)).await;
+    assert_eq!(answer.get(..2), Some(&[0, 0x5b][..]), "{answer:?}");
+}
+
+/// The client hears only at its request that the password was wrong, and then nothing but a refusal.
+#[tokio::test]
+async fn a_wrong_password_gets_a_refusal_and_no_connection() {
+    let wrong = with_password("p", "guess", &request("mail-api.proton.me", 443));
+    let answer = answered(wrong, doors()).await;
+    assert_eq!(answer.get(..6), Some(&[5, 2, 1, 0, 5, 2][..]), "{answer:?}");
+    assert_eq!(answer.len(), 14, "{answer:?}");
+}
+
+/// What comes with the request belongs to the connection, and stays for it.
+#[tokio::test]
+async fn nothing_past_the_request_is_read() {
+    let (mut client, mut door) = tokio::io::duplex(1024);
+    let mut bytes = vec![5, 1, 0];
+    bytes.extend(request("verify.proton.me", 443));
+    bytes.extend_from_slice(b"hello");
+    client.write_all(&bytes).await.unwrap();
+    assert!(handshake(&mut door, &Entry::Open(Purpose::Page)).await.unwrap().is_some());
+    let mut rest = [0; 5];
+    door.read_exact(&mut rest).await.unwrap();
+    assert_eq!(&rest, b"hello");
 }
 
 #[tokio::test]
