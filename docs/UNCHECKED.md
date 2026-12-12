@@ -26,7 +26,7 @@ affiliated with Proton AG.
 - **Settings:** most pages were seen on a free test account. Account, security, sessions, keys, domains,
   recovery, subscription, forwarding, the app's own pages and the print check have not been used with a real account.
   Pictures of seal sheets are not shown.
-- **Signed files:** the check page with signatures made by mail programs (Outlook, Thunderbird, Apple Mail) and by
+- **Signed files** (a build with the `proofs` feature): the check page with signatures made by mail programs (Outlook, Thunderbird, Apple Mail) and by
   signing services, rather than by OpenSSL alone; a `.p7s` chosen together with its file in the real chooser on Windows
   and Linux; PDFs signed by Adobe Acrobat, DocuSign and national signing apps, rather than by the test script.
 - **The choice of a DNS server:** in the real window, with a restart into each, and a sign-in on a network that blocks

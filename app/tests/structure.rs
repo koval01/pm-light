@@ -22,6 +22,21 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("app/src/settings/mail_pages.rs", 560),
 ];
 
+/// What only a build that asks for it has (docs/PROOFS.md): no default, and nothing that makes a release, turns it on.
+#[test]
+fn the_proofs_are_off_unless_a_build_asks() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let read = |path: &str| fs::read_to_string(root.join(path)).expect(path);
+    for manifest in ["core/Cargo.toml", "app/Cargo.toml"] {
+        let text = read(manifest);
+        assert!(text.contains("\nproofs = ["), "{manifest} has no such feature");
+        assert!(!text.lines().any(|line| line.starts_with("default = ")), "{manifest} turns something on by itself");
+    }
+    for maker in [".github/workflows/release.yml", ".github/workflows/build.yml", "scripts/bundle-macos.sh"] {
+        assert!(!read(maker).contains("proofs"), "{maker} builds with the proofs");
+    }
+}
+
 /// The files where `unsafe` has been read and each block says why it is sound. The core has none, and forbids it.
 const UNSAFE_READ: &[&str] = &[
     "app/src/idle.rs",

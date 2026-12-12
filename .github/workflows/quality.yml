@@ -85,7 +85,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Measure
         run: |
-          cargo llvm-cov --workspace --locked --summary-only | tee coverage.txt
+          cargo llvm-cov --workspace --features proton-mail-light/proofs --locked --summary-only | tee coverage.txt
           {
             echo '## Test coverage'
             echo '```'

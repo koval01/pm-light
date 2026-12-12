@@ -71,7 +71,7 @@ docker run --rm \
         else
             grep -E "^error|collect2|by signal" /tmp/start-build.log | head -20; echo "-- failed to build"; failed=1
         fi
-        step "Linux: clippy" cargo clippy --workspace --all-targets -- -D warnings
-        step "Windows: clippy" cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+        step "Linux: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs -- -D warnings
+        step "Windows: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs --target x86_64-pc-windows-gnu -- -D warnings
         exit $failed
     '
