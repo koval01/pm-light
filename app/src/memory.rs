@@ -3,11 +3,11 @@
 //! than it is by leaving out what it started. Tor runs inside the program, and is in the figure.
 
 use crate::App;
+pub use freed::{give_back, worker_rests};
 use slint::{ComponentHandle, Timer, TimerMode};
-use std::{
-    cell::{Cell, RefCell},
-    time::{Duration, Instant},
-};
+use std::{cell::RefCell, time::Duration};
+
+mod freed;
 
 const EVERY: Duration = Duration::from_secs(10);
 const SETTLED: Duration = Duration::from_secs(3);
@@ -15,68 +15,6 @@ const BYTES_IN_A_MEGABYTE: u64 = 1024 * 1024;
 
 thread_local! {
     static TIMER: RefCell<Option<Timer>> = const { RefCell::new(None) };
-}
-
-#[cfg(not(checked_memory))]
-unsafe extern "C" {
-    /// From `mimalloc`, which the program is linked with.
-    fn mi_collect(force: bool);
-    #[cfg(any(target_os = "macos", test))]
-    fn mi_option_set(option: i32, value: std::ffi::c_long);
-    #[cfg(test)]
-    fn mi_option_get(option: i32) -> std::ffi::c_long;
-}
-
-/// `mi_option_disallow_arena_alloc`, by its place in mimalloc's list: the crate has no name for it.
-#[cfg(all(not(checked_memory), any(target_os = "macos", test)))]
-const NO_ARENAS: i32 = 26;
-
-/// Has every piece of memory come from the system and go back to it by itself. mimalloc otherwise takes them out of one
-/// large one, and what was freed there stayed the program's: a run through the list needed 35 MB and held 236. To be
-/// called before anything large is made.
-#[cfg(all(not(checked_memory), target_os = "macos"))]
-pub fn return_what_is_freed() {
-    // Safety: takes two numbers, the first of them an option there is.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe { mi_option_set(NO_ARENAS, 1) };
-}
-
-/// Measured on macOS alone so far.
-#[cfg(any(checked_memory, not(target_os = "macos")))]
-pub const fn return_what_is_freed() {}
-
-/// Hands what this thread has freed back to the system, for a thread with nothing left to do.
-#[cfg(not(checked_memory))]
-pub fn give_back() {
-    // Safety: takes no pointers. Forced, it also tidies what ended threads left behind and the arenas the whole program
-    // shares, which mimalloc guards itself, so any thread may call it at any time.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe { mi_collect(true) };
-}
-
-/// A build for AddressSanitizer runs on the system's allocator, which gives back by itself.
-#[cfg(checked_memory)]
-pub const fn give_back() {}
-
-/// How long a worker keeps what it has freed, at the least: giving back takes time of its own.
-const WORKER_KEEPS: Duration = Duration::from_secs(2);
-
-/// Whether a thread that last gave back at `before` does so again `now`.
-fn is_due(before: Option<Instant>, now: Instant) -> bool {
-    before.is_none_or(|before| now.saturating_duration_since(before) >= WORKER_KEEPS)
-}
-
-/// A worker that goes to rest hands back what it has freed: it stays with the thread, where the window's own tidying does
-/// not reach it, and putting a mail's pictures together frees megabytes.
-pub fn worker_rests() {
-    thread_local! {
-        static BEFORE: Cell<Option<Instant>> = const { Cell::new(None) };
-    }
-    let now = Instant::now();
-    if is_due(BEFORE.get(), now) {
-        BEFORE.set(Some(now));
-        give_back();
-    }
 }
 
 /// The system's libraries use their own heap, which keeps holes it could return.

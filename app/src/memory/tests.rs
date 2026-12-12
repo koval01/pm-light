@@ -146,30 +146,3 @@ fn the_parent_is_read_after_the_name_whatever_the_name_holds() {
     assert_eq!(parent_in_stat("1234 (x) S -1"), None);
     assert_eq!(parent_in_stat(""), None);
 }
-
-#[test]
-fn a_worker_gives_back_at_its_first_rest_and_then_not_at_every_one() {
-    let now = Instant::now();
-    assert!(is_due(None, now));
-    assert!(!is_due(Some(now), now + WORKER_KEEPS / 2), "every short rest would cost a tidying");
-    assert!(is_due(Some(now), now + WORKER_KEEPS));
-}
-
-/// The option is named by its place in mimalloc's list, and the one nine before it would forbid asking the system for
-/// memory at all. Those around it are known by what they are when nobody has set them, so a new mimalloc with another
-/// list fails here.
-#[cfg(not(checked_memory))]
-#[test]
-fn the_option_is_still_the_one_about_arenas() {
-    const RESERVE: i32 = NO_ARENAS - 3;
-    const PURGE_LATER_BY: i32 = NO_ARENAS - 2;
-    const RETRY_FOR: i32 = NO_ARENAS + 1;
-    // Safety: takes a number, that of an option there is.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    let value = |option| unsafe { mi_option_get(option) };
-    assert_eq!([RESERVE, PURGE_LATER_BY, NO_ARENAS, RETRY_FOR].map(value), [1024 * 1024, 1, 0, 400]);
-    // Safety: takes two numbers, the first of them an option there is.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe { mi_option_set(NO_ARENAS, 1) };
-    assert_eq!(value(NO_ARENAS), 1);
-}

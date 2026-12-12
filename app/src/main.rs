@@ -91,12 +91,9 @@ mod ui {
 }
 pub use ui::*;
 
-// AddressSanitizer sees only the system's allocator: a build for it (`--cfg checked_memory`) leaves mimalloc out.
-#[cfg(not(checked_memory))]
-#[global_allocator]
-static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
-
 const WORKERS: usize = 2;
+/// How long a thread for blocking work waits for more of it: each holds memory of its own.
+const BLOCKING_THREAD_STAYS: std::time::Duration = std::time::Duration::from_millis(500);
 const COMMIT_SHOWN: usize = 8;
 /// Where the window's own buttons end, on systems that draw them inside the window.
 const BUTTONS_INSET: f32 = if cfg!(target_os = "macos") { 84.0 } else { 12.0 };
@@ -239,7 +236,6 @@ fn say_which() {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    memory::return_what_is_freed();
     let unprotected = protection::harden_process();
     guard::start_journal();
     say_which();
@@ -257,6 +253,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(WORKERS)
         .on_thread_park(memory::worker_rests)
+        .thread_keep_alive(BLOCKING_THREAD_STAYS)
         .enable_all()
         .build()?;
     let _inside = runtime.enter();

@@ -70,7 +70,7 @@ allow-build-scripts = [
     "proc-macro-error-attr", "proc-macro2", "pulldown-cmark", "quote", "radium", "rayon-core",
     "reed-solomon-erasure", "rfd", "rspolib", "rustix", "rustls", "rustversion", "selectors", "serde",
     "serde_core", "serde_json", "skia-bindings", "slotmap", "smithay-client-toolkit", "soup3-sys", "sqlite-wasm-rs",
-    "stylo", "stylo_atoms", "stylo_static_prefs", "syn", "target-lexicon", "thiserror", "tiny-xlib", "tray-icon",
+    "stylo", "stylo_atoms", "stylo_static_prefs", "syn", "target-lexicon", "thiserror", "tikv-jemalloc-sys", "tiny-xlib", "tray-icon",
     "uncased", "wasm-bindgen", "wasm-bindgen-shared", "wayland-backend", "wayland-client", "wayland-sys",
     "web_atoms", "webkit2gtk-sys", "webview2-com-sys", "wgpu", "wgpu-core", "wgpu-hal", "winapi",
     "winapi-i686-pc-windows-gnu", "winapi-x86_64-pc-windows-gnu", "windows_aarch64_gnullvm", "windows_aarch64_msvc",
