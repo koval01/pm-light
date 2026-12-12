@@ -36,6 +36,10 @@ fn decodes_quoted_printable() {
 fn keeps_a_stray_equals_sign() {
     assert_eq!(decode_body(b"a=zb=", Some("quoted-printable")), b"a=zb");
     assert_eq!(decode_body(b"1=2, 3=3", Some("Quoted-Printable ")), b"1=2, 3=3");
+    for text in ["=4z", "=z4", "a=4z=41", "=4\u{e9}", "=\u{e9}4", "=4=41"] {
+        let expected = text.replace("=41", "A");
+        assert_eq!(decode_body(text.as_bytes(), Some("quoted-printable")), expected.as_bytes(), "{text}");
+    }
 }
 
 /// Some senders name this encoding and then leave letters as they are.
@@ -162,6 +166,33 @@ fn nesting_past_the_limit_stops_instead_of_overflowing_the_stack() {
         raw = format!("Content-Type: multipart/mixed; boundary=b{i}\n\n--b{i}\n{raw}\n--b{i}--\n");
     }
     assert_eq!(parse_mime(raw.as_bytes()).text, None);
+}
+
+/// The last level allowed is read, and the one after it is not.
+#[test]
+fn nesting_is_read_up_to_the_limit() {
+    let nested = |levels: usize| {
+        let mut raw = String::from("Content-Type: text/plain\n\nburied");
+        for i in 0..levels {
+            raw = format!("Content-Type: multipart/mixed; boundary=b{i}\n\n--b{i}\n{raw}\n--b{i}--\n");
+        }
+        parse_mime(raw.as_bytes()).text
+    };
+    assert_eq!(nested(MAX_DEPTH).as_deref(), Some("buried"));
+    assert_eq!(nested(MAX_DEPTH + 1), None);
+}
+
+/// Any one of the three makes a file of a text, which otherwise would be shown as the mail itself.
+#[test]
+fn a_text_sent_as_a_file_is_a_file() {
+    for header in
+        ["Content-Disposition: attachment", "Content-Disposition: inline; filename=a.txt", "Content-ID: <a@b>"]
+    {
+        for kind in ["text/plain", "text/html"] {
+            let read = parse_mime(format!("Content-Type: {kind}\n{header}\n\nx").as_bytes());
+            assert_eq!((read.text, read.html, read.attachments.len()), (None, None, 1), "{kind}, {header}");
+        }
+    }
 }
 
 #[test]
