@@ -6,8 +6,9 @@
 #   format        rustfmt, by rustfmt.toml: a file written another way fails
 #   lints         clippy over every crate and test, warnings as errors; the rules are in Cargo.toml
 #                 and forbid unwrap, expect, panic and indexing that can fail
-#   tests         every test, including the dictionaries and the English-only check, the rules the long run
-#                 judges connections by (scripts/connections.py --self-test), the Flatpak's list of sources
+#   tests         every test, including the dictionaries and the English-only check, nothing of the proofs in the
+#                 program (scripts/left-out.py), the rules the long run judges connections by
+#                 (scripts/connections.py --self-test), the Flatpak's list of sources
 #                 (scripts/flatpak-sources.py --self-test), and the site's languages (scripts/site.py --check)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,13 +23,21 @@ cargo fmt --check
 
 echo "== lints"
 cargo clippy --workspace --all-targets --locked -- -D warnings
+# The part a build has only when it asks for it (docs/PROOFS.md): checked every time, so that it never goes stale.
+cargo clippy --workspace --all-targets --features proton-mail-light/proofs --locked -- -D warnings
 # The ways in that only the fuzz targets build.
 cargo clippy -p proton-core --features fuzzing --lib --locked -- -D warnings
 
 echo "== tests"
 cargo test --workspace --locked
+# The program those tests built, read for anything of the part that is left out.
+program="${CARGO_TARGET_DIR:-target}/debug/pm-light"
+[ -f "$program" ] || program="$program.exe"
+python3 -I scripts/left-out.py "$program"
+cargo test -p proton-core -p proton-mail-light --lib --bins --test screens --features proton-mail-light/proofs --locked
 python3 -I scripts/connections.py --self-test
 python3 -I scripts/flatpak-sources.py --self-test
 python3 -I scripts/site.py --check
+python3 -I scripts/store-recipes.py --self-test
 
 echo "== all checks passed"

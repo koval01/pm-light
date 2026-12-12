@@ -1,9 +1,10 @@
 use super::{Holder, Vouched};
-use crate::signed::check;
+use crate::proofs::signed::check;
 
 fn holder(name: &str) -> Holder {
-    let signature = std::fs::read(format!("{}/src/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap();
-    let letter = std::fs::read(format!("{}/src/signed/fixtures/letter.txt", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let signature = std::fs::read(format!("{}/src/proofs/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let letter =
+        std::fs::read(format!("{}/src/proofs/signed/fixtures/letter.txt", env!("CARGO_MANIFEST_DIR"))).unwrap();
     check(&signature, Some(&letter)).unwrap().signers.into_iter().next().unwrap().holder.unwrap()
 }
 

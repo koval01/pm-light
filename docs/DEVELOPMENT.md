@@ -94,8 +94,9 @@ any change to the dependencies run `scripts/components.py`: `app/tests/component
 
 ## Words
 
-`app/ui/say.slint` holds each interface text in English, by key. A new key goes into it and into both
-`app/lang/{ru,de}/LC_MESSAGES/proton-mail-light.po`, braces doubled where Rust fills a value in. `app/tests/words.rs`
+`app/ui/say.slint` holds each interface text in English, by key. The words of the proofs are in
+`app/ui/proofs/words.slint`, under the context `ProofWords`. A new key goes into one of the two and into
+every `app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/proton-mail-light.po`, braces doubled where Rust fills a value in. `app/tests/words.rs`
 fails on a missing or empty translation, placeholders that differ, and a key the code asks for that does not exist.
 
 ## Journal and failures
@@ -114,6 +115,7 @@ fails on a missing or empty translation, placeholders that differ, and a key the
 ## Commands
 
 ```bash
+cargo run -p proton-mail-light --features proofs      # with printed codes and the check of signatures (PROOFS.md)
 scripts/check.sh                                     # dependencies, lints, tests: before every build
 scripts/bundle-macos.sh                              # check, build and bundle in target/native, signed
 cargo run -p proton-mail-light                       # the app, built for debugging
@@ -233,7 +235,7 @@ screen, and it never touches the real Keychain entries.
   the whole document: it turns the text into a blurred picture. It also cuts a grid row in two at the end of a sheet,
   whatever `break-inside` says, so seal codes go in whole sheets of six. Check any change by printing through WebKit to
   a PDF and measuring it. A check code knows nothing of the paper: never word a result as if it did.
-- **Seals.** `core/src/seal.rs` writes standard OpenPGP clear signatures, so that any tool can check them. Two decoders
+- **Seals.** Only in a build with the `proofs` feature ([PROOFS.md](PROOFS.md)). `core/src/proofs/seal.rs` writes standard OpenPGP clear signatures, so that any tool can check them. Two decoders
   read a sheet, whole and block by block, because a code among its neighbours can be missed. Spare codes are
   Reed-Solomon over the text's parts. A signed line must not end in a space: GnuPG refuses the signature while our own
   library accepts it. Any change here is checked with GnuPG, from text read back off a printed page. `scan.rs` reads a

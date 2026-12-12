@@ -175,8 +175,9 @@ fn the_inbox_count_is_set_in_one_place() {
 /// Every screen of the window, with its file's name.
 fn screens() -> Vec<(String, String)> {
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui");
-    let mut found: Vec<(String, String)> = fs::read_dir(&folder)
-        .expect("the screens")
+    let mut found: Vec<(String, String)> = ["", "proofs"]
+        .into_iter()
+        .flat_map(|part| fs::read_dir(folder.join(part)).expect("the screens"))
         .map(|entry| entry.expect("a screen").path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "slint"))
         .map(|path| {

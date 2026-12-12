@@ -31,7 +31,7 @@ docker run --rm \
         failed=0
         apt-get update -qq && apt-get install -y -qq --no-install-recommends \
             build-essential curl ca-certificates file pkg-config git \
-            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxkbcommon-dev libxkbcommon-x11-0 \
             libfontconfig1-dev libdbus-1-dev libssl-dev gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 \
             xvfb xauth lld >/dev/null
         # rustup-init of a fixed version, run only if its SHA-256 is the one written here.
@@ -51,8 +51,8 @@ docker run --rm \
             [ "$code" -eq 0 ] || { echo "-- failed with $code"; failed=1; }
         }
         mkdir -p /work && cd /work
-        cp -r /source/Cargo.toml /source/Cargo.lock /source/rust-toolchain.toml /source/clippy.toml \
-            /source/LICENSE /source/NOTICE /source/.cargo /source/core /source/app /source/vendor .
+        # The whole project: tests read the workflows, the scripts and the guides beside the code.
+        tar -C /source --exclude=./target --exclude=./.git --exclude=./.claude -cf - . | tar -xf - || exit 1
         rustup show active-toolchain >/dev/null 2>&1
         rustup component add clippy >/dev/null 2>&1
         rustup target add x86_64-pc-windows-gnu >/dev/null 2>&1
@@ -71,7 +71,7 @@ docker run --rm \
         else
             grep -E "^error|collect2|by signal" /tmp/start-build.log | head -20; echo "-- failed to build"; failed=1
         fi
-        step "Linux: clippy" cargo clippy --workspace --all-targets -- -D warnings
-        step "Windows: clippy" cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+        step "Linux: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs -- -D warnings
+        step "Windows: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs --target x86_64-pc-windows-gnu -- -D warnings
         exit $failed
     '
