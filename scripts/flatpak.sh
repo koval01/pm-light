@@ -42,7 +42,7 @@ docker run --rm --privileged -v "$PWD:/source:ro" -v "$out:/out" \
         echo "== building"
         cd /source
         PML_FLATPAK_WORK=/work scripts/pack-flatpak.sh /out "$NAME" "$PROFILE" > /tmp/build.log 2>&1 \
-            || { grep -E "^error|rror:" /tmp/build.log | head; tail -20 /tmp/build.log | cut -c1-300; exit 1; }
+            || { grep -iE "^error|error:" /tmp/build.log | head; tail -20 /tmp/build.log | cut -c1-300; exit 1; }
         ls -l "/out/$NAME.flatpak"
 
         echo "== installing and starting"
