@@ -20,7 +20,7 @@ GIT = re.compile(r"git\+(https://github\.com/[A-Za-z0-9._-]+/([A-Za-z0-9_-]+))\?
 # here, the archive's files are compared with the commit's: unpack it, `git add -Af .`, and `git write-tree` has to
 # give the commit's tree.
 ARCHIVES = {
-    "c468e282625206eda9b48d539949e6183b1da32a": "8bf2882be90ca4d38d54d784d291f45e97ce9ff27527a1b57a7a087a43ffd2f4",
+    "55587324164e1ea31e9adf84e1e69865b3811257": "ab935a2301a00782c2d964763d9c1cc7afdd7ecde0f1145d3a97882bcbc9b836",
 }
 NAME = re.compile(r"[A-Za-z0-9_-]+")
 VERSION = re.compile(r"[A-Za-z0-9.+-]+")
