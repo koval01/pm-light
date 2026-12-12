@@ -29,5 +29,6 @@ echo "== tests"
 cargo test --workspace --locked
 python3 -I scripts/connections.py --self-test
 python3 -I scripts/site.py --check
+python3 -I scripts/store-recipes.py --self-test
 
 echo "== all checks passed"
