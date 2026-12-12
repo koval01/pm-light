@@ -735,13 +735,13 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "bcrypt"
-version = "0.17.1"
+version = "0.19.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "abaf6da45c74385272ddf00e1ac074c7d8a6c1a1dda376902bd6a427522a8b2c"
+checksum = "a0cd0bd35a28836d528d2b58ad499bc3c5641d59379421b1be9eeb0c2f2b912a"
 dependencies = [
- "base64 0.22.1",
- "blowfish",
- "getrandom 0.3.4",
+ "base64 0.23.1",
+ "blowfish 0.10.0",
+ "getrandom 0.4.3",
  "subtle",
  "zeroize",
 ]
@@ -1060,6 +1060,16 @@ checksum = "e412e2cd0f2b2d93e02543ceae7917b3c70331573df19ee046bcbc35e45e87d7"
 dependencies = [
  "byteorder",
  "cipher 0.4.4",
+]
+
+[[package]]
+name = "blowfish"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "62ce3946557b35e71d1bbe07ec385073ce9eda05043f95de134eb578fcf1a298"
+dependencies = [
+ "byteorder",
+ "cipher 0.5.2",
 ]
 
 [[package]]
@@ -1778,6 +1788,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "crypto-bigint"
+version = "0.7.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c20ddcb723ddbfd26159cd407e040dcfd3b07b1021a0d9548a8a63d3bdd47ddd"
+dependencies = [
+ "cpubits",
+ "ctutils",
+ "num-traits",
+ "rand_core 0.10.1",
+ "zeroize",
+]
+
+[[package]]
 name = "crypto-common"
 version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1796,6 +1819,16 @@ checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
 dependencies = [
  "getrandom 0.4.3",
  "hybrid-array 0.4.15",
+ "rand_core 0.10.1",
+]
+
+[[package]]
+name = "crypto-primes"
+version = "0.7.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3633a51a39c69ebbaa4feaa694bd83d241e4093901c84a0963b19d9bb3f0cf8f"
+dependencies = [
+ "crypto-bigint 0.7.12",
  "rand_core 0.10.1",
 ]
 
@@ -1972,7 +2005,7 @@ version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4c0cf476284b03eb6c10e78787b21c7abb7d7d43cb2f02532ba6b831ed892fa"
 dependencies = [
- "crypto-bigint",
+ "crypto-bigint 0.5.5",
  "elliptic-curve",
  "pkcs8 0.10.2",
  "rand_core 0.6.4",
@@ -2708,7 +2741,7 @@ checksum = "b5e6043086bf7973472e0c7dff2142ea0b680d30e18d9cc40f267efbf222bd47"
 dependencies = [
  "base16ct",
  "base64ct",
- "crypto-bigint",
+ "crypto-bigint 0.5.5",
  "digest 0.10.7",
  "ff",
  "generic-array",
@@ -3710,10 +3743,10 @@ dependencies = [
 
 [[package]]
 name = "gopenpgp-sys"
-version = "0.3.9"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=c468e282625206eda9b48d539949e6183b1da32a#c468e282625206eda9b48d539949e6183b1da32a"
+version = "0.3.10"
+source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "bindgen 0.72.1",
  "hex",
  "zeroize",
@@ -5616,6 +5649,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "md-5"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
+dependencies = [
+ "cfg-if",
+ "digest 0.11.3",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6980,7 +7023,7 @@ dependencies = [
  "base64 0.22.1",
  "bitfields",
  "block-padding",
- "blowfish",
+ "blowfish 0.9.1",
  "buffer-redux",
  "byteorder",
  "bytes",
@@ -7009,7 +7052,7 @@ dependencies = [
  "idea",
  "k256",
  "log",
- "md-5",
+ "md-5 0.10.6",
  "memchr",
  "ml-dsa",
  "ml-kem",
@@ -7558,8 +7601,8 @@ dependencies = [
 
 [[package]]
 name = "proton-crypto"
-version = "0.14.1"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=c468e282625206eda9b48d539949e6183b1da32a#c468e282625206eda9b48d539949e6183b1da32a"
+version = "0.15.0"
+source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
 dependencies = [
  "gopenpgp-sys",
  "hex",
@@ -7575,10 +7618,10 @@ dependencies = [
 
 [[package]]
 name = "proton-crypto-account"
-version = "0.20.1"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=c468e282625206eda9b48d539949e6183b1da32a#c468e282625206eda9b48d539949e6183b1da32a"
+version = "0.20.2"
+source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "derive_more",
  "futures",
  "hex",
@@ -7647,8 +7690,8 @@ dependencies = [
 
 [[package]]
 name = "proton-rpgp"
-version = "0.9.0"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=c468e282625206eda9b48d539949e6183b1da32a#c468e282625206eda9b48d539949e6183b1da32a"
+version = "0.10.0"
+source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
 dependencies = [
  "hex",
  "kem",
@@ -7666,18 +7709,18 @@ dependencies = [
 
 [[package]]
 name = "proton-srp"
-version = "0.8.4"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=c468e282625206eda9b48d539949e6183b1da32a#c468e282625206eda9b48d539949e6183b1da32a"
+version = "0.9.0"
+source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "bcrypt",
- "crypto-bigint",
- "getrandom 0.2.17",
- "getrandom 0.3.4",
+ "crypto-bigint 0.7.12",
+ "crypto-primes",
+ "getrandom 0.4.3",
  "hex",
- "md-5",
- "rand 0.8.8",
- "sha2 0.10.9",
+ "md-5 0.11.0",
+ "rand 0.10.4",
+ "sha2 0.11.1",
  "thiserror 1.0.69",
  "zeroize",
 ]

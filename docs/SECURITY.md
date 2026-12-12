@@ -388,7 +388,7 @@ with no sanitizer in front of them.
 ### Advisories in dependencies
 
 `cargo audit` reports four, all reached through the `pgp` crate inside Proton's own crates, which are at the newest
-revision (`c468e28`). None has a fix available here.
+revision (`5558732`). None has a fix available here.
 
 | Crate                 | Advisory          | Effect here                                                                                                                                                     |
 | --------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -62,7 +62,9 @@ imagesize = "0.15.0"
 infer = "0.22.0"
 lol_html = "2"
 parking_lot = "0.12"
-proton-crypto-account = { git = "https://github.com/ProtonMail/proton-crypto-rs", rev = "c468e282625206eda9b48d539949e6183b1da32a", default-features = false, features = ["rustpgp"] }
+# Not the newest commit of the branch but the one before it: Proton moves its last one, "Configure proton registry", on top
+# of every update, and the commit it leaves behind is then on no branch.
+proton-crypto-account = { git = "https://github.com/ProtonMail/proton-crypto-rs", rev = "55587324164e1ea31e9adf84e1e69865b3811257", default-features = false, features = ["rustpgp"] }
 qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 rand = "0.10"
 rqrr = "0.11"

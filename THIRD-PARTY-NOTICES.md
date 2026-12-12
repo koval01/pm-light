@@ -50,6 +50,10 @@ SOFTWARE.
 [ProtonMail/pm-srp](https://github.com/ProtonMail/pm-srp), MIT License, Copyright (c) Proton Technologies AG.
 It is used by the tests only and is not part of the built client.
 
+Test keys and signatures in `core/src/crypto/proton_vectors`, from `proton-rpgp` in
+[ProtonMail/proton-crypto-rs](https://github.com/ProtonMail/proton-crypto-rs), MIT License, Copyright (c) Proton AG. They
+are used by the tests only and are not part of the built client.
+
 ## Rust
 
 Cryptography: [ProtonMail/proton-crypto-rs](https://github.com/ProtonMail/proton-crypto-rs), MIT License,
