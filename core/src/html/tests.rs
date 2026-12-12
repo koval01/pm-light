@@ -502,3 +502,20 @@ fn an_oversized_mail_cut_inside_a_letter_keeps_its_text() {
         assert!(protected.html.contains("aaaa"), "{padding}: the text was lost");
     }
 }
+
+#[test]
+fn a_held_image_is_released_only_to_the_web() {
+    assert_eq!(
+        release_images(r#"<img data-held-src="https://a.io/1.png" alt="x"><img src="data:image/png;base64,AA==">"#),
+        r#"<img alt="x" src="https://a.io/1.png"><img src="data:image/png;base64,AA==">"#
+    );
+    for url in ["javascript:alert(1)", "file:///etc/passwd", "data:text/html,x", "cid:a", ""] {
+        assert_eq!(release_images(&format!(r#"<img data-held-src="{url}">"#)), "<img>", "{url}");
+    }
+    assert_eq!(
+        release_images(r#"<img src="cid:mine" data-held-src="https://a.io/1.png">"#),
+        r#"<img src="cid:mine">"#,
+        "a picture that has its place keeps it"
+    );
+    assert!(!release_images(r#"<iframe data-held-src="https://a.io/"></iframe>"#).contains("a.io"));
+}

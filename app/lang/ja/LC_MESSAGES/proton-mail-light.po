@@ -3269,6 +3269,10 @@ msgid "Genuine signature by {{signer}}"
 msgstr "{{signer}}の本物の署名"
 
 msgctxt "Say"
+msgid "Some files could not be added"
+msgstr "一部のファイルを追加できませんでした"
+
+msgctxt "Say"
 msgid "Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."
 msgstr "本文の一部を読み取れませんでした。読み取れたコード：{{have}} / {{need}}。別のスキャンを読み込むか、スマートフォンで読み取ったコードの内容を貼り付けてください。"
 

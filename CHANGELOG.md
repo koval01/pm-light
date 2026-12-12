@@ -40,9 +40,20 @@ A fixed vulnerability is always listed, with its advisory.
 - The tour's frame follows what it shows: its corners let the window through, it cut the last labels off, and in a narrow
   window the folders stood out of their column.
 - A scanned PDF of several sheets has every sheet checked: only the first one was read.
+- A picture inside a letter reaches mail programs that refuse pictures written into the text: it goes as a file the
+  text points at, as other mail programs send it. Pictures from the web in a quoted or forwarded mail are no longer
+  left out of it.
+- A file that its sender marked as part of the text, as Apple's Mail marks a PDF, is shown among the files and goes
+  along when the mail is forwarded. It was not shown at all.
+- A file that cannot be read, or cannot be fetched for a forward, is said so in the letter's window. It was left out
+  without a word.
+- A letter with files that failed to save or send can be tried again: the second try said its files were gone.
 
 ### Security
 
+- A file taken out of a letter after the letter was saved is taken out of the draft at Proton too. It stayed there, and
+  the draft was sent with it still inside.
+- A letter to someone at Proton whose keys cannot be used is not sent. It went as ordinary mail, readable by the server.
 - The app lock now also comes after the minutes chosen with no key pressed and no pointer moved. Before, it came only
   when the window lost focus or the machine slept, so a window left in front stayed open however long no one was there.
 - Saving a remote desktop file, an Excel add-in, a OneNote page, a ClickOnce application, a search connector and other

@@ -85,6 +85,26 @@ pub fn unlock_example(crypto: &dyn Crypto) -> String {
     public_key
 }
 
+/// What the server makes of ordinary mail: the package names its key openly.
+pub fn open_with_named_key(key: &RawSessionKey, data: &[u8]) -> Vec<u8> {
+    let pgp = new_pgp_provider();
+    let key = pgp.session_key_import(&key.key, algorithm_of(key.algorithm)).unwrap();
+    pgp.new_decryptor().with_session_key(key).decrypt(data, DataEncoding::Bytes).unwrap().into_vec()
+}
+
+/// What someone outside Proton makes of mail sent with a password.
+pub fn open_with_password(packets: &[u8], data: &[u8], password: &str) -> Vec<u8> {
+    let pgp = new_pgp_provider();
+    let key = pgp.new_decryptor().with_passphrase(password).decrypt_session_key(packets).unwrap();
+    pgp.new_decryptor().with_session_key(key).decrypt(data, DataEncoding::Bytes).unwrap().into_vec()
+}
+
+/// A modulus signed by Proton, from its own test vectors.
+pub fn signed_modulus() -> String {
+    let vectors: serde_json::Value = serde_json::from_str(include_str!("test_vectors.json")).unwrap();
+    vectors["modulus"].as_str().unwrap().to_string()
+}
+
 fn other_public_key() -> String {
     let pgp = new_pgp_provider();
     let secret = engine().key_secret(PASSWORD, &[locked_user_key()], &salts()).unwrap();

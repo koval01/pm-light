@@ -16,31 +16,79 @@ pub struct Server {
     pub seen: Arc<Mutex<Vec<String>>>,
 }
 
-fn read_request(stream: &mut TcpStream) -> String {
+/// A request as it came, the body in bytes: an upload is not text.
+pub struct Request {
+    pub method: String,
+    pub path: String,
+    pub head: String,
+    pub body: Vec<u8>,
+}
+
+impl Request {
+    pub fn json(&self) -> serde_json::Value {
+        serde_json::from_slice(&self.body).unwrap_or_default()
+    }
+
+    /// The parts of a form by name, each as its bytes.
+    pub fn form(&self) -> std::collections::BTreeMap<String, Vec<u8>> {
+        let boundary = self.head.split("boundary=").nth(1).and_then(|rest| rest.split_whitespace().next()).unwrap();
+        let mark = format!("--{boundary}").into_bytes();
+        let starts: Vec<usize> =
+            (0..self.body.len()).filter(|at| self.body.get(*at..).unwrap().starts_with(&mark)).collect();
+        let mut parts = std::collections::BTreeMap::new();
+        for pair in starts.windows(2) {
+            let part = &self.body[pair[0] + mark.len() + 2..pair[1] - 2];
+            let split = (0..part.len()).find(|at| part[*at..].starts_with(b"\r\n\r\n")).unwrap();
+            let head = String::from_utf8(part[..split].to_vec()).unwrap();
+            let name = head.split("name=\"").nth(1).and_then(|rest| rest.split('"').next()).unwrap();
+            parts.insert(name.to_string(), part[split + 4..].to_vec());
+        }
+        parts
+    }
+}
+
+fn read_whole(stream: &mut TcpStream) -> Request {
     let (mut request, mut chunk) = (Vec::new(), [0; 4096]);
+    let mut split = None;
     while let Ok(read) = stream.read(&mut chunk) {
         request.extend_from_slice(chunk.get(..read).unwrap_or_default());
-        let text = String::from_utf8_lossy(&request);
-        let Some((head, body)) = text.split_once("\r\n\r\n") else {
-            if read == 0 {
-                break;
-            }
-            continue;
-        };
+        split = split.or_else(|| request.windows(4).position(|four| four == b"\r\n\r\n"));
+        if read == 0 {
+            break;
+        }
+        let Some(split) = split else { continue };
+        let head = String::from_utf8_lossy(&request[..split]);
         let length = head.lines().find_map(|line| {
             let (name, value) = line.split_once(':')?;
             name.eq_ignore_ascii_case("content-length").then(|| value.trim().parse::<usize>().ok())?
         });
-        if read == 0 || body.len() >= length.unwrap_or(0) {
+        if request.len() - split - 4 >= length.unwrap_or(0) {
             break;
         }
     }
-    String::from_utf8_lossy(&request).split_whitespace().nth(1).unwrap_or_default().to_string()
+    let split = split.unwrap_or(request.len());
+    let head = String::from_utf8_lossy(&request[..split]).to_string();
+    let mut words = head.split_whitespace().map(str::to_string);
+    Request {
+        method: words.next().unwrap_or_default(),
+        path: words.next().unwrap_or_default(),
+        body: request.get(split + 4..).unwrap_or_default().to_vec(),
+        head,
+    }
+}
+
+fn read_request(stream: &mut TcpStream) -> String {
+    read_whole(stream).path
 }
 
 /// `answer` gets the path and how many requests came before, and gives a status and a body, written in the code or
 /// made for the request. `None` closes the server, and from then on nothing answers, as when a network drops.
 pub fn serve<B: AsRef<str>>(answer: impl Fn(&str, usize) -> Option<(u16, B)> + Send + 'static) -> Server {
+    serve_whole(move |request, index| answer(&request.path, index))
+}
+
+/// The same for a test that has to see what was sent, and not only where.
+pub fn serve_whole<B: AsRef<str>>(answer: impl Fn(&Request, usize) -> Option<(u16, B)> + Send + 'static) -> Server {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
     let seen = Arc::new(Mutex::new(Vec::new()));
@@ -48,9 +96,9 @@ pub fn serve<B: AsRef<str>>(answer: impl Fn(&str, usize) -> Option<(u16, B)> + S
     std::thread::spawn(move || {
         for (index, stream) in listener.incoming().enumerate() {
             let mut stream = stream.unwrap();
-            let path = read_request(&mut stream);
-            log.lock().push(path.clone());
-            let Some((status, body)) = answer(&path, index) else { return };
+            let request = read_whole(&mut stream);
+            log.lock().push(request.path.clone());
+            let Some((status, body)) = answer(&request, index) else { return };
             let body = body.as_ref();
             let length = body.len();
             let reply = format!(

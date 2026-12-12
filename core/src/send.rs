@@ -38,6 +38,12 @@ pub fn encryption_key_of(keys: &[PublicKeyRow]) -> Option<&str> {
         .map(|k| k.public_key.as_str())
 }
 
+/// Whether this person keeps a good key but does not want their mail encrypted with it.
+#[must_use]
+pub fn encryption_is_off(keys: &[PublicKeyRow]) -> bool {
+    keys.iter().any(|k| k.flags & KEY_NOT_OBSOLETE != 0 && k.flags & KEY_EMAIL_NO_ENCRYPT != 0)
+}
+
 /// Keys that may vouch for a signature: an obsolete key still can, a compromised one cannot.
 #[must_use]
 pub fn trusted_keys_of(keys: &[PublicKeyRow]) -> Vec<String> {

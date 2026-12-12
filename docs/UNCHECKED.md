@@ -10,7 +10,10 @@ affiliated with Proton AG.
 - **Sign-in:** the app lock (setting, opening and freezing), the waiting screen on a real outage, Proton's check opening
   on the first try.
 - **Writing:** sending of every kind except one external address and password mail, which were seen working:
-  plain text, scheduled, with expiry, with undo, from the options panel and the send button's menu.
+  plain text, scheduled, with expiry, with undo, from the options panel and the send button's menu. A letter with rich
+  text, files, a picture in the text, Cc and Bcc, and a file taken out of the saved draft went from a test account to
+  itself and arrived as written (`app/examples/live_letter.rs`); for recipients outside Proton it is checked in
+  `core/src/service/sending/tests.rs` alone, and how Gmail and Outlook show its picture has not been seen.
 - **List:** the bulk bar's actions, Empty folder, star on real mail; pages after mail was moved off the last one.
 - **Inbox categories:** the tabs, their counts and their mail against Proton's web client on the test account (the
   account check lists each tab's rows, and the tour photographs each); moving mail to another category, and the
