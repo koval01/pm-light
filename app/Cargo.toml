@@ -84,6 +84,8 @@ gtk = "0.18"
 webkit2gtk = { version = "=2.0.2", features = ["v2_38"] }
 # The same version wry uses, for GDK's own trap of X11 errors while a webview goes (webviews.rs).
 gdkx11 = "0.18"
+# The same version rfd uses, to ask the desktop to start the app with the system from inside Flatpak's sandbox.
+ashpd = { version = "0.11", default-features = false, features = ["tokio"] }
 # Slint's own fontique. Core opens fontconfig at run time for Blitz, which turns that on in the fontconfig crate both
 # share, and Slint's then finds none of the functions it links to: it has to open fontconfig the same way.
 # The app itself asks it whether a Japanese font is installed (japanese.rs).

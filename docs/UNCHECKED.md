@@ -151,6 +151,9 @@ verification page through Tor, and anything of Tor on Windows. Not done: bridges
 
 ## Known gaps on Linux
 
+- The Flatpak is built, installed and started in a container (`scripts/flatpak.sh`): the mail picture is drawn and a link
+  reaches the running copy. Not yet seen on a real desktop: the tray icon, starting with the system through the desktop's
+  portal, the file window, printing, notifications, and a session kept in the keyring across a restart.
 - The menus that open from the window (More, Move to, labels, snooze, the sender list, and choices in the settings)
   open as a frameless window of the app's own (`popup.rs`), since `muda` can show a system menu only over a GTK window.
   Opening and closing one is checked under a virtual screen (`--check-window`, `scripts/platforms.sh`); choosing from

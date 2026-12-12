@@ -8,7 +8,8 @@
 #                 and forbid unwrap, expect, panic and indexing that can fail
 #   tests         every test, including the dictionaries and the English-only check, nothing of the proofs in the
 #                 program (scripts/left-out.py), the rules the long run judges connections by
-#                 (scripts/connections.py --self-test), and the site's languages (scripts/site.py --check)
+#                 (scripts/connections.py --self-test), the Flatpak's list of sources
+#                 (scripts/flatpak-sources.py --self-test), and the site's languages (scripts/site.py --check)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Old builds go however this ends: a failed check builds as much as a passing one.
@@ -35,6 +36,7 @@ program="${CARGO_TARGET_DIR:-target}/debug/pm-light"
 python3 -I scripts/left-out.py "$program"
 cargo test -p proton-core -p proton-mail-light --lib --bins --test screens --features proton-mail-light/proofs --locked
 python3 -I scripts/connections.py --self-test
+python3 -I scripts/flatpak-sources.py --self-test
 python3 -I scripts/site.py --check
 python3 -I scripts/store-recipes.py --self-test
 
