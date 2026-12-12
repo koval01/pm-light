@@ -144,7 +144,7 @@ fn the_list_of_long_files_holds_only_long_files_that_exist() {
     }
 }
 
-/// The blocks of `unsafe` in a file's code, and those of them with no `Safety:` in the comment above.
+/// The blocks of `unsafe` in a file's code, and those of them whose comment above gives no reason.
 fn unsafe_blocks(text: &str) -> (usize, Vec<usize>) {
     let lines: Vec<&str> = text.lines().collect();
     let (mut blocks, mut unexplained) = (0, Vec::new());
