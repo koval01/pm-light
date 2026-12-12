@@ -64,3 +64,14 @@ fn a_compromised_key_cannot_vouch_but_an_obsolete_one_can() {
     let keys = [row(1, "obsolete"), row(2, "compromised"), row(3, "good")];
     assert_eq!(trusted_keys_of(&keys), ["obsolete", "good"]);
 }
+
+#[test]
+fn encryption_is_off_only_by_a_good_key_that_says_so() {
+    assert!(encryption_is_off(&[row(3 | 4, "barred")]));
+    assert!(encryption_is_off(&[row(1, "obsolete"), row(2 | 4, "barred")]));
+    for (flags, what) in [(0, "nothing"), (1, "obsolete"), (3, "good"), (1 | 4, "barred, but obsolete")] {
+        assert!(!encryption_is_off(&[row(flags, what)]), "{what}");
+    }
+    assert!(!encryption_is_off(&[row(1 | 4, "barred, but obsolete"), row(3, "good")]), "two keys do not add up");
+    assert!(!encryption_is_off(&[]));
+}

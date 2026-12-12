@@ -21,6 +21,9 @@ FILES=(
     core/src/html/css.rs
     core/src/mailto.rs
     core/src/scan.rs
+    core/src/send.rs
+    core/src/service/sending.rs
+    core/src/compose/pictures.rs
     core/src/mail_store.rs
     core/src/tls.rs
     core/src/vault.rs
