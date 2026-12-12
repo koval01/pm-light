@@ -11,7 +11,7 @@ A fixed vulnerability is always listed, with its advisory.
 - Linux packages: a `.deb` for Debian and Ubuntu and an `.rpm` for Fedora, which bring in the libraries the app needs
   and put it in the menu, also as a handler of `mailto:` links. The plain archive stays. CI installs both on clean
   systems and starts the app from them on every push.
-- The page that checks a printout is now "Check a signature", and it also checks files signed with X.509
+- In a build with the `proofs` feature: the page that checks a printout is now "Check a signature", and it also checks files signed with X.509
   certificates: a `.p7s` with its file, a `.p7m`, S/MIME mail, and the signatures inside a PDF (PAdES). Each signer
   gets an answer of its own, with the certificate's facts. A PDF added to after a signature says so. Who stands behind
   a certificate is not confirmed yet, and the page says that on every answer.
@@ -23,6 +23,9 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Changed
 
+- Codes and seals on a printout, and the page that checks them, are no longer in the released app: few need them, and
+  they bring readers of scans, PDF and certificates that mail does without. They stay in the source and are built in
+  with `--features proofs` ([docs/PROOFS.md](docs/PROOFS.md)). A message prints as before, without the two boxes.
 - The app is now called PM Light, and Proton's name is used only to say what it works with. The program is `pm-light`,
   the macOS bundle `PM Light.app`. The session, settings and saved mail stay where they were, a login item made under
   the old name is moved to the new one, and printed seals of earlier versions are still read.
@@ -32,6 +35,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- A file name split over several pieces, as some mail programs send long names, is put together again.
+- The Linux packages no longer ask for `libxdo`, which the app has not used since it took Slint 1.19.
 - On Linux, the menus that open from the window (More, Move to, Labels, Snooze, the sender of a letter, and choices in
   the settings) now open as a menu of the app's own, at the pointer and above the mail's page: system menus there need
   a GTK window, and never opened over the app's.

@@ -1,8 +1,8 @@
 use super::{crlf, is_mail, two_parts};
-use crate::signed::{Failure, Verdict, check};
+use crate::proofs::signed::{Failure, Verdict, check};
 
 fn fixture(name: &str) -> Vec<u8> {
-    std::fs::read(format!("{}/src/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    std::fs::read(format!("{}/src/proofs/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
 }
 
 fn verdicts(mail: &[u8]) -> Result<Vec<Verdict>, Failure> {

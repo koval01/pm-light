@@ -21,6 +21,10 @@ slint-build = "~1.19"
 winresource = "0.1"
 liblzma = { version = "0.4", features = ["static"] }
 
+[features]
+# Checking printed mail and signed files, and the codes put on a printout for it (core/src/proofs.rs, docs/PROOFS.md).
+proofs = ["proton-core/proofs"]
+
 [dependencies]
 liblzma = { version = "0.4", features = ["static"] }
 proton-core = { path = "../core" }

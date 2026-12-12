@@ -9,7 +9,8 @@ fn plain() -> PrintOptions {
     PrintOptions { headers: false, ..PrintOptions::default() }
 }
 
-fn labels() -> PrintLabels {
+#[must_use]
+pub fn labels() -> PrintLabels {
     PrintLabels {
         from: "From".into(),
         to: "To".into(),
@@ -24,10 +25,15 @@ fn labels() -> PrintLabels {
         earlier_mail: "{count} earlier".into(),
         test_title: "Test".into(),
         test_text: "Measure".into(),
+        #[cfg(feature = "proofs")]
         seal_title: "Seal".into(),
+        #[cfg(feature = "proofs")]
         seal_text: "Scan me".into(),
+        #[cfg(feature = "proofs")]
         seal_key: "Key".into(),
+        #[cfg(feature = "proofs")]
         seal_fingerprint: "Fingerprint".into(),
+        #[cfg(feature = "proofs")]
         seal_more: "More".into(),
     }
 }
@@ -80,7 +86,7 @@ fn the_heading_rules_do_not_reach_the_mail() {
         }
     }
     let m = sample();
-    let item = PrintItem { message: &m, body: "<p>x</p>".into(), earlier: None, seal: None };
+    let item = PrintItem { message: &m, body: "<p>x</p>".into(), earlier: None, codes: Codes::default() };
     let head = heading(&item, &PrintOptions { headers: true, ..plain() }, &labels());
     assert!(head.starts_with(r#"<div class="print-head">"#) && head.ends_with("<hr></div>"));
 }
@@ -130,36 +136,16 @@ fn the_test_sheet_carries_a_scale_and_the_chosen_marks() {
 #[test]
 fn history_names_a_first_mail_and_counts_the_rest() {
     let m = sample();
-    let item = |earlier| PrintItem { message: &m, body: String::new(), earlier, seal: None };
+    let item = |earlier| PrintItem { message: &m, body: String::new(), earlier, codes: Codes::default() };
     assert!(history_row(&item(None), &labels()).is_empty());
     assert!(history_row(&item(Some(0)), &labels()).contains("First mail"));
     assert!(history_row(&item(Some(7)), &labels()).contains("7 earlier"));
 }
 
 #[test]
-fn a_seal_gets_a_sheet_of_its_own_that_says_how_to_check_it() {
-    let m = sample();
-    let sheet = SealSheet {
-        seal: Seal { statement: "signed".into(), text_codes: vec!["PMS1.a.0.1.x".into()] },
-        signer: "me+x@proton.me".into(),
-        fingerprint: "abc123".into(),
-    };
-    let items = [PrintItem { message: &m, body: String::new(), earlier: None, seal: Some(sheet) }];
-    let html = &document(&items, &plain(), &labels()).parts[0].html;
-    assert!(html.contains(r#"class="seal-sheet""#) && html.contains("Scan me"));
-    assert!(html.contains("search=me%2Bx%40proton.me") && html.contains("abc123"));
-    assert_eq!(html.matches("<svg").count(), 3, "the signed code, its copy and the text");
-}
-
-#[test]
-fn no_seal_means_no_sheet() {
-    assert!(seal_sheet(None, &labels()).is_empty());
-}
-
-#[test]
 fn only_the_chosen_blocks_are_printed() {
     let m = sample();
-    let item = PrintItem { message: &m, body: "<p>x</p>".into(), earlier: None, seal: None };
+    let item = PrintItem { message: &m, body: "<p>x</p>".into(), earlier: None, codes: Codes::default() };
     let bare = heading(&item, &plain(), &labels());
     assert!(bare.contains("<h1>Subject</h1>") && !bare.contains("<table>"));
     let full = heading(&item, &PrintOptions { headers: true, technical: true, ..plain() }, &labels());
@@ -170,8 +156,8 @@ fn only_the_chosen_blocks_are_printed() {
 fn marks_go_on_every_message_only_when_each_starts_a_sheet() {
     let m = sample();
     let items = [
-        PrintItem { message: &m, body: String::new(), earlier: None, seal: None },
-        PrintItem { message: &m, body: String::new(), earlier: None, seal: None },
+        PrintItem { message: &m, body: String::new(), earlier: None, codes: Codes::default() },
+        PrintItem { message: &m, body: String::new(), earlier: None, codes: Codes::default() },
     ];
     let joined = PrintOptions { fold_marks: FoldMarks::B, new_sheet_each: false, ..plain() };
     let parts = document(&items, &joined, &labels()).parts;
@@ -181,66 +167,20 @@ fn marks_go_on_every_message_only_when_each_starts_a_sheet() {
 }
 
 #[test]
-fn a_fingerprint_changes_with_anything_that_matters() {
-    let original = fingerprint(&sample());
-    assert_eq!(fingerprint(&sample()), original);
-    let changed = |edit: fn(&mut Message)| {
-        let mut m = sample();
-        edit(&mut m);
-        fingerprint(&m)
-    };
-    assert_ne!(changed(|m| m.body.push('x')), original);
-    assert_ne!(changed(|m| m.meta.subject.push('x')), original);
-    assert_ne!(changed(|m| m.meta.date += 1), original);
-    assert_ne!(changed(|m| m.meta.from.email.push('x')), original);
-    assert_ne!(changed(|m| m.cc.push(Address { name: None, email: "x@y.z".into() })), original);
-}
-
-#[test]
-fn text_moved_between_fields_is_a_different_message() {
-    let mut a = sample();
-    let mut b = sample();
-    (a.meta.subject, a.body) = ("ab".into(), "c".into());
-    (b.meta.subject, b.body) = ("a".into(), "bc".into());
-    assert_ne!(fingerprint(&a), fingerprint(&b));
-}
-
-#[test]
-fn a_check_code_reads_back() {
+fn the_codes_go_beside_the_heading_and_after_the_mail() {
     let m = sample();
-    let code = check_code(&m);
-    assert_eq!(parse_check_code(&format!("  {code}\n")), Some(("1", fingerprint(&m).as_str())));
+    let item = |codes| PrintItem { message: &m, body: "<p>mail</p>".into(), earlier: None, codes };
+    let html = |codes| document(&[item(codes)], &plain(), &labels()).parts.remove(0).html;
+    let bare = html(Codes::default());
+    assert!(!bare.contains("<svg") && !bare.contains("seal-sheet"), "no code is printed unasked");
+    let coded = html(Codes { beside_heading: "<i>near</i>".into(), last_sheets: "<i>last</i>".into() });
+    let places: Vec<_> =
+        ["<i>near</i>", "<h1>Subject</h1>", "<p>mail</p>", "<i>last</i>"].map(|part| coded.find(part)).to_vec();
+    assert!(places.iter().all(Option::is_some) && places.is_sorted(), "{places:?}");
 }
 
-#[test]
-fn only_our_codes_are_read_and_their_ids_cannot_reach_another_path() {
-    for code in [
-        "",
-        "x",
-        "PML1",
-        "PML1..f",
-        "PML2.id.f",
-        "PML1.id.",
-        "PML1.id.f.extra",
-        "PML1.../../x.f",
-        "PML1.a?b.f",
-        "PML1.a b.f",
-    ] {
-        assert_eq!(parse_check_code(code), None, "{code}");
-    }
-    assert_eq!(parse_check_code(&format!("PML1.{}.f", "a".repeat(LONGEST_ID + 1))), None);
-}
-
-#[test]
-fn the_code_is_printed_only_when_asked() {
-    let m = sample();
-    let item = PrintItem { message: &m, body: String::new(), earlier: None, seal: None };
-    assert!(!heading(&item, &plain(), &labels()).contains("<svg"));
-    let coded = heading(&item, &PrintOptions { check_code: true, ..plain() }, &labels());
-    assert!(coded.contains("<svg") && !coded.contains("<?xml"));
-}
-
-fn sample() -> Message {
+#[must_use]
+pub fn sample() -> Message {
     let from = Address { name: Some("<b>Ann</b>".into()), email: "a@b.c".into() };
     Message {
         meta: MessageMeta {

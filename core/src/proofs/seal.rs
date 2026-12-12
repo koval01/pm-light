@@ -228,7 +228,7 @@ fn read_part(code: &str) -> Option<Part<'_>> {
     let index: usize = fields.next()?.parse().ok()?;
     let total: usize = fields.next()?.parse().ok()?;
     let data = fields.next()?;
-    (index < total + spares_for(total) && total <= MOST_CODES).then_some(Part { id, index, total, data })
+    (total <= MOST_CODES && index < total + spares_for(total)).then_some(Part { id, index, total, data })
 }
 
 #[derive(Debug, PartialEq, Eq)]

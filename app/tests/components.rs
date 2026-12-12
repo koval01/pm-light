@@ -40,7 +40,7 @@ fn accounted(list: &str, unshipped: &str) -> (BTreeSet<String>, Vec<String>) {
             problems.push(format!("a line of list.tsv is not five fields: {line}"));
             continue;
         };
-        if license.is_empty() || systems.is_empty() || systems.chars().any(|system| !"mwl".contains(system)) {
+        if license.is_empty() || systems.is_empty() || systems.chars().any(|system| !"mwlp".contains(system)) {
             problems.push(format!("{name} {version} has no license or no system"));
         }
         if !found.insert(format!("{name} {version}")) {
@@ -116,6 +116,13 @@ fn versions_in_the_lock(name: &str) -> usize {
 #[test]
 fn there_is_one_muda() {
     assert_eq!(versions_in_the_lock("muda"), 1);
+}
+
+/// libxdo has one name on Debian (`libxdo.so.3`) and another on Arch (`libxdo.so.4`), so a program linked to it
+/// starts only on the system it was built on. muda asks for it by default; the packages do not bring it.
+#[test]
+fn nothing_links_libxdo() {
+    assert_eq!(versions_in_the_lock("libxdo") + versions_in_the_lock("libxdo-sys"), 0);
 }
 
 /// PNG glyphs, as Apple's emoji were, are drawn only with a feature core turns on. With two versions it would be on in

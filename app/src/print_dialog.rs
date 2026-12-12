@@ -21,7 +21,7 @@ const HEIGHT: f32 = 680.0;
 const SHIFT: &str = "shift";
 const MAX_SHIFT_MM: f64 = 20.0;
 const FOLDS: [FoldMarks; 3] = [FoldMarks::None, FoldMarks::A, FoldMarks::B];
-const SWITCHES: [(&str, &str, &str); 10] = [
+const SWITCHES: &[(&str, &str, &str)] = &[
     ("headers", "print.headers", ""),
     ("technical", "print.technical", "print.technicalHint"),
     ("history", "print.history", "print.historyHint"),
@@ -30,7 +30,9 @@ const SWITCHES: [(&str, &str, &str); 10] = [
     ("saveInk", "print.saveInk", "print.saveInkHint"),
     ("newSheetEach", "print.newSheet", ""),
     ("holeMark", "print.holeMark", ""),
+    #[cfg(feature = "proofs")]
     ("checkCode", "print.checkCode", "print.checkCodeHint"),
+    #[cfg(feature = "proofs")]
     ("seal", "print.seal", "print.sealHint"),
 ];
 
@@ -54,7 +56,9 @@ fn flag<'a>(options: &'a mut PrintOptions, key: &str) -> Option<&'a mut bool> {
         "saveInk" => Some(&mut options.save_ink),
         "newSheetEach" => Some(&mut options.new_sheet_each),
         "holeMark" => Some(&mut options.hole_mark),
+        #[cfg(feature = "proofs")]
         "checkCode" => Some(&mut options.check_code),
+        #[cfg(feature = "proofs")]
         "seal" => Some(&mut options.seal),
         _ => None,
     }
@@ -85,7 +89,7 @@ fn rows(app: &App, scopes: &[(PrintScope, String)], scope: usize) -> Vec<Setting
             scope,
         ));
     }
-    for (key, label, hint) in SWITCHES {
+    for (key, label, hint) in SWITCHES.iter().copied() {
         let hint = if hint.is_empty() { String::new() } else { say(app, hint) };
         let on = flag(&mut options, key).is_some_and(|on| *on);
         lines.push(switch(key, &say(app, label), &hint, on));
@@ -135,10 +139,15 @@ pub fn labels(app: &App) -> PrintLabels {
         earlier_mail: say("print.earlierMail"),
         test_title: say("print.testTitle"),
         test_text: say("print.testText"),
+        #[cfg(feature = "proofs")]
         seal_title: say("print.sealTitle"),
+        #[cfg(feature = "proofs")]
         seal_text: say("print.sealText"),
+        #[cfg(feature = "proofs")]
         seal_key: say("print.sealKey"),
+        #[cfg(feature = "proofs")]
         seal_fingerprint: say("print.sealFingerprint"),
+        #[cfg(feature = "proofs")]
         seal_more: say("print.sealMore"),
     }
 }
@@ -185,6 +194,7 @@ fn show_problem(error: &proton_core::Error) {
         proton_core::Error::TooManyToPrint { limit } => {
             say(&app, "print.tooMany").replace("{limit}", &limit.to_string())
         }
+        #[cfg(feature = "proofs")]
         proton_core::Error::TooLongToSeal => say(&app, "print.tooLongToSeal"),
         other => other.to_string(),
     };
@@ -293,3 +303,6 @@ pub fn with_window<F: FnOnce(&slint::Window)>(then: F) -> Option<F> {
         None => Some(then),
     }
 }
+
+#[cfg(test)]
+mod tests;

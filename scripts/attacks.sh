@@ -24,7 +24,7 @@ docker volume create pml-attacks-cargo >/dev/null
 docker run --rm -v "$SOURCE":/src:ro -v pml-attacks-target:/target -v pml-attacks-cargo:/usr/local/cargo/registry \
   -w /src -e CARGO_TARGET_DIR=/target "$IMAGE" \
   bash -c "apt-get update -qq >/dev/null && apt-get install -y -qq --no-install-recommends python3 >/dev/null \\
-    && cargo test --release -p proton-core --lib --no-run --config 'build.rustflags=[]' \\
+    && cargo test --release -p proton-core --features proofs --lib --no-run --config 'build.rustflags=[]' \\
       --config 'profile.release.lto=false' --config 'profile.release.codegen-units=16' --message-format=json \
     | sed -n 's/.*\"executable\":\"\([^\"]*\)\".*/\1/p' | tail -n 1 > /target/attacks-program"
 

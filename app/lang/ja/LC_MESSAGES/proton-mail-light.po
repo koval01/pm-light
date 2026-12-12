@@ -3079,11 +3079,11 @@ msgctxt "Say"
 msgid "Attachments"
 msgstr "添付ファイル"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check code (QR)"
 msgstr "検証コード（QR）"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Later, this app can bring up the original message for comparing with the sheet."
 msgstr "後でこのアプリに元のメールを表示し、印刷物と見比べることができます。"
 
@@ -3175,31 +3175,31 @@ msgctxt "Say"
 msgid "Whole thread"
 msgstr "スレッド全体"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Digital seal (OpenPGP)"
 msgstr "デジタルシール（OpenPGP）"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Key fingerprint"
 msgstr "鍵のフィンガープリント"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Adds a sheet with a code signed by your address's key. Any OpenPGP app can check it."
 msgstr "アドレスの鍵で署名したコードの用紙を追加します。どのOpenPGPアプリでも検証できます。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Public key"
 msgstr "公開鍵"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The message is longer than one code. The rest of its text is in these codes, which PM Light reads."
 msgstr "メールが1つのコードに収まりません。残りの本文はこれらのコードに含まれており、PM Lightで読み取れます。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The first code holds this message with an OpenPGP signature. Scan it, check it in any OpenPGP app with the public key below, then compare its text with the letter on paper."
 msgstr "最初のコードには、OpenPGP署名付きのこのメールが含まれています。スキャンし、下の公開鍵を使って任意のOpenPGPアプリで検証してから、本文を紙面と見比べてください。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Digital seal"
 msgstr "デジタルシール"
 
@@ -3231,7 +3231,7 @@ msgctxt "Say"
 msgid "Lay a ruler against the numbers on the left. If they are off, enter the difference in the shift field."
 msgstr "左側の数字に定規を当ててください。ずれている場合は、その差を移動量の欄に入力してください。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This message is too long for a digital seal."
 msgstr "このメールはデジタルシールを付けるには長すぎます。"
 
@@ -3244,27 +3244,27 @@ msgid "What to print"
 msgstr "印刷する内容"
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check"
 msgstr "検証"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A signature cannot see the paper. Compare the sheet with the sealed text: any difference means the paper was changed."
 msgstr "署名では紙面の内容を確認できません。印刷物をシールの本文と見比べてください。違いがあれば、紙面が変更されています。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The codes do not fit together: they are damaged, or from different seals."
 msgstr "コードの組み合わせが合いません。破損しているか、別々のシールのものです。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code does not match: the message changed after printing, or the code is false"
 msgstr "コードが一致しません。印刷後にメールが変更されたか、コードが偽物です"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature is not from {{signer}}. Do not trust this sheet."
 msgstr "この署名は{{signer}}のものではありません。この印刷物を信頼しないでください。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Genuine signature by {{signer}}"
 msgstr "{{signer}}の本物の署名"
 
@@ -3272,41 +3272,41 @@ msgctxt "Say"
 msgid "Some files could not be added"
 msgstr "一部のファイルを追加できませんでした"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Part of the text could not be read: {{have}} of {{need}} codes. Load another scan, or paste what a phone read from the codes."
 msgstr "本文の一部を読み取れませんでした。読み取れたコード：{{have}} / {{need}}。別のスキャンを読み込むか、スマートフォンで読み取ったコードの内容を貼り付けてください。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code is genuine, and the message is unchanged"
 msgstr "コードは本物で、メールは変更されていません"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Proton has no public key for {{signer}}, so the signature cannot be checked."
 msgstr "Protonに{{signer}}の公開鍵がないため、署名を検証できません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The code with the signature could not be read, so nothing can be confirmed. Load a better scan, or paste what a phone read from it."
 msgstr "署名を含むコードを読み取れなかったため、何も確認できません。より鮮明なスキャンを読み込むか、スマートフォンで読み取ったコードの内容を貼り付けてください。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "No check codes were found."
 msgstr "検証コードが見つかりませんでした。"
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "On a phone: scan the first code, then check the text in any OpenPGP app, with the public key printed on the sheet."
 msgstr "スマートフォンの場合：最初のコードをスキャンし、印刷物に記載された公開鍵を使って、任意のOpenPGPアプリで本文を検証してください。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Reading…"
 msgstr "読み取り中…"
 
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This account holds no such message."
 msgstr "このアカウントに該当するメールはありません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file could not be read. PNG, JPEG and PDF scans work."
 msgstr "このファイルを読み取れませんでした。PNG、JPEG、PDFのスキャンに対応しています。"
 
@@ -3958,7 +3958,7 @@ msgctxt "Say"
 msgid "Overview"
 msgstr "概要"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check a signature"
 msgstr "署名を確認"
 
@@ -5058,262 +5058,262 @@ msgctxt "Say"
 msgid "Portuguese (Brazil)"
 msgstr "Português (Brasil)"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Check a printed mail by its codes, or a file signed with a certificate."
 msgstr "印刷したメールをコードで、または証明書で署名されたファイルを確認します。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Choose files"
 msgstr "ファイルを選択"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A scan or photo of a printed mail, or a signed file. A signature kept apart goes with the file it signs: choose both."
 msgstr "印刷したメールのスキャンや写真、または署名されたファイル。別になった署名は、署名対象のファイルと一緒に両方選んでください。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "SCANS OF A PRINTOUT"
 msgstr "印刷物のスキャン"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "SIGNED FILES"
 msgstr "署名されたファイル"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "its file"
 msgstr "対象ファイル"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "LATER"
 msgstr "今後対応"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed PDF"
 msgstr "署名付きPDF"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Qualified signatures"
 msgstr "適格電子署名"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Choose…"
 msgstr "選択…"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A PRINTED MAIL"
 msgstr "印刷したメール"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The check code ties the paper to the mail in your account."
 msgstr "確認コードは、紙とアカウント内のメールを結びつけます。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The mail as it was printed."
 msgstr "印刷されたとおりのメール。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Seal codes hold the signed text, six to a sheet."
 msgstr "封印コードには署名済みの本文が入り、1枚に6つ並びます。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The fingerprint of the key that signed."
 msgstr "署名した鍵のフィンガープリント。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Paste what a phone read from the codes"
 msgstr "スマートフォンでコードから読み取った内容を貼り付ける"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Hide the pasted codes"
 msgstr "貼り付けたコードを隠す"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "One code per line, in any order."
 msgstr "1行に1つのコード。順序は問いません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Not checked"
 msgstr "未確認"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Intact"
 msgstr "改変なし"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Changed"
 msgstr "改変あり"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Not genuine"
 msgstr "真正ではありません"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Genuine"
 msgstr "真正"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Incomplete"
 msgstr "不完全"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed by {{signer}}"
 msgstr "{{signer}} による署名"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Changed after {{signer}} signed it"
 msgstr "{{signer}} の署名後に変更されています"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature does not match this file"
 msgstr "署名がこのファイルと一致しません"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "an unnamed signer"
 msgstr "名前のない署名者"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with SHA-1 or MD5, which can be forged"
 msgstr "偽造可能な SHA-1 または MD5 で署名されています"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with a key shorter than 2048 bits"
 msgstr "2048ビット未満の鍵で署名されています"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed in a way the app does not check"
 msgstr "アプリが確認しない方式で署名されています"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed with a kind of key the app does not check"
 msgstr "アプリが確認しない種類の鍵で署名されています"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signer's certificate is not in the file"
 msgstr "署名者の証明書がファイルに含まれていません"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "File"
 msgstr "ファイル"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signer"
 msgstr "署名者"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Address"
 msgstr "アドレス"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Issued by"
 msgstr "発行者"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Valid"
 msgstr "有効期間"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{from}} to {{until}}"
 msgstr "{{from}} から {{until}} まで"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signed on"
 msgstr "署名日時"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{moment}}, by the signer's clock"
 msgstr "{{moment}}（署名者の時計による）"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signing key"
 msgstr "署名鍵"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Fingerprint"
 msgstr "フィンガープリント"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Mail sender"
 msgstr "メールの送信者"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Who stands behind this certificate is not confirmed: the app does not yet check issuers you trust, revocation or qualified status."
 msgstr "この証明書の持ち主は確認されていません。アプリはまだ信頼する発行者、失効、適格性を確認しません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate vouches only for itself."
 msgstr "この証明書は自分自身だけを保証しています。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A certificate in the file claims to have issued this one, but did not sign it."
 msgstr "ファイル内の証明書がこの証明書の発行者を名乗っていますが、署名していません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate was not valid when it signed."
 msgstr "署名した時点で証明書は有効ではありませんでした。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The certificate is not valid now."
 msgstr "証明書は現在有効ではありません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The mail's sender is not the address in the certificate."
 msgstr "メールの送信者は証明書のアドレスと異なります。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The file is larger than 64 MB."
 msgstr "ファイルが64 MBを超えています。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file could not be read as a signature."
 msgstr "このファイルは署名として読み取れませんでした。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file holds no signature."
 msgstr "このファイルには署名がありません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This file is encrypted, not signed. It opens in a mail program with its private key."
 msgstr "このファイルは署名ではなく暗号化されています。秘密鍵を持つメールソフトで開けます。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This signature is kept apart from the file it signs. Choose both together."
 msgstr "この署名は署名対象のファイルと別になっています。両方を一緒に選んでください。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "The signature names no signer."
 msgstr "署名に署名者が含まれていません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "More than 8 signers: this is not checked."
 msgstr "署名者が8人を超えるため確認しません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "More than 16 certificates: this is not checked."
 msgstr "証明書が16個を超えるため確認しません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This mail is not signed with S/MIME."
 msgstr "このメールは S/MIME で署名されていません。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A chosen file could not be read."
 msgstr "選択したファイルを読み取れませんでした。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Signature in the file"
 msgstr "ファイル内の署名"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "{{number}} of {{count}}"
 msgstr "{{count}} 件中 {{number}} 件目"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "Something was added to the file after this signature, and the signature says nothing of it. A PDF viewer can show the version that was signed."
 msgstr "この署名の後にファイルへ追加されたものがあり、署名はそれについて何も示しません。PDFビューアで署名された版を表示できます。"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "A signature in the file that cannot be read"
 msgstr "読み取れない署名がファイル内にあります"
 
-msgctxt "Say"
+msgctxt "ProofWords"
 msgid "This signature signs a time stamp or a digest of the file rather than the file, and is not checked here"
 msgstr "この署名はファイルそのものではなくタイムスタンプまたはファイルのダイジェストに対するもので、ここでは確認しません"
