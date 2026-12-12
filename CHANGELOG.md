@@ -51,6 +51,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Security
 
+- Connections agree on their keys in a way a quantum computer cannot undo later (X25519 with ML-KEM), wherever the
+  other side knows it, as Proton does. The cryptography of connections is AWS-LC now, in place of `ring`.
 - A file taken out of a letter after the letter was saved is taken out of the draft at Proton too. It stayed there, and
   the draft was sent with it still inside.
 - A letter to someone at Proton whose keys cannot be used is not sent. It went as ordinary mail, readable by the server.

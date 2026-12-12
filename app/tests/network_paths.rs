@@ -161,6 +161,24 @@ fn code_after_a_test_module_is_read_too() {
     assert!(without_test_modules("x\n#[cfg(test)]\nmod tests;\ny").contains('y'));
 }
 
+/// A client that is not told its cryptography panics when it is built, and one that is told says whom it trusts.
+#[test]
+fn every_client_is_told_whom_to_trust() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("the project");
+    let mut clients = 0;
+    for folder in ["core/src", "app/src"] {
+        for path in files(&root.join(folder)) {
+            let Some(source) = shipped(&path) else { continue };
+            for made in source.split("reqwest::Client::builder()").skip(1) {
+                clients += 1;
+                let chain = made.split([';', '}']).next().unwrap_or_default();
+                assert!(chain.contains(".use_preconfigured_tls("), "{}: {chain}", path.display());
+            }
+        }
+    }
+    assert!(clients >= 3, "the search finds nothing: {clients}");
+}
+
 #[test]
 fn the_list_itself_is_checked() {
     let code = "fn leak() { let s = std::net::TcpStream::connect(\"x:1\"); }";
