@@ -21,7 +21,29 @@ thread_local! {
 unsafe extern "C" {
     /// From `mimalloc`, which the program is linked with.
     fn mi_collect(force: bool);
+    #[cfg(any(target_os = "macos", test))]
+    fn mi_option_set(option: i32, value: std::ffi::c_long);
+    #[cfg(test)]
+    fn mi_option_get(option: i32) -> std::ffi::c_long;
 }
+
+/// `mi_option_disallow_arena_alloc`, by its place in mimalloc's list: the crate has no name for it.
+#[cfg(all(not(checked_memory), any(target_os = "macos", test)))]
+const NO_ARENAS: i32 = 26;
+
+/// Has every piece of memory come from the system and go back to it by itself. mimalloc otherwise takes them out of one
+/// large one, and what was freed there stayed the program's: a run through the list needed 35 MB and held 236. To be
+/// called before anything large is made.
+#[cfg(all(not(checked_memory), target_os = "macos"))]
+pub fn return_what_is_freed() {
+    // Safety: takes two numbers, the first of them an option there is.
+    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
+    unsafe { mi_option_set(NO_ARENAS, 1) };
+}
+
+/// Measured on macOS alone so far.
+#[cfg(any(checked_memory, not(target_os = "macos")))]
+pub const fn return_what_is_freed() {}
 
 /// Hands what this thread has freed back to the system, for a thread with nothing left to do.
 #[cfg(not(checked_memory))]

@@ -60,7 +60,7 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ("app/src/mail_view/layer.rs", 3, "WebKit's snapshot and AppKit's PNG, which objc2 marks unsafe"),
     (
         "app/src/memory.rs",
-        9,
+        10,
         "giving memory back and reading its physical footprint are C calls, and no crate already here wraps them",
     ),
     ("app/src/menu.rs", 1, "sending an editing action to the page, whose selector objc2 cannot check"),

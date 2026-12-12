@@ -163,7 +163,7 @@ const THUMBNAIL_POINTS: f32 = 34.0;
 const THUMBNAILS_AT_ONCE: usize = 24;
 
 /// The pixels of a sender's logo for a row, kept by address: the same sender comes back often.
-fn row_pixels(address: &str, logo: &Logo) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
+fn row_pixels(address: &str, logo: Logo) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
     let side = pixels_for(ROW_AVATAR);
     let key = format!("{side}/{address}");
     let known = ROW_PIXELS.lock().get(&key).cloned();
@@ -205,7 +205,7 @@ async fn thumbnails_after(service: &Arc<Service>, app: &Weak<App>, message: &Mes
         let Some(small) = service.thumbnail(&message.meta.id, file, &message.address_id).await else { continue };
         let side = pixels_for(THUMBNAIL_POINTS);
         let made =
-            tokio::task::spawn_blocking(move || logo_of(&small).and_then(|logo| thumbnail_pixels(&logo, side))).await;
+            tokio::task::spawn_blocking(move || logo_of(&small).and_then(|logo| thumbnail_pixels(logo, side))).await;
         let Some(pixels) = made.ok().flatten() else { continue };
         let row = row.to_string();
         let _ = app.upgrade_in_event_loop(move |app| {
@@ -255,7 +255,7 @@ fn logos_for(service: &Arc<Service>, app: &Weak<App>, rows: &[Row], base: usize)
         async move {
             let logo = picture_of(&service, &address).await;
             let made = tokio::task::spawn_blocking(move || {
-                logo.as_deref().and_then(logo_of).and_then(|logo| row_pixels(&address, &logo))
+                logo.as_deref().and_then(logo_of).and_then(|logo| row_pixels(&address, logo))
             })
             .await;
             let pixels = made.ok().flatten();
@@ -1143,7 +1143,7 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: &str) {
         let timed_out = asked.is_err();
         let asked = asked.ok().flatten();
         let made = tokio::task::spawn_blocking(move || {
-            asked.as_deref().and_then(logo_of).and_then(|logo| picture_pixels(&logo, side))
+            asked.as_deref().and_then(logo_of).and_then(|logo| picture_pixels(logo, side))
         });
         let logo_pixels = made.await.ok().flatten();
         let threats = threats_of(&message, &TRACKERS.lock());
@@ -1195,7 +1195,7 @@ async fn logo_after(service: &Arc<Service>, app: &Weak<App>, message: &Message, 
     let logo = picture_of(service, &message.meta.from.email).await;
     let side = pixels_for(READER_AVATAR);
     let made = tokio::task::spawn_blocking(move || {
-        logo.as_deref().and_then(logo_of).and_then(|logo| picture_pixels(&logo, side))
+        logo.as_deref().and_then(logo_of).and_then(|logo| picture_pixels(logo, side))
     });
     let Some(pixels) = made.await.ok().flatten() else { return };
     let id = id.to_string();

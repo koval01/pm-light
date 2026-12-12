@@ -35,11 +35,12 @@ const RING_WIDTH: f32 = 1.0;
 
 /// A disc holding the logo, drawn large with hard edges and then shrunk: the edge comes out even
 /// all the way round, and the ring is part of it, so the two cannot disagree.
-fn disc(source: &RgbaImage, side: u32) -> RgbaImage {
+fn disc(source: RgbaImage, side: u32) -> RgbaImage {
     let large = side * OVERSAMPLE;
     let longest = source.width().max(source.height()).max(1);
     let scaled = |length: u32| (length * large / longest).max(1);
-    let fitted = crate::look::shrink(source, scaled(source.width()), scaled(source.height()));
+    let (width, height) = (scaled(source.width()), scaled(source.height()));
+    let fitted = crate::look::shrink(source, width, height);
     let mut canvas = RgbaImage::from_pixel(large, large, image::Rgba([255, 255, 255, 255]));
     let (x, y) = ((large - fitted.width()) / 2, (large - fitted.height()) / 2);
     imageops::overlay(&mut canvas, &fitted, i64::from(x), i64::from(y));
@@ -61,30 +62,30 @@ fn disc(source: &RgbaImage, side: u32) -> RgbaImage {
             ]);
         }
     }
-    crate::look::shrink(&canvas, side, side)
+    crate::look::shrink(canvas, side, side)
 }
 
 /// A logo made round and shrunk, as pixels: work for a worker thread. The window's thread only wraps the result,
 /// since decoding and shrinking there held it for a third of a second and the splash's envelope jerked.
-pub fn picture_pixels(logo: &Logo, side: u32) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
+pub fn picture_pixels(logo: Logo, side: u32) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
     let source = match logo {
-        Logo::Pixels(pixels, width, height) => RgbaImage::from_raw(*width, *height, pixels.clone())?,
+        Logo::Pixels(pixels, width, height) => RgbaImage::from_raw(width, height, pixels)?,
         Logo::Vector(bytes) => {
-            let drawn = Image::load_from_svg_data(bytes).ok()?.to_rgba8()?;
+            let drawn = Image::load_from_svg_data(&bytes).ok()?.to_rgba8()?;
             RgbaImage::from_raw(drawn.width(), drawn.height(), drawn.as_bytes().to_vec())?
         }
     };
-    let finished = disc(&source, side);
+    let finished = disc(source, side);
     Some(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(finished.as_raw(), side, side))
 }
 
 /// A corner of a thumbnail, drawn large with a hard edge and shrunk, as a logo's disc is. Pixels, made off the
 /// window's thread.
-pub fn thumbnail_pixels(logo: &Logo, side: u32) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
+pub fn thumbnail_pixels(logo: Logo, side: u32) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
     let Logo::Pixels(pixels, width, height) = logo else { return None };
-    let source = RgbaImage::from_raw(*width, *height, pixels.clone())?;
+    let source = RgbaImage::from_raw(width, height, pixels)?;
     let large = side * OVERSAMPLE;
-    let mut canvas = crate::look::shrink(&source, large, large);
+    let mut canvas = crate::look::shrink(source, large, large);
     let corner = numbers::float(large) * THUMBNAIL_CORNER;
     let reach = numbers::float(large) - corner;
     for (x, y, pixel) in canvas.enumerate_pixels_mut() {
@@ -95,7 +96,7 @@ pub fn thumbnail_pixels(logo: &Logo, side: u32) -> Option<SharedPixelBuffer<Rgba
             pixel.0[3] = 0;
         }
     }
-    let finished = crate::look::shrink(&canvas, side, side);
+    let finished = crate::look::shrink(canvas, side, side);
     Some(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(finished.as_raw(), side, side))
 }
 

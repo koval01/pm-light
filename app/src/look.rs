@@ -17,14 +17,14 @@ const LOGO: &[u8] = include_bytes!("../ui/logo/logo.png");
 
 /// Scales a picture with soft edges. Colour is weighed by its alpha on the way, or the black of fully
 /// transparent pixels bleeds in and leaves a dark rim.
-pub fn shrink(picture: &RgbaImage, width: u32, height: u32) -> RgbaImage {
-    let mut weighed = picture.clone();
+pub fn shrink(mut weighed: RgbaImage, width: u32, height: u32) -> RgbaImage {
     for pixel in weighed.pixels_mut() {
         let [red, green, blue, alpha] = pixel.0;
         let weigh = |value: u8| u8::try_from(u32::from(value) * u32::from(alpha) / 255).unwrap_or(u8::MAX);
         pixel.0 = [weigh(red), weigh(green), weigh(blue), alpha];
     }
     let mut scaled = imageops::resize(&weighed, width, height, FilterType::CatmullRom);
+    drop(weighed);
     for pixel in scaled.pixels_mut() {
         let [red, green, blue, alpha] = pixel.0;
         if alpha > 0 {
@@ -38,7 +38,7 @@ pub fn shrink(picture: &RgbaImage, width: u32, height: u32) -> RgbaImage {
 /// Shrunk from the large picture to the pixels it will fill, for an even edge.
 fn sharp_logo(side: u32) -> Option<Image> {
     let large = image::load_from_memory_with_format(LOGO, ImageFormat::Png).ok()?.to_rgba8();
-    let small = shrink(&large, side, side);
+    let small = shrink(large, side, side);
     Some(Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(small.as_raw(), side, side)))
 }
 

@@ -226,9 +226,8 @@ fn connect_reading(service: &Arc<Service>, app: &App) {
     page_view::wire(app);
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let unprotected = protection::harden_process();
-    guard::start_journal();
+/// Which program this is, for the journal.
+fn say_which() {
     let commit: String = env!("BUILD_COMMIT").chars().take(COMMIT_SHOWN).collect();
     let how = if guard::is_restart() { "start again after a panic" } else { "start" };
     log::info!(
@@ -237,6 +236,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::env::consts::OS,
         std::env::consts::ARCH
     );
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    memory::return_what_is_freed();
+    let unprotected = protection::harden_process();
+    guard::start_journal();
+    say_which();
     for what in unprotected {
         log::warn!("{what}");
     }
