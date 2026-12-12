@@ -54,8 +54,11 @@ modules:
         url: https://static.rust-lang.org/dist/rust-1.100.0-aarch64-unknown-linux-gnu.tar.xz
         sha256: a21f6a21818df07c1e2e7addb570af5444b3fa9dd61e3a207f4fb1c5a5e665c9
 
+  # The source and Cargo's crates lie side by side: a crate inside the source's folder would take its workspace for its
+  # own.
   - name: pm-light
     buildsystem: simple
+    subdir: source
     build-options:
       append-path: /app/rust/bin
       env:
@@ -63,7 +66,7 @@ modules:
         PROFILE: native
     build-commands:
       # Of the crates in Proton's repository only those Cargo.lock names stay: cargo-sources.json put this file in each.
-      - for crate in cargo/git/*/*/Cargo.toml; do folder=$(dirname "$crate"); test -f "$folder/.cargo-checksum.json" || rm -r "$folder"; done
+      - for crate in ../cargo/git/*/*/Cargo.toml; do folder=$(dirname "$crate"); test -f "$folder/.cargo-checksum.json" || rm -r "$folder"; done
       - cargo build --locked --profile "$PROFILE" -p proton-mail-light --bin pm-light
       - install -Dm755 "target/$(test "$PROFILE" = dev && echo debug || echo "$PROFILE")/pm-light" /app/bin/pm-light
       - install -Dm644 packaging/linux/pm-light.desktop -t /app/share/applications
@@ -74,4 +77,5 @@ modules:
     sources:
       - type: dir
         path: source
+        dest: source
       - cargo-sources.json
