@@ -58,9 +58,9 @@ def bridge_source():
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
     # curl, held to HTTPS and following no redirects: urllib would open a file:// address as well. The headers go in by
     # its input, where no other program sees the token.
-    ask = ["curl", "--proto", "=https", "--fail", "--silent", "--show-error", "--max-time", "30", "--header", "@-", BRIDGE]
-    given = "".join(f"{name}: {value}
-" for name, value in headers.items())
+    ask = ["curl", "--proto", "=https", "--fail", "--silent", "--show-error", "--max-time", "30"]
+    ask += ["--header", "@-", BRIDGE]
+    given = "".join(f"{name}: {value}\n" for name, value in headers.items())
     answer = subprocess.run(ask, input=given, capture_output=True, text=True, check=False)
     if answer.returncode:
         sys.exit(answer.stderr)
