@@ -1106,6 +1106,24 @@ fn a_row_settled_while_shown_opens_its_conversation_after_the_person_left_the_fo
     assert!(!seen.iter().any(|path| path.starts_with("/mail/v4/messages/c0")), "{seen:?}");
 }
 
+/// The long run on macOS: the folder changed, and a row of the list still on screen was pressed before the next list
+/// came. Proton refused the conversation's id, asked for as a message's, with 422.
+#[test]
+fn a_row_of_the_folder_just_left_opens_its_conversation() {
+    let server = serve(|path, _| Some(a_conversation_answer(path)));
+    let (service, _) = mailbox_at(&server.base);
+    shows_a_conversation(&service, "inbox", "c0");
+    service.view.lock().confirm(1);
+    service.view.lock().open("archive");
+    let late = service.row_opens("c0");
+    assert_eq!(late, rows::RowOpens { id: "c0".into(), conversation_in: Some("inbox".into()), in_view: false });
+    let working = service;
+    let opened = finishes(async move { working.message_of(late).await.ok() });
+    assert_eq!(opened.as_deref(), Some("m0"));
+    let seen = server.seen.lock().clone();
+    assert!(!seen.iter().any(|path| path.starts_with("/mail/v4/messages/c0")), "{seen:?}");
+}
+
 /// As on a Tor stream that closes under the question: the conversation gets no usable answer.
 #[test]
 fn a_conversation_that_could_not_be_read_is_not_asked_for_as_a_message() {

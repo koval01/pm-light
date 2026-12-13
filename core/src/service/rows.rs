@@ -30,12 +30,15 @@ impl Service {
     /// What a row opens, settled while the row is in the view. Read later, after the person went to another folder,
     /// a conversation's row was taken for a message, and its id was asked for as one, which Proton refuses.
     pub fn row_opens(&self, id: &str) -> RowOpens {
-        let (in_view, conversation, folder) = {
+        let (in_view, conversation_in) = {
             let view = self.view.lock();
-            let row = view.row(id);
-            (row.is_some(), row.is_some_and(|row| row.messages > 0), view.folder.clone())
+            // A row of the folder just left, still on screen: a message's id is never a conversation's.
+            view.row(id).map_or_else(
+                || (false, view.shelved_conversation(id)),
+                |row| (true, (row.messages > 0).then(|| view.folder.clone())),
+            )
         };
-        RowOpens { id: id.to_string(), conversation_in: conversation.then_some(folder), in_view }
+        RowOpens { id: id.to_string(), conversation_in, in_view }
     }
 
     /// The message a row settled by `row_opens` opens. A row the view did not hold is taken for a message, as a mail

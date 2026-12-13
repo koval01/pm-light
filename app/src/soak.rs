@@ -207,6 +207,8 @@ fn act() {
     if let Some(open) = open {
         put_away(&app, open);
     }
+    // What was done last is what the journal shows before a crash that the app could not record.
+    log::debug!("the long run: {action:?}");
     let left_open = perform(&service, &app, &rows, action, pick);
     SOAK.with_borrow_mut(|soak| {
         if let Some(soak) = soak {
