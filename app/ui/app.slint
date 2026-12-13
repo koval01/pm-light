@@ -73,6 +73,15 @@ export struct InfoGroup {
 }
 
 // One piece of a plain text mail: a run of text, or a link to open.
+/// A tile of a mail drawn by Blitz: the row of the page it starts at, in the screen's pixels, where it stands in the
+/// pane, and its picture.
+export struct PageTile {
+    top: int,
+    y: length,
+    height: length,
+    image: image,
+}
+
 export struct BodyLine {
     text: string,
     link: string,
@@ -587,9 +596,7 @@ export component App inherits Window {
     // On its way to where the wheel or a key sent it: the window says so at each of its frames.
     in property <bool> page-gliding;
     callback page-glided();
-    in property <image> page-band;
-    in property <length> page-band-top;
-    in property <length> page-band-height;
+    in property <[PageTile]> page-tiles;
     in property <length> page-length;
     // How far the page is scrolled, from 0 at its top to 1 at its end, and the bar asking for such a place.
     in property <float> page-share;
@@ -1973,12 +1980,12 @@ export component App inherits Window {
                         width: parent.width;
                         height: parent.height;
                         clip: true;
-                        Image {
+                        for tile in root.page-tiles: Image {
                             x: 0px;
-                            y: root.page-band-top;
+                            y: tile.y;
                             width: parent.width;
-                            height: root.page-band-height;
-                            source: root.page-band;
+                            height: tile.height;
+                            source: tile.image;
                             image-fit: fill;
                         }
                         TouchArea {

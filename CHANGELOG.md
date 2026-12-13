@@ -59,6 +59,9 @@ A fixed vulnerability is always listed, with its advisory.
 - In Settings, Appearance, the choices of what draws mail and of pages or one long list did nothing when pressed.
 - The mail just left no longer stands beside the placeholders of the next one while that loads.
 - A mouse's wheel and the keys move a mail drawn by Blitz smoothly, where it jumped step by step.
+- A mail drawn by Blitz no longer blinks under a quick flick of a trackpad: the part it scrolled to was painted after it
+  came into sight, and showed nothing for a moment. It is now painted in small pieces, those in sight first and those
+  ahead before they are reached.
 - A mail whose pictures load by themselves opens with them, where it was drawn without them first and then blinked.
   Pictures that take long come into the page without a blank moment, and where it was scrolled to.
 - Pictures that came after another mail was opened no longer put the earlier mail's text under its heading.
