@@ -228,7 +228,7 @@ fn heard(app: &App, id: &str, value: i32) {
     draw(app);
 }
 
-fn close() {
+pub fn close() {
     let Some(open) = OPEN.take() else { return };
     if let Some(app) = actions::main_window() {
         modal::dismiss(app.window(), open.window.window());

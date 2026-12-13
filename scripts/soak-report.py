@@ -5,12 +5,14 @@ change between, errors Proton answered, and connections of the app's pages stopp
 figures and stops the run on what is clearly wrong; what is only worth a look becomes a warning on the run's page.
 Numbers and paths without ids only.
 
-    python3 -I scripts/soak-report.py <file>.soak [--pressure]
+    python3 -I scripts/soak-report.py <file>.soak [--pressure] [--json <file>]
     python3 -I scripts/soak-report.py --self-test
 
 `--pressure`: the run was to measure again after the system's memory pressure, and a report without it fails.
+`--json`: the figures, the warnings and the problems, for the report of the whole run (long-run-report.py).
 """
 
+import json
 import re
 import sys
 
@@ -194,6 +196,7 @@ def main():
     if "--self-test" in sys.argv:
         return self_test()
     values, lines = read(sys.argv[1])
+    written = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv[:-1] else None
     print("\n".join(lines))
     problems, warnings = [], []
     if not figures(values, "memory MB"):
@@ -248,6 +251,10 @@ def main():
         print(f"::warning::{warning}")
     for problem in problems:
         print(f"::error::{problem}")
+    if written:
+        with open(written, "w", encoding="utf-8") as report:
+            json.dump({"values": {key: found[0] for key, found in values.items() if key}, "warnings": warnings,
+                       "problems": problems}, report)
     return 1 if problems else 0
 
 

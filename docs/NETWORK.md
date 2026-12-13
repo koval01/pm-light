@@ -162,8 +162,10 @@ It names the owner of each address, and fails on any that is not expected and on
 relays, so those two services learn the addresses in the trace.
 
 The project runs the same check on itself: the long run (`.github/workflows/long-run.yml`) uses the real app for an hour
-on a test account, directly and through Tor, and fails on a connection to anyone else. It runs on Linux only. macOS and
-Windows have no such check yet.
+on a test account, directly and through Tor, and fails on a connection to anyone else and on a name looked up through
+the system. On Linux strace sees every connection; on macOS tcpdump names the process of every packet, and the process
+another acts for, so a name the system's resolver looks up for the app is the app's; on Windows the kernel's own events
+give every connection with its process and every name a process asks the system for (`scripts/system-watch.py`).
 
 ### What is in the traffic
 

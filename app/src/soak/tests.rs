@@ -22,3 +22,12 @@ fn one_seed_gives_one_run() {
     assert_eq!(run(7), run(7), "a seed must repeat its run");
     assert_ne!(run(7), run(8));
 }
+
+/// A rush goes on by itself: none of its actions leaves anything open for the next to put away, and none starts
+/// another rush.
+#[test]
+fn a_rush_is_only_of_actions_that_leave_nothing_open() {
+    for action in RUSHED {
+        assert!(matches!(action, Action::Step | Action::Scroll | Action::OpenMail | Action::Folder), "{action:?}");
+    }
+}

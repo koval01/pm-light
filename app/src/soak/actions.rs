@@ -1,6 +1,8 @@
 //! What the long run does, each as a person would, and how it is put away again.
 
-use crate::{App, Settings, Theme, composer, contacts, look, palette, preferences, settings, view};
+use crate::{
+    App, Settings, Theme, composer, contacts, look, palette, preferences, print_dialog, search, settings, view,
+};
 use proton_core::{Service, model::MessageMeta};
 use slint::{ComponentHandle, LogicalSize, Model};
 use std::sync::Arc;
@@ -13,13 +15,18 @@ const LETTERS: [&str; 4] = ["new", "reply", "replyAll", "forward"];
 /// Mail acts the server refuses in a check, so that the refusal is driven too.
 const MAIL_ACTS: [&str; 3] = ["star", "unread", "archive"];
 /// Switches of this computer's own, each with how many places it has, and the settings page it is on.
-const SWITCHES: [(&str, &str, u64); 5] = [
+const SWITCHES: [(&str, &str, u64); 8] = [
     ("appearance", "density", 2),
     ("appearance", "layout", 2),
     ("appearance", "mail-text", 3),
     ("appearance", "list-style", 2),
+    ("appearance", "theme", 3),
+    ("appearance", "close-to-tray", 2),
     ("privacy", "hide-private", 2),
+    ("privacy", "mail-on-disk", 2),
 ];
+/// What a rush does, many times over and faster than anyone clicks: through the mail, and from folder to folder.
+pub const RUSHED: [Action; 4] = [Action::Step, Action::Scroll, Action::OpenMail, Action::Folder];
 
 /// What the run does next, each as a person would.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -46,10 +53,20 @@ pub enum Action {
     Hide,
     Switch,
     OtherEngine,
+    /// The interface in another language: the menus, the tray and every word of the window are made again.
+    Language,
+    /// The search builder, a window of its own.
+    Builder,
+    /// The print dialog, with the mail on screen.
+    Print,
+    /// The window over the whole screen.
+    FullScreen,
+    /// A burst of `RUSHED` actions, one after another faster than anyone clicks (`soak.rs`).
+    Rush,
 }
 
 /// How often each is chosen, against the others: what is done most with a mail client comes up most.
-pub const WEIGHTS: [(Action, u32); 22] = [
+pub const WEIGHTS: [(Action, u32); 27] = [
     (Action::OpenMail, 12),
     (Action::Step, 8),
     (Action::Scroll, 6),
@@ -72,6 +89,11 @@ pub const WEIGHTS: [(Action, u32); 22] = [
     (Action::Hide, 2),
     (Action::Switch, 4),
     (Action::OtherEngine, 2),
+    (Action::Language, 2),
+    (Action::Builder, 2),
+    (Action::Print, 2),
+    (Action::FullScreen, 1),
+    (Action::Rush, 2),
 ];
 
 impl Action {
@@ -99,6 +121,11 @@ impl Action {
             Self::Hide => "Hide",
             Self::Switch => "Switch",
             Self::OtherEngine => "OtherEngine",
+            Self::Language => "Language",
+            Self::Builder => "Builder",
+            Self::Print => "Print",
+            Self::FullScreen => "FullScreen",
+            Self::Rush => "Rush",
         }
     }
 }
@@ -115,7 +142,6 @@ fn subject_word(row: &MessageMeta) -> Option<&str> {
 
 /// Does `action`; true when it left something open for the next one to put away.
 pub fn perform(service: &Arc<Service>, app: &App, rows: &[MessageMeta], action: Action, pick: u64) -> bool {
-    let window = app.window();
     match action {
         Action::OpenMail => {
             // A person opens a mail from the list shown, as a click does, and with none shown goes to the inbox. A row
@@ -173,6 +199,44 @@ pub fn perform(service: &Arc<Service>, app: &App, rows: &[MessageMeta], action: 
             contacts::open(service, app);
             return true;
         }
+        Action::Look
+        | Action::Zoom
+        | Action::Resize
+        | Action::Maximise
+        | Action::Minimise
+        | Action::Hide
+        | Action::FullScreen => {
+            return with_window(app, action, pick);
+        }
+        Action::Reload => app.invoke_reload(),
+        Action::ShowImages => app.invoke_show_images(),
+        Action::MailAct => app.invoke_act(one_of(&MAIL_ACTS, pick).into()),
+        Action::Switch => {
+            let at = usize::try_from(pick % 8).unwrap_or(0);
+            let Some((page, switch, places)) = SWITCHES.get(at).copied() else { return false };
+            settings::open(service, app, page);
+            let place = i32::try_from(pick / 8 % places).unwrap_or(0);
+            app.global::<Settings>().invoke_event(switch.into(), 0, place);
+            return true;
+        }
+        // The system's web view draws the mail on screen, and goes again with the next action.
+        Action::OtherEngine => {
+            choose_engine(service, app, 0);
+            return true;
+        }
+        Action::Language | Action::Builder | Action::Print => {
+            return elsewhere(service, app, action, pick);
+        }
+        // `soak.rs` takes the burst on from here.
+        Action::Rush => {}
+    }
+    false
+}
+
+/// What changes the window itself: its look, its size and where it is.
+fn with_window(app: &App, action: Action, pick: u64) -> bool {
+    let window = app.window();
+    match action {
         Action::Look => {
             let theme = app.global::<Theme>();
             theme.set_choice(i32::try_from(pick % 3).unwrap_or(0));
@@ -190,9 +254,6 @@ pub fn perform(service: &Arc<Service>, app: &App, rows: &[MessageMeta], action: 
             window.set_size(LogicalSize::new(width, height));
         }
         Action::Maximise => window.set_maximized(!window.is_maximized()),
-        Action::Reload => app.invoke_reload(),
-        Action::ShowImages => app.invoke_show_images(),
-        Action::MailAct => app.invoke_act(one_of(&MAIL_ACTS, pick).into()),
         Action::Minimise => {
             window.set_minimized(true);
             return true;
@@ -202,21 +263,32 @@ pub fn perform(service: &Arc<Service>, app: &App, rows: &[MessageMeta], action: 
             drop(app.hide());
             return true;
         }
-        Action::Switch => {
-            let at = usize::try_from(pick % 5).unwrap_or(0);
-            let Some((page, switch, places)) = SWITCHES.get(at).copied() else { return false };
-            settings::open(service, app, page);
-            let place = i32::try_from(pick / 5 % places).unwrap_or(0);
-            app.global::<Settings>().invoke_event(switch.into(), 0, place);
+        Action::FullScreen => {
+            window.set_fullscreen(true);
             return true;
         }
-        // The system's web view draws the mail on screen, and goes again with the next action.
-        Action::OtherEngine => {
-            choose_engine(service, app, 0);
-            return true;
-        }
+        _ => {}
     }
     false
+}
+
+/// What opens beside the mail, and the language of it all.
+fn elsewhere(service: &Arc<Service>, app: &App, action: Action, pick: u64) -> bool {
+    match action {
+        Action::Language => {
+            let offered: Vec<&str> = settings::languages().into_iter().map(|(code, _)| code).collect();
+            settings::choose_language(app, one_of(&offered, pick));
+        }
+        Action::Builder => {
+            app.invoke_builder_requested();
+        }
+        // Offered only with a mail on screen or several chosen; otherwise nothing opens.
+        Action::Print => {
+            print_dialog::open(service, app);
+        }
+        _ => return false,
+    }
+    true
 }
 
 /// On the settings page, as a person does it: the mail open before is drawn again once the settings close.
@@ -249,6 +321,11 @@ pub fn put_away(app: &App, open: Action) {
             }
         }
         Action::Contacts => contacts::close(),
+        // The system's language, as before the run.
+        Action::Language => settings::choose_language(app, ""),
+        Action::Builder => search::close_builder(),
+        Action::Print => print_dialog::close(),
+        Action::FullScreen => app.window().set_fullscreen(false),
         _ => {}
     }
 }

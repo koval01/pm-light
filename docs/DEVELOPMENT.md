@@ -209,12 +209,15 @@ always has mail to open: a thread, a reply, a long letter, attachments, an inlin
 
 `.github/workflows/long-run.yml` drives the app for an hour on every system, by hand and weekly: the app at random by
 a seed (`soak.rs`), and on Linux real clicks and keys at random places of its window as well. The window is also
-minimised, put away and brought back, switches are turned and the other engine draws a mail, now at a person's pace and
-now faster than anyone clicks. It fails on a window that stays dead for ten seconds, on a peak of memory far over the
+minimised, put away, brought back and put over the whole screen, switches are turned, the other engine draws a mail, the
+interface changes its language and the search builder and the print dialog open, now at a person's pace, now faster than
+anyone clicks, and in rushes of forty through the mail and the folders. It fails on a window that stays dead for ten seconds, on a peak of memory far over the
 usual, on a processor kept busy in the two minutes the app is left alone at the end (`soak/watch.rs`), on memory that
 keeps growing, on a flood of requests, with the pictures of mail counted apart, and on requests repeated within a
-second (`scripts/soak-report.py`), and on Linux traces every connection of the app and its webviews' processes, directly and through Tor
-(`scripts/connections.py`). In every check, this one, the account check and its tour, the core refuses every request
+second (`scripts/soak-report.py`). Every connection of the app and its webviews' processes is seen by the system itself
+and judged (`scripts/connections.py`): by strace on Linux, directly and through Tor, by tcpdump on macOS, which names the
+process of each packet, and by the kernel's own events on Windows (`scripts/system-watch.py`). A last job puts every
+system side by side in one report on the run's page (`scripts/long-run-report.py`). In every check, this one, the account check and its tour, the core refuses every request
 but a read, and the app refuses what would wait on a person or leave the window (`checks.rs`): nothing of the account
 changes, whatever is clicked.
 
