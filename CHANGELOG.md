@@ -8,6 +8,11 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Added
 
+- The hour-long test on every system does more: it changes the interface's language, opens the search builder and the
+  print dialog, puts the window over the whole screen and rushes through the mail, and on macOS and Windows the system
+  itself now watches every connection the app makes, as strace does on Linux. Each run ends in one report of memory,
+  the processor, the window's answers, the requests and every place reached, all systems side by side.
+
 - [A guide to the network](docs/NETWORK.md): every address the app connects to, rules for a firewall, and how to check
   it yourself. A test fails when the code names an address the guide does not.
 - A Flatpak for every Linux distribution that has Flatpak, whatever its version. The app runs in a sandbox that lets

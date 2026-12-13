@@ -12,7 +12,7 @@ On this machine the app may reach only itself: under Tor its clients and its web
 the loopback interface. A port is the app's own when the trace shows one of its sockets holding it (`getsockname`,
 which the app calls on the door it opens); any other local port is another program, and stops the run.
 
-    python3 -I scripts/connections.py <trace> --way direct|tor [--gravatar] [--fallbacks <fallback_dirs.rs>]
+    python3 -I scripts/connections.py <trace> --way direct|tor [--gravatar] [--fallbacks <fallback_dirs.rs>] [--json <file>]
     python3 -I scripts/connections.py --self-test
 
 The self-test proves the rules on made-up traces, with no network, and runs before every real check.
@@ -295,6 +295,8 @@ def main():
     parser.add_argument("--gravatar", action="store_true")
     parser.add_argument("--fallbacks")
     parser.add_argument("--self-test", action="store_true")
+    # The table and the problems, for the report of the whole run (long-run-report.py).
+    parser.add_argument("--json")
     arguments = parser.parse_args()
     if arguments.self_test:
         return self_test()
@@ -315,8 +317,14 @@ def main():
     for problem in problems:
         print(f"::error::{problem}")
     if not found:
-        print("::error::no connection was traced at all: the trace saw nothing of the app")
-        return 1
+        problems.append("no connection was traced at all: the trace saw nothing of the app")
+        print(f"::error::{problems[-1]}")
+    if arguments.json:
+        rows = [{"owner": name, "verdict": verdict, "addresses": count, "ports": sorted(ports)}
+                for (name, verdict), (count, ports) in sorted(table.items())]
+        with open(arguments.json, "w", encoding="utf-8") as report:
+            json.dump({"way": arguments.way, "addresses": len(found), "own ports": sorted(own), "rows": rows,
+                       "problems": problems}, report)
     return 1 if problems else 0
 
 

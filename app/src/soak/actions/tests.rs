@@ -25,6 +25,11 @@ fn every_action_can_be_chosen() {
         Action::Hide,
         Action::Switch,
         Action::OtherEngine,
+        Action::Language,
+        Action::Builder,
+        Action::Print,
+        Action::FullScreen,
+        Action::Rush,
     ];
     for action in all {
         assert!(
@@ -66,4 +71,6 @@ fn nothing_the_run_does_waits_on_a_person_or_writes_to_the_account() {
     // What the server would change is asked for on purpose, and refused in a check.
     assert!(MAIL_ACTS.iter().all(|act| ["star", "unread", "archive"].contains(act)));
     assert!(!LETTERS.contains(&"send"));
+    // Keyboard shortcuts are Proton's own setting, and Gravatar is a server outside the ones the run allows.
+    assert!(SWITCHES.iter().all(|(_, switch, _)| !["shortcuts", "gravatar"].contains(switch)));
 }

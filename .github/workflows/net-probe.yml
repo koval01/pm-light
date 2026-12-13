@@ -1,4 +1,4 @@
-# Temporary (2): what the system's own watch prints on macOS and Windows, to write its reader against. Removed before merge.
+# Temporary (3): the long run's own watch steps, with curl in the app's place. Removed before merge.
 name: Net probe
 on:
   push:
@@ -7,30 +7,99 @@ on:
 permissions:
   contents: read
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 10
+  watch:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
     steps:
-      - name: Watch
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p target/debug
+        shell: bash
+      - name: Watch the network, macOS
+        if: runner.os == 'macOS'
+        run: |
+          sudo -b sh -c 'exec tcpdump -i pktap,all -k NPI -n -q -l -Q "dir=out" \
+            "udp or tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn" > "$0/outgoing.pkt" 2> "$0/outgoing.err"' "$RUNNER_TEMP"
+          sudo -b sh -c 'exec tcpdump -i pktap,all -k NPI -n -q -l -Q "dir=out" \
+            "tcp[tcpflags] & (tcp-syn|tcp-ack) == (tcp-syn|tcp-ack)" > "$0/answers.pkt" 2> "$0/answers.err"' "$RUNNER_TEMP"
+          sleep 5
+          curl -sS -o /dev/null https://example.com
+      # On Windows the kernel's own events: every connection and datagram with its process, every process with its
+      # parent, and every name a process asks the system's resolver for.
+      - name: Watch the network, Windows
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          logman create trace pmwatch -o "$env:RUNNER_TEMP\watch.etl" -ets -p Microsoft-Windows-Kernel-Network 0xFFFF 0x4 -bs 1024 -nb 64 256
+          logman create trace pmwatch -o "$env:RUNNER_TEMP\watch.etl" -ets -bs 1024 -nb 64 512 -max 4096 `
+            -p Microsoft-Windows-Kernel-Network 0xFFFF 0x4
           logman update trace pmwatch -ets -p Microsoft-Windows-Kernel-Process 0x10 0x4
           logman update trace pmwatch -ets -p Microsoft-Windows-DNS-Client 0xFFFFFFFFFFFFFFFF 0xFF
-          Start-Sleep 3
-          curl.exe -s -o NUL https://example.com
-          Resolve-DnsName example.org | Out-Null
-          Start-Sleep 3
+          Start-Sleep 5
+          curl.exe -sS -o NUL https://example.com
+      - name: In the app's place
+        shell: bash
+        run: for _ in 1 2 3; do curl -sS -o /dev/null https://example.org; sleep 2; done
+      - name: Stop watching, macOS
+        if: ${{ always() && runner.os == 'macOS' }}
+        run: |
+          sudo pkill -INT -x tcpdump || true
+          sleep 2
+          cat "$RUNNER_TEMP"/*.err || true
+          python3 -I scripts/system-watch.py pktap "$RUNNER_TEMP/outgoing.pkt" "$RUNNER_TEMP/answers.pkt" \
+            "$RUNNER_TEMP/system.trace" --program pm-light --json target/debug/watch.json || echo failed > "$RUNNER_TEMP/watch.failed"
+          python3 -I scripts/system-watch.py pktap "$RUNNER_TEMP/outgoing.pkt" "$RUNNER_TEMP/answers.pkt" \
+            "$RUNNER_TEMP/curl.trace" --program curl --expect-lookups || echo failed > "$RUNNER_TEMP/watch.failed"
+      # Only the events the reader takes, as lines of numbers: no name of anything looked up is written.
+      - name: Stop watching, Windows
+        if: ${{ always() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
           logman stop pmwatch -ets
-          $events = Get-WinEvent -Path "$env:RUNNER_TEMP\watch.etl" -Oldest -ErrorAction SilentlyContinue
-          $events | Group-Object ProviderName, Id | Sort-Object Count -Descending | Select-Object Count, Name | Format-Table -AutoSize | Out-String -Width 200
-          foreach ($group in $events | Group-Object ProviderName, Id) {
-            "== $($group.Name)"
-            $group.Group | Select-Object -First 3 | ForEach-Object {
-              "pid $($_.ProcessId) | " + (($_.Properties | ForEach-Object { "$($_.Value)" }) -join ' | ')
-            }
-            $first = $group.Group | Select-Object -First 1
-            try { ([xml]$first.ToXml()).Event.EventData.Data | ForEach-Object { "  $($_.Name)" } } catch { "  no xml: $_" }
+          $kinds = @{
+            'Microsoft-Windows-Kernel-Process/1' = 'start'
+            'Microsoft-Windows-Kernel-Network/12' = 'connect'; 'Microsoft-Windows-Kernel-Network/28' = 'connect'
+            'Microsoft-Windows-Kernel-Network/15' = 'accept'; 'Microsoft-Windows-Kernel-Network/31' = 'accept'
+            'Microsoft-Windows-Kernel-Network/42' = 'udp'; 'Microsoft-Windows-Kernel-Network/58' = 'udp'
+            'Microsoft-Windows-DNS-Client/3006' = 'lookup'
           }
-          "== curl"
-          $events | Where-Object { $_.ProviderName -eq 'Microsoft-Windows-Kernel-Process' -and $_.Id -eq 1 } | ForEach-Object { "pid $($_.ProcessId) | " + (($_.Properties | ForEach-Object { "$($_.Value)" }) -join ' | ') }
+          $wanted = "*[System[(EventID=1 or EventID=12 or EventID=15 or EventID=28 or EventID=31 or EventID=42 or EventID=58 or EventID=3006)]]"
+          $lines = [System.IO.StreamWriter]::new("$env:RUNNER_TEMP\events.tsv")
+          $count = 0
+          Get-WinEvent -Path "$env:RUNNER_TEMP\watch.etl" -Oldest -FilterXPath $wanted -ErrorAction SilentlyContinue | ForEach-Object {
+            $record = $_
+            $count++
+            $values = @($record.Properties | ForEach-Object { "$($_.Value)" })
+            switch ($kinds["$($record.ProviderName)/$($record.Id)"]) {
+              'start' { $lines.WriteLine("start`t$($values[0])`t$($values[3])`t$($values[10])") }
+              'connect' { $lines.WriteLine("connect`t$($values[0])`t$($values[2])`t$($values[4])") }
+              'udp' { $lines.WriteLine("udp`t$($values[0])`t$($values[2])`t$($values[4])") }
+              'accept' { $lines.WriteLine("accept`t$($values[0])`t$($values[4])`t$($values[5])") }
+              'lookup' { $lines.WriteLine("lookup`t$($record.ProcessId)") }
+            }
+          }
+          $lines.Close()
+          "events read: $count"
+          python3 -I scripts/system-watch.py etw "$env:RUNNER_TEMP\events.tsv" "$env:RUNNER_TEMP\system.trace" `
+            --program pm-light.exe --json target/debug/watch.json
+          if ($LASTEXITCODE -ne 0) { "failed" | Out-File "$env:RUNNER_TEMP\watch.failed" }
+          python3 -I scripts/system-watch.py etw "$env:RUNNER_TEMP\events.tsv" "$env:RUNNER_TEMP\curl.trace" `
+            --program curl.exe --expect-lookups
+          if ($LASTEXITCODE -ne 0) { "failed" | Out-File "$env:RUNNER_TEMP\watch.failed" }
+          exit 0
+      - name: What was seen
+        if: always()
+        shell: bash
+        run: |
+          python3 -I scripts/system-watch.py --self-test
+          ls -la "$RUNNER_TEMP"
+          echo "== curl's trace"; cat "$RUNNER_TEMP/curl.trace" | head -20
+          python3 -I scripts/connections.py "$RUNNER_TEMP/curl.trace" --way direct --json curl.json || true
+          cat curl.json || true
+          test -f "$RUNNER_TEMP/watch.failed" && echo "watch.failed is there (expected: pm-light did not run)"
+          head -c 600 "$RUNNER_TEMP/outgoing.pkt" 2>/dev/null || true
+          grep -c . "$RUNNER_TEMP/events.tsv" 2>/dev/null || true

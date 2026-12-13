@@ -1,9 +1,10 @@
 //! The long run: after the account check drew its mail, the window is driven at random for as long as it was told,
 //! `--soak-minutes=<n>`, through what a person does with it. Mail is opened, stepped through and scrolled; folders,
 //! search, settings, letters, previews, the palette and contacts are opened and left; the look, the zoom and the
-//! window's size change; the list is reloaded; the window is minimised, put away and brought back, switches are
-//! turned, and the other engine draws a mail. Some of it comes at a person's pace, some faster than anyone clicks, and
-//! now and then nothing comes for a while. A seed, `--soak-seed=<n>` or the clock's, makes a run repeatable.
+//! window's size change; the list is reloaded; the window is minimised, put away, brought back and put over the whole
+//! screen; switches are turned, the other engine draws a mail, the interface changes its language, and the search
+//! builder and the print dialog open. Some of it comes at a person's pace, some faster than anyone clicks, in rushes of
+//! forty through the mail and the folders, and now and then nothing comes for a while. A seed, `--soak-seed=<n>` or the clock's, makes a run repeatable.
 //!
 //! Beside it, `watch.rs` measures how long the window keeps a person waiting, the peaks of memory between the minutes
 //! and the processor's time. Once the run is over, the app is left alone for a minute with its window in sight and for
@@ -22,7 +23,7 @@ mod actions;
 mod watch;
 
 use crate::{App, memory};
-use actions::{Action, WEIGHTS, perform, put_away};
+use actions::{Action, RUSHED, WEIGHTS, perform, put_away};
 use proton_core::{Service, model::MessageMeta, request_log::RequestLog};
 use rand::{RngExt, SeedableRng, rngs::StdRng, seq::IndexedRandom};
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
@@ -50,6 +51,8 @@ const AFTER_PRESSURE: Duration = Duration::from_secs(10);
 const PACE: RangeInclusive<u64> = 500..=2500;
 const RESTLESS: RangeInclusive<u64> = 20..=200;
 const REST: RangeInclusive<u64> = 8_000..=15_000;
+/// How many actions a rush takes, each after a restless pause.
+const RUSH: u32 = 40;
 const MINUTE: Duration = Duration::from_secs(60);
 /// After the last action, before the app is measured alone: what it asked for arrives and is drawn.
 const SETTLING: Duration = Duration::from_secs(15);
@@ -84,6 +87,8 @@ struct Soak {
     note: PathBuf,
     /// Something open that the next action puts away first: a letter, settings, a preview, the palette, contacts.
     open: Option<Action>,
+    /// Actions left of a rush.
+    rush: u32,
     timer: Timer,
     clock: Timer,
 }
@@ -121,6 +126,7 @@ pub fn start(app: &App, note: PathBuf, minutes: u64) {
         requests,
         note,
         open: None,
+        rush: 0,
         timer: Timer::default(),
         clock: Timer::default(),
     };
@@ -132,7 +138,11 @@ pub fn start(app: &App, note: PathBuf, minutes: u64) {
 fn next_after_a_while() {
     SOAK.with_borrow_mut(|soak| {
         if let Some(soak) = soak {
-            let pause = pause(&mut soak.random);
+            let pause = if soak.rush > 0 {
+                Duration::from_millis(soak.random.random_range(RESTLESS))
+            } else {
+                pause(&mut soak.random)
+            };
             soak.timer.start(TimerMode::SingleShot, pause, act);
         }
     });
@@ -172,7 +182,15 @@ fn act() {
         if Instant::now() >= soak.until {
             return None;
         }
-        let action = WEIGHTS.choose_weighted(&mut soak.random, |(_, weight)| *weight).ok()?.0;
+        let action = if soak.rush > 0 {
+            soak.rush -= 1;
+            *RUSHED.choose(&mut soak.random)?
+        } else {
+            WEIGHTS.choose_weighted(&mut soak.random, |(_, weight)| *weight).ok()?.0
+        };
+        if action == Action::Rush {
+            soak.rush = RUSH;
+        }
         *soak.taken.entry(action).or_default() += 1;
         soak.watch.doing(action.name());
         let pick = soak.random.random::<u64>();

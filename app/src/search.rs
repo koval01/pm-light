@@ -83,7 +83,7 @@ pub fn abandon() {
     WAITING.with(Timer::stop);
 }
 
-fn close_builder() {
+pub fn close_builder() {
     let Some(window) = BUILDER.take() else { return };
     if let Some(app) = actions::main_window() {
         modal::dismiss(app.window(), window.window());

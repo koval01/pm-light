@@ -1,15 +1,19 @@
 # The long run: the app opens the test account and is driven at random for an hour, by its own actions and, on
 # Linux, by real clicks and keys at random places of its window (app/src/soak.rs, scripts/random-clicks.sh): mail,
-# folders, search, settings, letters, the window minimised, put away and brought back, switches and the other engine,
-# now at a person's pace and now faster. Then:
+# folders, search, settings, letters, the window minimised, put away, brought back and over the whole screen,
+# switches, the other engine, another language, the search builder and the print dialog, now at a person's pace, now
+# faster, and in rushes. Then:
 #
 # - a window that keeps a person waiting, a peak of memory between two minutes, and a processor busy while the app is
 #   left alone are judged beside the figures of the whole run (app/src/soak/watch.rs);
 # - memory that keeps growing, a flood of requests, and the same request asked again within a second fail the run
 #   (scripts/soak-report.py);
-# - on Linux every connection of the app and of its webviews' processes is traced and its owner looked up: directly
-#   only Proton, Quad9 and Gravatar when turned on, through Tor only Tor's relays, and no lookup on port 53 at all
-#   (scripts/connections.py).
+# - every connection of the app and of its webviews' processes is seen by the system itself, strace on Linux,
+#   tcpdump on macOS and the kernel's events on Windows (scripts/system-watch.py), and its owner looked up: directly
+#   only Proton, Quad9 and Gravatar when turned on, through Tor only Tor's relays, and no lookup on port 53 or through
+#   the system's resolver at all (scripts/connections.py);
+# - the last job puts every system side by side in one report, on the run's page and as a file
+#   (scripts/long-run-report.py).
 #
 # - beside it, WebKitGTK alone is shown a link it may not follow, and pressed on it by a real pointer, to see what it
 #   sends over the network (scripts/link-preconnect.py): a mail's links are no different.
@@ -221,7 +225,7 @@ jobs:
               || { echo "::error::a clicked link in a mail reached its address"; exit 1; }'
       - name: Memory and requests
         if: ${{ !cancelled() }}
-        run: python3 -I scripts/soak-report.py target/debug/account.soak
+        run: python3 -I scripts/soak-report.py target/debug/account.soak --json target/debug/soak.json
       - name: Every connection
         if: ${{ !cancelled() }}
         env:
@@ -231,7 +235,8 @@ jobs:
           # The fallback directories of the arti that was built, which Tor asks first.
           version=$(grep -A1 '^name = "tor-dircommon"' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
           fallbacks=$(find ~/.cargo/registry/src -path "*/tor-dircommon-$version/data/fallback_dirs.rs" | head -n 1)
-          python3 -I scripts/connections.py target/debug/connections.trace --way "$WAY" --fallbacks "$fallbacks"
+          python3 -I scripts/connections.py target/debug/connections.trace --way "$WAY" --fallbacks "$fallbacks" \
+            --json target/debug/connections.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -246,9 +251,10 @@ jobs:
             target/debug/clicks.log
             target/debug/link-before.png
             target/debug/link-after.png
+            target/debug/*.json
 
   others:
-    name: ${{ matrix.os }}, the app's own actions
+    name: ${{ matrix.os }}, the app's own actions, every connection seen by the system
     needs: renew
     environment: live-account
     runs-on: ${{ matrix.os }}
@@ -266,6 +272,32 @@ jobs:
           cache-on-failure: true
       - name: Build
         run: cargo build --locked -p proton-mail-light --bins --examples
+      # The system's own view of the network, started before the app and stopped after it (scripts/system-watch.py).
+      # On macOS tcpdump names the process of every packet, and the process another acts for: a name the system's
+      # resolver looks up for the app is the app's. Outgoing SYNs and UDP, and apart from them the SYN-ACKs that say
+      # who listens where. No packet's content is kept (-q). Then curl is let reach a known place, to see that the
+      # watch sees.
+      - name: Watch the network, macOS
+        if: runner.os == 'macOS'
+        run: |
+          sudo -b sh -c 'exec tcpdump -i pktap,all -k NPI -n -q -l -Q "dir=out" \
+            "udp or tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn" > "$0/outgoing.pkt" 2> "$0/outgoing.err"' "$RUNNER_TEMP"
+          sudo -b sh -c 'exec tcpdump -i pktap,all -k NPI -n -q -l -Q "dir=out" \
+            "tcp[tcpflags] & (tcp-syn|tcp-ack) == (tcp-syn|tcp-ack)" > "$0/answers.pkt" 2> "$0/answers.err"' "$RUNNER_TEMP"
+          sleep 5
+          curl -sS -o /dev/null https://example.com
+      # On Windows the kernel's own events: every connection and datagram with its process, every process with its
+      # parent, and every name a process asks the system's resolver for.
+      - name: Watch the network, Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          logman create trace pmwatch -o "$env:RUNNER_TEMP\watch.etl" -ets -bs 1024 -nb 64 512 -max 4096 `
+            -p Microsoft-Windows-Kernel-Network 0xFFFF 0x4
+          logman update trace pmwatch -ets -p Microsoft-Windows-Kernel-Process 0x10 0x4
+          logman update trace pmwatch -ets -p Microsoft-Windows-DNS-Client 0xFFFFFFFFFFFFFFFF 0xFF
+          Start-Sleep 5
+          curl.exe -sS -o NUL https://example.com
       - name: Drive it
         shell: bash
         env:
@@ -302,19 +334,107 @@ jobs:
           scripts/check-log.sh target/debug/account.log
           kill "$app" 2>/dev/null || true
           test -f "$note.soak" || { echo "::error::no report of the long run"; cat "$note.txt" 2>/dev/null; exit 1; }
+      - name: Stop watching, macOS
+        if: ${{ always() && runner.os == 'macOS' }}
+        run: |
+          sudo pkill -INT -x tcpdump || true
+          sleep 2
+          cat "$RUNNER_TEMP"/*.err || true
+          python3 -I scripts/system-watch.py pktap "$RUNNER_TEMP/outgoing.pkt" "$RUNNER_TEMP/answers.pkt" \
+            "$RUNNER_TEMP/system.trace" --program pm-light --json target/debug/watch.json || echo failed > "$RUNNER_TEMP/watch.failed"
+          python3 -I scripts/system-watch.py pktap "$RUNNER_TEMP/outgoing.pkt" "$RUNNER_TEMP/answers.pkt" \
+            "$RUNNER_TEMP/curl.trace" --program curl --expect-lookups || echo failed > "$RUNNER_TEMP/watch.failed"
+      # Only the events the reader takes, as lines of numbers: no name of anything looked up is written.
+      - name: Stop watching, Windows
+        if: ${{ always() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          logman stop pmwatch -ets
+          $kinds = @{
+            'Microsoft-Windows-Kernel-Process/1' = 'start'
+            'Microsoft-Windows-Kernel-Network/12' = 'connect'; 'Microsoft-Windows-Kernel-Network/28' = 'connect'
+            'Microsoft-Windows-Kernel-Network/15' = 'accept'; 'Microsoft-Windows-Kernel-Network/31' = 'accept'
+            'Microsoft-Windows-Kernel-Network/42' = 'udp'; 'Microsoft-Windows-Kernel-Network/58' = 'udp'
+            'Microsoft-Windows-DNS-Client/3006' = 'lookup'
+          }
+          $wanted = "*[System[(EventID=1 or EventID=12 or EventID=15 or EventID=28 or EventID=31 or EventID=42 or EventID=58 or EventID=3006)]]"
+          $lines = [System.IO.StreamWriter]::new("$env:RUNNER_TEMP\events.tsv")
+          $count = 0
+          Get-WinEvent -Path "$env:RUNNER_TEMP\watch.etl" -Oldest -FilterXPath $wanted -ErrorAction SilentlyContinue | ForEach-Object {
+            $record = $_
+            $count++
+            $values = @($record.Properties | ForEach-Object { "$($_.Value)" })
+            switch ($kinds["$($record.ProviderName)/$($record.Id)"]) {
+              'start' { $lines.WriteLine("start`t$($values[0])`t$($values[3])`t$($values[10])") }
+              'connect' { $lines.WriteLine("connect`t$($values[0])`t$($values[2])`t$($values[4])") }
+              'udp' { $lines.WriteLine("udp`t$($values[0])`t$($values[2])`t$($values[4])") }
+              'accept' { $lines.WriteLine("accept`t$($values[0])`t$($values[4])`t$($values[5])") }
+              'lookup' { $lines.WriteLine("lookup`t$($record.ProcessId)") }
+            }
+          }
+          $lines.Close()
+          "events read: $count"
+          python3 -I scripts/system-watch.py etw "$env:RUNNER_TEMP\events.tsv" "$env:RUNNER_TEMP\system.trace" `
+            --program pm-light.exe --json target/debug/watch.json
+          if ($LASTEXITCODE -ne 0) { "failed" | Out-File "$env:RUNNER_TEMP\watch.failed" }
+          python3 -I scripts/system-watch.py etw "$env:RUNNER_TEMP\events.tsv" "$env:RUNNER_TEMP\curl.trace" `
+            --program curl.exe --expect-lookups
+          if ($LASTEXITCODE -ne 0) { "failed" | Out-File "$env:RUNNER_TEMP\watch.failed" }
+          exit 0
       - name: Memory and requests
         if: ${{ !cancelled() }}
         shell: bash
         run: |
           pressure=()
           [ "$RUNNER_OS" = macOS ] && pressure=(--pressure)
-          python3 -I scripts/soak-report.py target/debug/account.soak "${pressure[@]}"
+          python3 -I scripts/soak-report.py target/debug/account.soak "${pressure[@]}" --json target/debug/soak.json
+      - name: Every connection
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          python3 -I scripts/system-watch.py --self-test
+          python3 -I scripts/connections.py --self-test
+          cp "$RUNNER_TEMP/system.trace" target/debug/connections.trace
+          python3 -I scripts/connections.py target/debug/connections.trace --way direct --json target/debug/connections.json
+          ! test -f "$RUNNER_TEMP/watch.failed" || { echo "::error::the system's watch of the network failed"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: long-run-${{ runner.os }}
           if-no-files-found: warn
           retention-days: 14
+          # The trace holds addresses and ports of the app's processes only, in strace's words.
           path: |
             target/debug/account.soak
             target/debug/account.log
+            target/debug/connections.trace
+            target/debug/*.json
+
+  report:
+    name: The report of the whole run
+    needs: [linux, others]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: long-run-*
+          path: artifacts
+      - name: Write the report
+        run: |
+          python3 -I scripts/long-run-report.py --self-test
+          status=0
+          python3 -I scripts/long-run-report.py artifacts report.md > /dev/null || status=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: report-of-the-long-run
+          if-no-files-found: warn
+          retention-days: 30
+          path: report.md
