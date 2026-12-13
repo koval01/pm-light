@@ -31,6 +31,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Docker Hub answers with an error now and then, which says nothing of the packages: three tries, then it is a failure.
+for image in "${images[@]}"; do
+    docker image inspect "$image" >/dev/null 2>&1 && continue
+    docker pull -q "$image" || { sleep 10; docker pull -q "$image"; } || { sleep 60; docker pull -q "$image"; }
+done
+
 if [ "$#" -gt 0 ]; then
     folder=$(cd "$1" && pwd)
 else

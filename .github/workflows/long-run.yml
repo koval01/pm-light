@@ -1,6 +1,10 @@
 # The long run: the app opens the test account and is driven at random for an hour, by its own actions and, on
-# Linux, by real clicks and keys at random places of its window (app/src/soak.rs, scripts/random-clicks.sh). Then:
+# Linux, by real clicks and keys at random places of its window (app/src/soak.rs, scripts/random-clicks.sh): mail,
+# folders, search, settings, letters, the window minimised, put away and brought back, switches and the other engine,
+# now at a person's pace and now faster. Then:
 #
+# - a window that keeps a person waiting, a peak of memory between two minutes, and a processor busy while the app is
+#   left alone are judged beside the figures of the whole run (app/src/soak/watch.rs);
 # - memory that keeps growing, a flood of requests, and the same request asked again within a second fail the run
 #   (scripts/soak-report.py);
 # - on Linux every connection of the app and of its webviews' processes is traced and its owner looked up: directly
@@ -32,6 +36,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # The checks exist in a debug build alone, whose own code is not optimized: how long the window keeps a person waiting
+  # and what the processor does would then say nothing of the app people have.
+  CARGO_PROFILE_DEV_OPT_LEVEL: 2
   MINUTES: ${{ inputs.minutes || '60' }}
 
 jobs:
@@ -78,7 +85,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
             libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libdbus-1-dev xvfb \
-            gnome-keyring dbus-x11 strace xdotool imagemagick
+            gnome-keyring dbus-x11 strace xdotool imagemagick openbox
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-on-failure: true
@@ -98,6 +105,14 @@ jobs:
             note="$PWD/target/debug/account"
             Xvfb :99 -screen 0 1440x900x24 -nolisten tcp > /dev/null 2>&1 &
             export DISPLAY=:99
+            sleep 1
+            # Without a window manager nothing is minimised or maximised. Without frames, a place in the window is
+            # where the pointer goes.
+            mkdir -p target/debug/openbox
+            printf "%s" "<openbox_config xmlns=\"http://openbox.org/3.4/rc\"><applications>" \
+              "<application class=\"*\"><decor>no</decor></application></applications></openbox_config>" \
+              > target/debug/openbox/rc.xml
+            openbox --config-file target/debug/openbox/rc.xml > /dev/null 2>&1 &
             sleep 1
             tor=""
             [ "$WAY" = tor ] && tor="--soak-tor"
@@ -145,7 +160,7 @@ jobs:
                 import -window root target/debug/link-before.png || true
                 touch "$note.link-done"
               fi
-              scripts/random-clicks.sh "$MINUTES" "$seed" target/debug/clicks.log &
+              scripts/random-clicks.sh "$MINUTES" "$seed" target/debug/clicks.log "$note.quiet" &
               for _ in $(seq 1 $(((MINUTES + 15) * 60))); do
                 [ -f "$note.done" ] && break
                 ps -p "$app" > /dev/null || { echo "::error::the app ended before the run did"; break; }

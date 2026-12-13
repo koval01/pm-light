@@ -91,6 +91,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Security
 
+- Where a number in the app's own code grows past what it can hold, the app stops that task rather than go on with a
+  wrong number. Only test builds did so before.
 - Connections agree on their keys in a way a quantum computer cannot undo later (X25519 with ML-KEM), wherever the
   other side knows it, as Proton does. The cryptography of connections is AWS-LC now, in place of `ring`.
 - A file taken out of a letter after the letter was saved is taken out of the draft at Proton too. It stayed there, and
