@@ -1,6 +1,7 @@
 use super::*;
 use crate::error::Link;
 use crate::test_server::{script, serve};
+use serde_json::json;
 use std::{sync::Arc, time::Duration};
 
 const REFUSED: &str = r#"{"Code":10013,"Error":"Invalid refresh token"}"#;
@@ -677,4 +678,46 @@ async fn a_file_larger_than_any_proton_gives_is_refused() {
             assert_eq!(fetched.as_ref().map(|(bytes, _)| bytes.len()).ok(), fits.then_some(length), "{length}");
         }
     }
+}
+
+/// CI's own session is renewed at the start of each run, whether or not its token expired.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_renewal_asked_for_goes_at_once_and_reports_the_new_tokens() {
+    let server = script(&[(200, NEW_TOKENS)]);
+    let (client, changes) = holding_a_session(&server.base);
+    client.renew_now().await.expect("renewed");
+    assert_eq!(*server.seen.lock(), [REFRESH_PATH]);
+    assert_eq!(*changes.lock(), ["renewed new-access"]);
+    let session = client.session().expect("a session");
+    assert_eq!((session.access_token.as_str(), session.refresh_token.as_str()), ("new-access", "new-refresh"));
+}
+
+/// A borrower of the app's own session may not renew it on purpose either: the app would be signed out.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_borrower_cannot_ask_for_a_renewal() {
+    let server = script(&[(200, NEW_TOKENS)]);
+    let (client, changes) = holding_a_session(&server.base);
+    client.forbid_refresh();
+    assert!(matches!(client.renew_now().await, Err(Error::Cancelled)));
+    assert!(server.seen.lock().is_empty() && changes.lock().is_empty());
+    assert_eq!(client.session().map(|session| session.access_token.clone()).as_deref(), Some("access"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn no_session_has_nothing_to_renew() {
+    let server = script(&[(200, NEW_TOKENS)]);
+    let client = Client::new(&server.base).unwrap();
+    assert!(matches!(client.renew_now().await, Err(Error::SessionEnded)));
+    assert!(server.seen.lock().is_empty());
+}
+
+/// Refused, the renewal is an error for the run to report, and the session is left as it was: only the app's own
+/// second look may end one.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_refused_renewal_is_an_error_and_ends_nothing() {
+    let server = script(&[(400, REFUSED)]);
+    let (client, changes) = holding_a_session(&server.base);
+    assert!(client.renew_now().await.is_err());
+    assert!(changes.lock().is_empty());
+    assert_eq!(client.session().map(|session| session.refresh_token.clone()).as_deref(), Some("refresh"));
 }

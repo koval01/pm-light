@@ -185,6 +185,13 @@ What this client defends against, how, and what it does not. It records the find
   refuses a push that carries a secret. `main` takes changes only through pull requests that pass these checks, and
   cannot be deleted or force-pushed. With one maintainer no pull request can be approved by someone else, so approvals
   are not required and the maintainer may bypass the rules; both change once there is a second reviewer.
+- **The test account's session in CI** lives in the environment `live-account`, which only runs from `main` may read.
+  It is a session of CI's own, never the app's: a first job renews its tokens and writes them back through
+  `SESSION_WRITER`, a fine-grained token for this repository alone that may write its secrets and environments, kept
+  in the same environment. The program is built before either secret is in reach, so no build script of a dependency
+  sees them, and the renewed session passes through a file of the runner's own that is deleted after. A run that
+  took that token could change the repository's secrets and the environment's rules: what it holds is the test
+  account, which holds nothing of worth.
 - **The process.** Core dumps are off. On Windows a crash report leaves the heap out, and libraries are not loaded
   from a network share or a low-integrity folder, with the system's own preferred. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and on Linux the
   process is not dumpable. A second start hands its link to the first copy over a local socket and quits: a message

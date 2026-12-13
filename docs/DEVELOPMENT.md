@@ -191,8 +191,12 @@ Threats, findings and known limits are in `docs/SECURITY.md`: update it with eve
 
 `.github/workflows/live.yml` opens the test account on macOS, Windows and Linux: `live_check` reads it, and the app,
 started with `--check-account=<file>`, opens its inbox and draws its first mail through the system's web engine. It
-borrows the session the maintainer's Mac saved, handed over with `scripts/live-session.sh`, never refreshes the tokens,
-and sends nothing. It runs by hand only, and only from main: the environment `live-account`, which holds the session,
+uses a session of CI's own, handed over once with `scripts/live-session.sh` from a test build signed in to the test
+account, and sends nothing. A first job renews that session's tokens and writes them back to GitHub through
+`SESSION_WRITER`, a fine-grained token for this repository that may write its secrets
+(`core/examples/renew_session.rs`): the session then never runs out between runs, and the jobs after it never refresh
+it, or each system would rotate the tokens under the others. It never comes from the app itself, which the first
+renewal would sign out, and the script refuses the app's identifier. It runs by hand only, and only from main: the environment `live-account`, which holds the session,
 takes no other branch. Its log is public, with only numbers and fixed words. Its artifacts show the test account's
 first mail, which holds nothing of worth, and the whole screen at each step of a tour of the window (`screen_tour.rs`):
 every mail of the inbox, every folder, the search, a new letter, a reply and a forward, every settings page, the

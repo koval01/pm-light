@@ -73,3 +73,24 @@ fn a_dns_that_does_not_answer_is_said_not_to() {
     undecided.choose_way(&crate::client::Way::Direct(crate::dns::server::Server::Own(silent))).unwrap();
     assert!(finishes(async move { undecided.ask_dns().await }).is_err(), "with a server that is not there");
 }
+
+/// CI renews its own session through the service: the new tokens are asked for and taken up, and a borrower that may
+/// not refresh asks for nothing.
+#[test]
+fn a_renewal_asked_of_the_service_takes_up_new_tokens() {
+    const NEW_TOKENS: &str = r#"{"Code":1000,"AccessToken":"renewed-access","RefreshToken":"renewed-refresh"}"#;
+    for forbidden in [false, true] {
+        let server = crate::test_server::serve(|_, _| Some((200, NEW_TOKENS)));
+        let service = signed_in_at(&server.base);
+        if forbidden {
+            service.forbid_token_refresh();
+        }
+        let renewing = service.clone();
+        let renewed = finishes(async move { renewing.renew_session().await });
+        assert_eq!(renewed.is_ok(), !forbidden, "forbidden: {forbidden}");
+        let asked = server.seen.lock().iter().any(|path| path.starts_with("/auth/v4/refresh"));
+        assert_eq!(asked, !forbidden, "forbidden: {forbidden}");
+        let token = service.client.session().map(|session| session.access_token.clone());
+        assert_eq!(token.as_deref() == Some("renewed-access"), !forbidden, "forbidden: {forbidden}");
+    }
+}
