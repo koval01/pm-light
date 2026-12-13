@@ -73,6 +73,10 @@ mod windows {
 
 /// macOS naps hidden apps and stretches their timers by minutes, which would delay notifications.
 #[cfg(target_os = "macos")]
+#[expect(
+    clippy::mem_forget,
+    reason = "the system's token, which holds nothing of the person's: let go, the nap returns"
+)]
 pub fn keep_awake_in_background() {
     use objc2_foundation::{NSActivityOptions, NSProcessInfo, NSString};
 
