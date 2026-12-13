@@ -11,7 +11,11 @@ use base64::{
 };
 use blitz_traits::net::{Bytes, NetHandler, NetProvider, Request};
 use parking_lot::Mutex;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::{
+    collections::HashMap,
+    fmt::Write as _,
+    sync::atomic::{AtomicUsize, Ordering},
+};
 
 /// Pixels one picture may have: 4000 by 4000.
 pub const MOST_PIXELS_EACH: u64 = 16_000_000;
@@ -49,15 +53,66 @@ pub fn pixels_of(bytes: &[u8]) -> Option<u64> {
     Some(width.saturating_mul(height))
 }
 
+/// What stands in a page's text for a picture taken out of it, before its number.
+const APART: &str = "data:apart,";
+/// A picture written shorter than this stays in the text.
+const WORTH_TAKING: usize = 512;
+
+/// Takes the pictures out of a page's text, each written out in letters, and puts a short address in its place.
+///
+/// Blitz keeps an address in several places, and a mail of photographs held its megabytes as many times over. One
+/// written the same twice is one picture, as it was. What is written in any way but the plain one stays for Blitz to
+/// read.
+#[must_use]
+pub fn set_apart(html: &str) -> (String, Vec<Bytes>) {
+    const START: &str = "data:image/";
+    const LETTERS: &str = ";base64,";
+    let mut text = String::new();
+    let mut pictures = Vec::new();
+    let mut known = HashMap::new();
+    let mut rest = html;
+    while let Some((before, from)) = rest.find(START).and_then(|at| rest.split_at_checked(at)) {
+        text.push_str(before);
+        // The address ends where something stands that no letter of it can be.
+        let end = from.bytes().position(|byte| !(byte.is_ascii_alphanumeric() || b":/;,+=-.".contains(&byte)));
+        let (address, after) = from.split_at_checked(end.unwrap_or(from.len())).unwrap_or((from, ""));
+        rest = after;
+        // Only what a quote or a bracket ends is the whole address.
+        let whole = address.len() >= WORTH_TAKING && after.starts_with(['"', '\'', ')']) && address.contains(LETTERS);
+        let number = known.get(address).copied().or_else(|| {
+            let file = whole.then(|| decode(address)).flatten()?;
+            pictures.push(Bytes::from(file));
+            known.insert(address, pictures.len() - 1);
+            Some(pictures.len() - 1)
+        });
+        match number {
+            Some(number) if whole => {
+                let _ = write!(text, "{APART}{number}");
+            }
+            _ => text.push_str(address),
+        }
+    }
+    text.push_str(rest);
+    (text, pictures)
+}
+
 /// The pictures of one page.
 #[derive(Default)]
 pub struct Pictures {
+    /// Those taken out of its text.
+    apart: Vec<Bytes>,
     pixels: Mutex<u64>,
     served: AtomicUsize,
     refused: AtomicUsize,
 }
 
 impl Pictures {
+    /// For a page whose text had `apart` taken out of it.
+    #[must_use]
+    pub fn of(apart: Vec<Bytes>) -> Self {
+        Self { apart, ..Self::default() }
+    }
+
     /// Pictures handed to Blitz.
     pub fn served(&self) -> usize {
         self.served.load(Ordering::Relaxed)
@@ -70,8 +125,11 @@ impl Pictures {
     }
 
     /// The picture at `address`, if it is the page's own and fits what is left of the budget.
-    fn take(&self, address: &str) -> Option<Vec<u8>> {
-        let bytes = decode(address)?;
+    fn take(&self, address: &str) -> Option<Bytes> {
+        let bytes = match address.strip_prefix(APART) {
+            Some(number) => self.apart.get(number.parse::<usize>().ok()?)?.clone(),
+            None => Bytes::from(decode(address)?),
+        };
         let pixels = pixels_of(&bytes).filter(|pixels| *pixels <= MOST_PIXELS_EACH)?;
         let mut used = self.pixels.lock();
         let total = used.saturating_add(pixels);
@@ -94,7 +152,7 @@ impl NetProvider for Pictures {
             self.refused.fetch_add(1, Ordering::Relaxed);
             log::debug!("the page asked for something it does not carry, and got nothing");
         }
-        handler.bytes(address, Bytes::from(answer.unwrap_or_default()));
+        handler.bytes(address, answer.unwrap_or_default());
     }
 }
 

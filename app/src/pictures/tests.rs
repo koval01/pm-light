@@ -51,9 +51,9 @@ fn what_is_not_a_picture_in_a_data_url_is_nothing() {
 #[test]
 fn a_logo_becomes_a_disc_of_the_side_asked_for_with_its_corners_clear() {
     for (width, height) in [(1, 1), (40, 40), (300, 20), (20, 300)] {
-        let logo = logo_of(&png_url(width, height, [255, 255, 255, 255])).expect("a logo");
         for side in [1, 34, 76] {
-            let pixels = picture_pixels(&logo, side).expect("pixels");
+            let logo = logo_of(&png_url(width, height, [255, 255, 255, 255])).expect("a logo");
+            let pixels = picture_pixels(logo, side).expect("pixels");
             assert_eq!((pixels.width(), pixels.height()), (side, side));
             if side > 2 {
                 assert_eq!(alpha(&pixels, 0, 0), 0, "a corner is drawn, {width}x{height} at {side}");
@@ -68,7 +68,7 @@ fn a_logo_becomes_a_disc_of_the_side_asked_for_with_its_corners_clear() {
 #[test]
 fn a_white_logo_has_a_ring_around_it() {
     let logo = logo_of(&png_url(40, 40, [255, 255, 255, 255])).expect("a logo");
-    let pixels = picture_pixels(&logo, 76).expect("pixels");
+    let pixels = picture_pixels(logo, 76).expect("pixels");
     let at = |x: u32, y: u32| pixels.as_slice().get(usize::try_from(y * 76 + x).expect("an index")).copied();
     let middle = at(38, 38).expect("the middle");
     let edge = at(38, 1).expect("the top edge");
@@ -78,27 +78,27 @@ fn a_white_logo_has_a_ring_around_it() {
 #[test]
 fn a_vector_logo_is_drawn_into_a_disc_too() {
     let url = format!("data:image/svg+xml;base64,{}", STANDARD.encode(SVG));
-    let pixels = picture_pixels(&logo_of(&url).expect("a logo"), 34).expect("pixels");
+    let pixels = picture_pixels(logo_of(&url).expect("a logo"), 34).expect("pixels");
     let middle = pixels.as_slice().get(17 * 34 + 17).copied().expect("the middle");
     assert!(middle.r > 200 && middle.g < 60, "{middle:?}");
-    assert!(picture_pixels(&Logo::Vector(b"<svg".to_vec()), 34).is_none(), "a broken vector was drawn");
+    assert!(picture_pixels(Logo::Vector(b"<svg".to_vec()), 34).is_none(), "a broken vector was drawn");
 }
 
 #[test]
 fn a_thumbnail_keeps_its_colour_and_loses_only_its_corners() {
     let logo = logo_of(&png_url(64, 48, [0, 128, 0, 255])).expect("a picture");
-    let pixels = thumbnail_pixels(&logo, 34).expect("pixels");
+    let pixels = thumbnail_pixels(logo, 34).expect("pixels");
     assert_eq!((pixels.width(), pixels.height()), (34, 34));
     assert_eq!(alpha(&pixels, 0, 0), 0, "a corner is drawn");
     assert_eq!(alpha(&pixels, 33, 0), 0);
     assert_eq!(alpha(&pixels, 17, 0), 255, "the middle of an edge is cut");
     let middle = pixels.as_slice().get(17 * 34 + 17).copied().expect("the middle");
     assert_eq!((middle.r, middle.g, middle.b, middle.a), (0, 128, 0, 255));
-    assert!(thumbnail_pixels(&Logo::Vector(SVG.as_bytes().to_vec()), 34).is_none(), "a vector has no thumbnail");
+    assert!(thumbnail_pixels(Logo::Vector(SVG.as_bytes().to_vec()), 34).is_none(), "a vector has no thumbnail");
 }
 
 #[test]
 fn pixels_that_do_not_fill_their_size_are_nothing() {
-    assert!(picture_pixels(&Logo::Pixels(vec![0; 3], 2, 2), 34).is_none());
-    assert!(thumbnail_pixels(&Logo::Pixels(vec![0; 3], 2, 2), 34).is_none());
+    assert!(picture_pixels(Logo::Pixels(vec![0; 3], 2, 2), 34).is_none());
+    assert!(thumbnail_pixels(Logo::Pixels(vec![0; 3], 2, 2), 34).is_none());
 }

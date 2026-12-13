@@ -40,7 +40,6 @@ interprocess = "2"
 parking_lot = "0.12"
 serde = { version = "1", features = ["derive"] }
 mime_guess = "2"
-mimalloc = { version = "0.1", default-features = false }
 rand = "0.10"
 dirs = "6"
 log = "0.4"
@@ -62,7 +61,13 @@ wry = { version = "0.57", default-features = false, features = ["os-webview", "m
 libc = "0.2"
 rustix = { version = "1", default-features = false, features = ["std", "process"] }
 
+# The allocator, and on macOS jemalloc: it gives back at once what is freed, as `.cargo/config.toml` sets it. mimalloc held
+# several times what the program needed there. The app's own memory is measured by `tests/memory_held.rs`.
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+mimalloc = { version = "0.1", default-features = false }
+
 [target.'cfg(target_os = "macos")'.dependencies]
+tikv-jemallocator = { version = "0.8", default-features = false }
 block2 = "0.6"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSData", "NSDictionary", "NSError", "NSGeometry", "NSProcessInfo", "NSString", "NSURL"] }

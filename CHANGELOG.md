@@ -38,6 +38,10 @@ A fixed vulnerability is always listed, with its advisory.
   the macOS bundle `PM Light.app`. The session, settings and saved mail stay where they were, a login item made under
   the old name is moved to the new one, and printed seals of earlier versions are still read.
 - The language is chosen from a list.
+- The app takes far less memory on macOS. A quick run through dozens of newsletters peaked at 350 MB and now stays
+  under 90, and the list at rest takes about 45. A window nobody sees lets go of what it is drawn with, on every system.
+- The number of unread mails above the list is that of the open category, no longer of the whole inbox.
+- Mail the app draws itself scrolls evenly under a trackpad, where it used to stand at some frames and leap at others.
 - The entrance to Tor that the app keeps for itself is read by the Tor Project's own crate, and the names of files in the
   store of read mail come from HMAC. Mail kept under the old names is let go once and kept again as it is opened.
 - When the DNS server or Proton does not answer a sign-in, the message names the ways around it: another DNS server, or

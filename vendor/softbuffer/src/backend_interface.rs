@@ -32,6 +32,8 @@ pub(crate) trait SurfaceInterface<D: HasDisplayHandle + ?Sized, W: HasWindowHand
     fn fetch(&mut self) -> Result<Vec<u32>, SoftBufferError> {
         Err(SoftBufferError::Unimplemented)
     }
+    /// Patched in this repository: see `Surface::rest`.
+    fn rest(&mut self, _shown_too: bool) {}
 }
 
 pub(crate) trait BufferInterface {

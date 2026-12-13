@@ -383,6 +383,18 @@ impl<D: HasDisplayHandle, W: HasWindowHandle> SurfaceInterface<D, W> for CGImpl<
             presented: false,
         })
     }
+
+    fn rest(&mut self, shown_too: bool) {
+        self.frames[1 - self.shown] = None;
+        if shown_too {
+            CATransaction::begin();
+            CATransaction::setDisableActions(true);
+            // SAFETY: Nothing is a valid content.
+            unsafe { self.layer.setContents(None) };
+            CATransaction::commit();
+            self.frames[self.shown] = None;
+        }
+    }
 }
 
 #[derive(Debug)]

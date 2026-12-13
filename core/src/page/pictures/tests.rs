@@ -98,3 +98,58 @@ fn a_header_that_claims_too_much_is_refused_before_decoding() {
     let pictures = Pictures::default();
     assert_eq!(ask(&pictures, &address(&lying)), Some(0));
 }
+
+/// Letters enough to be worth taking out.
+fn long(letter: &str) -> String {
+    format!("data:image/png;base64,{}", letter.repeat(1024))
+}
+
+#[test]
+fn pictures_are_taken_out_of_the_text_and_found_by_their_number() {
+    let (one, two) = (long("QUJD"), long("REVG"));
+    let html =
+        format!(r#"<img src="{one}"><i style="background:url('{two}')"></i><b style="background:url({one})">é</b>"#);
+    let (text, apart) = set_apart(&html);
+    assert_eq!(
+        text,
+        r#"<img src="data:apart,0"><i style="background:url('data:apart,1')"></i><b style="background:url(data:apart,0)">é</b>"#
+    );
+    assert_eq!(apart, [Bytes::from("ABC".repeat(1024)), Bytes::from("DEF".repeat(1024))]);
+}
+
+#[test]
+fn what_is_not_plainly_one_picture_stays_in_the_text() {
+    let cut = long("QUJD");
+    for html in [
+        "no pictures".to_string(),
+        "<img src=\"data:image/png;base64,QUJD\">".to_string(),
+        format!("<img src=\"{cut}&#61;\">"),
+        format!("<img src=\"{cut}%3D\">"),
+        format!("<img src=\"{cut}"),
+        format!("<img src=\"{}\">", cut.replace(";base64,", ";other,")),
+        format!("<img src=\"{cut}*\">"),
+        String::new(),
+    ] {
+        assert_eq!(set_apart(&html), (html.clone(), Vec::new()), "{}", html.get(..40).unwrap_or(&html));
+    }
+}
+
+#[test]
+fn a_picture_set_apart_is_served_within_the_same_budget() {
+    let bytes = png(4000, 4000);
+    let pictures = Pictures::of(vec![Bytes::from(bytes.clone()), Bytes::from(png(5000, 4000))]);
+    assert_eq!(ask(&pictures, "data:apart,0"), Some(bytes.len()));
+    assert_eq!(ask(&pictures, "data:apart,1"), Some(0), "a picture past the limit of one");
+    assert_eq!(ask(&pictures, "data:apart,0"), Some(bytes.len()));
+    assert_eq!(ask(&pictures, "data:apart,0"), Some(0), "more than a page may have");
+}
+
+#[test]
+fn a_number_a_mail_makes_up_finds_nothing() {
+    let pictures = Pictures::of(vec![Bytes::from(png(10, 10))]);
+    for address in
+        ["data:apart,1", "data:apart,-1", "data:apart,", "data:apart,99999999999999999999999", "data:apart,x"]
+    {
+        assert_eq!(ask(&pictures, address), Some(0), "{address}");
+    }
+}

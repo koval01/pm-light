@@ -16,9 +16,11 @@ use std::{
 
 mod band;
 mod glide;
+mod rest;
 mod room;
 mod scroll;
 use band::{Band, band_around, band_top, runs_out};
+pub use rest::{rest, wake};
 use scroll::{glided, scroll_to, scrolled_at, stand, wheel};
 pub use scroll::{scroll_page, wheel_speaks};
 
@@ -34,6 +36,7 @@ enum Ask {
     Drag { x: f64, y: f64, band: Band },
     Click { x: f64, y: f64 },
     Copy,
+    Rest,
     Close,
 }
 
@@ -181,7 +184,14 @@ fn work(asks: &mpsc::Receiver<Ask>) {
     let fonts = Fonts::system();
     let mut page: Option<(u64, Page)> = None;
     let mut cursor = Cursor::Default;
-    while let Some(first) = room::next(asks, room::QUIET, crate::memory::give_back) {
+    loop {
+        let tidy = || {
+            if page.is_none() {
+                fonts.rest();
+            }
+            crate::memory::give_back();
+        };
+        let Some(first) = room::next(asks, room::QUIET, tidy) else { return };
         let mut batch = vec![first];
         batch.extend(asks.try_iter());
         for ask in latest(batch) {
@@ -241,6 +251,7 @@ fn work(asks: &mpsc::Receiver<Ask>) {
                         tell(Told::Copied(text));
                     }
                 }
+                Ask::Rest => {}
                 Ask::Close => page = None,
             }
         }

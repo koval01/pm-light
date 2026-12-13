@@ -86,6 +86,9 @@ mod renderer {
         // Got WindowEvent::Occluded
         fn occluded(&self, _: bool) {}
 
+        /// The window was taken off the screen, and is drawn anew before it comes back.
+        fn hidden(&self) {}
+
         #[cfg(target_os = "windows")]
         fn presentation_may_use_transparency(&self) -> bool {
             false

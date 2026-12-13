@@ -125,6 +125,15 @@ macro_rules! make_dispatch {
                     )*
                 }
             }
+
+            fn rest(&mut self, shown_too: bool) {
+                match self {
+                    $(
+                        $(#[$attr])*
+                        Self::$name(inner) => inner.rest(shown_too),
+                    )*
+                }
+            }
         }
 
         impl<D: fmt::Debug, W: fmt::Debug> fmt::Debug for SurfaceDispatch<D, W> {

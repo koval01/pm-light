@@ -546,7 +546,13 @@ impl ElementCx<'_, '_> {
         let bg_size = bg_size * self.scale;
 
         // PATCHED: a picture drawn smaller than it is, every point of it counted.
-        let image_data = &reduced(image_data, quality, bg_size.width, bg_size.height);
+        // One outside what is painted is not asked for its points.
+        if !self.context.in_paint(self.transform, self.frame.border_box) {
+            return;
+        }
+        let Some(image_data) = &reduced(image_data, quality, bg_size.width, bg_size.height) else {
+            return;
+        };
         let image_width = image_data.width as f64;
         let image_height = image_data.height as f64;
 
