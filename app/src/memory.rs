@@ -61,7 +61,7 @@ pub fn parts_now() -> Option<Parts> {
 }
 
 /// The whole and this process's part, each process measured once, so the part is never more than the whole.
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows", test))]
 fn added_up<P: PartialEq + Copy>(own: P, measured: &[(P, u64)]) -> Option<(u64, u64, usize)> {
     let mine = measured.iter().find(|(pid, _)| *pid == own)?.1;
     Some((measured.iter().map(|(_, bytes)| bytes).sum(), mine, measured.len()))
@@ -103,6 +103,19 @@ fn descendants(own: u32, processes: &[(u32, u32)]) -> Vec<u32> {
 fn parent_in_stat(stat: &str) -> Option<u32> {
     let (_, fields) = stat.rsplit_once(')')?;
     fields.split_whitespace().nth(1)?.parse().ok()
+}
+
+/// The private memory in a process's `/proc/<pid>/smaps_rollup`: the pages it holds that no other process shares, in
+/// bytes. That is what Task Manager counts on Windows, and what is left of the resident pages once the libraries every
+/// GTK program maps are taken out. Both lines must be there and read whole, or there is no figure.
+#[cfg(any(target_os = "linux", test))]
+fn private_in_rollup(rollup: &str) -> Option<u64> {
+    let field = |name: &str| -> Option<u64> {
+        let line = rollup.lines().find_map(|line| line.strip_prefix(name)?.strip_prefix(':'))?;
+        let kilobytes = line.trim().strip_suffix("kB")?.trim_end().parse::<u64>().ok()?;
+        kilobytes.checked_mul(1024)
+    };
+    field("Private_Clean")?.checked_add(field("Private_Dirty")?)
 }
 
 const fn megabytes(bytes: u64) -> u64 {
@@ -196,18 +209,27 @@ mod system {
 
 #[cfg(target_os = "linux")]
 mod system {
-    const PAGE: u64 = 4096;
-
-    /// The program's resident pages. WebKit's processes are its children here, and are not counted.
+    /// The private memory of the program and of every process under it: WebKitGTK's web and network processes, and
+    /// the sandbox between them and the program. Resident pages would count every shared library whole, GTK's and
+    /// WebKit's among them, and made the program alone look four times larger than on the other systems.
+    ///
+    /// In a Flatpak the portal starts WebKit's processes, not the program, and they are not under it: there the figure
+    /// is the program's alone.
     pub fn used() -> Option<u64> {
-        let statm = std::fs::read_to_string("/proc/self/statm").ok()?;
-        Some(statm.split_whitespace().nth(1)?.parse::<u64>().ok()? * PAGE)
+        parts().map(|(total, _, _)| total)
     }
 
-    /// Only the program is counted here, so it is all of the figure.
+    /// `used`, with this process's own part and how many processes it adds up.
     pub fn parts() -> Option<(u64, u64, usize)> {
-        let used = used()?;
-        Some((used, used, 1))
+        let own = std::process::id();
+        let measured: Vec<(u32, u64)> =
+            all_processes().into_iter().filter_map(|pid| private(pid).map(|bytes| (pid, bytes))).collect();
+        super::added_up(own, &measured)
+    }
+
+    /// A process that has ended, or that the system will not show, has no figure.
+    pub(super) fn private(pid: u32) -> Option<u64> {
+        super::private_in_rollup(&std::fs::read_to_string(format!("/proc/{pid}/smaps_rollup")).ok()?)
     }
 
     /// `/proc/<pid>/comm` keeps 15 bytes of a name.

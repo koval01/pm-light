@@ -36,6 +36,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Changed
 
+- On Linux the memory figure counts what the app and WebKit's processes hold of their own, as on macOS and Windows.
+  It counted the app's resident pages before, shared libraries whole and WebKit not at all.
 - Codes and seals on a printout, and the page that checks them, are no longer in the released app: few need them, and
   they bring readers of scans, PDF and certificates that mail does without. They stay in the source and are built in
   with `--features proofs` ([docs/PROOFS.md](docs/PROOFS.md)). A message prints as before, without the two boxes.
