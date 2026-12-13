@@ -162,6 +162,11 @@ impl Service {
         self.client.forbid_refresh();
     }
 
+    /// New tokens now, saved through the store as any renewal is: see `Client::renew_now`.
+    pub async fn renew_session(&self) -> Result<()> {
+        self.client.renew_now().await
+    }
+
     /// For a check that clicks anywhere: nothing of the account may change, on the server or on this machine.
     pub fn forbid_changes(&self) {
         self.client.forbid_changes();

@@ -9,7 +9,7 @@ use crate::{
 use parking_lot::Mutex;
 use reqwest::{Method, Response, header::HeaderMap, multipart::Form};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::{
     collections::HashMap,
     sync::{
@@ -547,42 +547,9 @@ impl Client {
             other => other,
         }
     }
-
-    async fn renew(&self, session: &Session) -> Result<()> {
-        let options = Options {
-            body: Some(json!({
-                "UID": session.uid,
-                "RefreshToken": session.refresh_token,
-                "AccessToken": session.access_token,
-                "ResponseType": "token",
-                "GrantType": "refresh_token",
-                "RedirectURI": "https://protonmail.ch",
-                "State": random_hex(),
-            })),
-            ..Default::default()
-        };
-        let tokens: Tokens = Self::parse(self.call(Method::POST, REFRESH_PATH, options).await?)?;
-        // Locked meanwhile: nothing of the account may come back into this process.
-        if self.session().is_none() {
-            return Ok(());
-        }
-        log::info!("the access token was renewed");
-        self.set_session(Some(Session {
-            uid: session.uid.clone(),
-            access_token: tokens.access_token.clone(),
-            refresh_token: tokens.refresh_token.clone(),
-            password_mode: session.password_mode,
-        }));
-        Ok(())
-    }
 }
 
-#[derive(Deserialize, Zeroize, ZeroizeOnDrop)]
-#[serde(rename_all = "PascalCase")]
-struct Tokens {
-    access_token: String,
-    refresh_token: String,
-}
+mod renewal;
 
 #[cfg(test)]
 mod tests;

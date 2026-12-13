@@ -1,8 +1,12 @@
 # The account check: the app opens the test account on every system with the session its owner handed over
 # (scripts/live-session.sh), reads it, and draws its first mail through the system's web engine. Then it walks the
 # window through its mail, folders, letters, settings pages, sizes, looks, zooms and languages, and the screen is
-# photographed at each (app/src/screen_tour.rs, scripts/photograph-tour.sh). It never refreshes the tokens, sends
-# nothing and saves nothing; the mail it opened is marked unread again where it was.
+# photographed at each (app/src/screen_tour.rs, scripts/photograph-tour.sh). It sends nothing and saves nothing; the
+# mail it opened is marked unread again where it was.
+#
+# The session is CI's own. A first job renews its tokens once and hands the new ones back to GitHub
+# (core/examples/renew_session.rs), so that it never runs out between runs; the jobs after it never refresh them, or
+# the three systems would each rotate them under the others.
 #
 # Started by hand only, and only from main: the environment `live-account`, the only place the session is, takes no
 # other branch. The three systems run at once, so an approval, if the environment asks for one, is given once for
@@ -24,8 +28,41 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  renew:
+    name: The session renewed and handed back
+    environment: live-account
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+      # Built with no secret in reach: a build script of any crate could read the environment.
+      - name: Build
+        run: cargo build --locked -p proton-core --example renew_session
+      - name: Renew the session
+        env:
+          LIVE_SESSION: ${{ secrets.LIVE_SESSION }}
+        run: RENEWED_SESSION="$RUNNER_TEMP/renewed" target/debug/examples/renew_session
+      # Proton no longer takes the tokens it was handed: unless the renewed ones reach GitHub, the session is lost.
+      - name: Hand it back
+        env:
+          GH_TOKEN: ${{ secrets.SESSION_WRITER }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          renewed="$RUNNER_TEMP/renewed"
+          trap 'rm -f "$renewed"' EXIT
+          : "${GH_TOKEN:?no SESSION_WRITER in the environment live-account: see scripts/live-session.sh}"
+          [ -s "$renewed" ] || { echo "no renewed session to hand back"; exit 1; }
+          gh secret set LIVE_SESSION --env live-account --repo "$REPOSITORY" < "$renewed"
+          echo "the renewed session is in GitHub, for the jobs that follow"
+
   live:
     name: Account on ${{ matrix.os }}
+    needs: renew
     environment: live-account
     strategy:
       fail-fast: false
