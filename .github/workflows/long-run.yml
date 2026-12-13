@@ -29,6 +29,11 @@ on:
       minutes:
         description: How long each system is driven
         default: "60"
+      tracer:
+        description: "On Linux: strace, to see every connection, or gdb, to see where a crash happened"
+        type: choice
+        options: [strace, gdb]
+        default: strace
   schedule:
     - cron: "7 1 * * 0"
 
@@ -46,6 +51,7 @@ env:
   # and what the processor does would then say nothing of the app people have.
   CARGO_PROFILE_DEV_OPT_LEVEL: 2
   MINUTES: ${{ inputs.minutes || '60' }}
+  TRACER: ${{ inputs.tracer || 'strace' }}
 
 jobs:
   link:
@@ -124,7 +130,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
             libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libdbus-1-dev xvfb \
-            gnome-keyring dbus-x11 strace xdotool imagemagick openbox
+            gnome-keyring dbus-x11 strace gdb xdotool imagemagick openbox
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-on-failure: true
@@ -168,11 +174,23 @@ jobs:
             # how each process ended, and a signal that ended one: the app can say nothing of a crash itself.
             # -tt and -Y put the time of day and the name of the process on each call, to be read beside the
             # journal and the clicks.
-            sudo -E strace -u "$USER" -f -q -tt -Y -s 0 -e trace=connect,sendto,sendmsg,getsockname \
-              -o target/debug/connections.trace \
+            if [ "$TRACER" = gdb ]; then
               env HOME="$HOME" target/debug/pm-light "--check-account=$note" "--soak-minutes=$MINUTES" \
-              "--soak-seed=$seed" "--soak-link-port=$link" $tor > target/debug/account.log 2>&1 &
-            app=$!
+                "--soak-seed=$seed" "--soak-link-port=$link" $tor > target/debug/account.log 2>&1 &
+              app=$!
+              # A crash in native code says nothing of itself, and the app forbids a dump of its memory
+              # (PR_SET_DUMPABLE, protection.rs). gdb, as root, may still attach, and stops at a fatal signal alone to
+              # write where it came from: names and lines, with no value of any argument, which could be mail.
+              sudo gdb -q -batch -p "$app" -ex "set print frame-arguments none" -ex "set print entry-values no" \
+                -ex "handle all nostop noprint pass" -ex "handle SIGSEGV SIGBUS SIGILL SIGFPE SIGABRT stop print" \
+                -ex continue -ex "bt 80" > target/debug/crash.txt 2>&1 &
+            else
+              sudo -E strace -u "$USER" -f -q -tt -Y -s 0 -e trace=connect,sendto,sendmsg,getsockname \
+                -o target/debug/connections.trace \
+                env HOME="$HOME" target/debug/pm-light "--check-account=$note" "--soak-minutes=$MINUTES" \
+                "--soak-seed=$seed" "--soak-link-port=$link" $tor > target/debug/account.log 2>&1 &
+              app=$!
+            fi
             for _ in $(seq 1 600); do [ -f "$note.txt" ] && break; sleep 1; done
             if [ -f "$note.txt" ] && ! grep -qx "failed" "$note.txt"; then
               # The app shows the link and says where the body of the mail is; a real pointer presses it there.
@@ -207,6 +225,9 @@ jobs:
               done
             fi
             scripts/check-log.sh target/debug/account.log
+            if [ "$TRACER" = gdb ]; then
+              sed -n "/received signal/,\$p" target/debug/crash.txt | grep -v "^\[" | head -n 100 || true
+            fi
             # A fatal signal to any process the app started, its own threads included, before the run stopped it.
             grep -E -- "--- SIG(SEGV|ABRT|BUS|ILL|FPE|SYS|TRAP) |\+\+\+ killed by" target/debug/connections.trace \
               | tail -n 5 || true
@@ -227,7 +248,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -I scripts/soak-report.py target/debug/account.soak --json target/debug/soak.json
       - name: Every connection
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.TRACER == 'strace' }}
         env:
           WAY: ${{ matrix.way }}
         run: |
@@ -249,6 +270,7 @@ jobs:
             target/debug/account.log
             target/debug/connections.trace
             target/debug/clicks.log
+            target/debug/crash.txt
             target/debug/link-before.png
             target/debug/link-after.png
             target/debug/*.json
