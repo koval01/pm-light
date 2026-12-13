@@ -373,13 +373,13 @@ jobs:
         run: |
           logman stop pmwatch -ets
           $kinds = @{
-            'Microsoft-Windows-Kernel-Process/1' = 'start'
+            'Microsoft-Windows-Kernel-Process/1' = 'start'; 'Microsoft-Windows-Kernel-Process/2' = 'stop'
             'Microsoft-Windows-Kernel-Network/12' = 'connect'; 'Microsoft-Windows-Kernel-Network/28' = 'connect'
             'Microsoft-Windows-Kernel-Network/15' = 'accept'; 'Microsoft-Windows-Kernel-Network/31' = 'accept'
             'Microsoft-Windows-Kernel-Network/42' = 'udp'; 'Microsoft-Windows-Kernel-Network/58' = 'udp'
             'Microsoft-Windows-DNS-Client/3006' = 'lookup'
           }
-          $wanted = "*[System[(EventID=1 or EventID=12 or EventID=15 or EventID=28 or EventID=31 or EventID=42 or EventID=58 or EventID=3006)]]"
+          $wanted = "*[System[(EventID=1 or EventID=2 or EventID=12 or EventID=15 or EventID=28 or EventID=31 or EventID=42 or EventID=58 or EventID=3006)]]"
           $lines = [System.IO.StreamWriter]::new("$env:RUNNER_TEMP\events.tsv")
           $count = 0
           Get-WinEvent -Path "$env:RUNNER_TEMP\watch.etl" -Oldest -FilterXPath $wanted -ErrorAction SilentlyContinue | ForEach-Object {
@@ -388,6 +388,7 @@ jobs:
             $values = @($record.Properties | ForEach-Object { "$($_.Value)" })
             switch ($kinds["$($record.ProviderName)/$($record.Id)"]) {
               'start' { $lines.WriteLine("start`t$($values[0])`t$($values[3])`t$($values[10])") }
+              'stop' { $lines.WriteLine("stop`t$($values[0])") }
               'connect' { $lines.WriteLine("connect`t$($values[0])`t$($values[2])`t$($values[4])") }
               'udp' { $lines.WriteLine("udp`t$($values[0])`t$($values[2])`t$($values[4])") }
               'accept' { $lines.WriteLine("accept`t$($values[0])`t$($values[4])`t$($values[5])") }

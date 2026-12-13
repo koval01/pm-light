@@ -43,8 +43,10 @@ MINUTE_FAILURE = 300
 # The pictures of mail are counted apart: the app asks Proton's proxy once for each, and the run opens newsletters with
 # dozens, one after another. The busiest minute measured had 657 of them.
 PICTURES_FAILURE = 1000
-# The same request again within a second, in the whole run.
-REPEATS_FAILURE = 100
+# The same request again within a second, for each thousand actions of the run: the more is done, the more folders
+# are left and come back to within a second. Before the rushes the limit was 100 in a run of about 2,400 actions, and a
+# run with rushes, twice the actions, measured 35 in a thousand.
+REPEATS_FAILURE_PER_THOUSAND = 40
 # Proton refused to give one mail, a message or a conversation: the app asked for one that is not there, as it did
 # when it took a conversation's id for a message's. A mail Proton deleted between the list and the click is the rare
 # honest case.
@@ -159,6 +161,18 @@ def judge_processor(values, problems, warnings):
             warnings.append(f"the app took {idle} ms of the processor in a minute left alone, {how}")
 
 
+def judge_repeats(values, problems, warnings):
+    repeats = sum(int(v) for k, vs in values.items() if k.startswith("repeated ") for v in vs)
+    actions = sum(int(v) for k, vs in values.items() if k.startswith("action ") for v in vs)
+    if not repeats:
+        return
+    said = f"{repeats} requests asked again within a second, in {actions} actions"
+    if repeats * 1000 > REPEATS_FAILURE_PER_THOUSAND * actions:
+        problems.append(said)
+    else:
+        warnings.append(said)
+
+
 def self_test():
     good = {
         "memory MB": "60,62,61,60", "peak memory MB": "80,95,70,66", "highest memory OpenMail": "95",
@@ -173,6 +187,7 @@ def self_test():
         for judge in (judge_peaks, judge_waits, judge_processor):
             judge(values, problems, warnings)
         judge_window(values, problems)
+        judge_repeats(values, problems, warnings)
         return len(problems), len(warnings)
 
     assert judged() == (0, 0)
@@ -188,6 +203,11 @@ def self_test():
     assert judged(quiet_processor_ms="2000") == (0, 1)
     assert judged(minimised_processor_ms="40000") == (1, 0)
     assert judged(minimised_processor_ms=None) == (1, 0)
+    assert judged(action_Step="4500", repeated_GET_x="156") == (0, 1)
+    assert judged(action_Step="4500", repeated_GET_x="181") == (1, 0)
+    assert judged(action_Step="2000", repeated_GET_x="100", repeated_PUT_y="20") == (1, 0)
+    assert judged(repeated_GET_x="1") == (1, 0)
+    assert judged(action_Step="4500") == (0, 0)
     print("self-test passed")
     return 0
 
@@ -224,11 +244,7 @@ def main():
     pictures = int(values.get("most pictures in a minute", ["0"])[0])
     if pictures > PICTURES_FAILURE:
         problems.append(f"{pictures} pictures of mail asked for in one minute")
-    repeats = sum(int(v) for k, vs in values.items() if k.startswith("repeated ") for v in vs)
-    if repeats > REPEATS_FAILURE:
-        problems.append(f"{repeats} requests asked again within a second")
-    elif repeats:
-        warnings.append(f"{repeats} requests asked again within a second")
+    judge_repeats(values, problems, warnings)
     answered = {
         key.removeprefix("answered "): int(value)
         for key, found in values.items()

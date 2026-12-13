@@ -452,3 +452,35 @@ fn a_tab_is_kept_on_disk_under_its_own_name() {
     fresh.open("inbox");
     assert!(listed(&fresh).is_empty());
 }
+
+/// A folder left and kept, holding `ids`, each a conversation of two messages unless named in `messages`.
+fn left(view: &mut View, folder: &str, category: Option<&str>, ids: &[&str], messages: &[&str]) {
+    let mark = view.open_in(folder, category);
+    let rows =
+        ids.iter().map(|id| MessageMeta { messages: if messages.contains(id) { 0 } else { 2 }, ..row(id) }).collect();
+    assert!(view.loaded(mark, rows));
+    view.confirm(100);
+}
+
+#[test]
+fn a_conversation_of_a_folder_left_is_found_in_that_folder() {
+    let mut view = View::default();
+    left(&mut view, "inbox", Some("updates"), &["c1"], &[]);
+    left(&mut view, "archive", None, &["c2", "m3"], &["m3"]);
+    let _ = view.open("trash");
+    // Of a category, only the folder: a conversation's message is chosen by its folder.
+    assert_eq!(view.shelved_conversation("c1").as_deref(), Some("inbox"));
+    assert_eq!(view.shelved_conversation("c2").as_deref(), Some("archive"));
+    // A message's row is a message wherever it was, and a row on no shelf is not known.
+    assert_eq!(view.shelved_conversation("m3"), None);
+    assert_eq!(view.shelved_conversation("c9"), None);
+}
+
+#[test]
+fn the_folder_left_last_names_a_conversation_kept_twice() {
+    let mut view = View::default();
+    left(&mut view, "inbox", None, &["c1"], &[]);
+    left(&mut view, "starred", None, &["c1"], &[]);
+    let _ = view.open("trash");
+    assert_eq!(view.shelved_conversation("c1").as_deref(), Some("starred"));
+}

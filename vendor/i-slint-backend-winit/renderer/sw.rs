@@ -194,6 +194,7 @@ impl super::WinitCompatibleRenderer for WinitSoftwareRenderer {
         self.renderer.set_repaint_buffer_type(RepaintBufferType::NewBuffer);
     }
 
+    #[cfg(target_os = "macos")]
     fn hidden(&self) {
         if let Some(surface) = self.surface.borrow_mut().as_mut() {
             surface.rest(true);

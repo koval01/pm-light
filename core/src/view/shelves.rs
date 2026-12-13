@@ -51,6 +51,19 @@ impl View {
         self.fit_to_page();
     }
 
+    /// The folder a conversation's row was last shown in, of the folders kept. The window still shows a folder left a
+    /// moment ago while the next one loads, and a row pressed there is no longer in the view.
+    #[must_use]
+    pub fn shelved_conversation(&self, id: &str) -> Option<String> {
+        self.shelves.iter().rev().find_map(|(place, shelf)| {
+            shelf
+                .rows
+                .iter()
+                .any(|row| row.id == id && row.messages > 0)
+                .then(|| place.split_once('#').map_or_else(|| place.clone(), |(folder, _)| folder.to_string()))
+        })
+    }
+
     #[must_use]
     pub fn has_shelf(&self, place: &str) -> bool {
         (self.place() == place && self.updated_at.is_some()) || self.shelves.iter().any(|(kept, _)| kept == place)
