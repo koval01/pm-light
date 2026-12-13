@@ -6,6 +6,10 @@
 #   format        rustfmt, by rustfmt.toml: a file written another way fails
 #   lints         clippy over every crate and test, warnings as errors; the rules are in Cargo.toml
 #                 and forbid unwrap, expect, panic and indexing that can fail
+#   tests         every test, including the dictionaries and the English-only check, the rules the long run
+#                 judges connections by (scripts/connections.py --self-test), and the site's languages
+#                 (scripts/site.py --check), and the rules by which new versions at the sources are news
+#                 (scripts/upstream.py --test)
 #   tests         every test, including the dictionaries and the English-only check, nothing of the proofs in the
 #                 program (scripts/left-out.py), the rules the long run judges connections by
 #                 (scripts/connections.py --self-test), the Flatpak's list of sources
@@ -40,6 +44,8 @@ python3 -I scripts/flatpak-sources.py --self-test
 python3 -I scripts/prune-target.py --self-test
 python3 -I scripts/soak-report.py --self-test > /dev/null
 python3 -I scripts/site.py --check
+python3 -I scripts/upstream.py --test
+python3 -I scripts/proton-keys.py --test
 python3 -I scripts/store-recipes.py --self-test
 
 echo "== all checks passed"

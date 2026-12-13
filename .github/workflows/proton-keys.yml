@@ -1,0 +1,29 @@
+# Whether Proton's keys are still the ones the app is built with (core/src/tls.rs): against the source of Proton's
+# Bridge, and against the key its server shows. Daily, since a release must be out before the last known key goes; a
+# failed scheduled run reaches the owner by mail. Not run on pull requests: it says nothing of a change made here.
+name: Proton's keys
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proton-keys
+  cancel-in-progress: true
+
+jobs:
+  look:
+    name: Proton's keys are the ones the app knows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -I scripts/proton-keys.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
