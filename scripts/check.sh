@@ -38,6 +38,7 @@ cargo test -p proton-core -p proton-mail-light --lib --bins --test screens --fea
 python3 -I scripts/connections.py --self-test
 python3 -I scripts/flatpak-sources.py --self-test
 python3 -I scripts/prune-target.py --self-test
+python3 -I scripts/soak-report.py --self-test > /dev/null
 python3 -I scripts/site.py --check
 python3 -I scripts/store-recipes.py --self-test
 

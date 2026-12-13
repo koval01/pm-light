@@ -204,7 +204,10 @@ Russian and German. The app and `scripts/photograph-tour.sh` take turns through 
 always has mail to open: a thread, a reply, a long letter, attachments, an inline picture, Cyrillic, remote images.
 
 `.github/workflows/long-run.yml` drives the app for an hour on every system, by hand and weekly: the app at random by
-a seed (`soak.rs`), and on Linux real clicks and keys at random places of its window as well. It fails on memory that
+a seed (`soak.rs`), and on Linux real clicks and keys at random places of its window as well. The window is also
+minimised, put away and brought back, switches are turned and the other engine draws a mail, now at a person's pace and
+now faster than anyone clicks. It fails on a window that stays dead for ten seconds, on a peak of memory far over the
+usual, on a processor kept busy in the two minutes the app is left alone at the end (`soak/watch.rs`), on memory that
 keeps growing, on a flood of requests, with the pictures of mail counted apart, and on requests repeated within a
 second (`scripts/soak-report.py`), and on Linux traces every connection of the app and its webviews' processes, directly and through Tor
 (`scripts/connections.py`). In every check, this one, the account check and its tour, the core refuses every request

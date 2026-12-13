@@ -1,10 +1,12 @@
 """Judges what the long run wrote (app/src/soak.rs): memory that keeps growing, the program's own and with its
-webviews, processes that are never let go, a flood of requests, the same request asked again within a second with no
+webviews, a peak of it between two minutes, a window that keeps a person waiting, a processor kept busy for no one,
+processes that are never let go, a flood of requests, the same request asked again within a second with no
 change between, errors Proton answered, and connections of the app's pages stopped at the door to nowhere. Prints the
 figures and stops the run on what is clearly wrong; what is only worth a look becomes a warning on the run's page.
 Numbers and paths without ids only.
 
     python3 -I scripts/soak-report.py <file>.soak [--pressure]
+    python3 -I scripts/soak-report.py --self-test
 
 `--pressure`: the run was to measure again after the system's memory pressure, and a report without it fails.
 """
@@ -16,6 +18,21 @@ import sys
 # second, which no cache explains.
 GROWTH_WARNING = 50
 GROWTH_FAILURE = 150
+# A peak over the run's usual memory, in MB: a newsletter full of photographs takes some for a moment.
+PEAK_WARNING = 150
+PEAK_FAILURE = 400
+# How long the window kept a person waiting, in ms. One wait in a hundred may be longer than the first; the longest of
+# all past the second is a warning, and past the third the window was dead. CI's machines share their cores with
+# others, so these are far wider than what the app is held to on a real one.
+WAIT_WARNING = 200
+LONGEST_WARNING = 2000
+LONGEST_FAILURE = 10000
+# The window found minimised after it was brought back: a moment is the window manager's, more is a window that is gone,
+# and a run that drove nothing.
+NOT_BACK_FAILURE = 10
+# The processor's time in a minute in which no one asks anything of the app, in ms of one core: sync asks twice.
+IDLE_WARNING = 1500
+IDLE_FAILURE = 15000
 # More processes at the end than settled, on average: a webview that is never let go keeps its own.
 PROCESSES_WARNING = 2
 # Requests in the busiest minute: sync asks every 30 seconds, and a person's clicks a few more.
@@ -81,7 +98,101 @@ def judge_memory(values, key, what, problems, warnings):
         warnings.append(f"{what} grew by {growth:.0f} MB")
 
 
+def judge_peaks(values, problems, warnings):
+    peaks = figures(values, "peak memory MB")
+    usual = sorted(figures(values, "memory MB"))
+    if not peaks or not usual:
+        return
+    usual = usual[len(usual) // 2]
+    highest = max(peaks)
+    during = next((key.removeprefix("highest memory ") for key in values if key.startswith("highest memory ")), "")
+    print(f"highest memory: {highest} MB, during {during}, against {usual} MB in a usual minute")
+    over = f"the memory rose to {highest} MB during {during}, {highest - usual} MB over the usual"
+    if highest - usual > PEAK_FAILURE:
+        problems.append(over)
+    elif highest - usual > PEAK_WARNING:
+        warnings.append(over)
+
+
+def judge_waits(values, problems, warnings):
+    asked = int(values.get("waits asked", ["0"])[0])
+    if not asked:
+        problems.append("how long the window keeps a person waiting was not measured")
+        return
+    most, longest = int(values["waits most ms"][0]), int(values["waits longest ms"][0])
+    waits = {k.removeprefix("longest wait "): int(v[0]) for k, v in values.items() if k.startswith("longest wait ")}
+    slowest = max(waits, key=waits.get, default="")
+    print(f"the window answered within {most} ms in 99 of 100 cases, and after {longest} ms at worst, during {slowest}")
+    if longest > LONGEST_FAILURE:
+        problems.append(f"the window was dead for {longest} ms during {slowest}")
+    elif longest > LONGEST_WARNING:
+        warnings.append(f"the window kept a person waiting for {longest} ms during {slowest}")
+    if most > WAIT_WARNING:
+        warnings.append(f"one wait in a hundred was longer than {most} ms")
+
+
+def judge_window(values, problems):
+    not_back = int(values.get("found minimised", ["0"])[0])
+    if not_back > NOT_BACK_FAILURE:
+        problems.append(f"the window was found minimised {not_back} times after it had been brought back")
+
+
+def judge_processor(values, problems, warnings):
+    spent = figures(values, "processor ms")
+    if not any(spent):
+        problems.append("the processor's time was not measured")
+        return
+    total = sum(spent) / 1000
+    print(f"processor: {total:.0f} s in {len(spent)} minutes, {total / len(spent) / 0.6:.0f}% of one core on average, "
+          f"{max(spent) / 600:.0f}% in the busiest minute")
+    for how in ("quiet", "minimised"):
+        if f"{how} processor ms" not in values:
+            problems.append(f"the app was not measured left alone, {how}")
+            continue
+        idle = int(values[f"{how} processor ms"][0])
+        print(f"left alone for a minute, {how}: {idle} ms of the processor")
+        if idle > IDLE_FAILURE:
+            problems.append(f"the app kept the processor busy for {idle} ms of a minute left alone, {how}")
+        elif idle > IDLE_WARNING:
+            warnings.append(f"the app took {idle} ms of the processor in a minute left alone, {how}")
+
+
+def self_test():
+    good = {
+        "memory MB": "60,62,61,60", "peak memory MB": "80,95,70,66", "highest memory OpenMail": "95",
+        "waits asked": "900", "waits most ms": "40", "waits longest ms": "700", "longest wait Folder": "700",
+        "processor ms": "9000,8000,9000,7000", "quiet processor ms": "200", "minimised processor ms": "100",
+    }
+
+    def judged(**changed):
+        values = {key: [value] for key, value in (good | {k.replace("_", " "): v for k, v in changed.items()}).items()}
+        values = {key: value for key, value in values.items() if value != [None]}
+        problems, warnings = [], []
+        for judge in (judge_peaks, judge_waits, judge_processor):
+            judge(values, problems, warnings)
+        judge_window(values, problems)
+        return len(problems), len(warnings)
+
+    assert judged() == (0, 0)
+    assert judged(peak_memory_MB="80,300,70,66") == (0, 1)
+    assert judged(peak_memory_MB="80,900,70,66") == (1, 0)
+    assert judged(waits_most_ms="350") == (0, 1)
+    assert judged(waits_longest_ms="3000") == (0, 1)
+    assert judged(waits_longest_ms="12000") == (1, 0)
+    assert judged(waits_asked="0") == (1, 0)
+    assert judged(found_minimised="3") == (0, 0)
+    assert judged(found_minimised="300") == (1, 0)
+    assert judged(processor_ms="") == (1, 0)
+    assert judged(quiet_processor_ms="2000") == (0, 1)
+    assert judged(minimised_processor_ms="40000") == (1, 0)
+    assert judged(minimised_processor_ms=None) == (1, 0)
+    print("self-test passed")
+    return 0
+
+
 def main():
+    if "--self-test" in sys.argv:
+        return self_test()
     values, lines = read(sys.argv[1])
     print("\n".join(lines))
     problems, warnings = [], []
@@ -92,6 +203,10 @@ def main():
     judge_memory(values, "own memory MB", "the program's own memory", problems, warnings)
     if figures(values, "memory MB") and not figures(values, "memory after pressure MB") and "--pressure" in sys.argv:
         problems.append("the memory was not measured after the system's memory pressure")
+    judge_peaks(values, problems, warnings)
+    judge_waits(values, problems, warnings)
+    judge_window(values, problems)
+    judge_processor(values, problems, warnings)
     processes = figures(values, "processes")
     if len(processes) >= 8:
         settled, last = settled_and_last(processes)

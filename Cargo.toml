@@ -38,10 +38,27 @@ mod_module_files = "deny"
 # Every unsafe block says why it is sound, in a `// Safety:` comment right above it.
 undocumented_unsafe_blocks = "deny"
 unnecessary_safety_comment = "deny"
+# Memory let go of without its destructor: a key would stay in it, unwiped.
+mem_forget = "deny"
 
 # `checked_memory`: a build for AddressSanitizer (.github/workflows/sanitizers.yml), with the system's allocator, whose
 # every block the sanitizer sees.
 [workspace.lints.rust]
+# A letter from another alphabet that looks like a Latin one can make two names of what reads as one.
+non_ascii_idents = "deny"
+# A panic must not pass through a system's callback: that is undefined.
+ffi_unwind_calls = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+missing_unsafe_on_extern = "deny"
+static_mut_refs = "deny"
+explicit_outlives_requirements = "deny"
+redundant_lifetimes = "deny"
+unused_lifetimes = "deny"
+unused_extern_crates = "deny"
+unused_import_braces = "deny"
+unused_macro_rules = "deny"
+macro_use_extern_crate = "deny"
+meta_variable_misuse = "deny"
 unexpected_cfgs = { level = "deny", check-cfg = ["cfg(checked_memory)"] }
 
 # Debugging and tests: lines in backtraces for our own code, and no debug info for dependencies, which with Tor are
@@ -63,6 +80,15 @@ lto = "fat"
 opt-level = 3
 overflow-checks = false
 strip = "symbols"
+
+# The app's own code stops at a number that overflows rather than go on with a wrong one: `guard.rs` contains the stop.
+# Dependencies keep their speed, and are tried with the check on in every test and by the fuzzers.
+# Measured: cleaning a long mail takes 1.6% longer, drawing it no longer than before.
+[profile.release.package.proton-core]
+overflow-checks = true
+
+[profile.release.package.proton-mail-light]
+overflow-checks = true
 
 # The tray's menu crate fails to link under fat LTO. Thin LTO costs about 3.5 MB of binary.
 [profile.native]
