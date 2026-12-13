@@ -51,6 +51,11 @@ pub struct Parts {
 pub fn settled_parts() -> Option<Parts> {
     give_back();
     give_back_system_heap();
+    parts_now()
+}
+
+/// The figure taken apart as it stands, with nothing given back first: a peak lasts a moment.
+pub fn parts_now() -> Option<Parts> {
     let (total, own, processes) = system::parts()?;
     Some(Parts { megabytes: megabytes(total), own_megabytes: megabytes(own), processes })
 }
@@ -60,6 +65,11 @@ pub fn settled_parts() -> Option<Parts> {
 fn added_up<P: PartialEq + Copy>(own: P, measured: &[(P, u64)]) -> Option<(u64, u64, usize)> {
     let mine = measured.iter().find(|(pid, _)| *pid == own)?.1;
     Some((measured.iter().map(|(_, bytes)| bytes).sum(), mine, measured.len()))
+}
+
+/// The app and the web engine's processes under it, for the processor's time they take.
+pub fn counted_processes() -> Vec<u32> {
+    system::all_processes()
 }
 
 /// The engine's processes that draw pages, for a check that ends them to see the pages come back: WebKit's web content
@@ -163,6 +173,10 @@ mod system {
         super::added_up(own, &measured)
     }
 
+    pub fn all_processes() -> Vec<u32> {
+        counted().unwrap_or_default().into_iter().filter_map(|pid| u32::try_from(pid).ok()).collect()
+    }
+
     /// The processes `used` adds up: this one, and WebKit's that it is responsible for.
     pub(super) fn counted() -> Option<Vec<i32>> {
         let own = i32::try_from(process::id()).ok()?;
@@ -199,8 +213,14 @@ mod system {
     /// `/proc/<pid>/comm` keeps 15 bytes of a name.
     const WEB_PROCESS: &str = "WebKitWebProces";
 
-    /// WebKitGTK's web processes under the program, however deep.
-    pub fn page_processes() -> Vec<u32> {
+    /// The program and all under it, however deep.
+    pub fn all_processes() -> Vec<u32> {
+        let mut found = under_the_program();
+        found.push(std::process::id());
+        found
+    }
+
+    fn under_the_program() -> Vec<u32> {
         let Ok(entries) = std::fs::read_dir("/proc") else { return Vec::new() };
         let processes: Vec<(u32, u32)> = entries
             .flatten()
@@ -211,6 +231,11 @@ mod system {
             })
             .collect();
         super::descendants(std::process::id(), &processes)
+    }
+
+    /// WebKitGTK's web processes under the program, however deep.
+    pub fn page_processes() -> Vec<u32> {
+        under_the_program()
             .into_iter()
             .filter(|pid| {
                 std::fs::read_to_string(format!("/proc/{pid}/comm")).is_ok_and(|name| name.starts_with(WEB_PROCESS))
@@ -288,6 +313,10 @@ mod system {
         (total > 0).then_some(total)
     }
 
+    pub fn all_processes() -> Vec<u32> {
+        super::counted(process::id(), &processes(), |name| name.eq_ignore_ascii_case(WEBVIEW))
+    }
+
     /// WebView2's browser processes, right under the program: ending one takes its renderers and helpers with it.
     pub fn page_processes() -> Vec<u32> {
         let own = process::id();
@@ -317,6 +346,10 @@ mod system {
 
     pub const fn parts() -> Option<(u64, u64, usize)> {
         None
+    }
+
+    pub const fn all_processes() -> Vec<u32> {
+        Vec::new()
     }
 
     pub const fn page_processes() -> Vec<u32> {
