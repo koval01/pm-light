@@ -224,6 +224,26 @@ What this client defends against, how, and what it does not. It records the find
 
 The journal records a refused certificate, and the app says so on screen instead of "no connection".
 
+### Where the keys come from
+
+All of them are in `core/src/tls.rs`, as the SHA-256 of a public key in Base64. A certificate may be renewed as often
+as its owner likes, as Proton does every few months: while the key stays, so does the trust.
+
+| What                                 | Source                                                                                   | How it was checked |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------ |
+| Proton's three keys, `PROTON_PINS`   | The source of Proton's own Bridge: `TrustedAPIPins` in `internal/dialer/dialer_pinning.go` of `ProtonMail/proton-bridge`, the part headed `proton.me`: the current key, the hot backup and the cold backup | The current one is the key `mail-api.proton.me` shows. The backups are in no use, so Bridge's word is all there is for them |
+| Proton's onion site, `ONION_PINS`    | Proton publishes no list. They are the key the site itself showed through Tor, and the key of its issuer, DigiCert EV RSA CA G2 | The onion address is itself the key of the site's owner, so no one else could have answered there |
+| Public DNS services, `*_ROOTS`       | The authorities each service uses, out of Mozilla's list of trusted roots, which the crate `webpki-roots` builds into the app | The services' live certificates chain to them |
+
+Proton does not say when it will change its keys. `.github/workflows/proton-keys.yml` compares the three with Bridge's
+source and with the key in use, every day (`scripts/proton-keys.py`), and a difference fails the run, which reaches the
+owner by mail. A key new in Bridge is the early warning. The onion site is not in that check.
+
+When it fails: compare with Bridge's source by hand, in the browser, take its list into `PROTON_PINS`, see the live
+tests pass (`cargo test -p proton-core live_ -- --ignored`), and make a release. Never take a key from a server's
+answer alone, as someone in between could have given it, and never add a way to connect without the check: whoever is
+in between would be the one to set it off.
+
 ## Checks
 
 ```bash
@@ -253,6 +273,9 @@ Beside them, on every push and on a timetable, all in CI:
   to the owner. Advisories that cannot be fixed here are listed with their reasons in `deny.toml` and
   `osv-scanner.toml`. Many advisory feeds are sold to companies only: what reaches these open ones is known here
   within hours, and not before.
+- **New versions at the sources, weekly** (`scripts/upstream.py`). Proton's cryptography is taken from its repository
+  at one commit, and some crates are patched in `vendor/`: a fix there may come with no advisory, as one to how
+  signatures are read did in November 2026. Anything new that nobody has read yet fails the run.
 - **Code that runs at build time.** A poisoned release strikes first in a build script or a procedural macro, before
   anyone names it. Only the crates in `deny.toml` may have a build script, and every program and script such code
   carries is pinned by its path and SHA-256, the Windows import libraries aside: one more, or one changed, stops the
@@ -380,7 +403,8 @@ with no sanitizer in front of them.
   OpenPGP, checked with GnuPG from a printed page.
 - **The simple check code** only ties a sheet to a message in this account, and proves nothing to anyone outside it.
 - **Pins can go stale.** If Proton retires all three keys, the client reports that it cannot reach Proton until an
-  update. That is the price of the check, and Proton's Bridge pays it too.
+  update. That is the price of the check, and Proton's Bridge pays it too. A daily check gives warning of it
+  ([Where the keys come from](#where-the-keys-come-from)).
 - **Printing** puts each cleaned mail inside two nested shadow roots of a webview out of sight, so a mail's styles reach
   only its own part of the printout.
 - **Windows and Linux** compile and pass the logic tests, but no one has run the app on them. On Windows there is no
