@@ -12,11 +12,11 @@ fails when there is something no one has looked at yet.
 Having looked at a version that is not taken, put it in LOOKED_AT with the reason.
 """
 
-import http.client
 import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -28,20 +28,19 @@ VENDORED = sorted(manifest.parent.name for manifest in ROOT.glob("vendor/*/Cargo
 LOOKED_AT = {}
 
 
-def fetch(host, path):
+def fetch(url):
     headers = {"User-Agent": "pm-light-upstream-check", "Accept": "application/json"}
-    if host == "api.github.com" and os.environ.get("GITHUB_TOKEN"):
+    if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
-    # HTTPS alone, with no redirects followed: urllib would open a file:// address as well.
-    server = http.client.HTTPSConnection(host, timeout=30)
-    try:
-        server.request("GET", path, headers=headers)
-        answer = server.getresponse()
-        if answer.status != 200:
-            sys.exit(f"{host} answered {answer.status}")
-        return json.load(answer)
-    finally:
-        server.close()
+    # curl, held to HTTPS and following no redirects: urllib would open a file:// address as well. The headers go in by
+    # its input, where no other program sees the token.
+    ask = ["curl", "--proto", "=https", "--fail", "--silent", "--show-error", "--max-time", "30", "--header", "@-", url]
+    given = "".join(f"{name}: {value}
+" for name, value in headers.items())
+    answer = subprocess.run(ask, input=given, capture_output=True, text=True, check=False)
+    if answer.returncode:
+        sys.exit(answer.stderr)
+    return json.loads(answer.stdout)
 
 
 def pinned():
@@ -92,10 +91,10 @@ def crate_news(name, used, versions, looked_at):
 
 def look():
     rev = pinned()
-    compared = fetch("api.github.com", f"/repos/{PROTON}/compare/{rev}...HEAD")
+    compared = fetch(f"https://api.github.com/repos/{PROTON}/compare/{rev}...HEAD")
     news = proton_news(rev, compared, LOOKED_AT.get(PROTON))
     for name in VENDORED:
-        versions = fetch("crates.io", f"/api/v1/crates/{name}")["versions"]
+        versions = fetch(f"https://crates.io/api/v1/crates/{name}")["versions"]
         news += crate_news(name, vendored(name), versions, LOOKED_AT.get(name))
     for line in news:
         print(line)

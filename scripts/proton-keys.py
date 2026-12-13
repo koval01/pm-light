@@ -14,7 +14,6 @@ TrustedAPIPins, which has to be ready before Proton's servers change theirs. Two
 
 import base64
 import hashlib
-import http.client
 import json
 import os
 import pathlib
@@ -23,8 +22,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GITHUB = "api.github.com"
-BRIDGE = "/repos/ProtonMail/proton-bridge/contents/internal/dialer/dialer_pinning.go"
+BRIDGE = "https://api.github.com/repos/ProtonMail/proton-bridge/contents/internal/dialer/dialer_pinning.go"
 HOST = "mail-api.proton.me"
 PIN = re.compile(r'"([A-Za-z0-9+/]{43}=)"')
 
@@ -58,16 +56,15 @@ def bridge_source():
     headers = {"User-Agent": "pm-light-key-check", "Accept": "application/vnd.github+json"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
-    # HTTPS alone, with no redirects followed: urllib would open a file:// address as well.
-    server = http.client.HTTPSConnection(GITHUB, timeout=30)
-    try:
-        server.request("GET", BRIDGE, headers=headers)
-        answer = server.getresponse()
-        if answer.status != 200:
-            sys.exit(f"{GITHUB} answered {answer.status}")
-        return base64.b64decode(json.load(answer)["content"]).decode()
-    finally:
-        server.close()
+    # curl, held to HTTPS and following no redirects: urllib would open a file:// address as well. The headers go in by
+    # its input, where no other program sees the token.
+    ask = ["curl", "--proto", "=https", "--fail", "--silent", "--show-error", "--max-time", "30", "--header", "@-", BRIDGE]
+    given = "".join(f"{name}: {value}
+" for name, value in headers.items())
+    answer = subprocess.run(ask, input=given, capture_output=True, text=True, check=False)
+    if answer.returncode:
+        sys.exit(answer.stderr)
+    return base64.b64decode(json.loads(answer.stdout)["content"]).decode()
 
 
 def key_in_use():
