@@ -1,4 +1,4 @@
-# Temporary: what the system's own watch prints on macOS and Windows, to write its reader against. Removed before merge.
+# Temporary (2): what the system's own watch prints on macOS and Windows, to write its reader against. Removed before merge.
 name: Net probe
 on:
   push:
@@ -7,22 +7,6 @@ on:
 permissions:
   contents: read
 jobs:
-  mac:
-    runs-on: macos-latest
-    timeout-minutes: 10
-    steps:
-      - name: Watch
-        run: |
-          sudo tcpdump -i pktap,all -k NPI -n -q -l -tt 'udp or (tcp[tcpflags] & tcp-syn != 0 and tcp[tcpflags] & tcp-ack == 0)' > pktap.txt 2> pktap.err &
-          log stream --style ndjson --level info --predicate 'process == "mDNSResponder"' > mdns.txt 2>&1 &
-          sleep 5
-          curl -s -o /dev/null https://example.com || true
-          curl -s -6 -o /dev/null https://example.com || true
-          sleep 5
-          sudo pkill tcpdump || true; pkill -f "log stream" || true
-          sleep 1
-          echo "== pktap"; grep -i curl pktap.txt | head -20; wc -l pktap.txt; head -3 pktap.txt; cat pktap.err | head -5
-          echo "== mdns"; grep -i curl mdns.txt | head -10 | cut -c1-600; wc -l mdns.txt
   windows:
     runs-on: windows-latest
     timeout-minutes: 10
@@ -32,21 +16,21 @@ jobs:
         run: |
           logman create trace pmwatch -o "$env:RUNNER_TEMP\watch.etl" -ets -p Microsoft-Windows-Kernel-Network 0xFFFF 0x4 -bs 1024 -nb 64 256
           logman update trace pmwatch -ets -p Microsoft-Windows-Kernel-Process 0x10 0x4
-          logman update trace pmwatch -ets -p Microsoft-Windows-DNS-Client 0xFFFFFFFF 0x4
+          logman update trace pmwatch -ets -p Microsoft-Windows-DNS-Client 0xFFFFFFFFFFFFFFFF 0xFF
           Start-Sleep 3
           curl.exe -s -o NUL https://example.com
+          Resolve-DnsName example.org | Out-Null
           Start-Sleep 3
           logman stop pmwatch -ets
-          $events = Get-WinEvent -Path "$env:RUNNER_TEMP\watch.etl" -Oldest -ErrorAction Continue
-          "events: $($events.Count)"
-          $events | Group-Object ProviderName, Id | Sort-Object Count -Descending | Select-Object -First 30 Count, Name | Format-Table -AutoSize | Out-String -Width 200
-          $curl = ($events | Where-Object { $_.ProviderName -eq 'Microsoft-Windows-Kernel-Process' -and $_.Id -eq 1 -and $_.ToXml() -match 'curl' } | Select-Object -First 1)
-          if ($curl) { $curl.ToXml() }
-          foreach ($id in 10, 12, 28, 42, 58) {
-            $one = $events | Where-Object { $_.ProviderName -eq 'Microsoft-Windows-Kernel-Network' -and $_.Id -eq $id } | Select-Object -First 1
-            if ($one) { "== network $id"; $one.ToXml() }
+          $events = Get-WinEvent -Path "$env:RUNNER_TEMP\watch.etl" -Oldest -ErrorAction SilentlyContinue
+          $events | Group-Object ProviderName, Id | Sort-Object Count -Descending | Select-Object Count, Name | Format-Table -AutoSize | Out-String -Width 200
+          foreach ($group in $events | Group-Object ProviderName, Id) {
+            "== $($group.Name)"
+            $group.Group | Select-Object -First 3 | ForEach-Object {
+              "pid $($_.ProcessId) | " + (($_.Properties | ForEach-Object { "$($_.Value)" }) -join ' | ')
+            }
+            $first = $group.Group | Select-Object -First 1
+            try { ([xml]$first.ToXml()).Event.EventData.Data | ForEach-Object { "  $($_.Name)" } } catch { "  no xml: $_" }
           }
-          foreach ($id in 3006, 3008, 3020) {
-            $one = $events | Where-Object { $_.ProviderName -eq 'Microsoft-Windows-DNS-Client' -and $_.Id -eq $id -and $_.ToXml() -match 'example' } | Select-Object -First 1
-            if ($one) { "== dns $id"; $one.ToXml() }
-          }
+          "== curl"
+          $events | Where-Object { $_.ProviderName -eq 'Microsoft-Windows-Kernel-Process' -and $_.Id -eq 1 } | ForEach-Object { "pid $($_.ProcessId) | " + (($_.Properties | ForEach-Object { "$($_.Value)" }) -join ' | ') }
