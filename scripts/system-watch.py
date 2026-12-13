@@ -19,7 +19,7 @@ that does look names up through the system, such as curl, which the run reaches 
 
 The packets come from `tcpdump -i pktap,all -k NPI -n -q -l -Q "dir=out"`: SYN alone and UDP, and SYN-ACK alone for the
 answers. The events are lines of tab-separated fields written from `Get-WinEvent` by long-run.yml:
-`start pid parent image`, `connect pid address port`, `udp pid address port`, `accept pid port port`, `lookup pid`, with
+`start pid parent image`, `stop pid`, `connect pid address port`, `udp pid address port`, `accept pid port port`, `lookup pid`, with
 the addresses and ports as the kernel gives them (little-endian numbers, or bytes for IPv6). No name of anything
 looked up or reached is read or written: numbers only.
 """
@@ -129,24 +129,25 @@ def number(text):
 
 
 def read_etw(lines, program):
+    """The events in the order they came. Windows gives the number of a process that ended to the next one: in an hour
+    the app's webviews start and end hundreds of processes, and a number once the app's later named the runner's own
+    and curl's connections. A process is the app's only while it lives, from its start to its end."""
     rows = [line.rstrip("\n").split("\t") for line in lines]
-    under, names = {}, {}
-    for row in rows:
-        if len(row) == 4 and row[0] == "start" and number(row[1]) is not None and number(row[2]) is not None:
-            pid, parent = number(row[1]), number(row[2])
-            under.setdefault(parent, set()).add(pid)
-            names[pid] = row[3].replace("\\", "/").rsplit("/", 1)[-1].lower()
-    ours = {pid for pid, name in names.items() if name == program.lower()}
-    waiting = list(ours)
-    while waiting:
-        for child in under.get(waiting.pop(), ()):
-            if child not in ours:
-                ours.add(child)
-                waiting.append(child)
+    live, ever = set(), set()
     seen = Seen()
     for row in rows:
         pid = number(row[1]) if len(row) > 1 else None
-        if pid not in ours:
+        if len(row) == 4 and row[0] == "start" and pid is not None and number(row[2]) is not None:
+            image = row[3].replace("\\", "/").rsplit("/", 1)[-1].lower()
+            live.discard(pid)
+            if image == program.lower() or number(row[2]) in live:
+                live.add(pid)
+                ever.add(pid)
+            continue
+        if len(row) == 2 and row[0] == "stop":
+            live.discard(pid)
+            continue
+        if pid not in live:
             continue
         if len(row) == 4 and row[0] in ("connect", "udp"):
             address, port = kernel_address(row[2]), kernel_port(row[3])
@@ -160,7 +161,7 @@ def read_etw(lines, program):
         elif len(row) == 2 and row[0] == "lookup":
             seen.processes.add(pid)
             seen.lookups += 1
-    return seen, len(ours)
+    return seen, len(ever)
 
 
 def verdict(seen, expect_lookups):
@@ -237,6 +238,23 @@ def self_test():
     curl, _ = read_etw(events, "curl.exe")
     check("curl's lookup", curl.lookups == 1 and len(curl.reached) == 1)
     check("no program, nothing seen", read_etw(events, "nothing.exe")[1] == 0)
+    # A number the app's process had, given to another process after it ended, or after it started again.
+    reused = [
+        "start\t500\t1\tC:\\Program\\pm-light.exe",
+        "start\t600\t500\tC:\\Program\\msedgewebview2.exe",
+        "stop\t600",
+        "start\t610\t500\tC:\\Program\\msedgewebview2.exe",
+        "start\t600\t4\tC:\\Windows\\svchost.exe",
+        "connect\t600\t4086514348\t47873",
+        "stop\t610",
+        "connect\t610\t4086514348\t47873",
+        "start\t610\t9\tC:\\Windows\\curl.exe",
+        "start\t620\t610\tC:\\Windows\\conhost.exe",
+        "lookup\t620",
+        "connect\t500\t" + " ".join(["32", "1", "13", "184"] + ["0"] * 11 + ["1"]) + "\t47873",
+    ]
+    again, count = read_etw(reused, "pm-light.exe")
+    check("a number given again is not the app's", count == 3 and len(again.reached) == 1 and again.lookups == 0)
 
     check("a clean run passes", verdict(app, False) == [])
     check("a lookup stops the run", len(verdict(curl, False)) == 1)

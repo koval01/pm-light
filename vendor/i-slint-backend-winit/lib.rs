@@ -86,7 +86,9 @@ mod renderer {
         // Got WindowEvent::Occluded
         fn occluded(&self, _: bool) {}
 
-        /// The window was taken off the screen, and is drawn anew before it comes back.
+        /// The window was taken off the screen, and is drawn anew before it comes back. Only macOS shows its frames
+        /// directly, and has a surface to put to rest.
+        #[cfg(target_os = "macos")]
         fn hidden(&self) {}
 
         #[cfg(target_os = "windows")]
