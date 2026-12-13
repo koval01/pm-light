@@ -6,10 +6,10 @@
 //! The frames are made on a thread of their own at the start, and let go once the envelope has landed.
 
 use crate::App;
-use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
+use slint::{ComponentHandle, Image, Model as _, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
 type Rgba8PixelBuffer = SharedPixelBuffer<Rgba8Pixel>;
-use std::{f32::consts::PI, fmt::Write as _, rc::Rc};
+use std::{cell::Cell, f32::consts::PI, fmt::Write as _, rc::Rc};
 
 /// One turn of the envelope, as `app.slint` times it.
 pub const FRAMES: u32 = 78;
@@ -38,7 +38,7 @@ const PAPER: &str = r##"<rect x="24" y="30" width="72" height="62" rx="6" fill="
 pub struct Pose {
     /// 1 is shut, -1 wide open: the flap turns over on its hinge.
     pub fold: f32,
-    /// How far the letter has come down, in units, and how far it is turned, in degrees.
+    /// How far the letter is below where it is drawn, in units, and how far it is turned, in degrees.
     pub letter_y: f32,
     pub letter_turn: f32,
     pub letter_shown: f32,
@@ -68,7 +68,8 @@ pub fn pose(phase: f32) -> Pose {
     let rise = eased(ramp(phase, 0.52, 0.76)) * (1.0 - eased(ramp(phase, 0.80, 0.98)));
     Pose {
         fold: 2.0f32.mul_add(shut, 2.0f32.mul_add(-open, 1.0)),
-        letter_y: 60.0f32.mul_add(down, -52.0),
+        // To 42, below the top of the shut flap at 40: at 38 its edge stood out over the envelope.
+        letter_y: 64.0f32.mul_add(down, -52.0),
         letter_turn: -10.0 * (1.0 - down),
         letter_shown: ramp(phase, 0.06, 0.12),
         squash: (ramp(phase, 0.44, 0.56) * PI).sin(),
@@ -108,7 +109,8 @@ pub fn frame_svg(pose: &Pose, width: u32, height: u32) -> String {
     if pose.fold < 0.0 {
         svg.push_str(&flap("inner"));
     }
-    if pose.letter_shown > 0.0 {
+    // Shut, it holds no letter: between the flap's tip and the pocket is a gap of half a unit to see one through.
+    if pose.letter_shown > 0.0 && pose.fold < 1.0 {
         let _ = write!(
             svg,
             r#"<g opacity="{}" transform="translate(0 {}) rotate({} 60 61)">{PAPER}</g>"#,
@@ -146,6 +148,11 @@ fn pixels(points: f32, scale: f32) -> u32 {
     crate::numbers::pixels(points * scale).max(1)
 }
 
+thread_local! {
+    /// The flight is over: frames that come only now are not for anything.
+    static LANDED: Cell<bool> = const { Cell::new(false) };
+}
+
 /// Every frame of the turn and every picture of the flight, at `scale`.
 fn made(scale: f32) -> Option<(Vec<Rgba8PixelBuffer>, Vec<Rgba8PixelBuffer>)> {
     let (width, height) = (pixels(LARGE, scale), pixels(LARGE * TALL / WIDE, scale));
@@ -171,6 +178,9 @@ pub fn prepare(app: &App) {
         };
         log::debug!("the splash's frames drawn in {} ms", started.elapsed().as_millis());
         let _ = weak.upgrade_in_event_loop(move |app| {
+            if LANDED.get() {
+                return;
+            }
             let images = |buffers: Vec<Rgba8PixelBuffer>| {
                 ModelRc::from(Rc::new(VecModel::from(buffers.into_iter().map(Image::from_rgba8).collect::<Vec<_>>())))
             };
@@ -185,8 +195,17 @@ pub fn prepare(app: &App) {
 
 /// Once the envelope has landed: the frames are not needed again, and take memory.
 pub fn let_go(app: &App) {
-    app.set_splash_frames(ModelRc::default());
-    app.set_flight_frames(ModelRc::default());
+    LANDED.set(true);
+    empty(&app.get_splash_frames());
+    empty(&app.get_flight_frames());
+}
+
+/// Takes the pictures out of the list itself. The logo no longer reads its frames once it stands still, and a property
+/// nobody reads keeps the list it had, with all of it, whatever the window is given in its place.
+fn empty(frames: &ModelRc<Image>) {
+    if let Some(list) = frames.as_any().downcast_ref::<VecModel<Image>>() {
+        list.clear();
+    }
 }
 
 #[cfg(test)]

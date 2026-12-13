@@ -19,7 +19,7 @@ use blitz_html::HtmlDocument;
 use blitz_traits::shell::{ColorScheme, Viewport};
 use peniko::{Fill, color::palette::css::WHITE, kurbo::Rect};
 use pictures::Pictures;
-use std::sync::Arc;
+use std::{cell::RefCell, sync::Arc};
 
 /// The stack a thread needs to lay out and paint a page within the limits below: sixteen times what 2,051 levels
 /// took. Only addresses are reserved, not memory.
@@ -45,7 +45,11 @@ pub const READER_STYLE: &str = "html:root,html:root>body{height:auto!important;m
     :where(mark){background-color:#ff0}q::before,q::after{content:'\"'}";
 
 /// Fonts, found once per thread and shared by every page made on it.
-pub struct Fonts(FontContext);
+pub struct Fonts {
+    found: FontContext,
+    /// `found` with what a page needs besides, made for the first page: the fonts in it are copies, megabytes of them.
+    ready: RefCell<Option<FontContext>>,
+}
 
 impl Fonts {
     /// The system's fonts. Finding them takes from 0.1 to 0.6 s the first time.
@@ -54,19 +58,37 @@ impl Fonts {
         use parley::fontique::{Blob, Collection, CollectionOptions, SourceCache};
         let mut context = FontContext {
             source_cache: SourceCache::new_shared(),
-            collection: Collection::new(CollectionOptions { shared: true, system_fonts: true }),
+            // Not shared: what is put into a copy made for pages would stay in this one.
+            collection: Collection::new(CollectionOptions { shared: false, system_fonts: true }),
         };
         context.collection.register_fonts(Blob::new(Arc::new(blitz_dom::BULLET_FONT) as _), None);
-        #[cfg(target_os = "macos")]
-        fonts::give_room(&mut context);
         symbols::add(&mut context);
-        Self(context)
+        Self { found: context, ready: RefCell::default() }
+    }
+
+    /// For a page about to be made.
+    fn for_page(&self) -> FontContext {
+        let mut ready = self.ready.borrow_mut();
+        ready
+            .get_or_insert_with(|| {
+                #[cfg_attr(not(target_os = "macos"), expect(unused_mut, reason = "only macOS's fonts need room"))]
+                let mut context = self.found.clone();
+                #[cfg(target_os = "macos")]
+                fonts::give_room(&mut context);
+                context
+            })
+            .clone()
+    }
+
+    /// No page is open: the copies made for pages go, and come back with the next one.
+    pub fn rest(&self) {
+        self.ready.take();
     }
 
     /// One font for every family: for a system with none, as in the containers of the tests.
     #[must_use]
     pub fn only(font: &[u8]) -> Self {
-        Self(blitz_dom::build_single_font_ctx(font))
+        Self { found: blitz_dom::build_single_font_ctx(font), ready: RefCell::default() }
     }
 }
 
@@ -154,14 +176,15 @@ impl Page {
     /// Parses `html` and lays it out for `sight`, unless it is past the limits. Nothing is laid out before it is
     /// measured: parsing does not recurse, laying out does.
     pub fn open(html: &str, fonts: &Fonts, sight: Sight) -> Result<Self, Refused> {
-        let pictures = Arc::new(Pictures::default());
+        let (html, apart) = pictures::set_apart(html);
+        let pictures = Arc::new(Pictures::of(apart));
         let document = HtmlDocument::from_html(
-            html,
+            &html,
             DocumentConfig {
                 viewport: Some(viewport(sight, sight.scale)),
                 base_url: Some(BASE.to_string()),
                 net_provider: Some(pictures.clone()),
-                font_ctx: Some(fonts.0.clone()),
+                font_ctx: Some(fonts.for_page()),
                 style_threading: StyleThreading::Sequential,
                 ..DocumentConfig::default()
             },
@@ -234,6 +257,8 @@ impl Page {
             rows,
         );
         document.set_viewport_scroll(blitz_dom::Point { x: 0.0, y: 0.0 });
+        // Of the pictures only those of this band stay as points: the next band is mostly the same ones.
+        document.let_go_of_undrawn();
         rgba
     }
 
@@ -290,6 +315,12 @@ impl Page {
 
     pub fn clear_selection(&mut self) {
         self.document.clear_text_selection();
+    }
+
+    /// The bytes the points of its pictures take now.
+    #[must_use]
+    pub fn picture_bytes(&self) -> usize {
+        self.document.picture_bytes()
     }
 
     /// Pictures the page carried and was given, and requests answered with nothing.

@@ -1,14 +1,22 @@
 //! The counts the window shows: each folder's unread mail, the inbox's in the Dock and the tray, and each category's
 //! on its tab. They all come from one answer of Proton's, and are drawn together from it.
 
-use crate::{App, categories};
+use crate::{App, CategoryTab, FolderRow, categories};
 use proton_core::model::Counts;
 use slint::Model;
 
-/// What the heading above the list says is about the folder open, whichever that is.
-pub fn show_folder_unread(app: &App) {
+/// The unread mail of what the list shows: the open tab's where the inbox is shown by category, for the folder's own
+/// count above a tab with nothing unread looked as if mail were missing.
+fn listed_unread(folder: &FolderRow, category: &str, mut tabs: impl Iterator<Item = CategoryTab>) -> i32 {
+    let tab = (folder.id == "inbox").then(|| tabs.find(|tab| tab.id == category)).flatten();
+    tab.map_or(folder.unread, |tab| tab.unread)
+}
+
+/// What the heading above the list says is about what is listed under it, whichever folder or tab that is.
+pub fn show_listed_unread(app: &App) {
     let open = app.get_folders().iter().find(|folder| folder.active);
-    app.set_folder_unread(open.map_or(0, |folder| folder.unread));
+    let unread = open.map_or(0, |folder| listed_unread(&folder, &app.get_category(), app.get_category_tabs().iter()));
+    app.set_folder_unread(unread);
 }
 
 /// The mail not yet read in the inbox, in the one place it is shown from: the window, the Dock and the tray together.
@@ -33,6 +41,9 @@ pub fn show(app: &App, counts: &Counts) {
             }
         }
     }
-    show_folder_unread(app);
     categories::show_counts(app, counts);
+    show_listed_unread(app);
 }
+
+#[cfg(test)]
+mod tests;

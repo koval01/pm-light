@@ -43,6 +43,7 @@ fn kinds(asks: &[Ask]) -> Vec<&'static str> {
             Ask::Drag { .. } => "drag",
             Ask::Click { .. } => "click",
             Ask::Copy => "copy",
+            Ask::Rest => "rest",
             Ask::Close => "close",
         })
         .collect()

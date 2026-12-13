@@ -23,6 +23,11 @@ serde_json = "1"
 [workspace]
 members = ["."]
 
+# The copies the app is built with: what is fuzzed is what ships.
+[patch.crates-io]
+blitz-dom = { path = "../vendor/blitz-dom" }
+blitz-paint = { path = "../vendor/blitz-paint" }
+
 [profile.release]
 debug = 1
 

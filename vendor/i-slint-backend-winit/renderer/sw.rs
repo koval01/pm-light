@@ -23,6 +23,8 @@ pub struct WinitSoftwareRenderer {
     surface: RefCell<
         Option<softbuffer::Surface<Arc<winit::window::Window>, Arc<winit::window::Window>>>,
     >,
+    /// Nobody sees the window.
+    unseen: std::cell::Cell<bool>,
 }
 
 #[repr(transparent)]
@@ -81,6 +83,7 @@ impl WinitSoftwareRenderer {
             renderer: SoftwareRenderer::new(),
             _context: RefCell::new(None),
             surface: RefCell::new(None),
+            unseen: std::cell::Cell::new(false),
         }))
     }
 }
@@ -170,6 +173,9 @@ impl super::WinitCompatibleRenderer for WinitSoftwareRenderer {
             target_buffer
                 .present_with_damage(&damage)
                 .map_err(|e| format!("Error presenting softbuffer buffer: {e}"))?;
+            if self.unseen.get() {
+                surface.rest(false);
+            }
         }
         Ok(DrawOutcome::Success)
     }
@@ -178,10 +184,20 @@ impl super::WinitCompatibleRenderer for WinitSoftwareRenderer {
         &self.renderer
     }
 
-    fn occluded(&self, _: bool) {
+    fn occluded(&self, occluded: bool) {
+        self.unseen.set(occluded);
+        if occluded && let Some(surface) = self.surface.borrow_mut().as_mut() {
+            surface.rest(false);
+        }
         // On X11 and Windows, the buffer is completely cleared when the window is hidden
         // and the buffer age doesn't respect that, so clean the partial rendering cache
         self.renderer.set_repaint_buffer_type(RepaintBufferType::NewBuffer);
+    }
+
+    fn hidden(&self) {
+        if let Some(surface) = self.surface.borrow_mut().as_mut() {
+            surface.rest(true);
+        }
     }
 
     fn resume(

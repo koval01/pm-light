@@ -174,6 +174,7 @@ fn scrolling_cost() {
 #[cfg(test)]
 mod browsers;
 mod hostile;
+mod memory;
 
 /// Newsletters stack their columns on a narrow screen by making each cell a block, under a media query.
 #[test]

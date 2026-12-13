@@ -6,6 +6,7 @@ use crate::{App, mail_view};
 use proton_core::service::Service;
 use slint::{Timer, TimerMode, Weak};
 use std::{cell::RefCell, sync::Arc, time::Duration};
+use tokio::task::AbortHandle;
 
 /// How long a mail stays behind its placeholders for its pictures. One that waits longer is read without them.
 const WAIT: Duration = Duration::from_millis(600);
@@ -14,6 +15,8 @@ thread_local! {
     /// The mail that waits, as it is without its pictures.
     static WAITING: RefCell<Option<String>> = const { RefCell::new(None) };
     static PATIENCE: Timer = Timer::default();
+    /// The task that brings the pictures of the mail on screen.
+    static COMING: RefCell<Option<AbortHandle>> = const { RefCell::new(None) };
 }
 
 /// Holds `html` back until its pictures come or the wait is over.
@@ -30,8 +33,17 @@ pub fn wait(app: &App, html: &str) {
     });
 }
 
-/// The mail is left before its pictures came.
+/// Takes the place of the task before, which ends: stepping through the list started one for every mail passed, and each
+/// went on to put megabytes of pictures together for a page nobody would see.
+fn only(task: Option<AbortHandle>) {
+    if let Some(before) = COMING.replace(task) {
+        before.abort();
+    }
+}
+
+/// The mail is left before its pictures came, and they are no longer fetched.
 pub fn forget() {
+    only(None);
     PATIENCE.with(Timer::stop);
     if WAITING.take().is_some()
         && let Some(app) = crate::actions::main_window()
@@ -60,7 +72,7 @@ pub fn show_images(service: &Arc<Service>, app: &Weak<App>) {
         window.set_images_loading(true);
     }
     let (service, app) = (service.clone(), app.clone());
-    tokio::spawn(async move {
+    let task = tokio::spawn(async move {
         let urls = message.protection.images.iter().map(|image| image.url.clone()).collect();
         let html = service.with_remote_images(&message.safe_body, urls).await;
         let _ = app.upgrade_in_event_loop(move |app| {
@@ -78,6 +90,7 @@ pub fn show_images(service: &Arc<Service>, app: &Weak<App>) {
             }
         });
     });
+    only(Some(task.abort_handle()));
 }
 
 #[cfg(test)]

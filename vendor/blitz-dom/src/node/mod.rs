@@ -6,6 +6,7 @@ mod custom_widget;
 mod element;
 mod node;
 mod reduced;
+pub use reduced::Points;
 pub(crate) mod scrollbar;
 mod serialize;
 mod stylo_data;

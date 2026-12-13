@@ -1,4 +1,6 @@
-use super::{FLIGHT, FRAMES, LARGE, SMALL, drawn, flight_size, frame_svg, logo_svg, pose};
+use super::{FLIGHT, FRAMES, LARGE, SMALL, drawn, empty, flight_size, frame_svg, logo_svg, pose};
+use slint::{Image, Model as _, ModelRc, VecModel};
+use std::rc::Rc;
 
 /// A turn ends where the next begins: shut, at rest, the letter out of sight. Otherwise every loop would jump.
 #[test]
@@ -15,12 +17,24 @@ fn a_turn_ends_where_it_began() {
 #[test]
 fn the_letter_goes_in_while_the_flap_is_open() {
     assert!(pose(0.12).fold < -0.99, "{:?}", pose(0.12));
-    assert!(pose(0.34).letter_y > 7.9);
+    assert!(pose(0.34).letter_y > 11.9);
     assert!(pose(0.46).fold > 0.99);
     assert!(pose(0.78).lift > 0.99, "{:?}", pose(0.78));
     for step in 0..100 {
         let moment = pose(crate::numbers::float(step) / 100.0);
         assert!((-1.0..=1.0).contains(&moment.fold) && (0.0..=1.0).contains(&moment.lift), "{moment:?}");
+    }
+}
+
+/// Once the flap is shut nothing of the letter shows: the frame is the same as one without a letter.
+#[test]
+fn a_shut_envelope_hides_its_letter() {
+    for moment in [0.47, 0.5, 0.6, 0.76, 0.9, 0.99].map(pose) {
+        assert!(moment.letter_shown > 0.99 && moment.fold > 0.99, "{moment:?}");
+        let picture = |moment| drawn(&frame_svg(&moment, 352, 484)).expect("a frame");
+        let (with, without) = (picture(moment), picture(super::Pose { letter_shown: 0.0, ..moment }));
+        let seen = with.as_bytes().iter().zip(without.as_bytes()).filter(|(a, b)| a.abs_diff(**b) > 2).count();
+        assert_eq!(seen, 0, "{moment:?}");
     }
 }
 
@@ -42,4 +56,12 @@ fn every_frame_draws_at_its_pixels() {
     }
     let logo = drawn(&logo_svg(52)).expect("the logo");
     assert_eq!((logo.width(), logo.height()), (52, 52));
+}
+
+#[test]
+fn frames_go_from_whoever_still_holds_their_list() {
+    let frames = ModelRc::from(Rc::new(VecModel::from(vec![Image::default(), Image::default()])));
+    let held_by_the_logo = frames.clone();
+    empty(&frames);
+    assert_eq!(held_by_the_logo.row_count(), 0, "the pictures stay for as long as the app runs");
 }

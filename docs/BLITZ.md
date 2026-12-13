@@ -141,6 +141,10 @@ below became a test (`core/src/page/tests/browsers.rs`) and is gone:
   `vendor/blitz-paint`, whose `PATCHED.md` say what changed.
 - **Pictures drawn smaller.** The renderer takes a few points of a picture for each pixel, so at a sixth of its size a
   picture lost thin lines. Each is now brought to its size first, every point counted (`node/reduced.rs`).
+- **Pictures held as files.** Blitz held every picture of a mail unpacked, and its address, with the whole file written
+  out in letters, several times over. The files are now taken out of the page's text before it is read
+  (`core/src/page/pictures.rs`), and unpacked for the band that is painted. A picture broken past its header leaves its
+  place empty instead of showing its words.
 - **The small things.** `type` on lists, Roman numerals, the place and size of bullets, `<q>`, `<mark>`, `<hr>`, the
   shades of raised and sunk borders, and a frame with the words of a picture that is not shown.
 

@@ -60,9 +60,10 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ("app/src/mail_view/layer.rs", 3, "WebKit's snapshot and AppKit's PNG, which objc2 marks unsafe"),
     (
         "app/src/memory.rs",
-        9,
+        8,
         "giving memory back and reading its physical footprint are C calls, and no crate already here wraps them",
     ),
+    ("app/src/memory/freed.rs", 1, "mimalloc's own call to give memory back, which its crate does not wrap"),
     ("app/src/menu.rs", 1, "sending an editing action to the page, whose selector objc2 cannot check"),
     ("app/src/modal.rs", 3, "the window's handle comes as a bare pointer, and a sheet on Windows is made of C calls"),
     ("app/src/notifications.rs", 1, "the name Windows shows notifications under is set by a C call"),
@@ -389,4 +390,23 @@ fn everything_drawn_to_be_pressed_in_the_settings_is_listened_to() {
     };
     let deaf: Vec<_> = rows.iter().filter(|name| !heard(name)).collect();
     assert!(deaf.is_empty(), "drawn, and nothing listens: {deaf:?}");
+}
+
+/// The fuzzers are a workspace of their own, which takes nothing from the app's: without this they would try the
+/// published engine, and not the copy that draws people's mail.
+#[test]
+fn the_fuzzers_build_the_engine_that_ships() {
+    let patched = |file: &str| -> Vec<String> {
+        let text = std::fs::read_to_string(root().join(file)).unwrap();
+        let mut found: Vec<String> = text
+            .lines()
+            .filter(|line| line.starts_with("blitz-") && line.contains("vendor/"))
+            .map(|line| line.replace("../vendor/", "vendor/"))
+            .collect();
+        found.sort();
+        found
+    };
+    let app = patched("Cargo.toml");
+    assert_eq!(app.len(), 2, "{app:?}");
+    assert_eq!(patched("fuzz/Cargo.toml"), app);
 }

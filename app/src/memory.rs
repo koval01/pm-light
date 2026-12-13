@@ -3,8 +3,11 @@
 //! than it is by leaving out what it started. Tor runs inside the program, and is in the figure.
 
 use crate::App;
+pub use freed::{give_back, worker_rests};
 use slint::{ComponentHandle, Timer, TimerMode};
 use std::{cell::RefCell, time::Duration};
+
+mod freed;
 
 const EVERY: Duration = Duration::from_secs(10);
 const SETTLED: Duration = Duration::from_secs(3);
@@ -13,25 +16,6 @@ const BYTES_IN_A_MEGABYTE: u64 = 1024 * 1024;
 thread_local! {
     static TIMER: RefCell<Option<Timer>> = const { RefCell::new(None) };
 }
-
-#[cfg(not(checked_memory))]
-unsafe extern "C" {
-    /// From `mimalloc`, which the program is linked with.
-    fn mi_collect(force: bool);
-}
-
-/// Hands what this thread has freed back to the system, for a thread with nothing left to do.
-#[cfg(not(checked_memory))]
-pub fn give_back() {
-    // Safety: takes no pointers. Forced, it also tidies what ended threads left behind and the arenas the whole program
-    // shares, which mimalloc guards itself, so any thread may call it at any time.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe { mi_collect(true) };
-}
-
-/// A build for AddressSanitizer runs on the system's allocator, which gives back by itself.
-#[cfg(checked_memory)]
-pub const fn give_back() {}
 
 /// The system's libraries use their own heap, which keeps holes it could return.
 #[cfg(target_os = "macos")]

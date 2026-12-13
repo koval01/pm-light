@@ -14,3 +14,8 @@ rustflags = ["-C", "target-cpu=x86-64-v2"]
 
 [target.x86_64-unknown-linux-gnu]
 rustflags = ["-C", "target-cpu=x86-64-v2"]
+
+# jemalloc, the allocator on macOS: what is freed goes back to the system at once, and all threads share one arena, or
+# each would keep a part of its own. Read when its crate is built; `app/tests/memory_held.rs` fails without it.
+[env]
+JEMALLOC_SYS_WITH_MALLOC_CONF = "dirty_decay_ms:0,muzzy_decay_ms:0,narenas:1"
