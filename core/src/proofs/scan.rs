@@ -281,12 +281,18 @@ fn pdf_pages(bytes: &[u8], mut take: impl FnMut(DynamicImage)) -> usize {
         } else {
             None
         };
-        if let Some(page) = page {
+        if let Some(page) = page.filter(has_area) {
             take(page);
             pages += 1;
         }
     }
     pages
+}
+
+/// A picture no row or no column wide holds no code, and the readers and `image` itself fail on one: a GIF 0 pixels
+/// wide and 11379 high ended the check with a panic (found by the fuzzer).
+fn has_area(image: &DynamicImage) -> bool {
+    image.width() > 0 && image.height() > 0
 }
 
 /// The codes in a file, and a picture of each sheet to put beside what they say.
@@ -302,7 +308,7 @@ pub fn read_sheets(bytes: &[u8]) -> Result<(Vec<String>, Vec<String>)> {
             return Err(Error::UnreadableScan);
         }
     } else {
-        read(decoded(bytes)?);
+        read(Some(decoded(bytes)?).filter(has_area).ok_or(Error::UnreadableScan)?);
     }
     Ok((codes, pictures))
 }

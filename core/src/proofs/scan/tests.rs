@@ -215,3 +215,28 @@ fn a_pdf_is_read_no_further_than_its_last_allowed_page() {
 }
 
 mod hostile;
+
+/// Found by the fuzzer: a GIF that says it is 0 pixels wide and 11379 high decodes, and reading it panicked inside
+/// `image`. A picture with no area is no sheet.
+#[test]
+fn a_picture_with_no_area_is_unreadable_and_no_panic() {
+    let gif = include_bytes!("no-width.gif");
+    assert!(matches!(read_sheets(gif), Err(Error::UnreadableScan)));
+    for (width, height) in [(0, 1), (1, 0), (0, 0)] {
+        assert!(!has_area(&DynamicImage::new_luma8(width, height)), "{width}x{height}");
+    }
+    assert!(has_area(&DynamicImage::new_luma8(1, 1)));
+}
+
+/// The same inside a PDF: a page with no width is not a page, and a file of only such pages is unreadable.
+#[test]
+fn a_pdf_page_with_no_area_is_no_page() {
+    // An empty stream, compressed: no row of a picture 0 pixels wide.
+    let empty: &[u8] = &[0x78, 0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01];
+    let mut pdf = b"%PDF-1.4\n1 0 obj <</Type/XObject/Subtype/Image/Width 0/Height 5/ColorSpace/DeviceGray\
+/BitsPerComponent 8/Filter/FlateDecode/Length 8>> stream\n"
+        .to_vec();
+    pdf.extend_from_slice(empty);
+    pdf.extend_from_slice(b"\nendstream\nendobj\n%%EOF\n");
+    assert!(matches!(read_sheets(&pdf), Err(Error::UnreadableScan)));
+}
