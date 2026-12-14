@@ -207,7 +207,14 @@ impl Service {
         self.load(mark).await;
     }
 
+    /// Filters the list as asked. The same filters again ask Proton nothing: the search field applies what it holds
+    /// a moment after the last key, and a word typed and taken back before then, or a folder opened meanwhile, which
+    /// clears them, left it asking for the list on screen a second time.
     pub async fn view_filter(&self, filters: Filters) {
+        let same = *self.view.lock().filters() == filters;
+        if same {
+            return;
+        }
         let back = self.view.lock().set_filters(filters);
         if back {
             self.publish_rows();

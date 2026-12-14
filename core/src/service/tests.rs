@@ -520,6 +520,25 @@ fn reloading_filtering_and_paging_all_finish() {
     assert_eq!(rows_shown(&updates), 50);
 }
 
+/// The search field applies what it holds a moment after the last key: a word taken back in that moment, or a folder
+/// opened, left the same filters to be applied again, which read the list on screen a second time.
+#[test]
+fn the_same_filters_again_ask_for_nothing() {
+    let server = serve(|_, _| Some((200, a_page_of_mail(3))));
+    let (service, updates) = mailbox_at(&server.base);
+    let working = service;
+    finishes(async move {
+        working.view_open("inbox").await;
+        working.view_filter(crate::view::Filters::default()).await;
+        let unread = crate::view::Filters { unread: true, ..Default::default() };
+        working.view_filter(unread.clone()).await;
+        working.view_filter(unread).await;
+    });
+    let lists = server.seen.lock().iter().filter(|path| path.starts_with("/mail/v4/messages?")).count();
+    assert_eq!(lists, 2);
+    assert_eq!(rows_shown(&updates), 3);
+}
+
 #[test]
 fn a_folder_that_cannot_load_says_so_instead_of_loading_forever() {
     let server = script(&[(500, r#"{"Code":2000,"Error":"down"}"#)]);
