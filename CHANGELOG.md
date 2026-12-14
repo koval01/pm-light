@@ -56,6 +56,10 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- The hint under "Hide remote images" says what the switch does: pictures load only when asked. It read as if the
+  switch sent them through Proton's proxy, which every picture goes through anyway.
+- In the settings the name of a group of tabs stands apart from the group above, and the scroll bar no longer covers
+  the edge of the tabs.
 - Taking back a word typed in the search field, or opening a folder just after typing, no longer reads the list on
   screen from Proton a second time.
 - A folder opened again within two seconds of being read, by a double click or going to another and straight back, is
