@@ -385,7 +385,7 @@ pub fn safe_file_name(name: &str) -> String {
     let clean = shortened(clean.trim_matches(|c: char| c == '.' || c.is_whitespace()));
     let clean = without_dropped_end(&clean).to_string();
     // `con .txt` is the console too.
-    let stem = clean.split('.').next().unwrap_or_default().to_ascii_lowercase();
+    let stem = clean.split('.').next().unwrap_or_default().trim_end().to_ascii_lowercase();
     if clean.is_empty() {
         FALLBACK.to_string()
     } else if RESERVED_ON_WINDOWS.contains(&stem.as_str()) {
