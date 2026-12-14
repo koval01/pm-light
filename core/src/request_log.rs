@@ -96,6 +96,9 @@ impl RequestLog {
             // A read after a change asks what the change made: the one before it is no answer to that.
             .take_while(|earlier| !read || earlier.method == READ)
             .find(|earlier| earlier.method == method && earlier.path == path && earlier.body == body)
+            // A change a check refused changed nothing, and the app asking for it again is what it does when the first
+            // did not take: with an account of three mails, stepping through them came back to each within a second.
+            .filter(|earlier| !earlier.refused)
             .map(|earlier| at.saturating_sub(earlier.at));
         asked.push(Asked { at, method: method.to_string(), path: path.to_string(), body, refused });
         drop(asked);
@@ -142,15 +145,18 @@ fn busiest_minute<'a>(asked: impl Iterator<Item = &'a Asked>) -> usize {
 fn summarize(asked: &[Asked]) -> RequestSummary {
     let mut by_kind: BTreeMap<String, usize> = BTreeMap::new();
     let mut repeats: BTreeMap<String, usize> = BTreeMap::new();
-    let mut last_seen: HashMap<(&str, &str, Option<u64>), Duration> = HashMap::new();
+    let mut last_seen: HashMap<(&str, &str, Option<u64>), (Duration, bool)> = HashMap::new();
     let mut last_change: Option<Duration> = None;
     for request in asked {
         *by_kind.entry(kind(request)).or_default() += 1;
         let key = (request.method.as_str(), request.path.as_str(), request.body);
         let read = request.method == READ;
         // A read after a change asks what the change made: the one before it is no answer to that.
-        let repeated = last_seen.get(&key).is_some_and(|before| {
-            request.at.saturating_sub(*before) < REPEAT_WITHIN && !(read && last_change.is_some_and(|at| at >= *before))
+        // A change refused by a check changed nothing, so asking for it again is no repeat (`note`).
+        let repeated = last_seen.get(&key).is_some_and(|(before, refused)| {
+            !refused
+                && request.at.saturating_sub(*before) < REPEAT_WITHIN
+                && !(read && last_change.is_some_and(|at| at >= *before))
         });
         if repeated {
             *repeats.entry(kind(request)).or_default() += 1;
@@ -158,7 +164,7 @@ fn summarize(asked: &[Asked]) -> RequestSummary {
         if !read {
             last_change = Some(request.at);
         }
-        last_seen.insert(key, request.at);
+        last_seen.insert(key, (request.at, request.refused));
     }
     RequestSummary {
         total: asked.len(),
