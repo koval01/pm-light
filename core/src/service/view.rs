@@ -114,6 +114,7 @@ impl Service {
         // Apart: a guard lives to the end of its statement, and `list_options` takes the same lock.
         let folder = self.view.lock().folder.clone();
         let first = self.view.lock().first_row();
+        let changes = self.client.changes_asked();
         let fresh = if let Some(query) = self.query_checked_here() {
             match self.scan(&folder, 0, &query).await {
                 Ok(scan) => {
@@ -149,6 +150,7 @@ impl Service {
             if let Some(list) = stored {
                 let place = self.view.lock().place();
                 self.store_list(&place, &list);
+                self.list_read(&place, changes);
             }
             let ahead = self.view.lock().likely_next(None);
             self.open_ahead(ahead);
@@ -184,7 +186,12 @@ impl Service {
             self.view.lock().stock(&place, list);
         }
         let mark = self.view.lock().open_in(folder, category);
+        let stands = self.list_stands(&place) && self.view.lock().stand(mark);
         self.publish_rows();
+        if stands {
+            log::debug!("a list read a moment ago is shown as it was");
+            return;
+        }
         self.load(mark).await;
     }
 

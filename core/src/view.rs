@@ -314,6 +314,17 @@ impl View {
         true
     }
 
+    /// The list on screen stands as it was read, a moment ago: the load begun for it is called off. False when the
+    /// person has moved on, or there is nothing read to stand.
+    pub const fn stand(&mut self, mark: u64) -> bool {
+        if mark != self.navigation || self.updated_at.is_none() {
+            return false;
+        }
+        self.loading = false;
+        self.more = false;
+        true
+    }
+
     pub fn failed(&mut self, mark: u64, error: Value) -> bool {
         if mark != self.navigation {
             return false;

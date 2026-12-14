@@ -65,6 +65,7 @@ impl Service {
             return Ok(None);
         }
         self.threads.lock().clear();
+        self.lists_read.lock().forget();
         Ok(Some(MailChange {
             new_mail: before.as_ref().map_or(0, |b| api::new_mail_count(b, &after)),
             unread: after.get("inbox").map_or(0, |c| c.unread),

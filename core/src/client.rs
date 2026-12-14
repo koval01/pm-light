@@ -14,7 +14,7 @@ use std::{
     collections::HashMap,
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::{Duration, Instant},
 };
@@ -23,6 +23,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 mod answers;
 mod connection;
 mod kept;
+mod limits;
 mod silence;
 mod together;
 pub use answers::first_batch_failure;
@@ -124,6 +125,8 @@ pub struct Client {
     refresh_forbidden: AtomicBool,
     /// A check borrowing the session asks only: anything but a read is refused here, before it leaves.
     changes_forbidden: AtomicBool,
+    /// How many changes were asked of Proton, refused ones too: a list read before the last of them may be out of date.
+    changes_asked: AtomicU64,
     requests: std::sync::OnceLock<Arc<RequestLog>>,
     leaving: AtomicBool,
 }
@@ -164,6 +167,7 @@ impl Client {
             listener: Mutex::new(None),
             refresh_forbidden: AtomicBool::new(false),
             changes_forbidden: AtomicBool::new(false),
+            changes_asked: AtomicU64::new(0),
             requests: std::sync::OnceLock::new(),
             leaving: AtomicBool::new(false),
         }
@@ -234,26 +238,6 @@ impl Client {
 
     pub fn on_session_change(&self, listener: SessionListener) {
         *self.listener.lock() = Some(listener);
-    }
-
-    /// For a process borrowing the app's session. A refresh rotates the tokens on the server, which
-    /// would sign the app out, so an expired token simply ends the borrower's work.
-    pub fn forbid_refresh(&self) {
-        self.refresh_forbidden.store(true, Ordering::Relaxed);
-    }
-
-    /// For a check that must change nothing of the account, whatever is clicked: every request but a read is refused.
-    pub fn forbid_changes(&self) {
-        self.changes_forbidden.store(true, Ordering::Relaxed);
-    }
-
-    pub fn changes_forbidden(&self) -> bool {
-        self.changes_forbidden.load(Ordering::Relaxed)
-    }
-
-    /// Keeps a record of every request from now on, for a check to summarize.
-    pub fn record_requests(&self) -> Arc<RequestLog> {
-        self.requests.get_or_init(|| Arc::new(RequestLog::new())).clone()
     }
 
     pub fn session(&self) -> Option<Session> {
@@ -348,6 +332,7 @@ impl Client {
         // A read already out may have been answered before this change: the next read goes on its own.
         if method != Method::GET {
             self.reads.forget();
+            self.changes_asked.fetch_add(1, Ordering::Relaxed);
         }
         let refused = self.changes_forbidden() && method != Method::GET;
         if let Some(requests) = self.requests.get() {

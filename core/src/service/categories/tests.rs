@@ -253,6 +253,8 @@ fn a_tab_seen_before_shows_its_own_rows_at_once_on_a_return() {
     let switching = service.clone();
     finishes(async move {
         switching.view_category("20").await;
+        // Later than a list read stands.
+        switching.lists_read.lock().forget();
         switching.view_category("24").await;
     });
     // The first rows shown on the way back are Primary's own, kept from before, not Social's.

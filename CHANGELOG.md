@@ -58,6 +58,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 - Taking back a word typed in the search field, or opening a folder just after typing, no longer reads the list on
   screen from Proton a second time.
+- A folder opened again within two seconds of being read, by a double click or going to another and straight back, is
+  shown as it was read instead of being asked for again, unless a change was made or new mail came in between.
 - A conversation pressed in the list a moment after another folder was chosen, before its list came, opens. It was
   asked for as a single message, which Proton refused.
 - In Settings, Appearance, the choices of what draws mail and of pages or one long list did nothing when pressed.

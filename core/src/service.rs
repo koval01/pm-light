@@ -6,6 +6,7 @@ mod changes;
 mod contacts;
 mod images;
 mod import;
+mod lists_read;
 mod lock;
 mod mailbox;
 mod print;
@@ -185,6 +186,8 @@ pub struct Service {
     opened: Mutex<VecDeque<Arc<Message>>>,
     /// Threads read lately, until a change in the mailbox could have touched them.
     threads: Mutex<VecDeque<(String, Vec<MessageMeta>)>>,
+    /// When each list was last read, for a list opened again a moment later: see `lists_read`.
+    lists_read: Mutex<lists_read::ListsRead>,
     logos: Mutex<HashMap<String, Option<String>>>,
     staged: Mutex<HashMap<String, Vec<u8>>>,
     last_counts: Mutex<Option<Counts>>,
@@ -261,6 +264,7 @@ impl Service {
             mime_files: Mutex::default(),
             opened: Mutex::default(),
             threads: Mutex::default(),
+            lists_read: Mutex::default(),
             logos: Mutex::default(),
             staged: Mutex::default(),
             last_counts: Mutex::default(),
