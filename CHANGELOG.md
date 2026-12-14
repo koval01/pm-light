@@ -6,6 +6,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Added
 
 - The hour-long test on every system does more: it changes the interface's language, opens the search builder and the
@@ -225,6 +227,7 @@ The first release. The builds are not signed by Apple or Microsoft, and the macO
 - An hour of random use on macOS, Windows and Linux, with every connection traced on Linux, reaches only Proton and
   Quad9, or through Tor only Tor's relays and directories.
 
-[Unreleased]: https://github.com/koval01/pm-light/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/koval01/pm-light/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/koval01/pm-light/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/koval01/pm-light/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/koval01/pm-light/releases/tag/v0.1.0
