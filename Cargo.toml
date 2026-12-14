@@ -102,3 +102,5 @@ i-slint-backend-winit = { path = "vendor/i-slint-backend-winit" }
 # Tables, lists and borders as browsers draw them, and panics on hostile mail fixed: see PATCHED.md in each.
 blitz-dom = { path = "vendor/blitz-dom" }
 blitz-paint = { path = "vendor/blitz-paint" }
+# A webview on X11 that does not end the program when GTK sets its icon again: see vendor/wry/PATCHED.md.
+wry = { path = "vendor/wry" }
