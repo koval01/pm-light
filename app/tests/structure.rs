@@ -67,7 +67,7 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ("app/src/menu.rs", 1, "sending an editing action to the page, whose selector objc2 cannot check"),
     ("app/src/modal.rs", 3, "the window's handle comes as a bare pointer, and a sheet on Windows is made of C calls"),
     ("app/src/notifications.rs", 1, "the name Windows shows notifications under is set by a C call"),
-    ("app/src/protection.rs", 3, "the system's own protections of a process are C calls"),
+    ("app/src/protection.rs", 4, "the system's own protections of a process are C calls"),
     ("app/src/session.rs", 2, "Touch ID's framework, which objc2 marks unsafe"),
     (
         "app/src/switches.rs",

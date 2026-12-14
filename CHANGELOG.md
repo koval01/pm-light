@@ -111,23 +111,28 @@ A fixed vulnerability is always listed, with its advisory.
   wrong number. Only test builds did so before.
 - The signature a sender makes over each attachment is now checked. If it does not fit the file, the app says so before
   the file is saved and above its preview, and a picture that fails is not drawn inside the mail. Before, a file changed
-  on its way opened like any other.
+  on its way opened like any other ([GHSA-r3fr-4g67-cr56](https://github.com/koval01/pm-light/security/advisories/GHSA-r3fr-4g67-cr56)).
+- An attachment with a long name that ended, once cut to length, on a dot is judged by the name Windows saves it under:
+  such a batch file or program was saved with no warning ([GHSA-7j8r-84cp-pm2x](https://github.com/koval01/pm-light/security/advisories/GHSA-7j8r-84cp-pm2x)).
+- On Windows the program looks for its libraries in System32 alone, never beside itself, where a library placed in
+  Downloads would have run as it started. The C runtime is linked in, and Control Flow Guard is on ([GHSA-hmw2-3qcc-rg43](https://github.com/koval01/pm-light/security/advisories/GHSA-hmw2-3qcc-rg43)).
+- A file named after any of the devices Windows reserves, `COM0`, `CONIN$` and `con .txt` among them, is renamed ([GHSA-7j8r-84cp-pm2x](https://github.com/koval01/pm-light/security/advisories/GHSA-7j8r-84cp-pm2x)).
 - A mail that names one of its pictures thousands of times no longer fills the memory. All the pictures inside one mail
-  may take 64 MiB together.
-- A sender's logo can no longer name files on the computer, nor ask to be drawn larger than it is shown.
+  may take 64 MiB together ([GHSA-4m7p-2v8p-qppf](https://github.com/koval01/pm-light/security/advisories/GHSA-4m7p-2v8p-qppf)).
+- A sender's logo can no longer name files on the computer, nor ask to be drawn larger than it is shown ([GHSA-8qqm-2wqr-84j4](https://github.com/koval01/pm-light/security/advisories/GHSA-8qqm-2wqr-84j4)).
 - The authorities trusted for the DNS services and the onion address are known by their keys, no longer by their names,
-  and an issuer counts only if it signed the certificate.
+  and an issuer counts only if it signed the certificate ([GHSA-x86p-68pg-953g](https://github.com/koval01/pm-light/security/advisories/GHSA-x86p-68pg-953g)).
 - Connections agree on their keys in a way a quantum computer cannot undo later (X25519 with ML-KEM), wherever the
   other side knows it, as Proton does. The cryptography of connections is AWS-LC now, in place of `ring`.
 - A file taken out of a letter after the letter was saved is taken out of the draft at Proton too. It stayed there, and
   the draft was sent with it still inside.
 - A letter to someone at Proton whose keys cannot be used is not sent. It went as ordinary mail, readable by the server.
 - The app lock now also comes after the minutes chosen with no key pressed and no pointer moved. Before, it came only
-  when the window lost focus or the machine slept, so a window left in front stayed open however long no one was there.
+  when the window lost focus or the machine slept, so a window left in front stayed open however long no one was there ([GHSA-4hhr-x9q7-qgfh](https://github.com/koval01/pm-light/security/advisories/GHSA-4hhr-x9q7-qgfh)).
 - Saving a remote desktop file, an Excel add-in, a OneNote page, a ClickOnce application, a search connector and other
   kinds that run when opened now warns first, as other programs did. So does a name changed in the save panel into
-  one of them.
-- Proton's check takes its outcome only from its own page, not from a frame of another host inside it.
+  one of them ([GHSA-h326-g85g-wqf5](https://github.com/koval01/pm-light/security/advisories/GHSA-h326-g85g-wqf5)).
+- Proton's check takes its outcome only from its own page, not from a frame of another host inside it ([GHSA-9m9q-593g-rpcm](https://github.com/koval01/pm-light/security/advisories/GHSA-9m9q-593g-rpcm)).
 - An answer from Proton is no longer read past 128 MiB, nor a file past 512 MiB.
 - Proton's own cryptography crates at their version of November 2026. A signature now counts for a letter or a text only
   if it was made for one: before, one made for another purpose, such as confirming a key, was taken where its bytes fit.

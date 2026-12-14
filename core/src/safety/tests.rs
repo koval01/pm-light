@@ -286,3 +286,56 @@ fn a_shown_line_ends_with_an_ellipsis_at_its_limit() {
     assert_eq!(shown_line("abcd efg", 6), "abcd\u{2026}");
     assert_eq!(shown_line(&"\u{e9}".repeat(500), 10).chars().count(), 10);
 }
+
+/// A name cut to length must not end on a dot or a space: Windows drops them, and the part before becomes the
+/// extension. `<195 letters>.bat.<20 letters>` was cut to `<195 letters>.bat.`, judged to have no extension, and saved
+/// with no warning as a batch file.
+#[test]
+fn a_cut_never_leaves_an_end_that_windows_drops() {
+    let name = safe_file_name(&format!("{}.bat.{}", "a".repeat(195), "b".repeat(MAX_EXTENSION_CHARS + 4)));
+    assert_eq!(name, format!("{}.bat", "a".repeat(195)));
+    assert_eq!(assess(&name, b"echo"), Some(FileRisk::Runnable));
+    for length in 150..260 {
+        for tail in [".", " ", ". ", " .", ".exe.", "x. . ."] {
+            let before = format!("{}{tail}", "a".repeat(length));
+            for name in [format!("{before}{}", "z".repeat(40)), format!("{before}.{}", "z".repeat(40))] {
+                let saved = safe_file_name(&name);
+                assert!(!saved.ends_with(['.', ' ']), "{name:?} became {saved:?}");
+                assert!(saved.chars().count() <= MAX_NAME_CHARS, "{saved:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_extension_is_read_past_what_windows_drops() {
+    for name in ["a.bat.", "a.bat ", "a.bat. .", "a.EXE..."] {
+        assert!(is_runnable(name), "{name:?}");
+        assert_eq!(assess(name, b"text"), Some(FileRisk::Runnable), "{name:?}");
+    }
+    assert!(may_hold_macros("a.docm."));
+    assert!(!is_runnable("..."), "only dots");
+    assert!(!is_runnable("bat."), "a name with no extension");
+}
+
+#[test]
+fn every_device_name_windows_reserves_is_prefixed() {
+    for name in [
+        "COM0.txt",
+        "lpt0",
+        "com\u{b9}",
+        "COM\u{b2}.log",
+        "lpt\u{b3}.txt",
+        "CONIN$",
+        "conout$.txt",
+        "con .txt",
+        "nul   .tar.gz",
+        "Aux",
+    ] {
+        let saved = safe_file_name(name);
+        assert!(saved.starts_with('_'), "{name:?} became {saved:?}");
+    }
+    for name in ["com10.txt", "lpt\u{b4}", "conin", "con$", "nullify.txt", "com.txt"] {
+        assert_eq!(safe_file_name(name), name, "{name:?}");
+    }
+}

@@ -66,7 +66,7 @@ What this client defends against, how, and what it does not. It records the find
   server in use sees that domain, and only that. A failed lookup marks nothing.
 - **Names** are resolved by one server: Quad9 over DNS-over-HTTPS, unless the person chose another. The public ones,
   Quad9, Cloudflare, Google and OpenDNS, have their addresses built in, and each must chain to the roots of the
-  authorities it uses. A false answer gains nothing against Proton's API: the key check above still has to pass.
+  authorities it uses, known by their keys. A false answer gains nothing against Proton's API: the key check above still has to pass.
   - The choice is the person's alone, made in a window that says what each server sees, and the app restarts for it.
     Nothing moves the app from one server to another: whoever attacks a connection could bring that about. A kept choice
     that does not read is Quad9.
@@ -233,7 +233,7 @@ as its owner likes, as Proton does every few months: while the key stays, so doe
 | ------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------ |
 | Proton's three keys, `PROTON_PINS`   | The source of Proton's own Bridge: `TrustedAPIPins` in `internal/dialer/dialer_pinning.go` of `ProtonMail/proton-bridge`, the part headed `proton.me`: the current key, the hot backup and the cold backup | The current one is the key `mail-api.proton.me` shows. The backups are in no use, so Bridge's word is all there is for them |
 | Proton's onion site, `ONION_PINS`    | Proton publishes no list. They are the key the site itself showed through Tor, and the key of its issuer, DigiCert EV RSA CA G2 | The onion address is itself the key of the site's owner, so no one else could have answered there |
-| Public DNS services, `*_ROOTS`       | The authorities each service uses, out of Mozilla's list of trusted roots, which the crate `webpki-roots` builds into the app | The services' live certificates chain to them |
+| Public DNS services, `*_ROOTS`       | The authorities each service uses, out of Mozilla's list of trusted roots, which the crate `webpki-roots` builds into the app, each named by the SHA-256 of its public key and not by the name it gives itself | The services' live certificates chain to them |
 
 Proton does not say when it will change its keys. `.github/workflows/proton-keys.yml` compares the three with Bridge's
 source and with the key in use, every day (`scripts/proton-keys.py`), and a difference fails the run, which reaches the
@@ -333,6 +333,8 @@ All are fixed unless listed under [Known limits](#known-limits).
 | High     | A header name with a Kelvin sign, or a type with a multi-byte character at byte 6, panicked on slicing | Checked cuts; clippy denies string slicing              |
 | Medium   | `ht\ntps://`, `https:host` and similar images escaped the hold on remote images; CSP stopped the fetch | Addresses are read the way a browser reads them         |
 | Medium   | A name like `a.exe.` or `a.e\u{202e}xe` passed the program check and was saved as `a.exe`              | The check judges the name that reaches the disk         |
+| Medium   | A long attachment name was cut to 200 characters and could end on a dot: `<195 letters>.bat.<20 letters>` became `<195 letters>.bat.`, which has no extension to judge, and Windows saved it as a batch file with no warning | A cut name is trimmed again, and an extension is read past the dots and spaces Windows drops |
+| Medium   | On Windows the program looked for libraries such as `dwmapi.dll` and `VCRUNTIME140.dll` in its own folder first, often Downloads: one a page placed there ran as the program started, before any protection of its own | The linker sends the loader to System32 for every library the program names, libraries asked for later come from there too, and the C runtime is linked in |
 | Medium   | One picture of a mail, named in it thousands of times, was written out whole at each place: a small mail could fill the memory and end the app, even when only read ahead | A picture's place is marked while the mail is cleaned, and all of a mail's pictures together may take 64 MiB |
 | Medium   | The signature a sender makes over each attachment was never checked: a file changed on its way opened and saved like any other | Checked with the sender's keys when a file is opened or saved, with a warning if it does not fit, and a picture that fails is not drawn in the mail |
 | Medium   | Redirects were followed with the session's headers                                                     | Redirects are refused                                   |
@@ -352,6 +354,7 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Medium   | The socket a second start handed its link through was `/tmp/org.koval-dev.proton-mail-light.sock` on macOS and an abstract name on Linux, open to every account: another could take the name first, receive each link and keep the app from starting, or knock and hand it links (found from Semgrep's note on `temp_dir`, whose fallback never ran) | A folder only the person may enter; on Windows a pipe named for the person, served by the same person |
 | Low      | Sleep did not count as being away, so a closed laptop with a focused window stayed unlocked            | Time asleep counts                                      |
 | Low      | An attachment renamed in the save panel, `notes.txt` into `notes.command`, was saved with no warning   | The name chosen there is judged again                   |
+| Low      | `COM0`, `LPT0`, `COM¹` to `LPT³`, `CONIN$`, `CONOUT$` and `con .txt` were not taken for the devices Windows reserves: a file of that name went to the device | Microsoft's whole list, read past spaces before the dot |
 | Low      | Answers from Proton were read whole, however large, compressed or not                                  | 128 MiB for an answer and 512 MiB for a file, counted unpacked |
 | Low      | A scan handed to the seal check was read at the size its file claimed: a GIF of thirty bytes opened as 46 million pixels and kept the readers busy for seconds, and a picture of the largest size let through ran out of a gigabyte (found by the fuzzer) | A picture is averaged down to 9 million pixels, an A4 sheet at 300 dpi, before it is read, and a PDF's pages are read one at a time |
 | Low      | The attachment viewer let a page load any address that only began like its own origin                 | Compared up to the end of the origin                    |

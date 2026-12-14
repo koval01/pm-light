@@ -86,7 +86,7 @@ xattr = "1"
 clipboard-win = "5"
 # The version auto-launch uses.
 windows-registry = "0.6"
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_ErrorReporting", "Win32_System_ProcessStatus", "Win32_Security", "Win32_System_SystemInformation", "Win32_System_SystemServices", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_ErrorReporting", "Win32_System_LibraryLoader", "Win32_System_ProcessStatus", "Win32_Security", "Win32_System_SystemInformation", "Win32_System_SystemServices", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 # The same version wry uses: to read an HRESULT out of its errors for the journal, and to draw a mail as a picture.
 webview2-com = "0.39"
 # The same version webview2-com uses, for the strings its calls take.
