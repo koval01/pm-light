@@ -520,6 +520,25 @@ fn reloading_filtering_and_paging_all_finish() {
     assert_eq!(rows_shown(&updates), 50);
 }
 
+/// The search field applies what it holds a moment after the last key: a word taken back in that moment, or a folder
+/// opened, left the same filters to be applied again, which read the list on screen a second time.
+#[test]
+fn the_same_filters_again_ask_for_nothing() {
+    let server = serve(|_, _| Some((200, a_page_of_mail(3))));
+    let (service, updates) = mailbox_at(&server.base);
+    let working = service;
+    finishes(async move {
+        working.view_open("inbox").await;
+        working.view_filter(crate::view::Filters::default()).await;
+        let unread = crate::view::Filters { unread: true, ..Default::default() };
+        working.view_filter(unread.clone()).await;
+        working.view_filter(unread).await;
+    });
+    let lists = server.seen.lock().iter().filter(|path| path.starts_with("/mail/v4/messages?")).count();
+    assert_eq!(lists, 2);
+    assert_eq!(rows_shown(&updates), 3);
+}
+
 #[test]
 fn a_folder_that_cannot_load_says_so_instead_of_loading_forever() {
     let server = script(&[(500, r#"{"Code":2000,"Error":"down"}"#)]);
@@ -750,12 +769,69 @@ fn a_folder_comes_back_at_once_and_is_then_asked_again() {
     finishes(async move {
         working.view_open("archive").await;
         working.view_open("sent").await;
+        // Later than a list read stands.
+        working.lists_read.lock().forget();
         working.view_open("archive").await;
     });
     let back =
         updates.lock().iter().rev().find(|update| update.folder == "archive" && update.refreshing).cloned().unwrap();
     assert_eq!(back.rows.as_ref().map(Vec::len), Some(2), "the rows came before the answer");
     assert!(back.updated_at.is_some());
+    let lists = server.seen.lock().iter().filter(|path| path.starts_with("/mail/v4/messages?")).count();
+    assert_eq!(lists, 3);
+}
+
+/// A double click on a folder, or going to another and straight back, asked for the same list twice within a second.
+#[test]
+fn a_folder_back_within_a_moment_is_shown_as_it_was_read() {
+    let server = serve(|_, _| Some((200, a_page_of_mail(2))));
+    let (service, updates) = mailbox_at(&server.base);
+    let working = service;
+    finishes(async move {
+        working.view_open("archive").await;
+        working.view_open("sent").await;
+        working.view_open("archive").await;
+        working.view_open("archive").await;
+    });
+    let back = updates.lock().last().cloned().unwrap();
+    assert_eq!(back.folder, "archive");
+    assert!(!back.loading);
+    assert_eq!(rows_shown(&updates), 2);
+    let lists = server.seen.lock().iter().filter(|path| path.starts_with("/mail/v4/messages?")).count();
+    assert_eq!(lists, 2);
+}
+
+/// A change asked of Proton since the list was read may have moved mail into it or out.
+#[test]
+fn a_folder_back_after_a_change_is_asked_again() {
+    let server = serve(|_, _| Some((200, a_page_of_mail(2))));
+    let (service, _) = mailbox_at(&server.base);
+    let working = service;
+    finishes(async move {
+        working.view_open("archive").await;
+        working.view_open("sent").await;
+        let _ = working.client.act(reqwest::Method::PUT, "/mail/v4/messages/read").await;
+        working.view_open("archive").await;
+    });
+    let lists = server.seen.lock().iter().filter(|path| path.starts_with("/mail/v4/messages?")).count();
+    assert_eq!(lists, 3);
+}
+
+const COUNTED: &str = r#"{"Code":1000,"Counts":[{"LabelID":"0","Total":3,"Unread":1}]}"#;
+
+/// The mail check found something new: every list is read again.
+#[test]
+fn a_folder_back_after_new_mail_is_asked_again() {
+    let server =
+        serve(|path, _| Some((200, if path.contains("/count") { COUNTED.to_string() } else { a_page_of_mail(2) })));
+    let (service, _) = mailbox_at(&server.base);
+    let working = service;
+    finishes(async move {
+        working.view_open("archive").await;
+        working.view_open("sent").await;
+        assert!(working.check_mail().await.unwrap().is_some());
+        working.view_open("archive").await;
+    });
     let lists = server.seen.lock().iter().filter(|path| path.starts_with("/mail/v4/messages?")).count();
     assert_eq!(lists, 3);
 }

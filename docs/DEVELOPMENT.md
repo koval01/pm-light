@@ -221,8 +221,8 @@ process of each packet, and by the kernel's own events on Windows (`scripts/syst
 system side by side in one report on the run's page (`scripts/long-run-report.py`). The journal names each action
 before it is taken. A crash in native code leaves no record of its own, and the app forbids a dump of its memory: started
 by hand with the tracer `gdb`, the run on Linux has gdb attached as root in place of strace, which writes the stack of a
-fatal signal, names and lines with no argument's value, to `crash.txt`, with Ubuntu's symbols of GTK and GLib installed
-for the names inside them. In every check, this one, the account check and its tour, the core refuses every request
+fatal signal, names and lines with no argument's value, to `crash.txt`, with the libraries' places in memory and Ubuntu's symbols
+of GTK and GLib, the very builds installed, taken from Launchpad for the names inside them. In every check, this one, the account check and its tour, the core refuses every request
 but a read, and the app refuses what would wait on a person or leave the window (`checks.rs`): nothing of the account
 changes, whatever is clicked.
 

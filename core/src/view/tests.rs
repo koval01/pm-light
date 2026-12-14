@@ -484,3 +484,34 @@ fn the_folder_left_last_names_a_conversation_kept_twice() {
     let _ = view.open("trash");
     assert_eq!(view.shelved_conversation("c1").as_deref(), Some("starred"));
 }
+
+#[test]
+fn a_list_read_before_stands_and_ends_its_load() {
+    let mut view = View::default();
+    let mark = view.open("archive");
+    assert!(view.loaded(mark, Vec::new()));
+    view.confirm(100);
+    view.open("sent");
+    let back = view.open("archive");
+    assert!(view.stand(back));
+    assert!(!view.update(false, Vec::new(), Vec::new()).loading);
+}
+
+#[test]
+fn nothing_read_has_nothing_to_stand() {
+    let mut view = View::default();
+    let mark = view.open("archive");
+    assert!(!view.stand(mark));
+    assert!(view.update(false, Vec::new(), Vec::new()).loading);
+}
+
+#[test]
+fn a_list_left_since_does_not_stand() {
+    let mut view = View::default();
+    let mark = view.open("archive");
+    assert!(view.loaded(mark, Vec::new()));
+    view.confirm(100);
+    let earlier = view.begin();
+    view.begin();
+    assert!(!view.stand(earlier));
+}
