@@ -10,6 +10,11 @@ fn asked(seconds: f64, method: &str, path: &str) -> Asked {
     }
 }
 
+/// A change that went through: outside a check, or one a check would let pass.
+fn taken(seconds: f64, method: &str, path: &str) -> Asked {
+    Asked { refused: false, ..asked(seconds, method, path) }
+}
+
 #[test]
 fn kinds_are_counted_without_their_ids() {
     let summary = summarize(&[
@@ -96,8 +101,8 @@ fn a_read_after_a_change_is_no_repeat_and_a_change_twice_is() {
         asked(0.2, "PUT", "/mail/v4/conversations/read"),
         asked(0.4, "GET", list),
         asked(0.5, "GET", list),
-        asked(2.0, "PUT", "/mail/v4/conversations/read"),
-        asked(2.3, "PUT", "/mail/v4/conversations/read"),
+        taken(2.0, "PUT", "/mail/v4/conversations/read"),
+        taken(2.3, "PUT", "/mail/v4/conversations/read"),
     ]);
     // The read after the change asks anew; the one right after it, with nothing between, repeats it; so does the change.
     assert_eq!(
@@ -109,8 +114,8 @@ fn a_read_after_a_change_is_no_repeat_and_a_change_twice_is() {
     assert_eq!(log.note(ms(200), "PUT", "/mail/v4/conversations/read", None, true), None);
     assert_eq!(log.note(ms(400), "GET", list, None, false), None, "a read after a change was named a repeat");
     assert_eq!(log.note(ms(500), "GET", list, None, false), Some(ms(100)));
-    assert_eq!(log.note(ms(2000), "PUT", "/mail/v4/conversations/read", None, true), None);
-    assert_eq!(log.note(ms(2300), "PUT", "/mail/v4/conversations/read", None, true), Some(ms(300)), "a change twice");
+    assert_eq!(log.note(ms(2000), "PUT", "/mail/v4/conversations/read", None, false), None);
+    assert_eq!(log.note(ms(2300), "PUT", "/mail/v4/conversations/read", None, false), Some(ms(300)), "a change twice");
 }
 
 #[test]
@@ -150,9 +155,24 @@ fn changes_of_one_path_with_other_bodies_are_no_repeat() {
     let (log, ms, read) = (RequestLog::new(), Duration::from_millis, "/mail/v4/conversations/read");
     let (one, other) = (Some(fingerprint(r#"{"IDs":["a"]}"#)), Some(fingerprint(r#"{"IDs":["b"]}"#)));
     assert_ne!(one, other);
-    assert_eq!(log.note(ms(0), "PUT", read, one, true), None);
-    assert_eq!(log.note(ms(300), "PUT", read, other, true), None, "another conversation was named a repeat");
-    assert_eq!(log.note(ms(500), "PUT", read, one, true), Some(ms(500)), "the same change twice");
+    assert_eq!(log.note(ms(0), "PUT", read, one, false), None);
+    assert_eq!(log.note(ms(300), "PUT", read, other, false), None, "another conversation was named a repeat");
+    assert_eq!(log.note(ms(500), "PUT", read, one, false), Some(ms(500)), "the same change twice");
     assert_eq!(log.summary().repeats, [("PUT /mail/v4/conversations/read".to_string(), 1)]);
     assert_eq!(fingerprint("same"), fingerprint("same"));
+}
+
+#[test]
+fn a_change_a_check_refused_is_no_repeat_when_asked_again() {
+    let read = "/mail/v4/conversations/read";
+    let summary = summarize(&[asked(0.0, "PUT", read), asked(0.4, "PUT", read), taken(0.6, "PUT", read)]);
+    assert!(summary.repeats.is_empty(), "the conversation stayed unread, and the app marked it again: {summary:?}");
+    let summary = summarize(&[asked(0.0, "PUT", read), taken(0.4, "PUT", read), taken(0.6, "PUT", read)]);
+    assert_eq!(summary.repeats, [("PUT /mail/v4/conversations/read".to_string(), 1)], "after one that went through");
+    let (log, ms) = (RequestLog::new(), Duration::from_millis);
+    assert_eq!(log.note(ms(0), "PUT", read, None, true), None);
+    assert_eq!(log.note(ms(400), "PUT", read, None, true), None, "named a repeat in the journal");
+    assert_eq!(log.note(ms(600), "PUT", read, None, false), None);
+    assert_eq!(log.note(ms(800), "PUT", read, None, false), Some(ms(200)));
+    assert_eq!(log.summary().repeats, [("PUT /mail/v4/conversations/read".to_string(), 1)]);
 }
