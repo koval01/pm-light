@@ -247,6 +247,23 @@ pub const fn laid_out(_view: &wry::WebView) -> Option<[(i32, i32); 2]> {
     None
 }
 
+/// GTK gives a window its icon again whenever the icon theme of its style changes. On X11 that ended the program for
+/// a webview's window, which wry builds over a window of another (`vendor/wry/PATCHED.md`). The picture check does it
+/// on purpose, so that a build that still would ends in CI.
+#[cfg(target_os = "linux")]
+pub fn icon_again(held: &Held) {
+    use gtk::prelude::{Cast as _, GtkWindowExt as _, WidgetExt as _};
+    use wry::WebViewExtUnix as _;
+    let window = held.view.webview().toplevel().and_then(|widget| widget.downcast::<gtk::Window>().ok());
+    if let Some(window) = window {
+        window.set_icon_name(Some("mail-unread"));
+        window.set_icon_name(None);
+        log::info!("a webview's window was given its icon again, and lived");
+    } else {
+        log::warn!("a webview has no window of GTK's to give an icon to");
+    }
+}
+
 /// Moves and sizes a webview. On Linux wry sizes the X11 window but not GTK's window inside it, which keeps the size
 /// the page was made at, and the page with it: a mail shrank to a strip beside black. The page itself is given the
 /// size as well, and held to it whenever GTK lays it out again (`hold_to_its_place`): given once, it lasted only until
