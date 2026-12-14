@@ -5,29 +5,15 @@ fn band(top: u32, rows: u32) -> Band {
 }
 
 #[test]
-fn only_what_is_in_sight_stays() {
-    assert_eq!(in_sight(band(1000, 3000), 2000, 1000), Some(band(2000, 1000)));
-    assert_eq!(in_sight(band(0, 3000), 0, 1000), Some(band(0, 1000)), "at the start of a mail");
-    assert_eq!(in_sight(band(1000, 3000), 3500, 1000), Some(band(3500, 500)), "where the band ends first");
+fn a_tile_in_sight_is_one_that_holds_any_of_it() {
+    assert!(seen(band(1500, 500), 2000 - 400, 1000), "it reaches into the pane from above");
+    assert!(seen(band(2900, 500), 2000, 1000), "its top is in the pane");
+    assert!(seen(band(0, 400), 0, 1000), "a mail shorter than the pane");
 }
 
 #[test]
-fn a_band_with_nothing_to_spare_is_left_alone() {
-    assert_eq!(in_sight(band(0, 400), 0, 1000), None, "a mail shorter than the pane");
-    assert_eq!(in_sight(band(2000, 1000), 2000, 1000), None, "let go of once already");
-    assert_eq!(in_sight(band(1000, 1000), 5000, 1000), None, "nothing of it is in sight");
-    assert_eq!(in_sight(band(0, 0), 0, 1000), None);
-}
-
-#[test]
-fn the_rows_kept_are_those_that_were_there() {
-    let mut picture = SharedPixelBuffer::<Rgb8Pixel>::new(2, 6);
-    for (at, pixel) in picture.make_mut_slice().iter_mut().enumerate() {
-        pixel.r = u8::try_from(at / 2).unwrap();
-    }
-    let kept = cut(&picture, band(10, 6), band(12, 3)).unwrap();
-    assert_eq!((kept.width(), kept.height()), (2, 3));
-    assert_eq!(kept.as_slice().iter().map(|pixel| pixel.r).collect::<Vec<_>>(), [2, 2, 3, 3, 4, 4]);
-    assert!(cut(&picture, band(10, 6), band(14, 3)).is_none(), "past the end of the picture");
-    assert!(cut(&picture, band(10, 6), band(8, 2)).is_none(), "before its start");
+fn a_tile_beside_what_is_in_sight_is_not() {
+    assert!(!seen(band(1000, 1000), 2000, 1000), "it ends where the pane starts");
+    assert!(!seen(band(3000, 500), 2000, 1000), "it starts where the pane ends");
+    assert!(!seen(band(5000, 0), 5000, 1000), "it holds no rows");
 }

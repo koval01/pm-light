@@ -143,7 +143,7 @@ below became a test (`core/src/page/tests/browsers.rs`) and is gone:
   picture lost thin lines. Each is now brought to its size first, every point counted (`node/reduced.rs`).
 - **Pictures held as files.** Blitz held every picture of a mail unpacked, and its address, with the whole file written
   out in letters, several times over. The files are now taken out of the page's text before it is read
-  (`core/src/page/pictures.rs`), and unpacked for the band that is painted. A picture broken past its header leaves its
+  (`core/src/page/pictures.rs`), and unpacked for the tile that is painted. A picture broken past its header leaves its
   place empty instead of showing its words.
 - **The small things.** `type` on lists, Roman numerals, the place and size of bullets, `<q>`, `<mark>`, `<hr>`, the
   shades of raised and sunk borders, and a frame with the words of a picture that is not shown.
@@ -236,9 +236,12 @@ window instead of a native view above it.
 - **Drawing.** A thread of its own holds the document, lays it out and paints the visible screen into a
   `SharedPixelBuffer`, handed to the window through `invoke_from_event_loop`. Only a screen is painted, never the
   page, which also keeps clear of the 65,535-pixel limit.
-- **Scrolling.** The window shows a band of three screens and moves it as the wheel turns, which costs the toolkit
-  nothing; a new band, painted in the background, is asked for once the shown one has less than half a screen to
-  spare (`app/src/page_view.rs`).
+- **Scrolling.** The window shows tiles a third of a screen tall and moves them as the wheel turns, which costs the
+  toolkit nothing. Those in sight are painted first, then a screen ahead the way the page goes and half a screen
+  behind; one painted is kept while it is near (`app/src/page_view/band.rs`). A single band of three screens took a
+  tenth of a second to paint whole, and a quick flick of a trackpad passed its end before the next came, which showed
+  nothing there for a moment. A new page, width or selection comes as the tiles in sight together, which take the
+  place of all that were shown, so that two layouts never stand side by side (`app/src/page_view/tiles.rs`).
 - **Selection and copy.** Blitz selects text from pointer events and gives it back (`get_selected_text`). The
   `TouchArea` hands presses and moves to the thread; Copy reaches the window's key scope on every system and puts the
   text on the clipboard instead of acting on a webview.
