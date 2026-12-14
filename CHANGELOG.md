@@ -60,6 +60,8 @@ A fixed vulnerability is always listed, with its advisory.
   switch sent them through Proton's proxy, which every picture goes through anyway.
 - In the settings the name of a group of tabs stands apart from the group above, and the scroll bar no longer covers
   the edge of the tabs.
+- On Linux under X11 the app no longer ends at times as a mail or the composer opens: GTK gave the window of a new
+  web view its icon again and read a record such a window does not have.
 - Taking back a word typed in the search field, or opening a folder just after typing, no longer reads the list on
   screen from Proton a second time.
 - A folder opened again within two seconds of being read, by a double click or going to another and straight back, is

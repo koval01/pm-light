@@ -341,6 +341,11 @@ screen, and it never touches the real Keychain entries.
   link check (`gtk_window_resize` did nothing) and holds it there whenever GTK lays the page out again, which a size given once
   did not survive; `app/tests/structure.rs` keeps every `set_bounds` there. The mail's
   page is also not made ahead of time until its pane has room (`mail_view::warm_up`).
+- **A webview's icon on X11.** wry puts a webview in an X window of its own under a `GtkWindow`, which GDK knows as a
+  foreign window. Made a toplevel, GTK gave it an icon again whenever its style's icon theme changed, and
+  `gdk_window_update_icon` read the toplevel record a foreign window lacks: SIGSEGV inside `gtk_window_show`, as a mail
+  or the editor opened. `vendor/wry` makes it a popup, which takes no icon. `--check-picture` gives the window an icon
+  on purpose (`webviews::icon_again`), and an unpatched build ends there with 139.
 - **A webview with no size on X11.** wry makes an X window of the size a webview is given, and X11 refuses one with no
   width or height: GTK then ends the program, with a `BadValue` on `CreateWindow` and no panic to contain. A layout
   not yet measured gives just that. Every webview takes its place from `webviews::area`, a pixel at least, which says

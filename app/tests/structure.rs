@@ -392,6 +392,17 @@ fn everything_drawn_to_be_pressed_in_the_settings_is_listened_to() {
     assert!(deaf.is_empty(), "drawn, and nothing listens: {deaf:?}");
 }
 
+/// A webview's window on X11 is a popup, which GTK gives no icon: given a toplevel's icon again, the window wry builds
+/// over a foreign one ended the program (`vendor/wry/PATCHED.md`). The app builds that copy, and not the published one.
+#[test]
+fn webviews_on_x11_are_given_no_icon() {
+    let made = std::fs::read_to_string(root().join("vendor/wry/src/webkitgtk/mod.rs")).unwrap();
+    assert!(made.contains("gtk::Window::new(gtk::WindowType::Popup)"), "wry's window is no popup");
+    assert!(!made.contains("WindowType::Toplevel"), "wry makes a toplevel again");
+    let manifest = std::fs::read_to_string(root().join("Cargo.toml")).unwrap();
+    assert!(manifest.lines().any(|line| line == r#"wry = { path = "vendor/wry" }"#), "the published wry is built");
+}
+
 /// The fuzzers are a workspace of their own, which takes nothing from the app's: without this they would try the
 /// published engine, and not the copy that draws people's mail.
 #[test]
