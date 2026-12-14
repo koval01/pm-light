@@ -93,6 +93,24 @@ fn a_root_is_known_by_its_key_and_not_by_its_name() {
     assert_eq!(pin_of_root(&vec![0; 0x1_0000]), None);
 }
 
+/// A root's key is hashed inside the DER sequence a certificate wraps it in, whose length takes one, two or three
+/// bytes: each is written out here by hand.
+#[test]
+fn a_roots_key_is_hashed_with_the_header_of_its_length() {
+    let headers: [(usize, &[u8]); 5] = [
+        (0x7f, &[0x30, 0x7f]),
+        (0x80, &[0x30, 0x81, 0x80]),
+        (0xff, &[0x30, 0x81, 0xff]),
+        (0x100, &[0x30, 0x82, 0x01, 0x00]),
+        (0xffff, &[0x30, 0x82, 0xff, 0xff]),
+    ];
+    for (length, header) in headers {
+        let key = vec![7_u8; length];
+        let expected = STANDARD.encode(Sha256::digest([header, key.as_slice()].concat()));
+        assert_eq!(pin_of_root(&key), Some(expected), "a key of {length} bytes");
+    }
+}
+
 #[test]
 fn the_onion_pins_are_its_key_and_its_issuers() {
     assert_eq!(ONION_PINS.len(), 2);

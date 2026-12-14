@@ -26,7 +26,8 @@ fn the_build_keeps_windows_libraries_to_the_system() {
 
 /// Reads the program's header as Windows does: the load configuration's `DependentLoadFlags`, and the libraries it
 /// names, among which no C runtime may be.
-#[cfg(all(test, windows, target_env = "msvc"))]
+#[cfg(test)]
+#[cfg(all(windows, target_env = "msvc"))]
 mod program {
     const SYSTEM32: u16 = 0x800;
     const GUARD_CF: u16 = 0x4000;
