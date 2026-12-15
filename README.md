@@ -11,7 +11,7 @@
 ![macOS | Windows | Linux](https://img.shields.io/badge/systems-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 ![Unofficial client for Proton Mail](https://img.shields.io/badge/unofficial%20client%20for-Proton%20Mail-555)
 
-An unofficial, lightweight desktop client for Proton Mail, written in Rust from end to end. The window is drawn by
+An unofficial desktop client for Proton Mail, written in Rust from end to end. The window is drawn by
 [Slint](https://slint.dev); a system webview shows only what is HTML. Up to version 0.2 it was called Proton Mail Light.
 
 > **This is an independent project. It is not an official Proton client, is not affiliated with Proton AG,
@@ -34,6 +34,18 @@ This project is written with AI, and says so. Every commit that AI had a part in
 trailer, and the person who commits decides everything and answers for every line. The rules are in
 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#ai), and an agent's instructions in [`AGENTS.md`](AGENTS.md).
 
+It was not always said. Most of the code before that rule was written with AI too, and those commits carry no
+trailer; they are left as they are, since history is not rewritten. The history itself starts with one large commit:
+the work before it, an earlier app built with Tauri and SolidJS among them, was squashed into it and is
+not in the repository. Replies in issues are drafted with AI as well, and the author reads and sends them.
+
+## Memory
+
+Measured in the hour-long test on CI's machines, with a mail open and the app driven at random: on macOS 66 MB in the
+middle of the run and 115 MB at most; on Windows, by Task Manager's count, 28 MB in the middle and 130 MB at most; on
+Linux, with its web views' processes, 260 to 300 MB in the middle and up to about 530 MB at the peaks. Linux is the one
+far from the aim of 100 MB, and the reasons are not settled yet.
+
 ## Important
 
 This is Proton's private, undocumented API. It can change at any time, and using a third-party client may break
@@ -49,7 +61,8 @@ the macOS one is not notarized, so the system stops the first start:
 
 - **macOS:** open System Settings, Privacy & Security, and choose Open Anyway for PM Light. Or take the
   download's quarantine mark off: `xattr -dr com.apple.quarantine "/Applications/PM Light.app"`.
-- **Windows:** SmartScreen warns of an unknown publisher: More info, then Run anyway.
+- **Windows:** SmartScreen warns of an unknown publisher: More info, then Run anyway. The author has run it on
+  Windows 11; on Windows 10 it has run only on CI's machines.
 - **Linux:** install the `.deb` on Debian or Ubuntu (`sudo apt install ./pm-light-<version>-linux-x64.deb`) or the
   `.rpm` on Fedora (`sudo dnf install ./pm-light-<version>-linux-x64.rpm`), and the system brings the libraries it
   needs; PM Light is then in the menu, and offered for `mailto:` links. On any other distribution, install the

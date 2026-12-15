@@ -59,8 +59,8 @@ broken code, a bug found becomes a test before its fix, and no test is deleted o
 
 macOS and Windows are the targets, and Windows is supported in full. On Windows that means Windows 10 22H2 (build
 19045, the last release of Windows 10) and Windows 11: nothing older is supported, so their APIs, and the WebView2
-Runtime that comes with them, may be relied on. Linux is wanted, and may lag. There is no Windows machine here: Windows
-is checked by `scripts/platforms.sh`, by CI, and later in a virtual machine.
+Runtime that comes with them, may be relied on. Linux is wanted, and may lag. The maintainer has run it on Windows 11,
+which works; Windows 10 is checked only by `scripts/platforms.sh` and CI.
 
 ## Only Rust
 

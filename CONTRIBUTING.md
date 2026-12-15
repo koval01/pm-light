@@ -8,6 +8,7 @@ short version.
 
 - Open an issue first for anything larger than a fix, so that the work is not done twice or turned down late.
 - Security problems never go into a public issue: see [the security policy](.github/SECURITY.md).
+- Replies in issues are drafted with AI and read and sent by the author, who answers for them.
 
 ## The rules that are never bent
 

@@ -92,7 +92,7 @@ left unchecked:
 macOS and Windows are the targets, and Windows is supported in full. On Windows that means Windows 10 22H2 (build
 19045, the last release of Windows 10) and Windows 11: nothing older is supported, so their APIs, and the WebView2
 Runtime that comes with them, may be relied on. Linux is wanted, and may lag. Windows is checked by
-`scripts/platforms.sh` and by CI.
+`scripts/platforms.sh` and by CI; the author has also run it on Windows 11, never on Windows 10.
 
 ## Only Rust
 
