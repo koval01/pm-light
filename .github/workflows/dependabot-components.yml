@@ -1,0 +1,69 @@
+# Dependabot changes Cargo.lock, and app/components/ has to follow it (app/tests/components.rs), which only
+# scripts/components.py writes and Dependabot cannot run. This runs it on Dependabot's pull requests and nowhere else.
+#
+# The script is main's, never one from the pull request, which gives only Cargo.toml and Cargo.lock, read through
+# `cargo metadata`: that runs no build script. The commit says "[dependabot skip]", so that Dependabot still rebases
+# its branch over it, and this then runs again. A push with this token starts no workflow, so this starts the pull
+# request's checks on the new commit itself; a workflow started by hand is the one kind the token may start.
+name: Components for Dependabot
+
+on:
+  pull_request:
+    paths: [Cargo.lock]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-components-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  components:
+    name: Components follow Cargo.lock
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'koval01/pm-light'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # the commit on Dependabot's branch
+      actions: write # starting the pull request's checks again
+    steps:
+      - name: The script, from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+
+      - name: The pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+          path: pull
+          persist-credentials: false
+
+      - name: Write the components
+        working-directory: pull
+        run: |
+          cp ../main/scripts/components.py scripts/components.py
+          python3 -I scripts/components.py
+          git checkout -- scripts/components.py
+
+      - name: Commit them and start the checks
+        working-directory: pull
+        env:
+          BRANCH: ${{ github.head_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add app/components
+          if git diff --cached --quiet; then
+            echo "The components already follow Cargo.lock."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Write the components for Cargo.lock [dependabot skip]"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          # Every workflow a pull request starts with no paths named, the required checks among them.
+          for workflow in build.yml security.yml codeql.yml vulnerabilities.yml quality.yml sanitizers.yml fuzz.yml; do
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          done
