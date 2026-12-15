@@ -99,7 +99,7 @@ reed-solomon-erasure = { version = "6", optional = true }
 # already brings, with the SHA-2 they are built on.
 cms = { version = "0.2", optional = true, default-features = false }
 x509-cert = { version = "0.2", optional = true, default-features = false, features = ["std"] }
-der = { version = "0.7", optional = true, features = ["std", "oid"] }
+der = { version = "0.8", optional = true, features = ["std", "oid"] }
 rsa = { version = "0.9", optional = true, default-features = false, features = ["std"] }
 p256 = { version = "0.13", optional = true, default-features = false, features = ["ecdsa", "std"] }
 p384 = { version = "0.13", optional = true, default-features = false, features = ["ecdsa", "std"] }
