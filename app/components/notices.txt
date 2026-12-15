@@ -4689,7 +4689,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== clipboard-win 5.4.3
+== clipboard-win 5.5.0
 
 No license file in the package. Its license: BSL-1.0.
 
