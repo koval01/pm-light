@@ -81,3 +81,13 @@ fn only_dependabot_and_only_a_changed_lock_start_it() {
     assert!(text.contains("ref: main\n"), "{DEPENDABOT} takes the script from main");
     assert!(text.contains("[dependabot skip]"), "{DEPENDABOT}'s commit has to let Dependabot rebase over it");
 }
+
+#[test]
+fn the_job_that_may_write_never_holds_the_pull_requests_files() {
+    let text = read(DEPENDABOT);
+    let (reading, writing) = text.split_once("\n  commit:\n").expect("the job that commits, last");
+    let reading = reading.split_once("\n  write:\n").expect("the job that reads").1;
+    assert!(!writing.contains("actions/checkout"), "the job that may write checks out the pull request");
+    assert!(writing.contains("contents: write"), "the job that commits has the right to");
+    assert!(!reading.contains(": write"), "the job that reads the pull request may write");
+}

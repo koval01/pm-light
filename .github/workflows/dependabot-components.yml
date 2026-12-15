@@ -1,10 +1,13 @@
 # Dependabot changes Cargo.lock, and app/components/ has to follow it (app/tests/components.rs), which only
 # scripts/components.py writes and Dependabot cannot run. This runs it on Dependabot's pull requests and nowhere else.
 #
-# The script is main's, never one from the pull request, which gives only Cargo.toml and Cargo.lock, read through
-# `cargo metadata`: that runs no build script. The commit says "[dependabot skip]", so that Dependabot still rebases
-# its branch over it, and this then runs again. A push with this token starts no workflow, so this starts the pull
-# request's checks on the new commit itself; a workflow started by hand is the one kind the token may start.
+# Two jobs, so that the one that may write never holds the pull request's files. The first reads the pull request as
+# every check does, with no right to write, runs main's script, never one from the pull request, and hands over the
+# three files it writes. The second takes only those three files and makes the commit through GitHub's API, onto the
+# commit the pull request was at: if Dependabot moved the branch since, the commit is refused, and the new push runs
+# this again. The commit says "[dependabot skip]", so that Dependabot still rebases its branch over it. A commit made
+# with this token starts no workflow, so the second job starts the pull request's checks on it itself; a workflow
+# started by hand is the one kind the token may start.
 name: Components for Dependabot
 
 on:
@@ -18,15 +21,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  components:
-    name: Components follow Cargo.lock
+  write:
+    name: Write the components
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'koval01/pm-light'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write # the commit on Dependabot's branch
-      actions: write # starting the pull request's checks again
+      contents: read # the pull request and main
     steps:
+      - name: The pull request, as every check reads it
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pull
+          persist-credentials: false
+
       - name: The script, from main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,35 +42,64 @@ jobs:
           path: main
           persist-credentials: false
 
-      - name: The pull request
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.head_ref }}
-          path: pull
-          persist-credentials: false
-
-      - name: Write the components
+      - name: Write them
         working-directory: pull
         run: |
           cp ../main/scripts/components.py scripts/components.py
           python3 -I scripts/components.py
-          git checkout -- scripts/components.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: components
+          path: |
+            pull/app/components/list.tsv
+            pull/app/components/unshipped.txt
+            pull/app/components/notices.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    name: Commit the components
+    needs: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # the commit on Dependabot's branch
+      actions: write # starting the pull request's checks again
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: components
+          path: components
 
       - name: Commit them and start the checks
-        working-directory: pull
+        working-directory: components
         env:
           BRANCH: ${{ github.head_ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add app/components
-          if git diff --cached --quiet; then
+          # The three files and nothing else, each a plain file.
+          [ "$(find . -mindepth 1 | sort | tr '\n' ' ')" = "./list.tsv ./notices.txt ./unshipped.txt " ]
+          api() { gh api "repos/$GITHUB_REPOSITORY/$1" "${@:2}"; }
+          base_tree=$(api "git/commits/$HEAD" --jq .tree.sha)
+          entries='[]'
+          for file in list.tsv unshipped.txt notices.txt; do
+            blob=$(jq -n --rawfile text "$file" '{content: $text, encoding: "utf-8"}' |
+              api git/blobs --input - --jq .sha)
+            entries=$(jq -c --arg path "app/components/$file" --arg sha "$blob" \
+              '. + [{path: $path, mode: "100644", type: "blob", sha: $sha}]' <<< "$entries")
+          done
+          tree=$(jq -n --arg base "$base_tree" --argjson entries "$entries" '{base_tree: $base, tree: $entries}' |
+            api git/trees --input - --jq .sha)
+          if [ "$tree" = "$base_tree" ]; then
             echo "The components already follow Cargo.lock."
             exit 0
           fi
-          git -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Write the components for Cargo.lock [dependabot skip]"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          commit=$(jq -n --arg tree "$tree" --arg parent "$HEAD" \
+            '{message: "Write the components for Cargo.lock [dependabot skip]", tree: $tree, parents: [$parent]}' |
+            api git/commits --input - --jq .sha)
+          api "git/refs/heads/$BRANCH" -X PATCH -f sha="$commit" -F force=false > /dev/null
           # Every workflow a pull request starts with no paths named, the required checks among them.
           for workflow in build.yml security.yml codeql.yml vulnerabilities.yml quality.yml sanitizers.yml fuzz.yml; do
             gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
