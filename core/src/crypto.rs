@@ -6,7 +6,6 @@ pub mod certified;
 
 use crate::error::{Error, Result};
 use parking_lot::RwLock;
-#[cfg(feature = "proofs")]
 use proton_crypto_account::proton_crypto::crypto::{Verifier, VerifierSync};
 use proton_crypto_account::{
     keys::{AddressKeys, LockedKey, UnlockedAddressKey, UnlockedUserKey, UserKeys},
@@ -98,6 +97,8 @@ pub trait Crypto: Send + Sync {
     fn key_fingerprints(&self) -> Vec<KeyFingerprint>;
     fn decrypt_message(&self, armored: &str, address_id: &str, sender_keys: &[String]) -> Result<Decrypted>;
     fn decrypt_attachment(&self, key_packets: &[u8], data: &[u8], address_id: &str) -> Result<Vec<u8>>;
+    /// Whether one of `sender_keys` made this signature over an opened file.
+    fn file_signature(&self, data: &[u8], signature: &str, sender_keys: &[String]) -> SignatureStatus;
     fn session_key(&self, key_packets: &[u8], address_id: &str) -> Result<RawSessionKey>;
     fn encrypt_body(&self, text: &str, address_id: &str, signed_at: Option<u64>) -> Result<BodyMaterial>;
     fn encrypt_attachment(&self, data: &[u8], address_id: &str) -> Result<AttachmentMaterial>;
@@ -307,6 +308,27 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
             .decrypt(data, DataEncoding::Bytes)
             .map_err(Error::crypto)?;
         Ok(opened.into_vec())
+    }
+
+    fn file_signature(&self, data: &[u8], signature: &str, sender_keys: &[String]) -> SignatureStatus {
+        let senders: Vec<P::PublicKey> =
+            sender_keys.iter().filter_map(|key| self.pgp.public_key_import(key, DataEncoding::Armor).ok()).collect();
+        if senders.is_empty() {
+            return SignatureStatus::Unknown;
+        }
+        let checked = self
+            .pgp
+            .new_verifier()
+            .with_verification_keys(&senders)
+            .at_verification_time(UnixTimestamp::new(seconds_now() + CLOCK_SKEW_SECONDS))
+            .verify_detached(data, signature, DataEncoding::Armor);
+        match checked {
+            Ok(_) => SignatureStatus::Valid,
+            // By a key that is not the sender's: a forwarded file may still carry the signature of whoever made it.
+            Err(VerificationError::NoVerifier(_)) => SignatureStatus::Unknown,
+            // There is a signature, and one that cannot be read is no better than one that does not fit.
+            Err(_) => SignatureStatus::Invalid,
+        }
     }
 
     fn session_key(&self, key_packets: &[u8], address_id: &str) -> Result<RawSessionKey> {

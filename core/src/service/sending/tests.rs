@@ -455,6 +455,7 @@ fn a_file_called_inline_but_not_in_the_text_is_a_file() {
         mime: "application/pdf".into(),
         key_packets: String::new(),
         signed: false,
+        signature: None,
         inline: true,
         content_id: content_id.map(str::to_string),
         previewable: false,

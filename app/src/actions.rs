@@ -6,6 +6,7 @@ use parking_lot::Mutex;
 use proton_core::{
     Service,
     compose::ComposeMode,
+    crypto::SignatureStatus,
     file_kind,
     model::{Attachment, MessageChanges},
     safety,
@@ -363,11 +364,23 @@ fn agreed(app: &App, name: &str, data: &[u8]) -> bool {
     asked(MessageLevel::Warning, &app.get_word_file_warning(), &text, &app.get_word_file_save(), &app.get_word_cancel())
 }
 
+/// A file that is not what its sender signed is saved only if the person wants it all the same.
+fn agreed_to_signature(app: &App, signature: SignatureStatus) -> bool {
+    signature != SignatureStatus::Invalid
+        || asked(
+            MessageLevel::Warning,
+            &app.get_word_file_warning(),
+            &crate::settings::say(app, "preview.changed"),
+            &app.get_word_file_save(),
+            &app.get_word_cancel(),
+        )
+}
+
 /// Sends a program past a warning only if the person says so, judged by the name reaching the disk: the one offered,
 /// and again the one chosen in the save panel if that one is worse.
-pub fn write_out(app: &App, file: &Attachment, data: &[u8]) {
+pub fn write_out(app: &App, file: &Attachment, data: &[u8], signature: SignatureStatus) {
     let name = safety::safe_file_name(&file.name);
-    if !agreed(app, &name, data) {
+    if !agreed_to_signature(app, signature) || !agreed(app, &name, data) {
         return;
     }
     let Some(path) = file_dialog().and_then(|dialog| dialog.set_file_name(&name).save_file()) else { return };
@@ -445,12 +458,12 @@ fn save_file(index: i32) {
     let Some(file) = message.attachments.iter().filter(|file| !file.inline).nth(index).cloned() else { return };
     let weak = WINDOW.lock().clone();
     tokio::spawn(async move {
-        let Ok(data) = service.attachment(&message.meta.id, &file, &message.address_id).await else {
+        let Ok((data, signature)) = service.checked_attachment(&message, &file).await else {
             toast(FAILED);
             return;
         };
         if let Some(weak) = weak {
-            let _ = weak.upgrade_in_event_loop(move |app| write_out(&app, &file, &data));
+            let _ = weak.upgrade_in_event_loop(move |app| write_out(&app, &file, &data, signature));
         }
     });
 }

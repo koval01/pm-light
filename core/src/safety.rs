@@ -224,7 +224,9 @@ pub enum FileRisk {
     Disguised,
 }
 
+/// Read past the dots and spaces at the end, which Windows drops: `a.bat.` is a batch file there.
 fn extension(name: &str) -> String {
+    let name = without_dropped_end(name);
     name.rsplit('.').next().filter(|e| e.len() < name.len()).unwrap_or_default().to_ascii_lowercase()
 }
 
@@ -288,10 +290,46 @@ pub const MAX_NAME_CHARS: usize = 200;
 
 /// Some extensions are this long, and no real one is longer.
 const MAX_EXTENSION_CHARS: usize = 16;
+/// Devices, by Microsoft's list of names a file may not take, the superscript digits and the console's two included.
 const RESERVED_ON_WINDOWS: &[&str] = &[
-    "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9", "lpt1", "lpt2",
-    "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
+    "con",
+    "prn",
+    "aux",
+    "nul",
+    "conin$",
+    "conout$",
+    "com0",
+    "com1",
+    "com2",
+    "com3",
+    "com4",
+    "com5",
+    "com6",
+    "com7",
+    "com8",
+    "com9",
+    "com\u{b9}",
+    "com\u{b2}",
+    "com\u{b3}",
+    "lpt0",
+    "lpt1",
+    "lpt2",
+    "lpt3",
+    "lpt4",
+    "lpt5",
+    "lpt6",
+    "lpt7",
+    "lpt8",
+    "lpt9",
+    "lpt\u{b9}",
+    "lpt\u{b2}",
+    "lpt\u{b3}",
 ];
+
+/// Windows drops dots and spaces at the end of a name, so what comes before them is what the file becomes.
+fn without_dropped_end(name: &str) -> &str {
+    name.trim_end_matches(|c: char| c == '.' || c.is_whitespace())
+}
 
 /// Invisible, or able to reorder what is shown: `invoice\u{202e}fdp.exe` looks like a PDF, and a
 /// zero-width space hides the difference between two names.
@@ -341,10 +379,13 @@ pub fn safe_file_name(name: &str) -> String {
         .chars()
         .filter(|c| !c.is_control() && !is_deceptive(*c) && !matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|'))
         .collect();
-    // Windows drops trailing dots and spaces itself, so `a.exe .` would still end up a program.
+    // Windows drops trailing dots and spaces itself, so `a.exe .` would still end up a program. A long name is
+    // trimmed again once cut: the cut may end on a dot, and `a.bat.` would be saved, unwarned, as `a.bat`.
     let clean = clean.split_whitespace().collect::<Vec<_>>().join(" ");
     let clean = shortened(clean.trim_matches(|c: char| c == '.' || c.is_whitespace()));
-    let stem = clean.split('.').next().unwrap_or_default().to_ascii_lowercase();
+    let clean = without_dropped_end(&clean).to_string();
+    // `con .txt` is the console too.
+    let stem = clean.split('.').next().unwrap_or_default().trim_end().to_ascii_lowercase();
     if clean.is_empty() {
         FALLBACK.to_string()
     } else if RESERVED_ON_WINDOWS.contains(&stem.as_str()) {
@@ -355,4 +396,4 @@ pub fn safe_file_name(name: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests;
+pub mod tests;

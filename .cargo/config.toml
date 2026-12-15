@@ -9,8 +9,10 @@ rustflags = ["-C", "target-cpu=apple-m1"]
 [target.x86_64-apple-darwin]
 rustflags = ["-C", "target-cpu=x86-64-v2"]
 
+# Windows: the C runtime is linked in, so that no VCRUNTIME140.dll is looked for beside the program, and every indirect
+# call is checked against the targets the compiler knew of (Control Flow Guard).
 [target.x86_64-pc-windows-msvc]
-rustflags = ["-C", "target-cpu=x86-64-v2"]
+rustflags = ["-C", "target-cpu=x86-64-v2", "-C", "target-feature=+crt-static", "-C", "control-flow-guard"]
 
 [target.x86_64-unknown-linux-gnu]
 rustflags = ["-C", "target-cpu=x86-64-v2"]

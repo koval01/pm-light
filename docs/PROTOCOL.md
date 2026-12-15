@@ -79,7 +79,8 @@ extra traffic.
 | Key order: the mail's address, other addresses, user keys | protonlite | assumption                                                          |
 | Signature: none, nothing to check with, valid, invalid    | Web        | fixed                                                               |
 | Sender keys from `/core/v4/keys`, except compromised ones | Go, Web    | fixed: pinned contact keys are not considered                       |
-| Attachments: key and data packets, detached signature     | Go, Web    | matches                                                             |
+| Attachments: key and data packets                         | Go, Web    | matches                                                             |
+| An attachment's `Signature`, in armor, over the file      | Web        | fixed: a key that is not the sender's is no failure here            |
 
 ## Mail
 

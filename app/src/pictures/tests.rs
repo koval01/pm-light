@@ -102,3 +102,29 @@ fn pixels_that_do_not_fill_their_size_are_nothing() {
     assert!(picture_pixels(Logo::Pixels(vec![0; 3], 2, 2), 34).is_none());
     assert!(thumbnail_pixels(Logo::Pixels(vec![0; 3], 2, 2), 34).is_none());
 }
+
+/// A path in a logo names a file on this computer, and the reader opens it unless told not to.
+#[test]
+fn a_vector_logo_opens_no_file() {
+    let red = image::RgbaImage::from_pixel(8, 8, image::Rgba([255, 0, 0, 255]));
+    let file = std::env::temp_dir().join(format!("pm-light-logo-{}.png", std::process::id()));
+    red.save(&file).unwrap();
+    let logo = |address: &str| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><image width="8" height="8" href="{address}"/></svg>"#
+        )
+    };
+    let from_disk = drawn(logo(&file.to_string_lossy()).as_bytes(), 8).unwrap();
+    std::fs::remove_file(&file).unwrap();
+    assert!(from_disk.pixels().all(|pixel| pixel.0[3] == 0), "a file of this computer was drawn");
+    // Its own pictures it may have.
+    let own = drawn(logo(&png_url(8, 8, [0, 0, 255, 255])).as_bytes(), 8).unwrap();
+    assert!(own.pixels().any(|pixel| pixel.0[2] > 200 && pixel.0[3] > 200));
+}
+
+/// A drawing says how large it is, and one that said a hundred thousand took forty gigabytes.
+#[test]
+fn a_vector_logo_is_drawn_at_the_size_asked_for() {
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100000" height="50000"><rect width="100000" height="50000" fill="red"/></svg>"#;
+    assert_eq!(drawn(svg.as_bytes(), 64).unwrap().dimensions(), (64, 32));
+}

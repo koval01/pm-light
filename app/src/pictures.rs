@@ -4,7 +4,8 @@
 use crate::numbers;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use image::{RgbaImage, imageops};
-use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
+use resvg::{tiny_skia, usvg};
+use slint::{Rgba8Pixel, SharedPixelBuffer};
 
 /// A logo as it crosses to the window's thread: images of the toolkit stay on that side.
 pub enum Logo {
@@ -65,15 +66,33 @@ fn disc(source: RgbaImage, side: u32) -> RgbaImage {
     crate::look::shrink(canvas, side, side)
 }
 
+/// A logo of lines, its longer side drawn `side` pixels long whatever it says of itself. It may come from the sender's
+/// own site, so it opens no file: by itself the reader takes a picture's address in it for a path on this computer.
+fn drawn(svg: &[u8], side: u32) -> Option<RgbaImage> {
+    let options = usvg::Options {
+        image_href_resolver: usvg::ImageHrefResolver {
+            resolve_data: usvg::ImageHrefResolver::default_data_resolver(),
+            resolve_string: Box::new(|_, _| None),
+        },
+        ..usvg::Options::default()
+    };
+    let tree = usvg::Tree::from_data(svg, &options).ok()?;
+    let (width, height) = (tree.size().width(), tree.size().height());
+    let scale = numbers::float(side) / width.max(height);
+    let mut canvas =
+        tiny_skia::Pixmap::new(numbers::pixels(width * scale).max(1), numbers::pixels(height * scale).max(1))?;
+    resvg::render(&tree, tiny_skia::Transform::from_scale(scale, scale), &mut canvas.as_mut());
+    let (width, height) = (canvas.width(), canvas.height());
+    let pixels = canvas.pixels().iter().map(tiny_skia::PremultipliedColorU8::demultiply);
+    RgbaImage::from_raw(width, height, pixels.flat_map(|c| [c.red(), c.green(), c.blue(), c.alpha()]).collect())
+}
+
 /// A logo made round and shrunk, as pixels: work for a worker thread. The window's thread only wraps the result,
 /// since decoding and shrinking there held it for a third of a second and the splash's envelope jerked.
 pub fn picture_pixels(logo: Logo, side: u32) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
     let source = match logo {
         Logo::Pixels(pixels, width, height) => RgbaImage::from_raw(width, height, pixels)?,
-        Logo::Vector(bytes) => {
-            let drawn = Image::load_from_svg_data(&bytes).ok()?.to_rgba8()?;
-            RgbaImage::from_raw(drawn.width(), drawn.height(), drawn.as_bytes().to_vec())?
-        }
+        Logo::Vector(bytes) => drawn(&bytes, side * OVERSAMPLE)?,
     };
     let finished = disc(source, side);
     Some(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(finished.as_raw(), side, side))

@@ -70,6 +70,47 @@ fn the_onion_site_may_match_by_its_issuer_and_nothing_else_may() {
     assert!(proton.verify_server_cert(&leaf, &[issuer], &name, &[], UnixTime::now()).is_err());
 }
 
+/// The issuer's certificate is public: anyone may send it along with one that another authority signed.
+#[test]
+fn an_issuer_that_did_not_sign_the_certificate_proves_nothing() {
+    let host = "mail-api.example.onion";
+    let (_, _, issuer) = chain(host);
+    let (roots, leaf) = rogue_authority(host);
+    let pin = pin_of(&issuer).unwrap();
+    let pins = [pin.as_str()];
+    let onion = pinned_verifier(&pins, true, roots).unwrap();
+    let name = ServerName::try_from(host).unwrap();
+    let refused = onion.verify_server_cert(&leaf, &[issuer], &name, &[], UnixTime::now()).unwrap_err();
+    assert!(is_wrong_key(&refused), "{refused:?}");
+}
+
+#[test]
+fn a_root_is_known_by_its_key_and_not_by_its_name() {
+    assert!(pinned_roots(&["DigiCert Global Root G2", "GTS Root R1"]).is_empty());
+    for root in &pinned_roots(QUAD9_ROOTS).roots {
+        assert!(String::from_utf8_lossy(root.subject.as_ref()).contains("DigiCert"), "another company's root");
+    }
+    assert_eq!(pin_of_root(&vec![0; 0x1_0000]), None);
+}
+
+/// A root's key is hashed inside the DER sequence a certificate wraps it in, whose length takes one, two or three
+/// bytes: each is written out here by hand.
+#[test]
+fn a_roots_key_is_hashed_with_the_header_of_its_length() {
+    let headers: [(usize, &[u8]); 5] = [
+        (0x7f, &[0x30, 0x7f]),
+        (0x80, &[0x30, 0x81, 0x80]),
+        (0xff, &[0x30, 0x81, 0xff]),
+        (0x100, &[0x30, 0x82, 0x01, 0x00]),
+        (0xffff, &[0x30, 0x82, 0xff, 0xff]),
+    ];
+    for (length, header) in headers {
+        let key = vec![7_u8; length];
+        let expected = STANDARD.encode(Sha256::digest([header, key.as_slice()].concat()));
+        assert_eq!(pin_of_root(&key), Some(expected), "a key of {length} bytes");
+    }
+}
+
 #[test]
 fn the_onion_pins_are_its_key_and_its_issuers() {
     assert_eq!(ONION_PINS.len(), 2);
@@ -127,11 +168,11 @@ fn both_connections_refuse_anything_older_than_tls13() {
 }
 
 #[test]
-fn dns_services_may_chain_only_to_the_named_roots() {
+fn dns_services_may_chain_only_to_the_pinned_roots() {
     for roots in [QUAD9_ROOTS, CLOUDFLARE_ROOTS, GOOGLE_ROOTS, OPENDNS_ROOTS] {
-        assert_eq!(named_roots(roots).len(), roots.len());
+        assert_eq!(pinned_roots(roots).len(), roots.len());
     }
-    assert!(named_roots(&[]).is_empty());
+    assert!(pinned_roots(&[]).is_empty());
 }
 
 #[test]

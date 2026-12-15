@@ -4955,6 +4955,14 @@ msgid "Copy the journal"
 msgstr "Copiar registro"
 
 msgctxt "Say"
+msgid "See if there is a new version"
+msgstr "Ver si hay una versión nueva"
+
+msgctxt "Say"
+msgid "The signature of this file does not match it: the file may have been changed after it was sent. Ask the sender before you trust it."
+msgstr "La firma de este archivo no coincide con él: puede que lo hayan cambiado después de enviarlo. Pregunte al remitente antes de fiarse."
+
+msgctxt "Say"
 msgid "Open the journal"
 msgstr "Abrir registro"
 

@@ -597,7 +597,18 @@ fn failures_offer_the_journal(app: &App, shoot_at: &mut impl FnMut(&str, u32, u3
     app.set_toast(0);
     app.set_link(1);
     shoot_at("offline-small", 900, 580, 1.0);
+    // Proton's key did not match: the way to a newer version stands beside the journal.
+    app.set_link(3);
+    shoot_at("untrusted-small", 900, 580, 1.0);
     app.set_link(0);
+    let auth = app.global::<Auth>();
+    auth.set_step(5);
+    auth.set_waiting_for(2);
+    slint::select_bundled_translation("de").expect("German");
+    shoot_at("waiting-untrusted-small-de", 900, 580, 1.0);
+    slint::select_bundled_translation("en").expect("English");
+    auth.set_waiting_for(0);
+    auth.set_step(0);
 }
 
 const JAPANESE: &str = if cfg!(target_os = "macos") { "Hiragino Sans" } else { "Noto Sans CJK JP" };
