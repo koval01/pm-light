@@ -984,8 +984,9 @@ component TabItem {
         return @image-url("icons/info.svg");
     }
     VerticalLayout {
+        // A group's name stands apart from the group above, closer to its own.
         if root.tab.heading != "": Text {
-            height: 30px;
+            height: 40px;
             text: root.tab.heading;
             color: Theme.faint;
             font-size: 12px;
@@ -1088,8 +1089,10 @@ export component SettingsMode {
                 }
                 ScrollView {
                     vertical-stretch: 1;
+                    // Room on the right for the scroll bar, which is drawn over what it scrolls.
                     VerticalLayout {
                         spacing: 2px;
+                        padding-right: 12px;
                         for tab in Settings.tabs: TabItem {
                             tab: tab;
                             active: tab.id == Settings.tab;
