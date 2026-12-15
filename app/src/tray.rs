@@ -64,7 +64,7 @@ fn item(id: &'static str, text: &str) -> MenuItem {
 
 fn handle(app: &App, id: &str) {
     match id {
-        OPEN => drop(app.show()),
+        OPEN => crate::bring_back::bring_back(app),
         menu::COMPOSE => app.invoke_compose("new".into()),
         menu::SYNC => app.invoke_reload(),
         menu::PALETTE => {
@@ -186,7 +186,7 @@ pub fn install(app: &App) {
     let weak = app.as_weak();
     TrayIconEvent::set_event_handler(Some(move |event| {
         if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
-            let _ = weak.upgrade_in_event_loop(|app| drop(app.show()));
+            let _ = weak.upgrade_in_event_loop(|app| crate::bring_back::bring_back(&app));
         }
     }));
 }

@@ -8,7 +8,6 @@ use proton_core::{
     compose,
     mailto::{self, Mailto},
 };
-use slint::ComponentHandle;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 static OPEN: AtomicBool = AtomicBool::new(false);
@@ -30,7 +29,7 @@ fn accept(link: &str) {
 
 fn show_window() {
     if let Some(app) = actions::main_window() {
-        drop(app.show());
+        crate::bring_back::bring_back(&app);
     }
 }
 
