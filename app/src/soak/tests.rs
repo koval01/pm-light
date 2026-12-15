@@ -31,3 +31,11 @@ fn a_rush_is_only_of_actions_that_leave_nothing_open() {
         assert!(matches!(action, Action::Step | Action::Scroll | Action::OpenMail | Action::Folder), "{action:?}");
     }
 }
+
+/// What the journal says came before the window was found minimised: the latest first, by fixed names alone.
+#[test]
+fn the_last_actions_are_named_latest_first() {
+    assert_eq!(last_names(&[None, None, None]), "nothing");
+    assert_eq!(last_names(&[Some(Action::Hide), None, None]), "Hide");
+    assert_eq!(last_names(&[Some(Action::Step), Some(Action::Minimise), Some(Action::Print)]), "Step, Minimise, Print");
+}

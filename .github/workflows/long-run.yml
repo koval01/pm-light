@@ -34,6 +34,11 @@ on:
         type: choice
         options: [strace, gdb]
         default: strace
+      systems:
+        description: "Every system, or Linux alone to look into something there: the report then names the others missing"
+        type: choice
+        options: [all, linux]
+        default: all
   schedule:
     - cron: "7 1 * * 0"
 
@@ -295,6 +300,7 @@ jobs:
   others:
     name: ${{ matrix.os }}, the app's own actions, every connection seen by the system
     needs: renew
+    if: ${{ (inputs.systems || 'all') == 'all' }}
     environment: live-account
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
