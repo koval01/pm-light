@@ -453,6 +453,7 @@ fn connect_verification(service: &Arc<Service>, app: &App) {
         }
     });
     auth.on_repository_requested(|| crate::outside::open_link(proton_core::REPOSITORY));
+    auth.on_releases_requested(|| crate::outside::open_link(&format!("{}/releases", proton_core::REPOSITORY)));
     crate::account_panel::connect(service, app);
 }
 

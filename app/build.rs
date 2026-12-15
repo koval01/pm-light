@@ -60,8 +60,20 @@ fn components() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// Windows looks for a program's libraries in its own folder first, and that folder is often Downloads: a `dwmapi.dll`
+/// a page put there would run as the program started, before `protection.rs` could do anything. The flag sends the
+/// loader to System32 alone for every library the program names, theirs and their own, and Windows 10 1607 and later
+/// read it. MSVC's linker alone knows it.
+fn windows_libraries_from_the_system() {
+    let windows = std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|system| system == "windows");
+    if windows && std::env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|environment| environment == "msvc") {
+        println!("cargo:rustc-link-arg=/DEPENDENTLOADFLAG:0x800");
+    }
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     windows_icon()?;
+    windows_libraries_from_the_system();
     components()?;
     println!("cargo:rustc-env=BUILD_COMMIT={}", commit());
     println!("cargo:rerun-if-changed=../.git/logs/HEAD");

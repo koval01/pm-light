@@ -80,9 +80,19 @@ impl ServerCertVerifier for Pinned {
         now: UnixTime,
     ) -> Result<ServerCertVerified, Error> {
         let verified = self.usual.verify_server_cert(end_entity, intermediates, server_name, ocsp_response, now)?;
-        let issuers = if self.issuers_too { intermediates } else { &[] };
-        let pinned = std::iter::once(end_entity).chain(issuers).filter_map(pin_of).any(|pin| self.pins.contains(&pin));
-        if pinned { Ok(verified) } else { Err(Error::General(UNTRUSTED_KEY.to_string())) }
+        let known = |certificate: &CertificateDer<'_>| pin_of(certificate).is_some_and(|pin| self.pins.contains(&pin));
+        // A server may send any certificate along, so an issuer counts only when it did sign the server's own.
+        let by_issuer = || {
+            intermediates.iter().filter(|issuer| known(issuer)).any(|issuer| {
+                issued_by(issuer)
+                    .is_ok_and(|one| one.verify_server_cert(end_entity, &[], server_name, &[], now).is_ok())
+            })
+        };
+        if known(end_entity) || (self.issuers_too && by_issuer()) {
+            Ok(verified)
+        } else {
+            Err(Error::General(UNTRUSTED_KEY.to_string()))
+        }
     }
 
     fn verify_tls12_signature(
@@ -112,28 +122,52 @@ impl ServerCertVerifier for Pinned {
 ///
 /// Quad9 publishes no pins and its certificates are renewed
 /// yearly, so the trust is narrowed to one company's roots, the current one and its successors,
-/// instead of every authority there is. The chain itself is checked as usual.
+/// instead of every authority there is. The chain itself is checked as usual. A root is named by the SHA-256 of its
+/// public key, as Proton's keys above: a name is only what a certificate says of itself.
 pub const QUAD9_ROOTS: &[&str] = &[
-    "DigiCert Global Root G2",
-    "DigiCert Global Root G3",
-    "DigiCert TLS ECC P384 Root G5",
-    "DigiCert TLS RSA4096 Root G5",
+    // DigiCert Global Root G2
+    "i7WTqTvh0OioIruIfFR4kMPnBqrS2rdiVPl/s2uC/CY=",
+    // DigiCert Global Root G3
+    "uUwZgwDOxcBXrQcntwu+kYFpkiVkOaezL0WYEZ3anJc=",
+    // DigiCert TLS ECC P384 Root G5
+    "oC+voZLIy4HLE0FVT5wFtxzKKokLDRKY1oNkfJYe+98=",
+    // DigiCert TLS RSA4096 Root G5
+    "ape1HIIZ6T5d7GS61YBs3rD4NVvkfnVwELcCRW4Bqv0=",
 ];
 
 /// The same for the other services a person may choose: the authority each uses now, and those it has used.
 pub const CLOUDFLARE_ROOTS: &[&str] = &[
-    "SSL.com Root Certification Authority ECC",
-    "SSL.com Root Certification Authority RSA",
-    "SSL.com TLS ECC Root CA 2022",
-    "SSL.com TLS RSA Root CA 2022",
-    "DigiCert Global Root G2",
-    "DigiCert Global Root G3",
+    // SSL.com Root Certification Authority ECC
+    "oyD01TTXvpfBro3QSZc1vIlcMjrdLTiL/M9mLCPX+Zo=",
+    // SSL.com Root Certification Authority RSA
+    "0cRTd+vc1hjNFlHcLgLCHXUeWqn80bNDH/bs9qMTSPo=",
+    // SSL.com TLS ECC Root CA 2022
+    "G/ANXI8TwJTdF+AFBM8IiIUPEv0Gf6H5LA/b9guG4yE=",
+    // SSL.com TLS RSA Root CA 2022
+    "K89VOmb1cJAN3TK6bf4ezAbJGC1mLcG2Dh97dnwr3VQ=",
+    // DigiCert Global Root G2
+    "i7WTqTvh0OioIruIfFR4kMPnBqrS2rdiVPl/s2uC/CY=",
+    // DigiCert Global Root G3
+    "uUwZgwDOxcBXrQcntwu+kYFpkiVkOaezL0WYEZ3anJc=",
 ];
 
-pub const GOOGLE_ROOTS: &[&str] = &["GTS Root R1", "GTS Root R3", "GTS Root R4"];
+pub const GOOGLE_ROOTS: &[&str] = &[
+    // GTS Root R1
+    "hxqRlPTu1bMS/0DITB1SSu0vd4u/8l8TjPgfaAp63Gc=",
+    // GTS Root R3
+    "QXnt2YHvdHR3tJYmQIr0Paosp6t/nggsEGD4QJZ3Q0g=",
+    // GTS Root R4
+    "mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=",
+];
 
-pub const OPENDNS_ROOTS: &[&str] =
-    &["IdenTrust Commercial Root CA 1", "DigiCert Global Root G2", "DigiCert Global Root G3"];
+pub const OPENDNS_ROOTS: &[&str] = &[
+    // IdenTrust Commercial Root CA 1
+    "B+hU8mp8vTiZJ6oEG/7xts0h3RQ4GK2UfcZVqeWH/og=",
+    // DigiCert Global Root G2
+    "i7WTqTvh0OioIruIfFR4kMPnBqrS2rdiVPl/s2uC/CY=",
+    // DigiCert Global Root G3
+    "uUwZgwDOxcBXrQcntwu+kYFpkiVkOaezL0WYEZ3anJc=",
+];
 
 /// The cryptography of every connection.
 ///
@@ -144,11 +178,28 @@ pub fn provider() -> Arc<CryptoProvider> {
     Arc::new(aws_lc_rs::default_provider())
 }
 
-fn named_roots(wanted: &[&str]) -> RootCertStore {
-    let names =
-        |subject: &[u8]| wanted.iter().any(|name| subject.windows(name.len()).any(|part| part == name.as_bytes()));
+/// The same hash as `pin_of`, for a root of the built-in list, which keeps the key's description without the DER header
+/// around it.
+fn pin_of_root(key: &[u8]) -> Option<String> {
+    const SEQUENCE: u8 = 0x30;
+    let [.., high, low] = key.len().to_be_bytes();
+    let mut hash = Sha256::new();
+    match key.len() {
+        0..0x80 => hash.update([SEQUENCE, low]),
+        0x80..0x100 => hash.update([SEQUENCE, 0x81, low]),
+        0x100..0x1_0000 => hash.update([SEQUENCE, 0x82, high, low]),
+        _ => return None,
+    }
+    hash.update(key);
+    Some(STANDARD.encode(hash.finalize()))
+}
+
+/// The roots of the built-in list whose keys are among `pins`.
+fn pinned_roots(pins: &[&str]) -> RootCertStore {
+    let wanted = |key: &[u8]| pin_of_root(key).is_some_and(|pin| pins.contains(&pin.as_str()));
     let mut roots = RootCertStore::empty();
-    roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().filter(|root| names(root.subject.as_ref())).cloned());
+    let all = webpki_roots::TLS_SERVER_ROOTS.iter();
+    roots.extend(all.filter(|root| wanted(root.subject_public_key_info.as_ref())).cloned());
     roots
 }
 
@@ -156,7 +207,7 @@ fn named_roots(wanted: &[&str]) -> RootCertStore {
 pub fn dns_config(roots: &[&str]) -> Result<ClientConfig, Error> {
     let mut config = ClientConfig::builder_with_provider(provider())
         .with_protocol_versions(ONLY_TLS13)?
-        .with_root_certificates(named_roots(roots))
+        .with_root_certificates(pinned_roots(roots))
         .with_no_client_auth();
     config.alpn_protocols = vec![b"h2".to_vec()];
     Ok(config)
@@ -173,6 +224,15 @@ pub fn own_dns_config() -> Result<ClientConfig, Error> {
         .with_no_client_auth();
     config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
     Ok(config)
+}
+
+/// The usual checks, with `issuer` as the only one to be believed.
+fn issued_by(issuer: &CertificateDer<'_>) -> Result<Arc<WebPkiServerVerifier>, Error> {
+    let mut roots = RootCertStore::empty();
+    roots.add(issuer.clone().into_owned())?;
+    WebPkiServerVerifier::builder_with_provider(Arc::new(roots), provider())
+        .build()
+        .map_err(|e| Error::General(e.to_string()))
 }
 
 fn pinned_verifier(pins: &[&str], issuers_too: bool, roots: RootCertStore) -> Result<Pinned, Error> {

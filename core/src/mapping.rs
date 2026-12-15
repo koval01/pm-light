@@ -347,6 +347,7 @@ pub fn to_attachment(a: &ApiAttachment) -> Attachment {
         mime: if a.mime_type.is_empty() { "application/octet-stream".into() } else { a.mime_type.clone() },
         key_packets: a.key_packets.clone(),
         signed: a.signature.as_deref().is_some_and(|s| !s.is_empty()),
+        signature: a.signature.clone().filter(|s| !s.is_empty()),
         inline: disposition.to_lowercase().starts_with("inline"),
         content_id,
     }

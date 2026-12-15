@@ -740,6 +740,7 @@ fn a_message_of_which_the_files_are_gone_is_read_again() {
         mime: String::new(),
         key_packets: String::new(),
         signed: false,
+        signature: None,
         inline: false,
         content_id: None,
         previewable: false,
@@ -924,7 +925,7 @@ fn mail_comes_back_from_disk_after_a_restart_without_a_request() {
     crate::mail_store::erase(&dir);
 }
 
-fn a_kept_attachment() -> crate::model::Attachment {
+pub(super) fn a_kept_attachment() -> crate::model::Attachment {
     crate::model::Attachment {
         id: String::new(),
         name: String::new(),
@@ -932,6 +933,7 @@ fn a_kept_attachment() -> crate::model::Attachment {
         mime: String::new(),
         key_packets: String::new(),
         signed: false,
+        signature: None,
         inline: false,
         content_id: None,
         previewable: false,

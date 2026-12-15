@@ -55,6 +55,7 @@ fn file(name: &str, mime: &str, inline: bool, content_id: Option<&str>) -> Attac
         mime: mime.to_string(),
         key_packets: String::new(),
         signed: false,
+        signature: None,
         inline,
         content_id: content_id.map(str::to_string),
         previewable: false,

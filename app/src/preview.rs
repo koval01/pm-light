@@ -6,6 +6,7 @@ use crate::webviews::{Held, Keeper, PageScriptsOff as _, Remedy, Tries};
 use crate::{App, PreviewWindow, Say, actions, look, mail_view, modal};
 use proton_core::{
     Service,
+    crypto::SignatureStatus,
     file_kind::{self, Examined, Shown, Warning},
     model::{Attachment, Message},
     text::escape,
@@ -55,6 +56,7 @@ struct Open {
     window: PreviewWindow,
     file: Attachment,
     data: Option<Arc<Vec<u8>>>,
+    signature: SignatureStatus,
 }
 
 /// What the protocol hands out. Nothing else exists on it.
@@ -194,8 +196,10 @@ fn draw(window: &PreviewWindow, shown: &Shown, served: Served) -> Option<Held> {
     }
 }
 
-fn warning_text(window: &PreviewWindow, examined: &Examined) -> String {
+fn warning_text(window: &PreviewWindow, examined: &Examined, signature: SignatureStatus) -> String {
     let key = match examined.warning {
+        // Said before all else: whatever the file is, it is not what its sender signed.
+        _ if signature == SignatureStatus::Invalid => "preview.changed",
         Some(Warning::Program) => "preview.program",
         Some(Warning::NotWhatItClaims) => "preview.notWhatItClaims",
         None if examined.shown.is_none() => "preview.cannotShow",
@@ -204,7 +208,7 @@ fn warning_text(window: &PreviewWindow, examined: &Examined) -> String {
     window.global::<Say>().invoke_text(key.into()).to_string()
 }
 
-fn arrived(turn: u64, data: Option<Vec<u8>>) {
+fn arrived(turn: u64, file_come: Option<(Vec<u8>, SignatureStatus)>) {
     if turn != TURN.get() {
         return;
     }
@@ -213,7 +217,7 @@ fn arrived(turn: u64, data: Option<Vec<u8>>) {
     else {
         return;
     };
-    let Some(data) = data.map(Arc::new) else {
+    let Some((data, signature)) = file_come.map(|(data, signature)| (Arc::new(data), signature)) else {
         log::warn!("a file for a preview did not arrive");
         window.set_state(NOT_SHOWN);
         window.set_problem(window.global::<Say>().invoke_text("reader.previewFailed".into()));
@@ -222,11 +226,12 @@ fn arrived(turn: u64, data: Option<Vec<u8>>) {
     let examined = file_kind::examine(&file.name, &file.mime, &data);
     // The type found in the bytes and a size: never the file's name.
     log::info!("a preview of {} KB: shown as {:?}, warning {:?}", data.len() / 1024, examined.shown, examined.warning);
-    window.set_problem(warning_text(&window, &examined).into());
+    window.set_problem(warning_text(&window, &examined, signature).into());
     window.set_arrived(true);
     OPEN.with_borrow_mut(|open| {
         if let Some(open) = open {
             open.data = Some(data.clone());
+            open.signature = signature;
         }
     });
     let Some(shown) = examined.shown else {
@@ -293,15 +298,15 @@ fn place() {
 }
 
 fn save() {
-    let Some((file, data)) = OPEN.with_borrow(|open| {
+    let Some((file, data, signature)) = OPEN.with_borrow(|open| {
         let open = open.as_ref()?;
-        Some((open.file.clone(), open.data.clone()?))
+        Some((open.file.clone(), open.data.clone()?, open.signature))
     }) else {
         return;
     };
     close();
     if let Some(app) = actions::main_window() {
-        actions::write_out(&app, &file, &data);
+        actions::write_out(&app, &file, &data, signature);
     }
 }
 
@@ -317,9 +322,9 @@ pub fn close() {
 
 pub fn open(service: &Arc<Service>, app: &App, message: &Message, file: Attachment) {
     let Some(turn) = open_window(app, &file) else { return };
-    let (service, id, address) = (service.clone(), message.meta.id.clone(), message.address_id.clone());
+    let (service, message) = (service.clone(), message.clone());
     tokio::spawn(async move {
-        let data = service.attachment(&id, &file, &address).await.ok();
+        let data = service.checked_attachment(&message, &file).await.ok();
         let _ = slint::invoke_from_event_loop(move || arrived(turn, data));
     });
 }
@@ -333,12 +338,13 @@ pub fn show_text(app: &App, name: &str, text: Vec<u8>) {
         mime: "text/plain".to_string(),
         key_packets: String::new(),
         signed: false,
+        signature: None,
         inline: false,
         content_id: None,
         previewable: true,
     };
     if let Some(turn) = open_window(app, &file) {
-        arrived(turn, Some(text));
+        arrived(turn, Some((text, SignatureStatus::Unsigned)));
     }
 }
 
@@ -368,7 +374,7 @@ fn open_window(app: &App, file: &Attachment) -> Option<u64> {
         }
         window.invoke_begin();
     });
-    OPEN.set(Some(Open { view: None, window, file: file.clone(), data: None }));
+    OPEN.set(Some(Open { view: None, window, file: file.clone(), data: None, signature: SignatureStatus::Unknown }));
     TURN.set(TURN.get() + 1);
     Some(TURN.get())
 }
