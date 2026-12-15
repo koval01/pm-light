@@ -3,6 +3,25 @@
 How the project is laid out, built and checked, and what it has learned the hard way.
 [`CONTRIBUTING.md`](../CONTRIBUTING.md) is the short version for a first change.
 
+## AI
+
+The project is written with AI, openly, and is set up for it: [`AGENTS.md`](../AGENTS.md) holds an agent's
+instructions, and `CLAUDE.md` points there. Use it as much as helps. Three rules hold without exception, for a person
+and an agent alike:
+
+- **Never hidden.** A commit that AI had any part in, however small (code, tests, documentation, a review that changed
+  it, the commit message itself), names each model in a trailer of its own, such as
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. A pull request says so in its description and in its
+  checklist. The trailer is never left out or taken away, and history is never rewritten to drop it. Unsure whether
+  the part was large enough? It was.
+- **Never in charge.** AI decides nothing by itself. The person decides what is done, how, and whether it is done at
+  all; AI is their quick hands, not a stand-in for their head.
+- **Never thoughtless.** Whoever commits answers for every line as if they wrote it alone: read, understood, and seen
+  checked. Nothing is taken on trust: a claim is checked against the code or Proton's sources, and a cause is named
+  only once it is confirmed.
+
+Where a place forbids AI-written work, as Flathub's policy on generative AI does for its manifests, it gets none.
+
 ## Language
 
 Write anything in this project only in English: documentation, comments, error messages, logs, test text, commit

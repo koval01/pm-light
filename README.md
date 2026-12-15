@@ -28,6 +28,12 @@ An unofficial, lightweight desktop client for Proton Mail, written in Rust from 
 - It does not solve human verification (CAPTCHA). Proton's full page opens in a native webview inside the app's
   window, a person passes it, and sign-in carries on by itself. The same check can also be opened in the browser.
 
+## Made with AI, in the open
+
+This project is written with AI, and says so. Every commit that AI had a part in names it in a `Co-Authored-By:`
+trailer, and the person who commits decides everything and answers for every line. The rules are in
+[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#ai), and an agent's instructions in [`AGENTS.md`](AGENTS.md).
+
 ## Important
 
 This is Proton's private, undocumented API. It can change at any time, and using a third-party client may break

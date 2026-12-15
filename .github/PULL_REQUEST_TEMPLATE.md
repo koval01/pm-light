@@ -17,6 +17,8 @@
 - [ ] A change to the window: looked at at 900 by 580 and at full screen, and the screen pictures written anew if
       it is meant to be seen.
 - [ ] New interface text is in `app/ui/say.slint` and in every `app/lang` file.
+- [ ] AI had no part in this, or each commit it had a part in names it in a `Co-Authored-By:` trailer and the
+      description above says what it did. Every line of it was read, understood and checked by a person.
 - [ ] Everything written is in English, outside `app/lang`.
 - [ ] Nothing personal reaches the journal.
 - [ ] `docs/PROTOCOL.md` records a new API call, and `docs/SECURITY.md` a change to security.
