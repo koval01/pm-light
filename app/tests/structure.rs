@@ -235,6 +235,26 @@ fn every_webview_takes_its_place_from_one_function() {
     assert!(elsewhere.is_empty(), "a webview's place is made outside webviews::area: {elsewhere:?}");
 }
 
+/// Slint's `show` leaves a minimised window minimised, and its `set_minimized(false)` may reach no one (on X11 neither
+/// brought one back): the main window comes back to the person through `bring_back` alone. Showing it at the start, and
+/// with the sign-in once a session ended, is not bringing it forward, and stays as it was.
+#[test]
+fn the_window_comes_back_through_one_function() {
+    let allowed = ["app/src/bring_back.rs", "app/src/main.rs", "app/src/auth.rs"];
+    let mut elsewhere = Vec::new();
+    for (name, text) in sources().expect("the sources") {
+        if is_test_file(&name) || allowed.contains(&name.as_str()) {
+            continue;
+        }
+        for (number, line) in text.lines().enumerate() {
+            if line.contains("app.show()") || line.contains("set_minimized(false)") {
+                elsewhere.push(format!("{name}:{}", number + 1));
+            }
+        }
+    }
+    assert!(elsewhere.is_empty(), "the window is brought back outside bring_back: {elsewhere:?}");
+}
+
 /// Fields go in the order they are written. On X11 a window takes its children along, and wry then destroys its own
 /// once more, which GTK ends the program over: in anything holding both, the webview comes before the window.
 #[test]
@@ -390,6 +410,17 @@ fn everything_drawn_to_be_pressed_in_the_settings_is_listened_to() {
     };
     let deaf: Vec<_> = rows.iter().filter(|name| !heard(name)).collect();
     assert!(deaf.is_empty(), "drawn, and nothing listens: {deaf:?}");
+}
+
+/// A webview's window on X11 is a popup, which GTK gives no icon: given a toplevel's icon again, the window wry builds
+/// over a foreign one ended the program (`vendor/wry/PATCHED.md`). The app builds that copy, and not the published one.
+#[test]
+fn webviews_on_x11_are_given_no_icon() {
+    let made = std::fs::read_to_string(root().join("vendor/wry/src/webkitgtk/mod.rs")).unwrap();
+    assert!(made.contains("gtk::Window::new(gtk::WindowType::Popup)"), "wry's window is no popup");
+    assert!(!made.contains("WindowType::Toplevel"), "wry makes a toplevel again");
+    let manifest = std::fs::read_to_string(root().join("Cargo.toml")).unwrap();
+    assert!(manifest.lines().any(|line| line == r#"wry = { path = "vendor/wry" }"#), "the published wry is built");
 }
 
 /// The fuzzers are a workspace of their own, which takes nothing from the app's: without this they would try the

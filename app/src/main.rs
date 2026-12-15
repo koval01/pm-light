@@ -11,6 +11,7 @@ mod account_panel;
 mod actions;
 mod auth;
 mod autolock;
+mod bring_back;
 mod categories;
 mod checks;
 mod composer;

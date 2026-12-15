@@ -357,11 +357,48 @@ fn settings_page(app: &App) {
     settings.set_open(true);
 }
 
+/// The whole list of tabs, longer than the smallest window: each group's name stands apart from the group above, and
+/// the scroll bar has room of its own beside the rows.
+fn every_tab(app: &App) {
+    let groups: [(&str, &[(&str, &str)]); 3] = [
+        (
+            "Account",
+            &[
+                ("overview", "Overview"),
+                ("subscription", "Subscription"),
+                ("recovery", "Recovery"),
+                ("account", "Account and password"),
+                ("language", "Language and time"),
+                ("appearance", "Appearance"),
+                ("security", "Security and privacy"),
+            ],
+        ),
+        ("Mail", &[("apps", "Apps"), ("messages", "Messages and composing"), ("privacy", "Email privacy")]),
+        ("This app", &[("application", "Application"), ("connection", "Connection"), ("tor", "Tor")]),
+    ];
+    let mut tabs = Vec::new();
+    for (heading, rows) in groups {
+        for (index, (id, title)) in rows.iter().enumerate() {
+            tabs.push(TabRow {
+                id: (*id).into(),
+                title: (*title).into(),
+                icon: "house".into(),
+                heading: if index == 0 { heading.into() } else { SharedString::default() },
+            });
+        }
+    }
+    let settings = app.global::<Settings>();
+    settings.set_tab("appearance".into());
+    settings.set_tabs(model(tabs));
+}
+
 fn settings_pages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     settings_page(app);
     shoot_at("settings-small", 900, 580, 1.0);
     shoot_at("settings-large", 1280, 820, 1.0);
     shoot_at("settings-4k-200", 1920, 1080, 2.0);
+    every_tab(app);
+    shoot_at("settings-tabs-small", 900, 580, 1.0);
     app.global::<Settings>().set_open(false);
     #[cfg(feature = "proofs")]
     check_pages(app, shoot_at);

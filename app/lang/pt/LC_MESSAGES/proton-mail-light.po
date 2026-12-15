@@ -3707,8 +3707,8 @@ msgid "Hide remote images"
 msgstr "Ocultar imagens remotas"
 
 msgctxt "Say"
-msgid "Images always go through Proton's proxy, so senders never see your address."
-msgstr "As imagens sempre passam pelo proxy do Proton, por isso os remetentes nunca veem seu endereço."
+msgid "Load them only when you ask. Either way they come through Proton's proxy, which keeps your address from senders."
+msgstr "Carregar só quando você pedir. De qualquer forma, elas passam pelo proxy do Proton, e os remetentes não veem seu endereço."
 
 msgctxt "Say"
 msgid "Keyboard"

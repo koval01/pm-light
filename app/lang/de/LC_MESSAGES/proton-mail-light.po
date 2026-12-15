@@ -3710,8 +3710,8 @@ msgid "Hide remote images"
 msgstr "Externe Bilder ausblenden"
 
 msgctxt "Say"
-msgid "Images always go through Proton's proxy, so senders never see your address."
-msgstr "Bilder laufen immer über den Proton-Proxy, Absender sehen deine Adresse nicht."
+msgid "Load them only when you ask. Either way they come through Proton's proxy, which keeps your address from senders."
+msgstr "Erst laden, wenn du darum bittest. Sie laufen in jedem Fall über den Proton-Proxy, Absender sehen deine Adresse nicht."
 
 msgctxt "Say"
 msgid "Keyboard"

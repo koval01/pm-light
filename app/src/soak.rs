@@ -83,6 +83,8 @@ struct Soak {
     watch: Watch,
     /// How often the window was found minimised though it had been brought back: the run then drives nothing.
     not_back: u64,
+    /// The last actions taken, the latest first: the journal names them when the window is found minimised.
+    last: [Option<Action>; 3],
     requests: Arc<RequestLog>,
     note: PathBuf,
     /// Something open that the next action puts away first: a letter, settings, a preview, the palette, contacts.
@@ -123,6 +125,7 @@ pub fn start(app: &App, note: PathBuf, minutes: u64) {
         memory: Vec::new(),
         watch: Watch::start(),
         not_back: 0,
+        last: [None; 3],
         requests,
         note,
         open: None,
@@ -195,9 +198,17 @@ fn act() {
         soak.watch.doing(action.name());
         let pick = soak.random.random::<u64>();
         let app = soak.app.upgrade()?;
-        if soak.open != Some(Action::Minimise) && app.window().is_minimized() {
+        // The system is asked as well: the toolkit's copy may say the window is back when it is not.
+        let minimised = app.window().is_minimized() || crate::bring_back::minimised_on_screen(&app) == Some(true);
+        if soak.open != Some(Action::Minimise) && minimised {
             soak.not_back += 1;
+            log::warn!(
+                "the long run found the window minimised after it was brought back: the system says {}, after {}",
+                actions::minimised_on_screen(&app),
+                last_names(&soak.last)
+            );
         }
+        soak.last = [Some(action), soak.last[0], soak.last[1]];
         Some((soak.service.clone(), app, soak.rows.clone(), soak.open.take(), action, pick))
     });
     let Some((service, app, rows, open, action, pick)) = chosen else {
@@ -216,6 +227,12 @@ fn act() {
         }
     });
     next_after_a_while();
+}
+
+/// The actions taken last, the latest first, by their fixed names.
+fn last_names(last: &[Option<Action>]) -> String {
+    let names: Vec<&str> = last.iter().flatten().map(|action| action.name()).collect();
+    if names.is_empty() { "nothing".to_owned() } else { names.join(", ") }
 }
 
 /// What `<file>.soak` holds: numbers, and paths without ids.
@@ -276,7 +293,7 @@ fn finish() {
             }
             left_alone("minimised", text, move |text| {
                 if let Some(app) = app.upgrade() {
-                    app.window().set_minimized(false);
+                    crate::bring_back::bring_back(&app);
                 }
                 written(note, &text);
             });

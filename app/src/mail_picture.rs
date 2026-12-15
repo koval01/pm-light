@@ -352,6 +352,10 @@ fn make(app: &App, prepared: PrintDocument, purpose: Purpose) {
     match built {
         Ok(view) => {
             crate::webviews::scripts_settled(&view);
+            #[cfg(target_os = "linux")]
+            if purpose == Purpose::Check {
+                crate::webviews::icon_again(&view);
+            }
             VIEW.set(Some(view));
             reached("page made");
         }

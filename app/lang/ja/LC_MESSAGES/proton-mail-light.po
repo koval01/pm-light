@@ -3707,8 +3707,8 @@ msgid "Hide remote images"
 msgstr "外部画像を非表示"
 
 msgctxt "Say"
-msgid "Images always go through Proton's proxy, so senders never see your address."
-msgstr "画像は常にProtonのプロキシを経由するため、送信者にあなたのIPアドレスが知られることはありません。"
+msgid "Load them only when you ask. Either way they come through Proton's proxy, which keeps your address from senders."
+msgstr "表示を求めたときだけ読み込みます。いずれの場合も画像はProtonのプロキシを経由するため、送信者にあなたのIPアドレスは知られません。"
 
 msgctxt "Say"
 msgid "Keyboard"
