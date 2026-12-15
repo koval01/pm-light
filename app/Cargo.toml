@@ -56,7 +56,7 @@ sys-locale = "0.3"
 tray-icon = "0.26"
 tokio = { version = "1", features = ["rt-multi-thread"] }
 # The version Tor's crates use, with the one part they turn on.
-sysinfo = { version = "0.38", default-features = false, features = ["system"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 # `x11`: on Linux a webview inside the window needs it, and without it every webview is refused.
 wry = { version = "0.57", default-features = false, features = ["os-webview", "mac-proxy", "x11"] }
 
