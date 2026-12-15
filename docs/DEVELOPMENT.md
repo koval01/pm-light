@@ -341,6 +341,11 @@ screen, and it never touches the real Keychain entries.
   link check (`gtk_window_resize` did nothing) and holds it there whenever GTK lays the page out again, which a size given once
   did not survive; `app/tests/structure.rs` keeps every `set_bounds` there. The mail's
   page is also not made ahead of time until its pane has room (`mail_view::warm_up`).
+- **A minimised window brought back.** Slint's `show` leaves a minimised window minimised, and on X11 never brought
+  one back. Its copy of the minimised state lags behind the system's, since winit's X11 side reports no minimising by
+  the window manager, so `set_minimized(false)` can change nothing and reach no one: the long run found the window
+  minimised after two Minimises in a row, the system saying minimised and Slint not. `bring_back` asks winit itself,
+  and `app/tests/structure.rs` keeps every other way out.
 - **A webview's icon on X11.** wry puts a webview in an X window of its own under a `GtkWindow`, which GDK knows as a
   foreign window. Made a toplevel, GTK gave it an icon again whenever its style's icon theme changed, and
   `gdk_window_update_icon` read the toplevel record a foreign window lacks: SIGSEGV inside `gtk_window_show`, as a mail
