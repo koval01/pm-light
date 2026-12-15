@@ -89,7 +89,10 @@ A new letter follows `DraftMIMEType`, and any other takes the type of the mail i
 reply to HTML mail stays HTML whatever the setting says. Saved drafts were seen coming back. A real `text/plain` send is
 left to a real run.
 
-## To check before the first Windows run
+## Windows
+
+The author has run the app on Windows 11, and it works. Windows 10 has been reached only by CI, and what follows is
+what has not been looked at one by one on either.
 
 - Prepared before any run: every webview has a data folder of the app's own, a mail and the editor come over a protocol
   instead of `NavigateToString` and its 2 MB, notifications carry a registered app id, the title bar follows the theme,

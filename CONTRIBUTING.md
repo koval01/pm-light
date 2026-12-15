@@ -8,6 +8,7 @@ short version.
 
 - Open an issue first for anything larger than a fix, so that the work is not done twice or turned down late.
 - Security problems never go into a public issue: see [the security policy](.github/SECURITY.md).
+- Replies in issues are drafted with AI and read and sent by the author, who answers for them.
 
 ## The rules that are never bent
 
@@ -16,6 +17,9 @@ short version.
 - **Tests are never too many.** Every change tests everything it does, each test is seen failing on broken code, and a
   bug found becomes a test before it is fixed. See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#tests-are-never-too-many).
 - **Only Rust.** Everything the app runs is Rust. Scripts around it (checks, builds, bundling) may be shell or Python.
+- **AI is welcome, never hidden and never in charge.** A commit AI had any part in names each model in a
+  `Co-Authored-By:` trailer, and a pull request says so. You decide; AI does what you ask, and you answer for every
+  line it wrote as if it were yours. See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#ai).
 - **English only** in code, comments, logs, tests, documentation and commit messages. Other languages live only in
   the translation files, `app/lang`. `app/tests/english_only.rs` enforces it.
 - **No `unwrap`, `expect`, `panic!`, indexing or string slicing that can fail** outside tests: a panic on mail is a

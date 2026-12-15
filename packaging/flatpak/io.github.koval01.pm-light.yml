@@ -1,3 +1,4 @@
+# Written with AI, like most of this project (README, "Made with AI, in the open").
 # PM Light as a Flatpak, built from source with no network: scripts/pack-flatpak.sh lays out what this file names
 # (`source`, `cargo-sources.json`, `shared-modules`) beside it and runs flatpak-builder.
 id: io.github.koval01.pm-light
