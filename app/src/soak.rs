@@ -198,7 +198,9 @@ fn act() {
         soak.watch.doing(action.name());
         let pick = soak.random.random::<u64>();
         let app = soak.app.upgrade()?;
-        if soak.open != Some(Action::Minimise) && app.window().is_minimized() {
+        // The system is asked as well: the toolkit's copy may say the window is back when it is not.
+        let minimised = app.window().is_minimized() || crate::bring_back::minimised_on_screen(&app) == Some(true);
+        if soak.open != Some(Action::Minimise) && minimised {
             soak.not_back += 1;
             log::warn!(
                 "the long run found the window minimised after it was brought back: the system says {}, after {}",
@@ -291,7 +293,7 @@ fn finish() {
             }
             left_alone("minimised", text, move |text| {
                 if let Some(app) = app.upgrade() {
-                    app.window().set_minimized(false);
+                    crate::bring_back::bring_back(&app);
                 }
                 written(note, &text);
             });
