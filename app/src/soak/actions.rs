@@ -298,6 +298,17 @@ fn choose_engine(service: &Arc<Service>, app: &App, engine: i32) {
     app.global::<Settings>().invoke_back();
 }
 
+/// Whether the windowing system has the window minimised, in words for the journal: what the toolkit keeps of it is
+/// its own copy, which may lag behind.
+pub fn minimised_on_screen(app: &App) -> &'static str {
+    use slint::winit_030::WinitWindowAccessor as _;
+    match app.window().with_winit_window(slint::winit_030::winit::window::Window::is_minimized).flatten() {
+        Some(true) => "minimised",
+        Some(false) => "not minimised",
+        None => "nothing",
+    }
+}
+
 /// What the previous action left open goes, as a person would close it.
 pub fn put_away(app: &App, open: Action) {
     match open {
@@ -306,7 +317,14 @@ pub fn put_away(app: &App, open: Action) {
             app.invoke_search("".into());
         }
         Action::Settings | Action::Switch => app.global::<Settings>().invoke_back(),
-        Action::Minimise => app.window().set_minimized(false),
+        Action::Minimise => {
+            log::debug!(
+                "the long run brings the window back: the system says {}, the toolkit minimised {}",
+                minimised_on_screen(app),
+                app.window().is_minimized()
+            );
+            app.window().set_minimized(false);
+        }
         Action::Hide => drop(app.show()),
         Action::OtherEngine => {
             if let Some(service) = crate::actions::service() {
