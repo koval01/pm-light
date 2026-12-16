@@ -279,8 +279,8 @@ fn the_signed_part_ends_every_line_with_crlf_once() {
 
 #[test]
 fn reads_the_subject_of_the_encrypted_part() {
-    let raw = b"Subject: =?utf-8?Q?Caf=C3=A9_plans?=\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHello";
-    assert_eq!(parse_mime(raw).subject.as_deref(), Some("Caf\u{e9} plans"));
+    let raw = b"Subject: =?utf-8?Q?R=C3=A9sum=C3=A9_plans?=\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHello";
+    assert_eq!(parse_mime(raw).subject.as_deref(), Some("R\u{e9}sum\u{e9} plans"));
 }
 
 #[test]
