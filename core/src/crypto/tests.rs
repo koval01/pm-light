@@ -456,7 +456,7 @@ fn a_signature_made_for_something_else_is_none_of_a_text() {
 
 /// Mail as programs outside Proton make it: GnuPG, through `scripts/pgp-letters.sh`, to address keys of its own,
 /// locked with the key secret of Proton's example password as Proton's older address keys are.
-mod letters {
+pub mod letters {
     use super::*;
     use crate::mime::parse_mime;
 
@@ -483,10 +483,15 @@ mod letters {
 
     fn opened() -> Arc<dyn Crypto> {
         let crypto = engine();
+        unlock(&*crypto);
+        crypto
+    }
+
+    /// Opens the two address keys GnuPG's letters are encrypted to, `address-ecc` and `address-rsa`.
+    pub fn unlock(crypto: &dyn Crypto) {
         let secret = crypto.key_secret(PASSWORD, &[locked_user_key()], &salts()).unwrap();
         let addresses = vec![address(ECC, letter!("address-ecc.asc")), address(RSA, letter!("address-rsa.asc"))];
         crypto.unlock(vec![locked_user_key()], addresses, &secret).unwrap();
-        crypto
     }
 
     fn read(armored: &str, to: &str, senders: &[&str]) -> Decrypted {
@@ -567,6 +572,25 @@ mod letters {
     fn with_only_keys_that_cannot_be_read_a_signature_stays_unknown() {
         let decrypted = read(letter!("stranger.pgp"), ECC, &["not a key"]);
         assert_eq!(decrypted.signature, SignatureStatus::Unknown);
+    }
+
+    #[test]
+    fn a_signature_in_its_own_mime_part_is_checked() {
+        let decrypted = read(letter!("multipart-signed.pgp"), ECC, &[]);
+        assert_eq!(decrypted.signature, SignatureStatus::Unsigned, "the encrypted message itself is not signed");
+        holds_the_letter(&decrypted);
+        let signed = parse_mime(&decrypted.data).signed.unwrap();
+        let crypto = opened();
+        let check = |data: &[u8], senders: &[&str]| {
+            let senders: Vec<String> = senders.iter().map(|key| (*key).to_string()).collect();
+            crypto.mime_signature(data, &signed.signature, &senders)
+        };
+        assert_eq!(check(&signed.data, &[letter!("sender-ecc.pub.asc")]), SignatureStatus::Valid);
+        assert_eq!(check(&signed.data, &[letter!("stranger.pub.asc")]), SignatureStatus::Invalid);
+        assert_eq!(check(&signed.data, &[]), SignatureStatus::Unknown);
+        let mut changed = signed.data.clone();
+        changed.extend_from_slice(b" ");
+        assert_eq!(check(&changed, &[letter!("sender-ecc.pub.asc")]), SignatureStatus::Invalid);
     }
 
     #[test]

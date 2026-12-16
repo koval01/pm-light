@@ -2,14 +2,15 @@
 
 use super::rows::RowOpens;
 use super::{
-    Arc, Attachment, Counts, Deserialize, Engine, Error, Folder, KEPT_THREADS, ListOptions, MIME_CACHE_MESSAGES,
-    MailChange, MailProtection, MailStore, Message, MessageMeta, MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES,
-    OPENED_MESSAGES, Ordering, PathBuf, PublicKeyRow, Result, STANDARD, Service, StreamExt, Value, api, body_text,
-    details, encoded, html, images::settle_inline, is_inline_image, mail_store, on_worker, parse_mime, safety, send,
-    stream, text, to_data_url,
+    Arc, Attachment, Counts, Deserialize, Engine, Error, Folder, KEPT_THREADS, ListOptions, MailChange, MailStore,
+    Message, MessageMeta, MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES, OPENED_MESSAGES, Ordering, PathBuf,
+    PublicKeyRow, Result, STANDARD, Service, StreamExt, Value, api, encoded, images::settle_inline, is_inline_image,
+    mail_store, on_worker, safety, send, stream, text, to_data_url,
 };
 use crate::{crypto::SignatureStatus, html::placed::Placed, view::StoredList};
 use std::path::Path;
+
+mod opening;
 
 /// Never grouped, as `ALWAYS_MESSAGE_LABELS` in Proton's client.
 const ALWAYS_MESSAGES: [&str; 2] = ["drafts", "sent"];
@@ -248,7 +249,7 @@ impl Service {
     }
 
     /// Written behind the reader's back: nobody waits for the disk to see a message.
-    fn store_message(&self, message: &Arc<Message>) {
+    pub(super) fn store_message(&self, message: &Arc<Message>) {
         let Some(store) = self.store() else { return };
         let message = message.clone();
         let files =
@@ -335,98 +336,6 @@ impl Service {
             log::debug!("read {} of them ahead", done.iter().filter(|read| **read).count());
             me.opening_ahead.store(false, Ordering::Relaxed);
         });
-    }
-
-    pub async fn message(&self, id: &str) -> Result<Arc<Message>> {
-        #[derive(Deserialize)]
-        struct Reply {
-            #[serde(rename = "Message")]
-            message: api::ApiMessage,
-        }
-        if let Some(kept) = self.kept_message(id) {
-            return Ok(kept);
-        }
-        if let Some(stored) = self.stored_message(id).await {
-            return Ok(stored);
-        }
-        let m = self.client.get::<Reply>(&format!("/mail/v4/messages/{id}")).await?.message;
-        let senders = self.sender_keys_of(&m.meta.sender.address).await;
-
-        let crypto = self.crypto.clone();
-        let (armored, address_id, keys) = (m.body.clone(), m.meta.address_id.clone(), senders.clone());
-        let opened = on_worker(move || crypto.decrypt_message(&armored, &address_id, &keys)).await?;
-
-        let mut attachments: Vec<_> = m.attachments.iter().map(api::to_attachment).collect();
-        let (body, is_html) = if m.mime_type.starts_with("multipart/") {
-            let data = opened.data;
-            let parsed = on_worker(move || Ok(parse_mime(&data))).await?;
-            attachments.extend(parsed.attachments.iter().enumerate().map(|(i, file)| Attachment {
-                id: format!("mime-{i}"),
-                name: file.name.clone(),
-                size: file.data.len() as u64,
-                mime: file.mime.clone(),
-                key_packets: String::new(),
-                signed: false,
-                signature: None,
-                inline: file.inline,
-                content_id: file.content_id.clone(),
-                previewable: safety::can_preview(&file.mime),
-            }));
-            self.remember_mime_files(id, parsed.attachments);
-            match parsed.html {
-                Some(html) => (html, true),
-                None => (parsed.text.unwrap_or_default(), false),
-            }
-        } else {
-            (body_text(&opened.data), m.mime_type == "text/html")
-        };
-
-        let (safe_body, protection) = if is_html {
-            let (inlined, placed) = self.inline_images(&body, &attachments, id, &m.meta.address_id, &senders).await;
-            settle_inline(&mut attachments, &body, &inlined);
-            // On a worker: a panic on hostile input then costs this one message, not the app.
-            let protected = on_worker(move || Ok(html::protect(&inlined))).await?;
-            (placed.fill(&protected.html), protected.protection)
-        } else {
-            settle_inline(&mut attachments, "", "");
-            (String::new(), MailProtection::default())
-        };
-
-        let message = Arc::new(Message {
-            meta: api::to_meta(&m.meta, None),
-            address_id: m.meta.address_id.clone(),
-            size: m.size,
-            signature: opened.signature,
-            details: details::details_of(m.header.as_deref().unwrap_or_default()),
-            raw_headers: m.header.clone().unwrap_or_default(),
-            unsubscribe: api::to_unsubscribe(m.unsubscribe_methods.as_ref()),
-            receipt_requested: api::needs_read_receipt(m.meta.flags, &m.parsed_headers),
-            cc: api::cc_of(&m.meta),
-            bcc: api::bcc_of(&m.meta),
-            reply_to: api::reply_to_of(&m),
-            body,
-            safe_body,
-            protection,
-            html: is_html,
-            attachments,
-            from_proton: Some(m.meta.sender.is_proton == 1),
-            official: Some(crate::official::is_official(&m.meta, opened.signature)),
-        });
-        self.keep_message(message.clone());
-        self.store_message(&message);
-        Ok(message)
-    }
-
-    pub(super) fn remember_mime_files(&self, id: &str, files: Vec<MimeAttachment>) {
-        let mut cache = self.mime_files.lock();
-        cache.retain(|(message, _)| message != id);
-        if !files.is_empty() {
-            cache.push_back((id.to_string(), files));
-        }
-        while cache.len() > MIME_CACHE_MESSAGES {
-            cache.pop_front();
-        }
-        drop(cache);
     }
 
     /// The mail with a short address for each of its own pictures, and the pictures, to be put there once it is clean.
