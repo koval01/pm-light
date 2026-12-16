@@ -3,5 +3,10 @@
 useDefault = true
 
 [allowlist]
-description = "Keys made for tests and published as such by Proton, beside the code they test"
-paths = ['''^core/src/crypto/test_key\.asc$''', '''^core/src/crypto/proton_vectors/expired_subkeys_private\.asc$''']
+description = "Keys made for tests: published as such by Proton, or made by scripts/pgp-letters.sh and locked with the key secret of Proton's example password"
+paths = [
+    '''^core/src/crypto/test_key\.asc$''',
+    '''^core/src/crypto/proton_vectors/expired_subkeys_private\.asc$''',
+    '''^core/src/crypto/pgp_letters/address-ecc\.asc$''',
+    '''^core/src/crypto/pgp_letters/address-rsa\.asc$''',
+]
