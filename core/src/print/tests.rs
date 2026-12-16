@@ -216,6 +216,7 @@ pub fn sample() -> Message {
         attachments: Vec::new(),
         from_proton: Some(false),
         official: Some(false),
+        protected_subject: None,
     }
 }
 

@@ -629,6 +629,7 @@ pub(super) fn a_kept_message(id: &str) -> Arc<Message> {
         attachments: Vec::new(),
         from_proton: Some(false),
         official: Some(false),
+        protected_subject: None,
     })
 }
 

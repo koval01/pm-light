@@ -35,6 +35,9 @@ What this client defends against, how, and what it does not. It records the find
 - **A `mailto:` link** can come from any page and only fills in a letter for a person to read. Only recipients, subject
   and body are taken: `attach=` and the like are ignored, the body is escaped, a link over 64 KiB is refused, and a link
   that arrives while the app is locked waits until it is opened.
+- **The subject inside an encrypted mail** is the sender's own words, like the one outside. It is read from the outer
+  headers of the decrypted MIME only when the server's subject is "...", at most 998 characters, and shown on a line of
+  its own with a lock, as Proton's web client shows it. It never takes the place of the subject in the list.
 - **Seals, scans and signed files** are read only by a build with the `proofs` feature, which releases leave out
   ([PROOFS.md](PROOFS.md)). What follows on them is about such a build.
 - **Signed files** (`proofs/signed.rs`, `crypto/certified.rs`): a `.p7s` with its file, a `.p7m` and S/MIME mail are read as

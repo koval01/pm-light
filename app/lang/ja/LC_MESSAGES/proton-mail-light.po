@@ -4735,6 +4735,10 @@ msgid "Rename"
 msgstr "名前を変更"
 
 msgctxt "App"
+msgid "Subject: {}"
+msgstr "件名: {}"
+
+msgctxt "App"
 msgid "This message is deleted by itself on {}."
 msgstr "このメールは{}に自動的に削除されます。"
 
