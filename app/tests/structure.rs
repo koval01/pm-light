@@ -52,7 +52,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/mapping/settings.rs", 368),
     ("core/src/journal.rs", 367),
     ("core/src/print.rs", 365),
-    ("app/src/tray.rs", 364),
+    ("app/src/tray.rs", 363),
     ("core/src/html/hints.rs", 363),
     ("app/src/settings/filter_pages.rs", 360),
     ("app/src/soak.rs", 357),
