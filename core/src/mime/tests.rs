@@ -264,6 +264,14 @@ fn only_an_openpgp_signature_of_the_whole_mail_is_taken() {
 }
 
 #[test]
+fn a_signature_as_long_as_allowed_is_taken() {
+    // 64 KiB, as docs/SECURITY.md promises; written out, so that the limit cannot move unnoticed.
+    let longest = "a".repeat(64 * 1024);
+    let signed = parse_mime(&signed_mail(SIGNED_CONTENT, "application/pgp-signature", &longest)).signed.unwrap();
+    assert_eq!(signed.signature.len(), 64 * 1024);
+}
+
+#[test]
 fn the_signed_part_ends_every_line_with_crlf_once() {
     assert_eq!(with_crlf(b"a\nb\r\nc\n\nd\r"), b"a\r\nb\r\nc\r\n\r\nd\r");
     assert_eq!(with_crlf(b""), b"");
