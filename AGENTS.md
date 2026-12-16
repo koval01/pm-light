@@ -267,6 +267,9 @@ lesson.
 - CAPTCHA and human verification are passed only by a person, on Proton's own page. Protection is never bypassed.
 - Check the protocol against Proton's sources (`gh search code`, `gh api`), not memory. The record is
   `docs/PROTOCOL.md`: update it with every new API call.
+- Proton's web client, [WebClients/applications/mail](https://github.com/ProtonMail/WebClients/tree/main/applications/mail),
+  is the reference: where behaviour is a choice, do as it does. Its code is read to learn the server and the protocol,
+  never copied.
 - Signing in to a real account, sending, and retrying a sign-in are done only by the maintainer. Do not read `.env.live`.
   After a sign-in error do not retry: failures can lock the account.
 - No one's trademarks, Proton's included, in the app's name, logo, icons, look, file and bundle names, the site or a

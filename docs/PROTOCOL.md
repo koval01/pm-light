@@ -4,7 +4,8 @@ Every call and rule was checked against source code, not memory. Sources:
 
 - **Go**: [go-proton-api](https://github.com/ProtonMail/go-proton-api), the client library of Bridge.
 - **SRP**: [go-srp](https://github.com/ProtonMail/go-srp).
-- **Web**: [WebClients](https://github.com/ProtonMail/WebClients), the official web client.
+- **Web**: [WebClients/applications/mail](https://github.com/ProtonMail/WebClients/tree/main/applications/mail), the
+  official web client, and its OpenPGP library `pmcrypto`: the reference for the protocol and for behaviour.
 
 Status words: **matches** — as in the source; **fixed** — the check found a difference and the code now follows the
 source; **assumption** — the sources disagree or say nothing, and the decision is described.
