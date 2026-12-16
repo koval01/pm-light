@@ -39,10 +39,21 @@ pub struct MimeResult {
     pub text: Option<String>,
     pub html: Option<String>,
     pub attachments: Vec<MimeAttachment>,
+    /// The signature of a mail that is `multipart/signed` as a whole, RFC 3156, kept out of its files.
+    pub signed: Option<SignedPart>,
+}
+
+/// The part a detached OpenPGP signature covers, its lines ended by CRLF as it was signed, and the signature.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SignedPart {
+    pub data: Vec<u8>,
+    pub signature: Vec<u8>,
 }
 
 const MAX_DEPTH: usize = 32;
 const MAX_PARTS: usize = 2000;
+/// An armored signature is well under a kilobyte; one larger than this is not read as one.
+const MAX_SIGNATURE: usize = 64 * 1024;
 
 /// Within a word or a quoted name too, where the standard has no encoded words and senders write them anyway.
 pub(crate) static ENCODED_WORD: Pattern = Pattern::new(r"=\?[^?\s]+\?[bBqQ]\?[^?\r\n]*\?=");
@@ -186,7 +197,49 @@ fn collect_leaves(raw: &[u8], out: &mut MimeResult, depth: usize) {
 #[must_use]
 pub fn parse_mime(raw: &[u8]) -> MimeResult {
     let mut out = MimeResult::default();
-    collect_leaves(raw, &mut out, 0);
+    match signed_parts(raw) {
+        Some((content, signed)) => {
+            collect_leaves(content, &mut out, 1);
+            out.signed = Some(signed);
+        }
+        None => collect_leaves(raw, &mut out, 0),
+    }
+    out
+}
+
+/// A mail signed as a whole: its content and the signature, when it is `multipart/signed` for OpenPGP with exactly
+/// those two parts. Anything else is read as any other mail, its signature a file.
+fn signed_parts(raw: &[u8]) -> Option<(&[u8], SignedPart)> {
+    let (headers, start) = mailparse::parse_headers(raw).ok()?;
+    let content_type = mailparse::parse_content_type(&headers.get_first_value("content-type")?);
+    let protocol = content_type.params.get("protocol")?;
+    if content_type.mimetype != "multipart/signed" || !protocol.eq_ignore_ascii_case("application/pgp-signature") {
+        return None;
+    }
+    let boundary = content_type.params.get("boundary")?;
+    let [content, signature] = split_parts(raw.get(start..)?, boundary)[..] else { return None };
+    let (signature_headers, body_start) = mailparse::parse_headers(signature).ok()?;
+    let kind = mailparse::parse_content_type(&signature_headers.get_first_value("content-type")?).mimetype;
+    let body = signature.get(body_start..)?;
+    if kind != "application/pgp-signature" || body.len() > MAX_SIGNATURE {
+        return None;
+    }
+    let encoding = signature_headers.get_first_value("content-transfer-encoding");
+    let signature = decode_body(body, encoding.as_deref());
+    Some((content, SignedPart { data: with_crlf(content), signature }))
+}
+
+/// Lines ended by CRLF, as RFC 3156 has the part signed whatever the way it came by did to them.
+fn with_crlf(data: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(data.len() + data.len() / 32);
+    let mut previous = 0;
+    for &byte in data {
+        if byte == b'\n' && previous != b'\r' {
+            out.push(b'\r');
+        }
+        out.push(byte);
+        previous = byte;
+    }
     out
 }
 

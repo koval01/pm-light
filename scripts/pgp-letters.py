@@ -92,16 +92,19 @@ def main():
     write("revoked.pgp", encrypt(address, LETTER, senders["revoked"]))
 
     # Signed in MIME, as RFC 3156 has it and as some programs send it: the signature is a part of its own.
-    signature = gpg("--armor", "--detach-sign", "--digest-algo", "sha256", "--local-user", sender,
-                    data=LETTER.encode()).decode().replace("\n", "\r\n")
-    signed = (
-        'Content-Type: multipart/signed; micalg=pgp-sha256; protocol="application/pgp-signature"; boundary="sig"\r\n'
-        f"\r\n--sig\r\n{LETTER}\r\n--sig\r\n"
-        'Content-Type: application/pgp-signature; name="signature.asc"\r\n'
-        'Content-Disposition: attachment; filename="signature.asc"\r\n\r\n'
-        f"{signature}\r\n--sig--\r\n"
-    )
-    write("multipart-signed.pgp", encrypt(address, signed))
+    def signed_in_mime(signer):
+        signature = gpg("--armor", "--detach-sign", "--digest-algo", "sha256", "--local-user", signer,
+                        data=LETTER.encode()).decode().replace("\n", "\r\n")
+        return (
+            'Content-Type: multipart/signed; micalg=pgp-sha256; protocol="application/pgp-signature"; boundary="sig"'
+            f"\r\n\r\n--sig\r\n{LETTER}\r\n--sig\r\n"
+            'Content-Type: application/pgp-signature; name="signature.asc"\r\n'
+            'Content-Disposition: attachment; filename="signature.asc"\r\n\r\n'
+            f"{signature}\r\n--sig--\r\n"
+        )
+    write("multipart-signed.pgp", encrypt(address, signed_in_mime(sender)))
+    # Signed twice: the encrypted message by the sender, its MIME by someone else.
+    write("signed-twice.pgp", encrypt(address, signed_in_mime(senders["stranger"]), sender))
 
     # The subject inside the encrypted part, where the outside shows only a placeholder.
     protected = mime(TEXT_PART, head='; protected-headers="v1"\r\nSubject: The plan for Monday')

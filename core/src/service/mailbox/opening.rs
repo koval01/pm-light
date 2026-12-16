@@ -4,6 +4,7 @@ use super::super::{
     Arc, Attachment, Deserialize, MIME_CACHE_MESSAGES, MailProtection, Message, MimeAttachment, Result, Service, api,
     body_text, details, html, images::settle_inline, on_worker, parse_mime, safety,
 };
+use crate::crypto::SignatureStatus;
 
 impl Service {
     pub async fn message(&self, id: &str) -> Result<Arc<Message>> {
@@ -26,7 +27,8 @@ impl Service {
         let opened = on_worker(move || crypto.decrypt_message(&armored, &address_id, &keys)).await?;
 
         let mut attachments: Vec<_> = m.attachments.iter().map(api::to_attachment).collect();
-        let (body, is_html) = self.body_of(id, &m, opened.data, &mut attachments).await?;
+        let (body, is_html, signature) =
+            self.body_of(id, &m, opened.data, opened.signature, &senders, &mut attachments).await?;
 
         let (safe_body, protection) = if is_html {
             let (inlined, placed) = self.inline_images(&body, &attachments, id, &m.meta.address_id, &senders).await;
@@ -43,7 +45,7 @@ impl Service {
             meta: api::to_meta(&m.meta, None),
             address_id: m.meta.address_id.clone(),
             size: m.size,
-            signature: opened.signature,
+            signature,
             details: details::details_of(m.header.as_deref().unwrap_or_default()),
             raw_headers: m.header.clone().unwrap_or_default(),
             unsubscribe: api::to_unsubscribe(m.unsubscribe_methods.as_ref()),
@@ -57,25 +59,36 @@ impl Service {
             html: is_html,
             attachments,
             from_proton: Some(m.meta.sender.is_proton == 1),
-            official: Some(crate::official::is_official(&m.meta, opened.signature)),
+            official: Some(crate::official::is_official(&m.meta, signature)),
         });
         self.keep_message(message.clone());
         self.store_message(&message);
         Ok(message)
     }
 
-    /// The text of a message, and whether it is HTML. The files its PGP/MIME holds join `attachments`.
+    /// The text of a message, whether it is HTML, and what its signature says. The files its PGP/MIME holds join
+    /// `attachments`.
     async fn body_of(
         &self,
         id: &str,
         m: &api::ApiMessage,
         data: Vec<u8>,
+        signature: SignatureStatus,
+        senders: &[String],
         attachments: &mut Vec<Attachment>,
-    ) -> Result<(String, bool)> {
+    ) -> Result<(String, bool, SignatureStatus)> {
         if !m.mime_type.starts_with("multipart/") {
-            return Ok((body_text(&data), m.mime_type == "text/html"));
+            return Ok((body_text(&data), m.mime_type == "text/html", signature));
         }
-        let parsed = on_worker(move || Ok(parse_mime(&data))).await?;
+        let mut parsed = on_worker(move || Ok(parse_mime(&data))).await?;
+        let signature = match parsed.signed.take() {
+            // As Proton's web client: the signature of the encrypted message first, then the one in the mail.
+            Some(signed) if signature == SignatureStatus::Unsigned => {
+                let (crypto, senders) = (self.crypto.clone(), senders.to_vec());
+                on_worker(move || Ok(crypto.mime_signature(&signed.data, &signed.signature, &senders))).await?
+            }
+            _ => signature,
+        };
         attachments.extend(parsed.attachments.iter().enumerate().map(|(i, file)| Attachment {
             id: format!("mime-{i}"),
             name: file.name.clone(),
@@ -90,8 +103,8 @@ impl Service {
         }));
         self.remember_mime_files(id, parsed.attachments);
         Ok(match parsed.html {
-            Some(html) => (html, true),
-            None => (parsed.text.unwrap_or_default(), false),
+            Some(html) => (html, true, signature),
+            None => (parsed.text.unwrap_or_default(), false, signature),
         })
     }
 
@@ -107,3 +120,6 @@ impl Service {
         drop(cache);
     }
 }
+
+#[cfg(test)]
+mod tests;
