@@ -187,8 +187,12 @@ audit and the known limits.
 
 ## Matching Proton
 
-The protocol is checked against `go-proton-api` and the official web client: see [docs/PROTOCOL.md](docs/PROTOCOL.md)
-and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+This client follows Proton's own open-source code. We read
+[WebClients/applications/mail](https://github.com/ProtonMail/WebClients/tree/main/applications/mail), the official web
+client, and `go-proton-api` to learn how Proton's servers work, and treat their protocol and behaviour as the reference
+this client is checked against. No code is copied from them: this client is written in Rust from scratch. It is
+unofficial and not affiliated with Proton AG. See [docs/PROTOCOL.md](docs/PROTOCOL.md) and
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## License
 
