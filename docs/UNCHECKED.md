@@ -63,7 +63,6 @@ that ran out after it signed, a revoked one, a public key sent along, and inline
 real window with mail sent from Thunderbird or GnuPG. Known to differ from Proton's web client, by its `pmcrypto`:
 
 - A signature in a `multipart/signed` part of its own is not checked, and `signature.asc` is listed as a file.
-- A signature by a key other than the sender's known ones is called unknown, where Proton calls it invalid.
 - The subject inside the encrypted part (`protected-headers`) is not read.
 - Inline PGP is shown as its armor. Whether Proton's web client opens it was not found in its code.
 

@@ -3,6 +3,10 @@
 
 #[cfg(feature = "proofs")]
 pub mod certified;
+mod signature;
+
+pub use signature::SignatureStatus;
+use signature::status_of;
 
 use crate::error::{Error, Result};
 use parking_lot::RwLock;
@@ -19,7 +23,7 @@ use proton_crypto_account::{
     },
     salts::{KeySecret, Salt, Salts},
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::{
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},
@@ -29,15 +33,6 @@ use std::{
 const CLOCK_SKEW_SECONDS: u64 = 24 * 3600;
 const AES256: &str = "aes256";
 const AES128: &str = "aes128";
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum SignatureStatus {
-    Valid,
-    Invalid,
-    Unknown,
-    Unsigned,
-}
 
 pub struct Decrypted {
     pub data: Vec<u8>,
@@ -143,15 +138,6 @@ const fn algorithm_name(algorithm: SessionKeyAlgorithm) -> &'static str {
 
 fn algorithm_of(name: &str) -> SessionKeyAlgorithm {
     if name == AES128 { SessionKeyAlgorithm::Aes128 } else { SessionKeyAlgorithm::Aes256 }
-}
-
-const fn status_of(result: &std::result::Result<(), VerificationError>) -> SignatureStatus {
-    match result {
-        Ok(()) => SignatureStatus::Valid,
-        Err(VerificationError::NotSigned(_)) => SignatureStatus::Unsigned,
-        Err(VerificationError::Failed(..) | VerificationError::BadContext(..)) => SignatureStatus::Invalid,
-        Err(_) => SignatureStatus::Unknown,
-    }
 }
 
 struct AddressKeyring<P: PGPProviderSync> {
@@ -288,7 +274,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
             .decrypt(armored, DataEncoding::Armor)
             .map_err(Error::crypto)?;
         drop(keyring);
-        let signature = status_of(&verified.verification_result().map(drop));
+        let signature = status_of(&verified.verification_result().map(drop), !senders.is_empty());
         Ok(Decrypted { data: verified.into_vec(), signature })
     }
 
