@@ -453,3 +453,134 @@ fn a_signature_made_for_something_else_is_none_of_a_text() {
         assert_eq!(engine().clearsigned_text(&text, std::slice::from_ref(&signer)), None, "made for {made_for}");
     }
 }
+
+/// Mail as programs outside Proton make it: GnuPG, through `scripts/pgp-letters.sh`, to address keys of its own,
+/// locked with the key secret of Proton's example password as Proton's older address keys are.
+mod letters {
+    use super::*;
+    use crate::mime::parse_mime;
+
+    const ECC: &str = "address-ecc";
+    const RSA: &str = "address-rsa";
+
+    macro_rules! letter {
+        ($name:literal) => {
+            include_str!(concat!("pgp_letters/", $name))
+        };
+    }
+
+    fn address(id: &str, armored: &str) -> AddressInput {
+        let key = LockedKey {
+            id: KeyId::from(id),
+            private_key: ArmoredPrivateKey::from(armored),
+            token: None,
+            signature: None,
+            flags: Some(KeyFlag::default()),
+            ..locked_user_key()
+        };
+        AddressInput { id: id.into(), keys: vec![key] }
+    }
+
+    fn opened() -> Arc<dyn Crypto> {
+        let crypto = engine();
+        let secret = crypto.key_secret(PASSWORD, &[locked_user_key()], &salts()).unwrap();
+        let addresses = vec![address(ECC, letter!("address-ecc.asc")), address(RSA, letter!("address-rsa.asc"))];
+        crypto.unlock(vec![locked_user_key()], addresses, &secret).unwrap();
+        crypto
+    }
+
+    fn read(armored: &str, to: &str, senders: &[&str]) -> Decrypted {
+        let senders: Vec<String> = senders.iter().map(|key| (*key).to_string()).collect();
+        opened().decrypt_message(armored, to, &senders).unwrap()
+    }
+
+    /// The text and the one file every letter but the special ones carries.
+    fn holds_the_letter(decrypted: &Decrypted) {
+        let parsed = parse_mime(&decrypted.data);
+        assert_eq!(parsed.text.as_deref().map(str::trim), Some("A letter from GnuPG."));
+        let names: Vec<&str> = parsed.attachments.iter().map(|file| file.name.as_str()).collect();
+        assert_eq!(names, ["notes.txt"]);
+        assert_eq!(parsed.attachments[0].data, b"Notes for Monday.\r\n");
+    }
+
+    #[test]
+    fn both_address_keys_open() {
+        let crypto = opened();
+        assert!(crypto.has_keys_for(ECC) && crypto.has_keys_for(RSA));
+    }
+
+    #[test]
+    fn a_letter_signed_and_encrypted_by_gnupg_reads_with_its_signature() {
+        let decrypted = read(letter!("signed-inside.pgp"), ECC, &[letter!("sender-ecc.pub.asc")]);
+        holds_the_letter(&decrypted);
+        assert_eq!(decrypted.signature, SignatureStatus::Valid);
+    }
+
+    #[test]
+    fn an_rsa_address_key_opens_its_letter() {
+        let decrypted = read(letter!("rsa-recipient.pgp"), RSA, &[letter!("sender-ecc.pub.asc")]);
+        holds_the_letter(&decrypted);
+        assert_eq!(decrypted.signature, SignatureStatus::Valid);
+    }
+
+    #[test]
+    fn rsa_senders_of_either_size_are_checked() {
+        for (letter, key) in [
+            (letter!("rsa2048.pgp"), letter!("sender-rsa2048.pub.asc")),
+            (letter!("rsa4096.pgp"), letter!("sender-rsa4096.pub.asc")),
+        ] {
+            let decrypted = read(letter, ECC, &[key]);
+            holds_the_letter(&decrypted);
+            assert_eq!(decrypted.signature, SignatureStatus::Valid);
+        }
+    }
+
+    #[test]
+    fn an_unsigned_letter_says_so() {
+        let decrypted = read(letter!("unsigned.pgp"), ECC, &[letter!("sender-ecc.pub.asc")]);
+        holds_the_letter(&decrypted);
+        assert_eq!(decrypted.signature, SignatureStatus::Unsigned);
+    }
+
+    #[test]
+    fn with_no_key_of_the_sender_a_signature_stays_unknown() {
+        let decrypted = read(letter!("signed-inside.pgp"), ECC, &[]);
+        assert_eq!(decrypted.signature, SignatureStatus::Unknown);
+    }
+
+    #[test]
+    fn a_letter_signed_while_the_key_held_stays_signed_after_it_ran_out() {
+        let decrypted = read(letter!("expired.pgp"), ECC, &[letter!("expired.pub.asc")]);
+        holds_the_letter(&decrypted);
+        assert_eq!(decrypted.signature, SignatureStatus::Valid);
+    }
+
+    #[test]
+    fn a_revoked_key_proves_nothing() {
+        let decrypted = read(letter!("revoked.pgp"), ECC, &[letter!("revoked.pub.asc")]);
+        holds_the_letter(&decrypted);
+        assert_ne!(decrypted.signature, SignatureStatus::Valid);
+    }
+
+    #[test]
+    fn a_public_key_sent_along_is_a_file_of_its_own() {
+        let decrypted = read(letter!("attached-key.pgp"), ECC, &[letter!("sender-ecc.pub.asc")]);
+        let parsed = parse_mime(&decrypted.data);
+        assert_eq!(parsed.text.as_deref().map(str::trim), Some("A letter from GnuPG."));
+        let key = parsed.attachments.iter().find(|file| file.name == "ecc.asc").expect("the key as a file");
+        assert_eq!(key.mime, "application/pgp-keys");
+        assert!(key.data.starts_with(b"-----BEGIN PGP PUBLIC KEY BLOCK-----"));
+    }
+
+    #[test]
+    fn inline_pgp_arrives_whole_inside_the_servers_encryption() {
+        for inline in [letter!("inline-encrypted.txt"), letter!("inline-signed.txt")] {
+            let crypto = opened();
+            let wrapped = crypto.encrypt_body(inline, ECC, None).unwrap().armored;
+            let decrypted = crypto.decrypt_message(&wrapped, ECC, &[]).unwrap();
+            // Text is sealed with its lines ended by CRLF, as OpenPGP asks of text: only the ends of lines may differ.
+            let lines = |text: &str| text.replace("\r\n", "\n");
+            assert_eq!(lines(&String::from_utf8(decrypted.data).unwrap()), lines(inline));
+        }
+    }
+}
