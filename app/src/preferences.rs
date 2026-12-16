@@ -45,8 +45,8 @@ pub struct Preferences {
     pub tour_pending: bool,
     /// Addresses, IP addresses and the like stay covered until pointed at, for a screen others can see.
     pub hide_private: bool,
-    /// An icon in the menu bar or the tray. On macOS the Dock is the way back to a closed window, and the icon is
-    /// left out unless asked for; elsewhere it is the only way back, and always there.
+    /// An icon in the menu bar, asked for on macOS, where the Dock is the way back to a closed window. Elsewhere the
+    /// icon goes with `close_to_tray`: see `tray_icon`.
     pub menu_bar_icon: bool,
     /// Pictures of people from Gravatar, for senders with no logo. Off unless the person turns it on, after being
     /// told that Gravatar learns, in coded form, the addresses of the people who write to them.
@@ -127,6 +127,14 @@ fn save(preferences: &Preferences) {
     }
     if let Err(error) = fs::write(&path, text) {
         log::warn!("could not save preferences: {}", error.kind());
+    }
+}
+
+impl Preferences {
+    /// Whether the icon is shown: on macOS when asked for; elsewhere while a closed window stays in the tray, where
+    /// the icon is its only way back. A window that closes the app needs none.
+    pub const fn tray_icon(&self, macos: bool) -> bool {
+        if macos { self.menu_bar_icon } else { self.close_to_tray }
     }
 }
 

@@ -16,6 +16,17 @@ fn the_menu_bar_icon_is_left_out_only_on_macos() {
     assert!(parse(r#"{"menuBarIcon": true}"#).menu_bar_icon);
 }
 
+/// Off macOS the icon is the way back to a window that stays in the tray, and goes with it: a window that closes the
+/// app needs none (issue 111).
+#[test]
+fn off_macos_the_tray_icon_goes_with_staying_in_the_tray() {
+    let with = |close_to_tray, menu_bar_icon| Preferences { close_to_tray, menu_bar_icon, ..Preferences::default() };
+    assert!(with(true, false).tray_icon(false));
+    assert!(!with(false, true).tray_icon(false));
+    assert!(with(false, true).tray_icon(true));
+    assert!(!with(true, false).tray_icon(true));
+}
+
 /// Gravatar tells a third party about the people one writes with: never on by itself.
 #[test]
 fn gravatar_is_off_unless_turned_on() {

@@ -139,10 +139,9 @@ pub fn listen(app: &App) {
     }));
 }
 
-/// Whether the icon is shown at all: on macOS only when asked for, elsewhere always, since a window closed there
-/// has no other way back.
+/// Whether the icon is shown at all, by `Preferences::tray_icon`.
 pub fn wanted() -> bool {
-    !cfg!(target_os = "macos") || crate::preferences::get().menu_bar_icon
+    crate::preferences::get().tray_icon(cfg!(target_os = "macos"))
 }
 
 /// The icon taken away, as the settings ask.

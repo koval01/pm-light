@@ -97,7 +97,7 @@ fn window_rows(ctx: &Ctx, chosen: &preferences::Preferences) -> Vec<crate::Setti
         ),
         switch("close-to-tray", &ctx.say("look.closeToTray"), "", chosen.close_to_tray),
     ];
-    // Elsewhere the icon is the only way back to a closed window, and is not offered to be turned off.
+    // Elsewhere the icon goes with staying in the tray, where it is the only way back to a closed window.
     if cfg!(target_os = "macos") {
         rows.push(switch(
             "menu-bar-icon",
@@ -148,7 +148,7 @@ fn apply_look(ctx: &Ctx, app: &App, id: &str, value: i32) -> bool {
         let service = ctx.service.clone();
         tokio::spawn(async move { service.view_paged(value == 0).await });
     }
-    if id == "menu-bar-icon" {
+    if id == "menu-bar-icon" || id == "close-to-tray" {
         tray::install(app);
         tray::show_unread(app, u64::try_from(app.get_inbox_unread()).unwrap_or(0));
     }
