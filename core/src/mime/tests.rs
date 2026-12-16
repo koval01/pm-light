@@ -209,3 +209,70 @@ fn junk_cannot_panic_the_parser() {
     }
     assert_eq!(decode_body(b"=\xff=\xd0", Some("quoted-printable")), b"=\xff=\xd0");
 }
+
+/// A mail signed as a whole, RFC 3156: `content` and a signature part of `signature_type` holding `signature`.
+fn signed_mail(content: &str, signature_type: &str, signature: &str) -> Vec<u8> {
+    format!(
+        "Content-Type: multipart/signed; micalg=pgp-sha256; protocol=\"application/pgp-signature\"; boundary=b\n\n\
+         --b\n{content}\n--b\nContent-Type: {signature_type}; name=\"signature.asc\"\n\
+         Content-Disposition: attachment; filename=\"signature.asc\"\n\n{signature}\n--b--\n"
+    )
+    .into_bytes()
+}
+
+const SIGNED_CONTENT: &str = "Content-Type: text/plain\n\nHello\nthere";
+const ARMOR: &str = "-----BEGIN PGP SIGNATURE-----\n\nabc\n-----END PGP SIGNATURE-----";
+
+#[test]
+fn a_mail_signed_as_a_whole_keeps_its_signature_out_of_its_files() {
+    let parsed = parse_mime(&signed_mail(SIGNED_CONTENT, "application/pgp-signature", ARMOR));
+    assert_eq!(parsed.text.as_deref(), Some("Hello\nthere"));
+    assert!(parsed.attachments.is_empty(), "{:?}", parsed.attachments);
+    let signed = parsed.signed.unwrap();
+    assert_eq!(signed.data, b"Content-Type: text/plain\r\n\r\nHello\r\nthere");
+    assert_eq!(signed.signature, ARMOR.as_bytes());
+}
+
+#[test]
+fn a_signature_sent_in_base64_is_decoded() {
+    let content = "Content-Type: application/pgp-signature\nContent-Transfer-Encoding: base64\n\nYWJj";
+    let raw = format!(
+        "Content-Type: multipart/signed; protocol=\"application/pgp-signature\"; boundary=b\n\n--b\n{SIGNED_CONTENT}\n\
+         --b\n{content}\n--b--\n"
+    );
+    assert_eq!(parse_mime(raw.as_bytes()).signed.unwrap().signature, b"abc");
+}
+
+#[test]
+fn only_an_openpgp_signature_of_the_whole_mail_is_taken() {
+    let other_protocol = signed_mail(SIGNED_CONTENT, "application/pgp-signature", ARMOR);
+    let other_protocol = String::from_utf8(other_protocol).unwrap().replace("pgp-signature\"", "pkcs7-signature\"");
+    let wrong_part = signed_mail(SIGNED_CONTENT, "text/plain", ARMOR);
+    let too_large = signed_mail(SIGNED_CONTENT, "application/pgp-signature", &"a".repeat(MAX_SIGNATURE + 1));
+    let three_parts = String::from_utf8(signed_mail(SIGNED_CONTENT, "application/pgp-signature", ARMOR))
+        .unwrap()
+        .replace("--b--", "--b\nContent-Type: text/plain\n\nmore\n--b--");
+    let inside = format!(
+        "Content-Type: multipart/mixed; boundary=outer\n\n--outer\n{}\n--outer--\n",
+        String::from_utf8(signed_mail(SIGNED_CONTENT, "application/pgp-signature", ARMOR)).unwrap()
+    );
+    for raw in [other_protocol.into_bytes(), wrong_part, too_large, three_parts.into_bytes(), inside.into_bytes()] {
+        let parsed = parse_mime(&raw);
+        assert_eq!(parsed.signed, None, "{}", String::from_utf8_lossy(&raw));
+        assert!(parsed.attachments.iter().any(|file| file.name == "signature.asc" || file.mime.contains("signature")));
+    }
+}
+
+#[test]
+fn a_signature_as_long_as_allowed_is_taken() {
+    // 64 KiB, as docs/SECURITY.md promises; written out, so that the limit cannot move unnoticed.
+    let longest = "a".repeat(64 * 1024);
+    let signed = parse_mime(&signed_mail(SIGNED_CONTENT, "application/pgp-signature", &longest)).signed.unwrap();
+    assert_eq!(signed.signature.len(), 64 * 1024);
+}
+
+#[test]
+fn the_signed_part_ends_every_line_with_crlf_once() {
+    assert_eq!(with_crlf(b"a\nb\r\nc\n\nd\r"), b"a\r\nb\r\nc\r\n\r\nd\r");
+    assert_eq!(with_crlf(b""), b"");
+}

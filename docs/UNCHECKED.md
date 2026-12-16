@@ -55,6 +55,17 @@ Saved to the account for Proton's own apps, and the settings say so. Everything 
 - A folder taking its parent's colour: folders here are flat.
 - Signing for external recipients, attaching the public key, the PGP scheme and the prompt to trust keys.
 
+## PGP from outside Proton
+
+`core/src/crypto/tests.rs`, `letters`, reads mail GnuPG made (`scripts/pgp-letters.sh`): PGP/MIME signed and encrypted
+to a Curve25519 or an RSA address key, senders with Ed25519 and RSA keys of 2048 and 4096 bits, unsigned mail, a key
+that ran out after it signed, a revoked one, a public key sent along, a signature in MIME, and inline PGP. None of it
+has been seen in the
+real window with mail sent from Thunderbird or GnuPG. Known to differ from Proton's web client, by its `pmcrypto`:
+
+- The subject inside the encrypted part (`protected-headers`) is not read.
+- Inline PGP is shown as its armor. Whether Proton's web client opens it was not found in its code.
+
 ## Conversations
 
 With `ViewMode` 0 a row is a conversation: its id is the conversation's, `messages` says how many it holds, and every action

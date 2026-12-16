@@ -3,9 +3,14 @@
 
 #[cfg(feature = "proofs")]
 pub mod certified;
+mod signature;
+
+pub use signature::SignatureStatus;
+use signature::status_of;
 
 use crate::error::{Error, Result};
 use parking_lot::RwLock;
+#[cfg(feature = "proofs")]
 use proton_crypto_account::proton_crypto::crypto::{Verifier, VerifierSync};
 use proton_crypto_account::{
     keys::{AddressKeys, LockedKey, UnlockedAddressKey, UnlockedUserKey, UserKeys},
@@ -19,7 +24,7 @@ use proton_crypto_account::{
     },
     salts::{KeySecret, Salt, Salts},
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::{
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},
@@ -29,15 +34,6 @@ use std::{
 const CLOCK_SKEW_SECONDS: u64 = 24 * 3600;
 const AES256: &str = "aes256";
 const AES128: &str = "aes128";
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum SignatureStatus {
-    Valid,
-    Invalid,
-    Unknown,
-    Unsigned,
-}
 
 pub struct Decrypted {
     pub data: Vec<u8>,
@@ -99,6 +95,8 @@ pub trait Crypto: Send + Sync {
     fn decrypt_attachment(&self, key_packets: &[u8], data: &[u8], address_id: &str) -> Result<Vec<u8>>;
     /// Whether one of `sender_keys` made this signature over an opened file.
     fn file_signature(&self, data: &[u8], signature: &str, sender_keys: &[String]) -> SignatureStatus;
+    /// What the signature of a `multipart/signed` mail says of its signed part, as a mail's own signature is read.
+    fn mime_signature(&self, data: &[u8], signature: &[u8], sender_keys: &[String]) -> SignatureStatus;
     fn session_key(&self, key_packets: &[u8], address_id: &str) -> Result<RawSessionKey>;
     fn encrypt_body(&self, text: &str, address_id: &str, signed_at: Option<u64>) -> Result<BodyMaterial>;
     fn encrypt_attachment(&self, data: &[u8], address_id: &str) -> Result<AttachmentMaterial>;
@@ -143,15 +141,6 @@ const fn algorithm_name(algorithm: SessionKeyAlgorithm) -> &'static str {
 
 fn algorithm_of(name: &str) -> SessionKeyAlgorithm {
     if name == AES128 { SessionKeyAlgorithm::Aes128 } else { SessionKeyAlgorithm::Aes256 }
-}
-
-const fn status_of(result: &std::result::Result<(), VerificationError>) -> SignatureStatus {
-    match result {
-        Ok(()) => SignatureStatus::Valid,
-        Err(VerificationError::NotSigned(_)) => SignatureStatus::Unsigned,
-        Err(VerificationError::Failed(..) | VerificationError::BadContext(..)) => SignatureStatus::Invalid,
-        Err(_) => SignatureStatus::Unknown,
-    }
 }
 
 struct AddressKeyring<P: PGPProviderSync> {
@@ -288,7 +277,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
             .decrypt(armored, DataEncoding::Armor)
             .map_err(Error::crypto)?;
         drop(keyring);
-        let signature = status_of(&verified.verification_result().map(drop));
+        let signature = status_of(&verified.verification_result().map(drop), !senders.is_empty());
         Ok(Decrypted { data: verified.into_vec(), signature })
     }
 
@@ -311,24 +300,19 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
     }
 
     fn file_signature(&self, data: &[u8], signature: &str, sender_keys: &[String]) -> SignatureStatus {
-        let senders: Vec<P::PublicKey> =
-            sender_keys.iter().filter_map(|key| self.pgp.public_key_import(key, DataEncoding::Armor).ok()).collect();
-        if senders.is_empty() {
-            return SignatureStatus::Unknown;
-        }
-        let checked = self
-            .pgp
-            .new_verifier()
-            .with_verification_keys(&senders)
-            .at_verification_time(UnixTimestamp::new(seconds_now() + CLOCK_SKEW_SECONDS))
-            .verify_detached(data, signature, DataEncoding::Armor);
-        match checked {
-            Ok(_) => SignatureStatus::Valid,
-            // By a key that is not the sender's: a forwarded file may still carry the signature of whoever made it.
-            Err(VerificationError::NoVerifier(_)) => SignatureStatus::Unknown,
+        match signature::detached(&self.pgp, data, signature.as_bytes(), sender_keys) {
+            (Ok(()), true) => SignatureStatus::Valid,
+            // No key of the sender's, or a key that is not theirs: a forwarded file may still carry the signature of
+            // whoever made it.
+            (_, false) | (Err(VerificationError::NoVerifier(_)), true) => SignatureStatus::Unknown,
             // There is a signature, and one that cannot be read is no better than one that does not fit.
-            Err(_) => SignatureStatus::Invalid,
+            (Err(_), true) => SignatureStatus::Invalid,
         }
+    }
+
+    fn mime_signature(&self, data: &[u8], signature: &[u8], sender_keys: &[String]) -> SignatureStatus {
+        let (checked, senders_known) = signature::detached(&self.pgp, data, signature, sender_keys);
+        status_of(&checked, senders_known)
     }
 
     fn session_key(&self, key_packets: &[u8], address_id: &str) -> Result<RawSessionKey> {

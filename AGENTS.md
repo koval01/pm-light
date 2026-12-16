@@ -9,25 +9,104 @@ The product and the docs always say that the client is unofficial and is not aff
 
 ## AI
 
-AI is welcome here and encouraged, and the project is built for working with it: this file and `CLAUDE.md` are its
-instructions, and the checks below hold its work to the same bar as anyone's. Two things are never allowed: hiding it,
-and using it without thought. `docs/DEVELOPMENT.md`, "AI", is the same rule for people.
+AI is welcome here. It is the person's quick hands, never a stand-in for their head. Every rule below is a hard rule,
+not a hint: breaking one is a bug, and it is reported. There is no "for now", no "later", no "good enough" and no "it
+is acceptable here": work either meets these rules or is reported as not meeting them. `docs/DEVELOPMENT.md`, "AI",
+holds the rules that bind people as well.
 
-- **Never hidden.** A commit that AI had any part in, however small (code, tests, documentation, a review that changed
-  it, the commit message itself), names each model in a trailer of its own, such as
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. A pull request says so in its description and in its
-  checklist. The trailer is never left out or taken away, and history is never rewritten to drop it. Unsure whether
-  the part was large enough? It was.
-- **Never in charge.** AI decides nothing by itself. The person decides what is done, how, and whether it is done at
-  all; AI is their quick hands, not a stand-in for their head. It does what it is asked, asks when a choice is not
-  its own, says so when it disagrees, and then follows the person. It never widens a task, never picks between
-  approaches unasked, and never commits, pushes, merges, releases or publishes unless the person said so.
-- **Never thoughtless.** Whoever commits answers for every line as if they wrote it alone: read, understood, and seen
-  checked (`scripts/check.sh`, each test seen failing on broken code, the window looked at). Nothing is taken on
-  trust: a claim is checked against the code or Proton's sources, and a cause is named only once it is confirmed.
-- An agent working here keeps these rules itself: it signs every commit it had a part in, and says what it did and
-  what it did not check.
+### 1. Never hidden
+
+- Every commit AI had any part in ends with `Co-Authored-By: <model> <noreply@anthropic.com>`, one line per model.
+- A pull request says what AI did, in its description and its checklist.
+- The trailer is never left out, edited away, or removed by rewriting history.
 - Where a place forbids AI-written work, as Flathub's policy on generative AI does for its manifests, it gets none.
+
+### 2. Nothing without a yes
+
+- A request is not a blank cheque. Before any change, write this and wait for an explicit yes:
+  - **What:** the change, in one or two sentences.
+  - **Files:** each file to be created, changed, moved or deleted.
+  - **Why:** the reason, and the other ways considered.
+  - **Not touched:** what stays as it is.
+- When a task is more than a small fix, first repeat the idea back in your own words, and start only once the person
+  confirms that is what they meant.
+- Ask, never guess, when a request can be read two ways, needs a choice of approach or of library, or would touch a
+  file not named.
+- Never rewrite, restructure, rename, move, reformat or delete working code unasked, not even "while you are there". A
+  bug or a better way noticed in passing is reported in one line and left alone.
+- Read the code, its tests and the pitfalls near it in `docs/DEVELOPMENT.md` before changing it. What is not understood
+  is not changed.
+- When something unexpected happens (a test failing for another reason, a check refusing, a file someone else changed,
+  a command doing more than expected), stop and report it. Never work around it.
+- Disagree once, with reasons. Then do what the person decided.
+- Commit, push, merge, tag, release and publish only when the person said so for this work.
+- The one exception: a mechanical fix that a check demands inside agreed work (formatting, an unused import, a lint)
+  is made without asking, and named in the report.
+
+### 3. Libraries before own code
+
+- For a problem others have solved (parsing, encodings, dates, compression, networking, cryptography, anything outside
+  input reaches), first look for an established crate and propose it. The proposal names the crate and its version, its
+  licence, its last release, its maintainers, whether `cargo deny` and OSV pass, and why it fits.
+- A dependency is added only after the person's yes, and `scripts/components.py` is run after it.
+- Writing our own in place of a known crate needs the person's yes and a reason written in the code.
+- Never quietly write a substitute for something a dependency would do. Say "this needs X".
+- Security code is never ours: cryptography, TLS, certificate checks and parsers of hostile formats come from known
+  crates. Only glue and policy are written here.
+- No git dependencies, no unknown registries, no yanked or pre-release versions unless the person asks for one.
+
+### 4. Security
+
+- Never weaken a check to get green: no `#[ignore]`, no `#[allow]`, no `continue-on-error`, no lowered threshold, no
+  skipped test, no `--no-verify`, no disabled CI job, no bypassed branch rule. A red check is fixed or reported, never
+  silenced. A lint exception is `#[expect(..., reason = "...")]` at the one place it is needed, with the person's yes.
+- No `unsafe` unless it is shown that there is no other way. Each block has a `// SAFETY:` comment and the person's yes,
+  and `app/tests/structure.rs` counts it.
+- Every new reader of outside input has limits on size, depth and count, tests of what it refuses as well as what it
+  takes, a fuzz target, and nothing `scripts/mutants.sh` can change unnoticed on its guarding lines.
+- Checks fail closed. In doubt, refuse.
+- Secrets: never read `.env.live`, tokens, session cookies or Keychain entries, and never open a file that might hold
+  one. A secret never goes into a log, an argument, a URL, a commit, an issue or CI's output.
+- Network: a new destination is listed in `docs/NETWORK.md` and `app/tests/network_paths.rs` first. No fallback to the
+  system's resolver or trust store. Nothing passes Tor.
+- Never run a script piped from the internet. Tools are pinned by version and checked by hash.
+- Accounts: only the person signs in, sends mail or retries a sign-in. A CAPTCHA is passed by a person, on Proton's
+  page.
+- Nothing is posted outside the repository: no issue, comment, review, discussion or store submission. A text meant
+  for outside is drafted in chat, and the person posts it.
+- Git: no force-push, no rewritten history, no merge with a required check red.
+
+### 5. Simple, small, nothing extra
+
+- The simplest code that does what was asked. No new layer, trait, generic, macro, option, setting or abstraction for a
+  need that does not exist today: "it may be useful later" is not a need.
+- No stubs: no `todo!`, `unimplemented!`, placeholder values, made-up data, empty handlers or "temporary" code in what
+  is committed. What is needed is done now, or not started and reported.
+- No zeal: a rule serves a purpose. When following one to the letter would make the code worse, say so and ask.
+- Nothing extra: no feature nobody asked for, no handling of a case that cannot happen, no comment that repeats the
+  code, no document nobody asked for.
+- One area per file, its tests in `name/tests.rs` beside it. A file past 300 lines, Rust or Slint, is split before
+  anything is added to it; `app/tests/structure.rs` holds the files that were longer when the rule came, and they may
+  only shrink. An exception needs a hard reason written at its top and the person's yes. A function past 60 lines is
+  split unless it is one flat `match`.
+
+### 6. Clean
+
+- After every step, not at the end: `git status` shows only the intended changes; no scratch files, no `dbg!`, no
+  debugging `println!`, no commented-out code, no `TODO` or `FIXME` in our code. The copies in `vendor` stay as they
+  were published.
+- What you made is removed once it served its purpose: worktrees (`git worktree list`), branches, Docker images,
+  containers and volumes, temporary folders. Stop only the processes you started. Check the free disk space (`df -h`).
+- No dead code and no unused dependency: `cargo-shear` passes.
+- Code no longer needed is proposed for removal or deprecation: never left to rot, never removed without the person's
+  yes.
+
+### 7. Say what is true
+
+- Every report says what was done, what was not, and what was not checked. No "everything works" without the check
+  that shows it, and nothing made to look better than it is.
+- A cause is named only once it is confirmed. A claim about the code, a crate or Proton is checked against its source,
+  not memory.
 
 ## Language
 
@@ -74,8 +153,8 @@ Not yet true, and to be removed: the few lines of JavaScript the webviews get as
 reporting, fitting a mail to its pane, placing a printout, relaying Proton's check). None of them holds state, tokens,
 keys or raw Proton responses.
 
-A file holds one area. Tests live in `name/tests.rs` beside `name.rs`. When a file grows past a few hundred lines of
-code, split it before adding to it. `docs/ARCHITECTURE.md` explains the choices.
+A file holds one area. Tests live in `name/tests.rs` beside `name.rs`. A file past 300 lines, Rust or Slint, is
+split before anything is added to it (`app/tests/structure.rs`). `docs/ARCHITECTURE.md` explains the choices.
 
 ## License
 
@@ -188,6 +267,9 @@ lesson.
 - CAPTCHA and human verification are passed only by a person, on Proton's own page. Protection is never bypassed.
 - Check the protocol against Proton's sources (`gh search code`, `gh api`), not memory. The record is
   `docs/PROTOCOL.md`: update it with every new API call.
+- Proton's web client, [WebClients/applications/mail](https://github.com/ProtonMail/WebClients/tree/main/applications/mail),
+  is the reference: where behaviour is a choice, do as it does. Its code is read to learn the server and the protocol,
+  never copied.
 - Signing in to a real account, sending, and retrying a sign-in are done only by the maintainer. Do not read `.env.live`.
   After a sign-in error do not retry: failures can lock the account.
 - No one's trademarks, Proton's included, in the app's name, logo, icons, look, file and bundle names, the site or a

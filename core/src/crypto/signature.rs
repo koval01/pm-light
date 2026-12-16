@@ -1,0 +1,49 @@
+//! What a mail's signature says, read from what the verifier reports.
+
+use super::{CLOCK_SKEW_SECONDS, seconds_now};
+use proton_crypto_account::proton_crypto::crypto::{
+    DataEncoding, PGPProviderSync, UnixTimestamp, VerificationError, Verifier, VerifierSync,
+};
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SignatureStatus {
+    Valid,
+    Invalid,
+    Unknown,
+    Unsigned,
+}
+
+/// With `senders_known`, a signature none of the sender's keys made is not theirs, as Proton's web client has it; with
+/// no key of theirs to check it by, it is only unknown.
+pub(super) const fn status_of(
+    result: &std::result::Result<(), VerificationError>,
+    senders_known: bool,
+) -> SignatureStatus {
+    match result {
+        Ok(()) => SignatureStatus::Valid,
+        Err(VerificationError::NotSigned(_)) => SignatureStatus::Unsigned,
+        Err(VerificationError::Failed(..) | VerificationError::BadContext(..)) => SignatureStatus::Invalid,
+        Err(VerificationError::NoVerifier(_)) if senders_known => SignatureStatus::Invalid,
+        Err(_) => SignatureStatus::Unknown,
+    }
+}
+
+/// Whether one of `sender_keys` made the armored `signature` over `data`, and whether any of those keys could be read.
+pub(super) fn detached<P: PGPProviderSync>(
+    pgp: &P,
+    data: &[u8],
+    signature: &[u8],
+    sender_keys: &[String],
+) -> (Result<(), VerificationError>, bool) {
+    let senders: Vec<P::PublicKey> =
+        sender_keys.iter().filter_map(|key| pgp.public_key_import(key, DataEncoding::Armor).ok()).collect();
+    let checked = pgp
+        .new_verifier()
+        .with_verification_keys(&senders)
+        .at_verification_time(UnixTimestamp::new(seconds_now() + CLOCK_SKEW_SECONDS))
+        .verify_detached(data, signature, DataEncoding::Armor)
+        .map(drop);
+    (checked, !senders.is_empty())
+}

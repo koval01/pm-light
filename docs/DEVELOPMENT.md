@@ -22,6 +22,31 @@ and an agent alike:
 
 Where a place forbids AI-written work, as Flathub's policy on generative AI does for its manifests, it gets none.
 
+[`AGENTS.md`](../AGENTS.md), "AI", holds the full rules for an agent: it changes nothing without a yes, proposes before
+it writes, and reports what it did not check. These hold for everyone, person or agent, with no "for now", no "later"
+and no "good enough":
+
+- **Libraries before own code.** For a problem others have solved (parsing, encodings, dates, compression, networking,
+  cryptography, anything outside input reaches), use an established crate. A new dependency names its version, licence,
+  last release and maintainers, passes `cargo deny` and OSV, and is agreed in the pull request. Writing our own in place
+  of a known crate needs a reason written in the code. Security code is never ours: cryptography, TLS, certificate
+  checks and parsers of hostile formats come from known crates. No git dependencies, unknown registries, yanked or
+  pre-release versions.
+- **No check weakened.** No `#[ignore]`, `#[allow]`, `continue-on-error`, lowered threshold, skipped test,
+  `--no-verify`, disabled CI job or bypassed branch rule to get green. A lint exception is
+  `#[expect(..., reason = "...")]` at the one place it is needed. Every new reader of outside input has limits, tests of
+  what it refuses, a fuzz target and a clean `scripts/mutants.sh`.
+- **Simple and nothing extra.** The simplest code that does what was asked, with no layer, trait, generic, option or
+  abstraction for a need that does not exist today. No stubs: no `todo!`, `unimplemented!`, placeholder values,
+  made-up data, empty handlers or temporary code. No feature nobody asked for, no handling of a case that cannot
+  happen, no comment that repeats the code.
+- **Small parts.** One area per file, its tests in `name/tests.rs` beside it. A file past 300 lines, Rust or Slint, is
+  split before anything is added (`app/tests/structure.rs` holds the older long ones, which may only shrink); a
+  function past 60 lines is split unless it is one flat `match`.
+- **Clean.** No dead code, unused dependency (`cargo-shear` passes), commented-out code, `dbg!`, debugging output, or
+  `TODO` and `FIXME` in our code; the copies in `vendor` stay as they were published. Code no longer needed is removed
+  or deprecated in its own pull request, not left to rot.
+
 ## Language
 
 Write anything in this project only in English: documentation, comments, error messages, logs, test text, commit
@@ -106,8 +131,8 @@ Not yet true, and to be removed: the few lines of JavaScript the webviews get as
 reporting, fitting a mail to its pane, placing a printout, relaying Proton's check). None of them holds state, tokens,
 keys or raw Proton responses.
 
-A file holds one area. Tests live in `name/tests.rs` beside `name.rs`. When a file grows past a few hundred lines of
-code, split it before adding to it. `docs/ARCHITECTURE.md` explains the choices.
+A file holds one area. Tests live in `name/tests.rs` beside `name.rs`. A file past 300 lines, Rust or Slint, is
+split before anything is added to it (`app/tests/structure.rs`). `docs/ARCHITECTURE.md` explains the choices.
 
 ## License
 

@@ -1,8 +1,9 @@
 # What `typos` (.github/workflows/quality.yml) reads, and words it takes for slips that are not.
 [files]
-# Translations, the app's and the site's (its English is read); the components list, keys, test vectors and vendored
-# crates are not ours to spell; the test mail is in German on purpose.
-extend-exclude = ["app/lang/", "site/lang/*.json", "!site/lang/en.json", "app/components/", "vendor/", "*.asc", "*.pem", "test_vectors.json", "app/examples/live_tidy/corpus.rs"]
+# Translations, the app's and the site's (its English is read); the components list, keys, test vectors, the mail
+# GnuPG makes for the tests (scripts/pgp-letters.sh: random armor, a short last line of which can read as a word) and
+# vendored crates are not ours to spell; the test mail is in German on purpose.
+extend-exclude = ["app/lang/", "site/lang/*.json", "!site/lang/en.json", "app/components/", "vendor/", "*.asc", "*.pem", "test_vectors.json", "core/src/crypto/pgp_letters/", "app/examples/live_tidy/corpus.rs"]
 
 [default]
 # Base64 and base64url, as keys, their ids and signatures are written: letters, but no words.
