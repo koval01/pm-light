@@ -32,19 +32,16 @@ def gpg(*args, data=None, passphrase="", time=None):
     return found.stdout
 
 
-def fingerprint(uid):
-    for line in gpg("--with-colons", "--list-keys", uid).decode().splitlines():
-        if line.startswith("fpr:"):
-            return line.split(":")[9]
-    raise SystemExit(f"no key for {uid}")
-
-
 def new_key(uid, kind, passphrase="", time=None, expires="0"):
-    """A primary key that signs and a subkey that encrypts: Ed25519 and Cv25519, or RSA of `kind`'s size twice."""
+    """A primary key that signs and a subkey that encrypts: Ed25519 and Cv25519, or RSA of `kind`'s size twice.
+    Gives the fingerprint GnuPG reports in its `KEY_CREATED` status line."""
     signing, encrypting = ("ed25519", "cv25519") if kind == "ecc" else (kind, kind)
-    gpg("--quick-gen-key", uid, signing, "sign", expires, passphrase=passphrase, time=time)
-    gpg("--quick-add-key", fingerprint(uid), encrypting, "encr", expires, passphrase=passphrase, time=time)
-    return fingerprint(uid)
+    status = gpg("--status-fd", "1", "--quick-gen-key", uid, signing, "sign", expires, passphrase=passphrase, time=time)
+    created = [line.split()[-1] for line in status.decode().splitlines() if line.startswith("[GNUPG:] KEY_CREATED")]
+    if len(created) != 1:
+        raise SystemExit(f"no key made for {uid}")
+    gpg("--quick-add-key", created[0], encrypting, "encr", expires, passphrase=passphrase, time=time)
+    return created[0]
 
 
 def write(name, data):
