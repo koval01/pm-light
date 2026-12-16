@@ -6,7 +6,7 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-15
+## [0.3.0] - 2026-12-16
 
 ### Added
 
