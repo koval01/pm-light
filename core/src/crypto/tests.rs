@@ -548,6 +548,27 @@ mod letters {
         assert_eq!(decrypted.signature, SignatureStatus::Unknown);
     }
 
+    /// As Proton's web client has it: with the sender's keys known, a signature none of them made is not the sender's.
+    #[test]
+    fn a_letter_signed_by_someone_else_is_not_the_senders() {
+        let decrypted = read(letter!("stranger.pgp"), ECC, &[letter!("sender-ecc.pub.asc")]);
+        holds_the_letter(&decrypted);
+        assert_eq!(decrypted.signature, SignatureStatus::Invalid);
+    }
+
+    #[test]
+    fn a_signature_by_any_of_the_senders_keys_is_theirs() {
+        let senders = [letter!("sender-ecc.pub.asc"), letter!("stranger.pub.asc")];
+        assert_eq!(read(letter!("stranger.pgp"), ECC, &senders).signature, SignatureStatus::Valid);
+    }
+
+    /// A key that cannot be read is no key of the sender's: the signature is then not checked, not called forged.
+    #[test]
+    fn with_only_keys_that_cannot_be_read_a_signature_stays_unknown() {
+        let decrypted = read(letter!("stranger.pgp"), ECC, &["not a key"]);
+        assert_eq!(decrypted.signature, SignatureStatus::Unknown);
+    }
+
     #[test]
     fn a_letter_signed_while_the_key_held_stays_signed_after_it_ran_out() {
         let decrypted = read(letter!("expired.pgp"), ECC, &[letter!("expired.pub.asc")]);

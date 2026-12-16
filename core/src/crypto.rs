@@ -274,7 +274,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
             .decrypt(armored, DataEncoding::Armor)
             .map_err(Error::crypto)?;
         drop(keyring);
-        let signature = status_of(&verified.verification_result().map(drop));
+        let signature = status_of(&verified.verification_result().map(drop), !senders.is_empty());
         Ok(Decrypted { data: verified.into_vec(), signature })
     }
 
