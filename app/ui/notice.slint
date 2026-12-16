@@ -1,0 +1,36 @@
+import { Theme } from "base.slint";
+
+// A request from the sender, with the one thing that can be done about it.
+export component Notice {
+    in property <string> text;
+    in property <string> action;
+    callback clicked();
+    Rectangle {
+        border-radius: 10px;
+        background: Theme.field;
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 6px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+            spacing: 10px;
+            Text {
+                text: root.text;
+                color: Theme.muted;
+                font-size: 12px;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            Rectangle {
+                horizontal-stretch: 0;
+                width: notice-label.preferred-width + 20px;
+                height: 26px;
+                border-radius: 8px;
+                background: notice-touch.has-hover ? Theme.hover : transparent;
+                notice-label := Text { text: root.action; color: Theme.foreground; font-size: 12px; font-weight: 600; }
+                notice-touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+            }
+        }
+    }
+}

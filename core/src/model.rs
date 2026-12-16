@@ -201,6 +201,9 @@ pub struct Message {
     /// May be marked as Proton's own: `official::is_official`. Nothing, for mail kept on disk before this was asked.
     #[serde(default)]
     pub official: Option<bool>,
+    /// The subject inside the encryption, when the server's is Proton's "...": as `ExtraDecryptedSubject` shows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub protected_subject: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
