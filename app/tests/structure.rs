@@ -20,7 +20,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("app/ui/say.slint", 671),
     ("app/ui/auth.slint", 607),
     ("core/src/search.rs", 577),
-    ("core/src/model.rs", 572),
+    ("core/src/model.rs", 483),
     ("app/src/settings/mail_pages.rs", 560),
     ("core/src/client.rs", 540),
     ("core/src/html.rs", 537),
