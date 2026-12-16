@@ -7,19 +7,67 @@ use std::{
     path::{Path, PathBuf},
 };
 
-/// Past this a file is split before more is added to it.
-const MOST_LINES: usize = 500;
+/// Past this a file is split before more is added to it, in Rust and in Slint alike (`AGENTS.md`, "AI").
+const MOST_LINES: usize = 300;
 
-/// Files that grew past `MOST_LINES` before the rule, each at most as long as it was then: they may only shrink, and
+/// Files that were past `MOST_LINES` when the rule came, each at most as long as it was then: they may only shrink, and
 /// leave this list once they are short enough.
 const STILL_LONG: &[(&str, usize)] = &[
-    ("app/src/view.rs", 1265),
-    ("app/src/composer.rs", 867),
-    ("core/src/html.rs", 634),
-    ("core/src/client.rs", 540),
-    ("core/src/search.rs", 578),
+    ("app/ui/app.slint", 3490),
+    ("app/src/view.rs", 1254),
+    ("app/ui/settings.slint", 1179),
+    ("app/src/composer.rs", 821),
+    ("app/ui/say.slint", 671),
+    ("app/ui/auth.slint", 607),
+    ("core/src/search.rs", 577),
     ("core/src/model.rs", 572),
     ("app/src/settings/mail_pages.rs", 560),
+    ("core/src/client.rs", 540),
+    ("core/src/html.rs", 537),
+    ("core/src/service/mailbox.rs", 495),
+    ("core/src/crypto.rs", 493),
+    ("app/src/settings/app_pages.rs", 492),
+    ("app/src/settings.rs", 487),
+    ("core/src/service/view.rs", 480),
+    ("core/src/tor.rs", 477),
+    ("core/src/view.rs", 475),
+    ("app/src/mail_picture.rs", 473),
+    ("app/src/mail_view.rs", 473),
+    ("app/src/actions.rs", 472),
+    ("app/src/auth.rs", 461),
+    ("app/ui/proofs/check.slint", 454),
+    ("app/src/page_view.rs", 447),
+    ("core/src/mapping.rs", 431),
+    ("core/src/dns.rs", 420),
+    ("app/src/settings/guarded_pages.rs", 415),
+    ("app/src/webviews.rs", 413),
+    ("app/src/memory.rs", 412),
+    ("app/src/settings/account_pages.rs", 404),
+    ("core/src/compose.rs", 400),
+    ("core/src/safety.rs", 399),
+    ("app/ui/panels.slint", 397),
+    ("core/src/timing.rs", 385),
+    ("app/src/preview.rs", 383),
+    ("core/src/service.rs", 380),
+    ("core/src/mapping/settings.rs", 368),
+    ("core/src/journal.rs", 367),
+    ("core/src/print.rs", 365),
+    ("app/src/tray.rs", 364),
+    ("core/src/html/hints.rs", 363),
+    ("app/src/settings/filter_pages.rs", 360),
+    ("app/src/soak.rs", 357),
+    ("app/src/main.rs", 355),
+    ("app/src/soak/actions.rs", 349),
+    ("core/src/page.rs", 338),
+    ("app/src/settings/rows.rs", 332),
+    ("app/src/settings/program_pages.rs", 331),
+    ("core/src/proofs/seal.rs", 326),
+    ("core/src/service/sending.rs", 321),
+    ("app/src/screen_tour.rs", 319),
+    ("core/src/proofs/scan.rs", 317),
+    ("core/src/service/sign_in.rs", 314),
+    ("app/src/print_dialog.rs", 308),
+    ("app/src/palette.rs", 307),
 ];
 
 /// What only a build that asks for it has (docs/PROOFS.md): no default, and nothing that makes a release, turns it on.
@@ -82,12 +130,12 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn rust_files(folder: &Path, found: &mut Vec<PathBuf>) -> io::Result<()> {
+fn files_ending(folder: &Path, ending: &str, found: &mut Vec<PathBuf>) -> io::Result<()> {
     for entry in fs::read_dir(folder)? {
         let path = entry?.path();
         if path.is_dir() {
-            rust_files(&path, found)?;
-        } else if path.extension().is_some_and(|end| end == "rs") {
+            files_ending(&path, ending, found)?;
+        } else if path.extension().is_some_and(|end| end == ending) {
             found.push(path);
         }
     }
@@ -99,11 +147,23 @@ fn sources() -> io::Result<Vec<(String, String)>> {
     let root = root();
     let mut found = Vec::new();
     for crate_source in ["app/src", "core/src"] {
-        rust_files(&root.join(crate_source), &mut found)?;
+        files_ending(&root.join(crate_source), "rs", &mut found)?;
     }
+    read_all(&root, found)
+}
+
+/// Every file of the window's interface, written in Slint, by its path from the repository's root, with its text.
+fn interface() -> io::Result<Vec<(String, String)>> {
+    let root = root();
+    let mut found = Vec::new();
+    files_ending(&root.join("app/ui"), "slint", &mut found)?;
+    read_all(&root, found)
+}
+
+fn read_all(root: &Path, found: Vec<PathBuf>) -> io::Result<Vec<(String, String)>> {
     let mut files = Vec::new();
     for path in found {
-        let name = path.strip_prefix(&root).unwrap_or(&path).to_string_lossy().replace('\\', "/");
+        let name = path.strip_prefix(root).unwrap_or(&path).to_string_lossy().replace('\\', "/");
         files.push((name, fs::read_to_string(&path)?));
     }
     files.sort();
@@ -139,7 +199,10 @@ fn every_file_says_what_it_is_for() {
 #[test]
 fn files_stay_short_enough_to_read() {
     let mut too_long = Vec::new();
-    for (name, text) in sources().expect("the sources").into_iter().filter(|(name, _)| !is_test_file(name)) {
+    let interface = interface().expect("the interface");
+    for (name, text) in
+        sources().expect("the sources").into_iter().filter(|(name, _)| !is_test_file(name)).chain(interface)
+    {
         let lines = text.lines().count();
         let most = STILL_LONG.iter().find(|(long, _)| *long == name).map_or(MOST_LINES, |(_, then)| *then);
         if lines > most {
@@ -151,7 +214,8 @@ fn files_stay_short_enough_to_read() {
 
 #[test]
 fn the_list_of_long_files_holds_only_long_files_that_exist() {
-    let files = sources().expect("the sources");
+    let mut files = sources().expect("the sources");
+    files.extend(interface().expect("the interface"));
     for (name, then) in STILL_LONG {
         let lines = files.iter().find(|(file, _)| file == name).map(|(_, text)| text.lines().count());
         let lines = lines.unwrap_or_else(|| panic!("{name} is gone: take it off the list"));
