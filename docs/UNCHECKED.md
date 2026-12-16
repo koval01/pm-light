@@ -59,10 +59,10 @@ Saved to the account for Proton's own apps, and the settings say so. Everything 
 
 `core/src/crypto/tests.rs`, `letters`, reads mail GnuPG made (`scripts/pgp-letters.sh`): PGP/MIME signed and encrypted
 to a Curve25519 or an RSA address key, senders with Ed25519 and RSA keys of 2048 and 4096 bits, unsigned mail, a key
-that ran out after it signed, a revoked one, a public key sent along, and inline PGP. None of it has been seen in the
+that ran out after it signed, a revoked one, a public key sent along, a signature in MIME, and inline PGP. None of it
+has been seen in the
 real window with mail sent from Thunderbird or GnuPG. Known to differ from Proton's web client, by its `pmcrypto`:
 
-- A signature in a `multipart/signed` part of its own is not checked, and `signature.asc` is listed as a file.
 - The subject inside the encrypted part (`protected-headers`) is not read.
 - Inline PGP is shown as its armor. Whether Proton's web client opens it was not found in its code.
 
