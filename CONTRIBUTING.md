@@ -20,6 +20,9 @@ short version.
 - **AI is welcome, never hidden and never in charge.** A commit AI had any part in names each model in a
   `Co-Authored-By:` trailer, and a pull request says so. You decide; AI does what you ask, and you answer for every
   line it wrote as if it were yours. See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#ai).
+- **A known library before your own code**, and never your own cryptography, TLS or parser of hostile input.
+- **Simple, small, clean.** No stubs, no "later", no code nobody asked for; one area per file, files under 300 lines
+  in Rust and Slint, functions under 60; no dead code, `TODO` or commented-out code.
 - **English only** in code, comments, logs, tests, documentation and commit messages. Other languages live only in
   the translation files, `app/lang`. `app/tests/english_only.rs` enforces it.
 - **No `unwrap`, `expect`, `panic!`, indexing or string slicing that can fail** outside tests: a panic on mail is a
