@@ -113,7 +113,7 @@ charset	0.1.5	Apache-2.0 OR MIT	https://github.com/hsivonen/charset	mwl
 chrono	0.4.45	MIT OR Apache-2.0	https://github.com/chronotope/chrono	mwl
 cipher	0.4.4	MIT OR Apache-2.0	https://github.com/RustCrypto/traits	mwl
 cipher	0.5.2	MIT OR Apache-2.0	https://github.com/RustCrypto/traits	mwl
-clipboard-win	5.4.3	BSL-1.0	https://github.com/DoumanAsh/clipboard-win	w
+clipboard-win	5.5.0	BSL-1.0	https://github.com/DoumanAsh/clipboard-win	w
 clru	0.6.3	MIT	https://github.com/marmeladema/clru-rs	mwl
 cmac	0.7.2	MIT OR Apache-2.0	https://github.com/RustCrypto/MACs	mwl
 cmov	0.5.4	Apache-2.0 OR MIT	https://github.com/RustCrypto/utils	mwl
