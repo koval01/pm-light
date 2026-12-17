@@ -1,0 +1,19 @@
+{
+ "work": "Arbeit",
+ "travel": "Reisen",
+ "rows": [
+  ["Anna Beispiel", "Der Plan für Montag", "11:03"],
+  ["Bernd Muster", "Fotos von der Reise", "09:41"],
+  ["Clara, Daniel", "AW: der Bericht, mit den Korrekturen", "05.11."],
+  ["Beispiel-Shop", "Ihre Bestellung wurde versandt", "04.11."],
+  ["Newsletter", "Sieben Lesetipps für diese Woche", "02.11."]
+ ],
+ "date": "07.11.2026 11:03",
+ "expires": "05.12.2026 11:03",
+ "lines": ["Hallo,", "", "der Plan für Montag steht. Wir treffen uns um zehn.", "", "Anna"],
+ "thread": [["Clara Beispiel", "04.11.2026 16:20"], ["Daniel Muster", "05.11.2026 09:12"], ["Anna Beispiel", "07.11.2026 11:03"]],
+ "to": ["Bernd Muster", "Clara Beispiel"],
+ "subject": "Karten für Samstag",
+ "search": ["Rechnung", "shop@example.com", "2026-10-01"],
+ "storage": "3,5 MB von 500 MB"
+}

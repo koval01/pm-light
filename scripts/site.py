@@ -2,6 +2,10 @@
 """Writes the project's site into target/site: one page for each file of site/lang, with no script, no font and no
 request to anyone else. `--check` writes nothing and only says what is wrong with the languages.
 
+Each page tells what the app does in a scroll story, with pictures of the window in the page's language. They are
+drawn by the app itself into site/shots/<language>/ (app/tests/site_shots.rs, with UPDATE_SITE=1); this script only
+places them. The motion is CSS that follows the scroll, so the pages still run nothing.
+
 English is at the root, every other language in a folder of its own. Each text is escaped: none of them is HTML. The
 site is served by Cloudflare Pages (.github/workflows/site.yml), which reads `_headers` and gives each folder its own
 404.html.
@@ -21,6 +25,26 @@ FEATURES = 6
 QUESTIONS = 4
 # The longest title and description a search engine shows whole, with some room.
 MOST_TITLE, MOST_DESCRIPTION = 70, 180
+# Each picture app/tests/site_shots.rs draws, by name, with its size in pixels.
+SHOTS = {
+    **dict.fromkeys(
+        ["inbox", "reading", "conversation", "dark", "account", "lock", "appearance", "encryption", "tor"], (2360, 1480)
+    ),
+    "writing": (1520, 1120),
+    "search": (1040, 1120),
+    "dns": (1080, 1420),
+}
+# The story, part by part: the key of its words, and its pictures, the first one behind the second.
+STORY = [
+    ("s1", ["inbox", "reading"]),
+    ("s2", ["conversation"]),
+    ("s3", ["writing"]),
+    ("s4", ["search"]),
+    ("s5", ["encryption"]),
+    ("s6", ["tor", "dns"]),
+    ("s7", ["lock", "account"]),
+    ("s8", ["appearance", "dark"]),
+]
 
 
 def languages():
@@ -42,6 +66,12 @@ def problems(texts):
                 found.append(f"{code}: {key} has {len(words[key])} characters, at most {most}")
         if "Proton AG" not in words.get("unofficial", ""):
             found.append(f"{code}: does not say that it is not Proton AG's")
+        sample = ROOT / "site/sample" / f"{code}.json"
+        if not sample.is_file() or list(json.loads(sample.read_text(encoding="utf-8"))) != list(
+            json.loads((ROOT / "site/sample/en.json").read_text(encoding="utf-8"))
+        ):
+            found.append(f"{code}: site/sample/{code}.json is missing or has not the same texts as English")
+        found += [f"{code}: no picture {name}" for name in SHOTS if not (ROOT / "site/shots" / code / f"{name}.webp").is_file()]
     return found
 
 
@@ -87,6 +117,25 @@ def foot(code, texts):
 <p>{words["unofficial"]} {words["trademark"]}</p>
 <p>© 2026 Yaroslav Koval. <a href="{CODE}/blob/main/LICENSE">AGPL-3.0</a></p>
 </footer>"""
+
+
+def picture(code, words, name, eager=False):
+    width, height = SHOTS[name]
+    shape = "tall" if height > width else "wide"
+    loading = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (
+        f'<img class="{shape}" src="/shots/{code}/{name}.webp" width="{width}" height="{height}" {loading} '
+        f'decoding="async" alt="{words["a" + name]}">'
+    )
+
+
+def story(code, words):
+    """The parts of the story, each its words beside its pictures, one side and then the other."""
+    return "\n".join(
+        f'<section class="scene"><div class="words"><h3>{words[key]}</h3><p>{words[key + "t"]}</p></div>'
+        f'<div class="pictures pictures-{len(names)}">{"".join(picture(code, words, name) for name in names)}</div></section>'
+        for key, names in STORY
+    )
 
 
 def page(code, texts):
@@ -153,7 +202,11 @@ def page(code, texts):
 <p class="lead">{words["lead"]}</p>
 <p class="unofficial">{words["unofficial"]}</p>
 <div class="buttons"><a class="button strong" href="{CODE}/releases">{words["download"]}</a><a class="button" href="{CODE}">{words["source"]}</a></div>
-<img class="shot" src="/window.png" width="1800" height="1160" alt="{words["shot"]}">
+<div class="hero">{picture(code, words, "reading", eager=True)}</div>
+<h2>{words["story"]}</h2>
+<div class="story">
+{story(code, words)}
+</div>
 <h2>{words["features"]}</h2>
 <div class="grid">
 {features}
@@ -246,10 +299,10 @@ def main():
     for source, name in (
         ("site/style.css", "style.css"),
         ("app/ui/logo/source/logo.svg", "logo.svg"),
-        ("app/tests/screens/mail-small-200.png", "window.png"),
         ("docs/social/preview.png", "preview.png"),
     ):
         shutil.copy(ROOT / source, OUT / name)
+    shutil.copytree(ROOT / "site/shots", OUT / "shots")
     print(f"{len(texts)} pages in {OUT}")
 
 
