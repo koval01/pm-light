@@ -23,11 +23,8 @@ pub fn harden_process() -> Vec<&'static str> {
     if unsafe { libc::ptrace(libc::PT_DENY_ATTACH, 0, std::ptr::null_mut(), 0) } != 0 {
         missing.push("debuggers could not be kept out");
     }
-    // A build for AddressSanitizer leaves the process readable: its leak check reads it from outside.
-    #[cfg(all(target_os = "linux", not(checked_memory)))]
-    if rustix::process::set_dumpable_behavior(rustix::process::DumpableBehavior::NotDumpable).is_err() {
-        missing.push("the process could not be made unreadable to others");
-    }
+    // Linux keeps the process dumpable: the desktop's portal names a caller by `/proc/<pid>/root`, which a process
+    // that is not dumpable gives to root alone, and then refuses it everything, from the theme to the file dialogs.
     #[cfg(target_os = "windows")]
     return windows::harden();
     #[cfg(not(target_os = "windows"))]
