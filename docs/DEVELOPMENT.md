@@ -433,6 +433,10 @@ screen, and it never touches the real Keychain entries.
   `scripts/prune-target.py`, at the end of `check.sh`, keeps the newest four of our own.
 - **Proton registry.** The `proton-crypto-rs` crates need the registry in `.cargo/config.toml`.
 - **Sync.** The interval is 30 seconds, as in Proton's clients. Polling more often is not allowed.
+- **The desktop's portal on Linux.** `xdg-desktop-portal` names every caller by opening `/proc/<pid>/root`, and a
+  process made not dumpable (`PR_SET_DUMPABLE`) has that folder owned by root: the portal then answers `AccessDenied`
+  to everything, so the window stayed light on a dark desktop (issue 106), and file dialogs and starting with the
+  system in Flatpak cannot work. The process stays dumpable on Linux; `protection/tests.rs` fails if it is not.
 
 ## Rules for working with Proton
 
