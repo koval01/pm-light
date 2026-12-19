@@ -10,9 +10,9 @@ fn a_crash_leaves_no_core_file() {
     assert_eq!((limit.current, limit.maximum), (Some(0), Some(0)));
 }
 
-#[cfg(all(target_os = "linux", not(checked_memory)))]
+#[cfg(target_os = "linux")]
 #[test]
-fn no_one_else_may_read_the_process() {
+fn the_desktops_portal_can_still_name_the_process() {
     assert_eq!(harden_process(), [] as [&str; 0]);
-    assert_eq!(rustix::process::dumpable_behavior(), Ok(rustix::process::DumpableBehavior::NotDumpable));
+    assert_eq!(rustix::process::dumpable_behavior(), Ok(rustix::process::DumpableBehavior::Dumpable));
 }

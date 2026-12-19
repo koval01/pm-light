@@ -194,7 +194,9 @@ What this client defends against, how, and what it does not. It records the find
   account, which holds nothing of worth.
 - **The process.** Core dumps are off. On Windows a crash report leaves the heap out, and libraries are not loaded
   from a network share or a low-integrity folder, with the system's own preferred. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and on Linux the
-  process is not dumpable. A second start hands its link to the first copy over a local socket and quits: a message
+  process stays dumpable, so another program of the same account may read its memory where the system allows
+  tracing (Yama's `ptrace_scope` 0): the desktop's portal refuses a process that is not, and the theme, file dialogs
+  and starting with the system need it. A second start hands its link to the first copy over a local socket and quits: a message
   over 256 KiB is dropped, and only `mailto:` links are taken from it. The socket is the person's own
   (`single_instance.rs`). On macOS and Linux it lies in a folder no other account may enter: `XDG_RUNTIME_DIR`, the
   temporary folder macOS gives each account, or a folder of the app's own made for that person alone, and a folder
