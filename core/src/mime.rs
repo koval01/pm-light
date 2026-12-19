@@ -1,4 +1,4 @@
-//! Reads a decrypted PGP/MIME body: the first text and HTML parts, and every file.
+//! Reads a decrypted PGP/MIME body: the first text and HTML parts, every file, and the subject in its headers.
 //!
 //! Headers, their parameters and the encodings are read by `mailparse`. The walk over the parts is here, because that
 //! crate gives up the whole mail for one part it cannot read, and takes a line that only starts as a boundary for one.
@@ -41,6 +41,8 @@ pub struct MimeResult {
     pub attachments: Vec<MimeAttachment>,
     /// The signature of a mail that is `multipart/signed` as a whole, RFC 3156, kept out of its files.
     pub signed: Option<SignedPart>,
+    /// The subject in the headers of the encrypted part itself, where a sender hides it from the server.
+    pub subject: Option<String>,
 }
 
 /// The part a detached OpenPGP signature covers, its lines ended by CRLF as it was signed, and the signature.
@@ -54,6 +56,8 @@ const MAX_DEPTH: usize = 32;
 const MAX_PARTS: usize = 2000;
 /// An armored signature is well under a kilobyte; one larger than this is not read as one.
 const MAX_SIGNATURE: usize = 64 * 1024;
+/// A subject longer than a mail's whole line, RFC 5322's 998 characters, is no one's subject.
+const MAX_SUBJECT: usize = 998;
 
 /// Within a word or a quoted name too, where the standard has no encoded words and senders write them anyway.
 pub(crate) static ENCODED_WORD: Pattern = Pattern::new(r"=\?[^?\s]+\?[bBqQ]\?[^?\r\n]*\?=");
@@ -196,7 +200,7 @@ fn collect_leaves(raw: &[u8], out: &mut MimeResult, depth: usize) {
 
 #[must_use]
 pub fn parse_mime(raw: &[u8]) -> MimeResult {
-    let mut out = MimeResult::default();
+    let mut out = MimeResult { subject: subject_of(raw), ..MimeResult::default() };
     match signed_parts(raw) {
         Some((content, signed)) => {
             collect_leaves(content, &mut out, 1);
@@ -205,6 +209,14 @@ pub fn parse_mime(raw: &[u8]) -> MimeResult {
         None => collect_leaves(raw, &mut out, 0),
     }
     out
+}
+
+/// The subject of the outermost part, as Proton's `processMIME` takes it.
+fn subject_of(raw: &[u8]) -> Option<String> {
+    let (headers, _) = mailparse::parse_headers(raw).ok()?;
+    let subject = headers.get_first_value("subject")?;
+    let subject = subject.trim();
+    (!subject.is_empty() && subject.chars().count() <= MAX_SUBJECT).then(|| subject.to_string())
 }
 
 /// A mail signed as a whole: its content and the signature, when it is `multipart/signed` for OpenPGP with exactly

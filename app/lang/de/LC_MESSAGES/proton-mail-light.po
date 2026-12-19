@@ -4739,6 +4739,10 @@ msgid "Rename"
 msgstr "Umbenennen"
 
 msgctxt "App"
+msgid "Subject: {}"
+msgstr "Betreff: {}"
+
+msgctxt "App"
 msgid "This message is deleted by itself on {}."
 msgstr "Diese Nachricht wird am {} automatisch gelöscht."
 

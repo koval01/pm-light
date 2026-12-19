@@ -276,3 +276,38 @@ fn the_signed_part_ends_every_line_with_crlf_once() {
     assert_eq!(with_crlf(b"a\nb\r\nc\n\nd\r"), b"a\r\nb\r\nc\r\n\r\nd\r");
     assert_eq!(with_crlf(b""), b"");
 }
+
+#[test]
+fn reads_the_subject_of_the_encrypted_part() {
+    let raw = b"Subject: =?utf-8?Q?R=C3=A9sum=C3=A9_plans?=\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHello";
+    assert_eq!(parse_mime(raw).subject.as_deref(), Some("R\u{e9}sum\u{e9} plans"));
+}
+
+#[test]
+fn takes_only_the_outermost_subject() {
+    let raw =
+        b"Content-Type: multipart/mixed; boundary=b\n\n--b\nSubject: inner\nContent-Type: text/plain\n\nx\n--b--\n";
+    assert_eq!(parse_mime(raw).subject, None);
+}
+
+#[test]
+fn a_blank_subject_is_none() {
+    assert_eq!(parse_mime(b"Subject:   \nContent-Type: text/plain\n\nx").subject, None);
+}
+
+#[test]
+fn a_subject_longer_than_a_line_is_refused() {
+    let longest = "a".repeat(998);
+    let raw = format!("Subject: {longest}\nContent-Type: text/plain\n\nx");
+    assert_eq!(parse_mime(raw.as_bytes()).subject.as_deref(), Some(longest.as_str()));
+    let raw = format!("Subject: {longest}b\nContent-Type: text/plain\n\nx");
+    assert_eq!(parse_mime(raw.as_bytes()).subject, None);
+}
+
+#[test]
+fn the_subject_of_a_signed_mail_is_read_from_its_top() {
+    let raw = b"Subject: hidden\nContent-Type: multipart/signed; protocol=\"application/pgp-signature\"; boundary=s\n\n--s\nContent-Type: text/plain\n\nx\n--s\nContent-Type: application/pgp-signature\n\nsig\n--s--\n";
+    let parsed = parse_mime(raw);
+    assert_eq!(parsed.subject.as_deref(), Some("hidden"));
+    assert!(parsed.signed.is_some());
+}

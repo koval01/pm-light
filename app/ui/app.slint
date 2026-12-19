@@ -18,6 +18,7 @@ import { Tour, TourSpot } from "tour.slint";
 import { ListChoice, Pager } from "list_pages.slint";
 import { Categories, CategoryTab, CategoryTabs } from "categories.slint";
 import { PreviewWindow } from "preview.slint";
+import { Notice } from "notice.slint";
 import { PrintWindow } from "print.slint";
 import "fonts/InterVariable.ttf";
 
@@ -225,41 +226,6 @@ component PeopleLine {
             more-touch := TouchArea {
                 mouse-cursor: pointer;
                 clicked => { root.more(); }
-            }
-        }
-    }
-}
-
-// A request from the sender, with the one thing that can be done about it.
-component Notice {
-    in property <string> text;
-    in property <string> action;
-    callback clicked();
-    Rectangle {
-        border-radius: 10px;
-        background: Theme.field;
-        HorizontalLayout {
-            padding-left: 12px;
-            padding-right: 6px;
-            padding-top: 5px;
-            padding-bottom: 5px;
-            spacing: 10px;
-            Text {
-                text: root.text;
-                color: Theme.muted;
-                font-size: 12px;
-                vertical-alignment: center;
-                overflow: elide;
-                horizontal-stretch: 1;
-            }
-            Rectangle {
-                horizontal-stretch: 0;
-                width: notice-label.preferred-width + 20px;
-                height: 26px;
-                border-radius: 8px;
-                background: notice-touch.has-hover ? Theme.hover : transparent;
-                notice-label := Text { text: root.action; color: Theme.foreground; font-size: 12px; font-weight: 600; }
-                notice-touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
             }
         }
     }
@@ -632,6 +598,8 @@ export component App inherits Window {
     in property <int> cc-left;
     in property <int> signature;
     in property <bool> unsubscribable;
+    // The subject inside the encryption, when the server knows only "...".
+    in property <string> protected-subject;
     in-out property <bool> receipt-asked;
     in property <[ThreadRow]> thread;
     in-out property <bool> thread-open;
@@ -1824,6 +1792,23 @@ export component App inherits Window {
                         left: root.cc-left;
                         copied(email) => { root.copy-address(email); }
                         more => { root.info-requested(1); }
+                    }
+                    if !root.header-away && root.protected-subject != "": HorizontalLayout {
+                        spacing: 8px;
+                        padding-top: 2px;
+                        Icon {
+                            y: (parent.height - self.height) / 2;
+                            width: 14px;
+                            height: 14px;
+                            source: @image-url("icons/lock.svg");
+                            tint: Theme.muted;
+                        }
+                        Text {
+                            text: @tr("Subject: {}", root.protected-subject);
+                            color: Theme.foreground;
+                            font-size: 12px;
+                            overflow: elide;
+                        }
                     }
                     if !root.header-away && root.expires-at != "": HorizontalLayout {
                         spacing: 8px;
