@@ -108,6 +108,8 @@ jobs:
           build it from source if it will not run, is in the
           [README](https://github.com/koval01/pm-light#downloads). Compare a download with `SHA256SUMS`, or check
           where it was built with `gh attestation verify <file> --repo koval01/pm-light`, before running it.
+
+          The `.msix` is what the Microsoft Store is given. It is not signed, so Windows does not install it.
           NOTES
           flags=(--repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md --generate-notes --verify-tag)
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi

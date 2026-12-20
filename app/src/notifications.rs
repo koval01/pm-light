@@ -50,15 +50,18 @@ fn ask_for_badges() {
 
 #[cfg(target_os = "windows")]
 pub fn prepare() {
-    windows::register();
+    // A package has a name of its own with Windows, and one set over it would be another program's.
+    if !crate::startup::package::is_ours() {
+        windows::register();
+    }
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub const fn prepare() {}
 
 /// Windows shows a notification under the name an app id is registered with. With none, it comes
-/// from PowerShell, or does not show at all. An installer would register it; until there is one,
-/// the app does, for this user only, under `HKCU\Software\Classes\AppUserModelId`.
+/// from PowerShell, or does not show at all. The Store's package registers it; without one the
+/// app does, for this user only, under `HKCU\Software\Classes\AppUserModelId`.
 #[cfg(target_os = "windows")]
 mod windows {
     use super::IDENTIFIER;
@@ -105,7 +108,7 @@ pub fn announce(app: &App, count: u64) {
         let mut notification = notify_rust::Notification::new();
         notification.summary(&title).body(&body);
         #[cfg(target_os = "windows")]
-        notification.app_id(IDENTIFIER);
+        notification.app_id(&crate::startup::package::app_id().unwrap_or_else(|| IDENTIFIER.to_string()));
         if notification.show().is_err() {
             log::warn!("could not show a notification");
         }

@@ -137,6 +137,15 @@ jobs:
           Shot "started"
           Stop-Process -Id $app.Id
 
+      # The program as the Microsoft Store would give it: packed, installed, and run from there.
+      - name: The Store's package on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tests = cargo test --locked -p proton-mail-light --bin pm-light --no-run --message-format=json |
+            ConvertFrom-Json | Where-Object { $_.executable } | Select-Object -Last 1 -ExpandProperty executable
+          scripts/check-msix.ps1 $env:OUT $tests
+
       - name: Start on Linux
         if: runner.os == 'Linux'
         env:
@@ -182,12 +191,15 @@ jobs:
             ${{ env.OUT }}/pm-light
             ${{ env.OUT }}/pm-light.exe
             ${{ env.OUT }}/PM-Light-macos.zip
+            ${{ env.OUT }}/PM-Light-store.msix
             ${{ env.OUT }}/started.png
             ${{ env.OUT }}/window-*.png
             target/screens/*.png
             ${{ env.OUT }}/started*.log
             ${{ env.OUT }}/picture.png
             ${{ env.OUT }}/picture.png.txt
+            ${{ env.OUT }}/package-picture.png
+            ${{ env.OUT }}/package-tests.txt
 
   # What a release does with these programs, on every push: a path the artifacts no longer have fails here, and not
   # after a whole release build, as it once did.
