@@ -30,10 +30,13 @@ fn a_vast_blank_canvas_is_read_in_bounded_time() {
     // Thirty bytes that the fuzzer found: a GIF whose canvas is 11,334 by 4,097 pixels around one of nothing.
     let gif = STANDARD.decode("R0lGODdhRiwBEAAAACxrACwAAQAAANgw///EOwoIAQ==").unwrap();
     assert!(timed("the fuzzer's canvas", &gif) < LONGEST_READ);
-    // Two more of the kind, which the fuzzer, built with its sanitizer, timed out on at 16 and 9 million pixels.
+    // Three more of the kind. The fuzzer, built with its sanitizer, timed out on the first two at 16 and 9 million
+    // pixels.
     for (name, base64) in [
         ("the second canvas", "R0lGODdhRiwBEAAAaywsAQAAMv8AANj////EOzsIAQ=="),
         ("the third canvas", "R0lGODdhRiwBEAAALCxiodxJhQMAANj/AL0A+f8HAQ5hRiwBEKEAAQEAAAAAAAAAvQ=="),
+        // 10005 by 9984 pixels in 39 bytes, which the fuzzer timed out on although it read the picture at a million.
+        ("the fourth canvas", "R0lGODdhFScAJwD/ISwDAAAAAAAAAPkDAOAARi/+////uLgC/zL/"),
     ] {
         assert!(timed(name, &STANDARD.decode(base64).unwrap()) < LONGEST_READ);
     }
