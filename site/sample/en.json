@@ -1,0 +1,19 @@
+{
+ "work": "Work",
+ "travel": "Travel",
+ "rows": [
+  ["Ann Example", "The plan for Monday", "11:03"],
+  ["Bob Sample", "Pictures from the trip", "09:41"],
+  ["Carol, Dan", "Re: the report, with the corrections", "05.11"],
+  ["Example Shop", "Your order has been sent", "04.11"],
+  ["Newsletter", "Seven things to read this week", "02.11"]
+ ],
+ "date": "07.11.2026 11:03",
+ "expires": "05.12.2026 11:03",
+ "lines": ["Hello,", "", "the plan for Monday stands. We meet at ten.", "", "Ann"],
+ "thread": [["Carol Example", "04.11.2026 16:20"], ["Dan Sample", "05.11.2026 09:12"], ["Ann Example", "07.11.2026 11:03"]],
+ "to": ["Bob Sample", "Carol Example"],
+ "subject": "Tickets for Saturday",
+ "search": ["invoice", "shop@example.com", "2026-10-01"],
+ "storage": "3.5 MB of 500 MB"
+}
