@@ -194,13 +194,15 @@ A release is a tag `v<version>` (`release.yml`). `main` is protected by `.github
 requests that pass these checks, and only an admin may bypass it.
 
 The site, https://pm.koval-dev.org/, is written by `scripts/site.py` from `site/lang`, one file for each of the app's
-languages, and has no script and asks no one else for anything. `site.yml` checks and builds it on every pull request
-that touches it and publishes main's to Cloudflare Pages, the project `pm-light`. Only that job holds the token, in the
-`cloudflare-pages` environment, which takes it from main alone; the token may edit Cloudflare Pages and nothing else.
-`_headers` sets the page policy for Cloudflare and keeps the project's `pm-light.pages.dev` address out of search.
-Each page shows the window in its own language, in pictures the app draws headless into `site/shots/<language>/` from
-the made-up mail in `site/sample/<language>.json`: after a change to the window, write them anew with
-`UPDATE_SITE=1 cargo test -p proton-mail-light --test site_shots` and look at every one before committing them.
+languages, and has no script and asks no one else for anything. `/privacy/` there is the privacy policy: a change to
+what the app sends, keeps or asks of anyone changes its words in every language, and its date. `site.yml` checks and
+builds it on every pull request that touches it and publishes main's to Cloudflare Pages, the project `pm-light`. Only
+that job holds the token, in the `cloudflare-pages` environment, which takes it from main alone; the token may edit
+Cloudflare Pages and nothing else. `_headers` sets the page policy for Cloudflare and keeps the project's
+`pm-light.pages.dev` address out of search. Each page shows the window in its own language, in pictures the app draws
+headless into `site/shots/<language>/` from the made-up mail in `site/sample/<language>.json`: after a change to the
+window, write them anew with `UPDATE_SITE=1 cargo test -p proton-mail-light --test site_shots` and look at every one
+before committing them.
 
 ## Checking
 
