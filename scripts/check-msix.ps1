@@ -46,9 +46,10 @@ try {
     $family = $installed.PackageFamilyName
     Write-Host "Installed as $($installed.PackageFullName)"
 
-    # The tests that only mean something inside a package, run inside this one.
+    # The tests that only mean something inside a package, run inside this one. What cmd starts would leave the
+    # package without -PreventBreakaway.
     $said = Join-Path $out 'package-tests.txt'
-    Invoke-CommandInDesktopPackage -PackageFamilyName $family -AppId App -Command cmd.exe `
+    Invoke-CommandInDesktopPackage -PackageFamilyName $family -AppId App -PreventBreakaway -Command cmd.exe `
         -Args "/c `"`"$tests`" in_a_package --ignored > `"$said`" 2>&1`""
     Wait-For { (Test-Path $said) -and (Get-Content $said -Raw) -match 'test result' } 60 'the tests in the package'
     Get-Content $said
