@@ -30,9 +30,12 @@ Each needs an account, and is a person's step:
 - **Homebrew.** The official casks take only apps that Apple has notarized, which this one is not. A repository named
   `homebrew-tap` with the cask in `Casks/` serves the same: `brew install --cask koval01/tap/pm-light`. The cask tells
   how to allow the first start, and never takes the quarantine mark off by itself.
-- **Winget.** Run `winget validate` on the folder, then propose it to
-  [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs). The first pull request asks to sign Microsoft's
-  contributor agreement.
+- **Winget.** The manifests follow the latest schema, which is the one asked for (`WINGET_SCHEMA` in the script, checked
+  against [its list](https://github.com/microsoft/winget-pkgs/blob/master/doc/manifest/README.md) before submitting). On
+  Windows, run `winget validate --manifest <folder>`, allow local manifests once as an administrator with
+  `winget settings --enable LocalManifestFiles`, and try `winget install --manifest <folder>`. Then propose the three
+  files alone, one version in a pull request, to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs). The
+  first one asks to sign Microsoft's contributor agreement.
 
 ## Microsoft Store
 
