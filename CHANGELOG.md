@@ -10,6 +10,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 - In a dark window, an HTML mail that sets no colours of its own is shown dark too, with "Show original" above it. A
   mail that sets any colour, and every picture, stays as its sender made it (#110).
+- A window closed maximised or in full screen opens so again, and comes back from it to the size and place it had
+  before (#115).
 
 ## [0.4.0] - 2026-12-19
 
