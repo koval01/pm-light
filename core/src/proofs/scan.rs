@@ -15,7 +15,12 @@ use std::{
 };
 
 /// A sheet at 600 dpi fits, with room to spare.
+#[cfg(not(feature = "fuzzing"))]
 const MOST_PIXELS_ACROSS: u32 = 12_000;
+/// The fuzzer's build takes 13 s to make a picture of 100 million pixels smaller, which a GIF of 39 bytes asked for, and
+/// reported that as a hang. It refuses such a size sooner, and still has to make the largest it takes smaller.
+#[cfg(feature = "fuzzing")]
+const MOST_PIXELS_ACROSS: u32 = 3_000;
 const MOST_MEMORY: u64 = 512 * 1024 * 1024;
 /// Codes are read from no more pixels than an A4 sheet at 300 dpi has, the scan the printed codes are made for
 /// (`print.rs`). A larger picture is made smaller first, so that neither the time a scan takes nor its memory grows with
