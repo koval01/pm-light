@@ -8,6 +8,7 @@ each place needs. All of them hand out the files of a release, built by CI, and 
 | AUR, `pm-light-bin`    | a PKGBUILD around the `.deb`                    | not submitted yet |
 | Homebrew, an own tap   | a cask around the macOS archive                 | not submitted yet |
 | Winget                 | three manifests around the Windows archive      | not submitted yet |
+| Microsoft Store        | an MSIX package, which the Store signs          | not submitted yet |
 
 ## Making the recipes
 
@@ -32,6 +33,27 @@ Each needs an account, and is a person's step:
 - **Winget.** Run `winget validate` on the folder, then propose it to
   [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs). The first pull request asks to sign Microsoft's
   contributor agreement.
+
+## Microsoft Store
+
+`scripts/pack-msix.py` packs `pm-light.exe` with `packaging/windows/AppxManifest.xml`, on Windows with the Windows
+SDK. The manifest holds the identity the Store gave the app (Partner Center, Product identity). The Store signs the
+package, so no certificate is bought. A release carries it as `pm-light-<tag>-microsoft-store.msix`, which is what is
+uploaded. A version there may not begin with 0, so the first number is one higher: 0.4.0 is 1.4.0.0.
+
+On every push `scripts/check-msix.ps1` installs a copy of the package signed for that run alone, draws a mail in it,
+switches its startup task, and starts a copy from outside, which has to hand over to the one running.
+
+The Store has the app as PM Light Mail: PM Light was taken there. The package carries that name, the app itself does
+not.
+
+What is different in the package (`app/src/startup/package.rs`): it starts with the system through a task of its
+manifest, and its notifications come under the package's own name. New files of the app lie in the package's own
+folder, and go when it is removed. The session is kept in Windows' Credential Manager, as outside the package: signing
+out takes it away, removing the app does not.
+
+The submission is a person's step. It needs the address of a privacy policy, a reason for `runFullTrust` (an ordinary
+desktop program, which no narrower right allows), and an account for the testers in the notes for certification.
 
 Read each place's rules again before submitting: they say what must be told about how a program and its recipe were
 made.

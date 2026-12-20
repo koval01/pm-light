@@ -47,5 +47,6 @@ python3 -I scripts/site.py --check
 python3 -I scripts/upstream.py --test
 python3 -I scripts/proton-keys.py --test
 python3 -I scripts/store-recipes.py --self-test
+python3 -I scripts/pack-msix.py --self-test
 
 echo "== all checks passed"
