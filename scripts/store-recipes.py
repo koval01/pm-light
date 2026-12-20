@@ -22,7 +22,7 @@ ABOUT = (
 )
 IDENTIFIER = "org.koval-dev.proton-mail-light"
 WINGET = "koval01.PMLight"
-WINGET_SCHEMA = "1.10.0"
+WINGET_SCHEMA = "1.28.0"
 
 
 def sums(text):
@@ -193,6 +193,9 @@ def self_test():
     assert f'sha256 "{"b" * 64}"' in brew and 'version "1.2.3"' in brew
     installer = next(text for name, text in made.items() if name.endswith("installer.yaml"))
     assert "InstallerSha256: " + "C" * 64 in installer and "/v1.2.3/pm-light-v1.2.3-windows-x64.zip" in installer
+    manifests = [text for name, text in made.items() if name.startswith("winget/")]
+    assert all(".1.28.0.schema.json\n" in text and text.endswith("ManifestVersion: 1.28.0\n") for text in manifests), (
+        "winget-pkgs takes the latest schema only")
     assert all("not affiliated with Proton AG" in "".join(made[name] for name in made if part in name)
                for part in ("homebrew", "winget"))
     for tag in ("1.2.3", "v1.2", "v1.2.3-rc1", "v1.2.3\n", "v1.2.3'$(x)"):
