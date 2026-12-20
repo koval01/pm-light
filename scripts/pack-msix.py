@@ -14,12 +14,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import xml.etree.ElementTree as ElementTree
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "packaging" / "windows"
 KITS = pathlib.Path("C:/Program Files (x86)/Windows Kits/10/bin")
-FOUNDATION = "{http://schemas.microsoft.com/appx/manifest/foundation/windows10}"
 # What Windows looks for by name: the picture in each size, and the bare one for the taskbar, dark and light.
 ICONS = {
     "StoreLogo.scale-100": 50,
@@ -113,7 +111,7 @@ def self_test():
     for version in ("v0.4.0", "0.4", "0.4.0-rc1", "0.4.0\n", "0.4.0.1", "", "99999.0.0"):
         assert refuses(store_version, version), version
     text = manifest("0.4.0")
-    about = ElementTree.fromstring(text).find(f"{FOUNDATION}Identity").attrib
+    about = dict(re.findall(r'(\w+)="([^"]*)"', re.search(r"<Identity ([^>]*)>", text)[1]))
     assert about["Version"] == "1.4.0.0" and "@" not in text
     # As Partner Center shows it: a letter changed in the name or the publisher, and the Store refuses the package.
     assert family(about["Name"], about["Publisher"]) == "YaroslavKoval.PMLightMail_ya66krptyatg8"
