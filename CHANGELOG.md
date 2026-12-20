@@ -10,6 +10,7 @@ A fixed vulnerability is always listed, with its advisory.
 
 - In a dark window, an HTML mail that sets no colours of its own is shown dark too, with "Show original" above it. A
   mail that sets any colour, and every picture, stays as its sender made it (#110).
+- A package for the Microsoft Store, where the app is called PM Light Mail. It is not published there yet.
 
 ## [0.4.0] - 2026-12-19
 

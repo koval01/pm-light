@@ -21,6 +21,11 @@ for file in "$icons"/*.png; do
     rsvg-convert -w "$size" -h "$size" "$source/icon.svg" -o "$file"
 done
 
+# The Store's package names each size after its use (scripts/pack-msix.py).
+for size in 16 24 32 44 48 50 88 100 150 256 300; do
+    rsvg-convert -w "$size" -h "$size" "$source/icon.svg" -o "$root/packaging/windows/icons/$size.png"
+done
+
 set_dir="$scratch/icon.iconset"
 mkdir "$set_dir"
 for size in 16 32 64 128 256 512; do

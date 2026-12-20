@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packs the programs that the build left as artifacts (.github/workflows/build.yml) for a release: one archive for
-# each system, a .deb and an .rpm for Linux (pack-linux.sh, which needs dpkg-deb and rpmbuild), and their SHA-256 sums. A file is found by its name wherever the artifact keeps it, since
+# each system, the package for the Microsoft Store, a .deb and an .rpm for Linux (pack-linux.sh, which needs dpkg-deb and rpmbuild), and their SHA-256 sums. A file is found by its name wherever the artifact keeps it, since
 # upload-artifact keeps paths from the folder its paths share, and exactly one of each must be there.
 #
 #   scripts/pack-release.sh <tag> <folder of the downloaded artifacts> <folder to write> [--no-macos]
@@ -29,12 +29,14 @@ one() {
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 windows=$(one Windows pm-light.exe)
+store=$(one Windows PM-Light-store.msix)
 linux=$(one Linux pm-light)
 if [ "$macos" = yes ]; then
     bundle=$(one macOS PM-Light-macos.zip)
     cp "$bundle" "$out/pm-light-$tag-macos.zip"
 fi
 (cd "$(dirname "$windows")" && zip -q -9 "$out/pm-light-$tag-windows-x64.zip" pm-light.exe)
+cp "$store" "$out/pm-light-$tag-microsoft-store.msix"
 chmod +x "$linux"
 tar -C "$(dirname "$linux")" -czf "$out/pm-light-$tag-linux-x64.tar.gz" pm-light
 "$(dirname "$0")/pack-linux.sh" "$tag" "$linux" "$out" "pm-light-$tag-linux-x64"
