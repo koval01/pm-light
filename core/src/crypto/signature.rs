@@ -47,3 +47,14 @@ pub(super) fn detached<P: PGPProviderSync>(
         .map(drop);
     (checked, !senders.is_empty())
 }
+
+/// For the fuzzer (fuzz/): packets without armor, as a message, a key and a signature. A message is read by the same
+/// code once it is decrypted, and anyone who has a person's public key can encrypt any packets to them.
+#[cfg(feature = "fuzzing")]
+pub fn read_for_fuzzing(packets: &[u8]) {
+    let pgp = super::new_pgp_provider();
+    let senders: Vec<_> = pgp.public_key_import(packets, DataEncoding::Bytes).into_iter().collect();
+    let verifier = || pgp.new_verifier().with_verification_keys(&senders);
+    let _ = verifier().verify_inline(packets, DataEncoding::Bytes);
+    let _ = verifier().verify_detached(packets, packets, DataEncoding::Bytes);
+}

@@ -10,3 +10,8 @@ pub fn dns_answer(bytes: &[u8]) {
 pub fn tor_door(bytes: &[u8], with_passwords: bool) {
     crate::tor::door_for_fuzzing(bytes, with_passwords);
 }
+
+/// OpenPGP packets without armor: what an encrypted mail holds once it is opened, a key and a signature.
+pub fn pgp_packets(bytes: &[u8]) {
+    crate::crypto::signature::read_for_fuzzing(bytes);
+}

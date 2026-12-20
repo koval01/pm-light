@@ -1,6 +1,6 @@
-# Fuzzing the code that reads what strangers send: mail, its HTML and CSS, its layout, links, attachments, pictures,
-# scans of printed sheets, pasted codes, DNS answers, what other programs send to the door to Tor, and what lies on
-# disk under the app password.
+# Fuzzing the code that reads what strangers send: mail, its encryption and signatures, its HTML and
+# CSS, its layout, links, attachments, pictures, scans of printed sheets, pasted codes, DNS answers, what other
+# programs send to the door to Tor, and what lies on disk under the app password.
 # A workspace of its own, built only by cargo-fuzz on a nightly compiler: `cargo +nightly fuzz run <target>` from the
 # repository's root. CI runs every target on every push and longer once a day (.github/workflows/fuzz.yml).
 # It keeps no Cargo.lock: the fuzzers build on the newest versions the requirements allow, and the app's own lock
@@ -34,6 +34,13 @@ debug = 1
 [[bin]]
 name = "mime"
 path = "fuzz_targets/mime.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pgp"
+path = "fuzz_targets/pgp.rs"
 test = false
 doc = false
 bench = false

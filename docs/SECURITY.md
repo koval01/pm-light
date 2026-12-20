@@ -303,8 +303,10 @@ Beside them, on every push and on a timetable, all in CI:
 - **Fuzzing** of what strangers send (`fuzz/`), a minute a target on every push and ten minutes daily: mail and its
   MIME, headers and HTML and CSS, its layout by the app's own engine, links, attachments, scans of printed sheets,
   search, seal codes, signed files and S/MIME mail, DNS answers, what other programs send to the door to Tor,
-  and the sealed session and count of wrong passwords on disk. The last three reach code that is not public through
-  the `fuzzing` feature of the core, which only the fuzz workspace turns on. The same feature makes a scan read at 1
+  the sealed session and count of wrong passwords on disk, and OpenPGP: messages, the packets inside them, encrypted
+  files, signatures and senders' keys. `pgp` also writes over letters made by GnuPG and fails if a signature is called
+  good of another text. Where the code is not public, the targets reach it through the `fuzzing` feature of the core,
+  which only the fuzz workspace turns on. The same feature makes a scan read at 1
   million pixels instead of 9: under the sanitizer reading the full size took over ten seconds and counted as a hang.
   The time at the full size is held in a release build by `scan::tests::hostile`, under 2.5 s.
 - **Mutants** (`mutants.yml`, `scripts/mutants.sh`): cargo-mutants breaks the code that guards something, one place

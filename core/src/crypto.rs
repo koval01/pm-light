@@ -3,7 +3,7 @@
 
 #[cfg(feature = "proofs")]
 pub mod certified;
-mod signature;
+pub(crate) mod signature;
 
 pub use signature::SignatureStatus;
 use signature::status_of;
