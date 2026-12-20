@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Writes the project's site into target/site: one page for each file of site/lang, with no script, no font and no
-request to anyone else. `--check` writes nothing and only says what is wrong with the languages.
+"""Writes the project's site into target/site: a home page and the privacy policy for each file of site/lang, with no
+script, no font and no request to anyone else. `--check` writes nothing and only says what is wrong with the languages.
 
-Each page tells what the app does in a scroll story, with pictures of the window in the page's language. They are
+The home page tells what the app does in a scroll story, with pictures of the window in the page's language. They are
 drawn by the app itself into site/shots/<language>/ (app/tests/site_shots.rs, with UPDATE_SITE=1); this script only
 places them. The motion is CSS that follows the scroll, so the pages still run nothing.
 
@@ -23,6 +23,17 @@ HOME = "https://pm.koval-dev.org/"
 CODE = "https://github.com/koval01/pm-light"
 FEATURES = 6
 QUESTIONS = 4
+# The parts of the privacy policy, with the links that stand under each.
+PRIVACY = [
+    ("p1", []),
+    ("p2", ["https://proton.me/legal/privacy"]),
+    ("p3", [f"{CODE}/blob/main/docs/NETWORK.md"]),
+    ("p4", []),
+    ("p5", [f"{CODE}/blob/main/docs/SECURITY.md"]),
+    ("p6", []),
+    ("p7", []),
+    ("p8", [f"{CODE}/issues"]),
+]
 # The longest title and description a search engine shows whole, with some room.
 MOST_TITLE, MOST_DESCRIPTION = 70, 180
 # Each picture app/tests/site_shots.rs draws, by name, with its size in pixels.
@@ -61,7 +72,12 @@ def problems(texts):
         if list(words) != list(texts["en"]):
             found.append(f"{code}: not the same texts as English, in the same order")
         found += [f"{code}: {key} is empty" for key, text in words.items() if not text.strip()]
-        for key, most in (("title", MOST_TITLE), ("description", MOST_DESCRIPTION)):
+        for key, most in (
+            ("title", MOST_TITLE),
+            ("description", MOST_DESCRIPTION),
+            ("ptitle", MOST_TITLE),
+            ("pdescription", MOST_DESCRIPTION),
+        ):
             if len(words.get(key, "")) > most:
                 found.append(f"{code}: {key} has {len(words[key])} characters, at most {most}")
         if "Proton AG" not in words.get("unofficial", ""):
@@ -102,10 +118,19 @@ def head(title):
 <link rel="stylesheet" href="/style.css">"""
 
 
-def foot(code, texts):
+def brand(code):
+    """The top of every page: the name, which leads home, and the code."""
+    return f"""<header>
+<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
+<a href="{CODE}">GitHub</a>
+</header>"""
+
+
+def foot(code, texts, place=""):
+    """`place` is the page in the language's folder that the languages lead to."""
     words = {key: html.escape(text) for key, text in texts[code].items()}
     nav = "\n".join(
-        f'<a href="{address(other)}" lang="{tag(other)}" hreflang="{tag(other)}"'
+        f'<a href="{address(other)}{place}" lang="{tag(other)}" hreflang="{tag(other)}"'
         + (' aria-current="page"' if other == code else "")
         + f'>{html.escape(texts[other]["name"])}</a>'
         for other in texts
@@ -115,7 +140,7 @@ def foot(code, texts):
 {nav}
 </nav>
 <p>{words["unofficial"]} {words["trademark"]}</p>
-<p>© 2026 Yaroslav Koval. <a href="{CODE}/blob/main/LICENSE">AGPL-3.0</a></p>
+<p>© 2026 Yaroslav Koval. <a href="{CODE}/blob/main/LICENSE">AGPL-3.0</a> · <a href="{address(code)}privacy/">{words["privacy"]}</a></p>
 </footer>"""
 
 
@@ -193,10 +218,7 @@ def page(code, texts):
 <script type="application/ld+json">{about}</script>
 </head>
 <body>
-<header>
-<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
-<a href="{CODE}">GitHub</a>
-</header>
+{brand(code)}
 <main>
 <h1>{words["tagline"]}</h1>
 <p class="lead">{words["lead"]}</p>
@@ -226,6 +248,40 @@ def page(code, texts):
 """
 
 
+def privacy(code, texts):
+    """The privacy policy, which says of the app what docs/NETWORK.md and docs/SECURITY.md say."""
+    words = {key: html.escape(text) for key, text in texts[code].items()}
+    alternates = "\n".join(
+        f'<link rel="alternate" hreflang="{tag(other)}" href="{address(other)}privacy/">' for other in texts
+    )
+    parts = "\n".join(
+        f'<h2>{words[key]}</h2>\n<p>{words[key + "t"]}</p>'
+        + "".join(f'\n<p><a href="{link}">{link.removeprefix("https://")}</a></p>' for link in links)
+        for key, links in PRIVACY
+    )
+    return f"""<!DOCTYPE html>
+<html lang="{tag(code)}">
+<head>
+{head(words["ptitle"])}
+<meta name="description" content="{words["pdescription"]}">
+<link rel="canonical" href="{address(code)}privacy/">
+{alternates}
+<link rel="alternate" hreflang="x-default" href="{HOME}privacy/">
+</head>
+<body>
+{brand(code)}
+<main class="policy">
+<h1>{words["ptitle"]}</h1>
+<p class="lead">{words["plead"]}</p>
+<p class="unofficial">{words["unofficial"]}</p>
+{parts}
+</main>
+{foot(code, texts, "privacy/")}
+</body>
+</html>
+"""
+
+
 def lost(code, texts):
     """A page that does not exist, in the language of the folder it was asked for. Kept out of search."""
     words = {key: html.escape(text) for key, text in texts[code].items()}
@@ -236,10 +292,7 @@ def lost(code, texts):
 <meta name="robots" content="noindex">
 </head>
 <body>
-<header>
-<a class="brand" href="{address(code)}"><img src="/logo.svg" alt="" width="32" height="32">PM <span>Light</span></a>
-<a href="{CODE}">GitHub</a>
-</header>
+{brand(code)}
 <main>
 <h1>{words["lost"]}</h1>
 <p><a class="button strong" href="{address(code)}">{words["home"]}</a></p>
@@ -270,10 +323,12 @@ https://:project.pages.dev/*
 
 
 def sitemap(texts):
-    links = "".join(
-        f'<xhtml:link rel="alternate" hreflang="{tag(code)}" href="{address(code)}"/>' for code in texts
-    )
-    entries = "".join(f"<url><loc>{address(code)}</loc>{links}</url>\n" for code in texts)
+    entries = ""
+    for place in ("", "privacy/"):
+        links = "".join(
+            f'<xhtml:link rel="alternate" hreflang="{tag(code)}" href="{address(code)}{place}"/>' for code in texts
+        )
+        entries += "".join(f"<url><loc>{address(code)}{place}</loc>{links}</url>\n" for code in texts)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         f'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{entries}</urlset>\n'
@@ -290,7 +345,8 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     for code in texts:
         folder = OUT if code == "en" else OUT / code
-        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "privacy").mkdir(parents=True, exist_ok=True)
+        (folder / "privacy/index.html").write_text(privacy(code, texts), encoding="utf-8")
         (folder / "index.html").write_text(page(code, texts), encoding="utf-8")
         (folder / "404.html").write_text(lost(code, texts), encoding="utf-8")
     (OUT / "sitemap.xml").write_text(sitemap(texts), encoding="utf-8")
@@ -303,7 +359,7 @@ def main():
     ):
         shutil.copy(ROOT / source, OUT / name)
     shutil.copytree(ROOT / "site/shots", OUT / "shots")
-    print(f"{len(texts)} pages in {OUT}")
+    print(f"{len(texts)} languages in {OUT}")
 
 
 if __name__ == "__main__":
