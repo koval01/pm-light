@@ -18,7 +18,7 @@ import { Tour, TourSpot } from "tour.slint";
 import { ListChoice, Pager } from "list_pages.slint";
 import { Categories, CategoryTab, CategoryTabs } from "categories.slint";
 import { PreviewWindow } from "preview.slint";
-import { Notice } from "notice.slint";
+import { Notices } from "notice.slint";
 import { PrintWindow } from "print.slint";
 import "fonts/InterVariable.ttf";
 
@@ -554,6 +554,8 @@ export component App inherits Window {
     in property <bool> page-frozen;
     // The system's web engine ended each time it drew the mail, so its page was given up.
     in property <bool> page-failed;
+    // The mail sets no colours and is drawn in the window's dark ones.
+    in property <bool> page-dark;
     // The mail's page when Blitz draws it, inside the window: a band of the page, where it starts from the pane's top
     // (above it once scrolled), how tall it is, the whole page's length, how far it is scrolled, and the pointer.
     in property <bool> page-drawn;
@@ -1827,15 +1829,11 @@ export component App inherits Window {
                             overflow: elide;
                         }
                     }
-                    if !root.header-away && root.unsubscribable: Notice {
-                        text: @tr("This is a mailing list");
-                        action: @tr("Unsubscribe");
-                        clicked => { root.act("unsubscribe"); }
-                    }
-                    if !root.header-away && root.receipt-asked: Notice {
-                        text: @tr("The sender asks you to confirm you read this");
-                        action: @tr("Confirm");
-                        clicked => { root.act("receipt"); }
+                    if !root.header-away && (root.unsubscribable || root.receipt-asked || (root.page-dark && !root.plain)): Notices {
+                        unsubscribable: root.unsubscribable;
+                        receipt-asked: root.receipt-asked;
+                        dark: root.page-dark && !root.plain;
+                        act(what) => { root.act(what); }
                     }
                     if !root.header-away && root.thread.length > 1: VerticalLayout {
                         spacing: 2px;
@@ -2026,7 +2024,7 @@ export component App inherits Window {
                                 height: bar.thumb;
                                 y: bar.top;
                                 border-radius: self.width / 2;
-                                background: bar.pressed ? #00000080 : self.wide ? #00000059 : #00000033;
+                                background: (root.page-dark ? #ffffff : #000000).with-alpha(bar.pressed ? 0.5 : self.wide ? 0.35 : 0.2);
                             }
                         }
                     }

@@ -34,3 +34,27 @@ export component Notice {
         }
     }
 }
+
+// What an open mail has to say for itself, each on a line with its action.
+export component Notices inherits VerticalLayout {
+    in property <bool> unsubscribable;
+    in property <bool> receipt-asked;
+    in property <bool> dark;
+    callback act(string);
+    spacing: 12px;
+    if root.unsubscribable: Notice {
+        text: @tr("App" => "This is a mailing list");
+        action: @tr("App" => "Unsubscribe");
+        clicked => { root.act("unsubscribe"); }
+    }
+    if root.receipt-asked: Notice {
+        text: @tr("App" => "The sender asks you to confirm you read this");
+        action: @tr("App" => "Confirm");
+        clicked => { root.act("receipt"); }
+    }
+    if root.dark: Notice {
+        text: @tr("App" => "Shown in dark colors to match the window");
+        action: @tr("App" => "Show original");
+        clicked => { root.act("original"); }
+    }
+}

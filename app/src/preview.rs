@@ -66,7 +66,7 @@ struct Served {
     file_type: &'static str,
 }
 
-fn css(color: Color) -> String {
+pub fn css(color: Color) -> String {
     format!("rgb({},{},{})", color.red(), color.green(), color.blue())
 }
 

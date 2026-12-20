@@ -6,6 +6,11 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- In a dark window, an HTML mail that sets no colours of its own is shown dark too, with "Show original" above it. A
+  mail that sets any colour, and every picture, stays as its sender made it (#110).
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

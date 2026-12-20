@@ -296,10 +296,10 @@ fn moved(app: &App) {
 }
 
 /// The reader's page around a cleaned mail, with what Blitz needs written out for it.
-fn page_of(number: u64, html: &str) -> String {
+fn page_of(number: u64, html: &str, dark: Option<&crate::mail_view::Dark>) -> String {
     let hinted = proton_core::html::hints::hints(html);
     let style = format!("{}{}", proton_core::page::READER_STYLE, hinted.style);
-    crate::mail_view::document(number, &hinted.html, &style)
+    crate::mail_view::document(number, &hinted.html, &style, dark)
 }
 
 /// Draws a new mail. It appears when its first band has been painted.
@@ -307,7 +307,7 @@ pub fn show(app: &App, html: &str) {
     let number = NEXT.get().wrapping_add(1);
     NEXT.set(number);
     let sight = sight_of(app);
-    let page = page_of(number, html);
+    let page = page_of(number, html, crate::mail_view::dark(app).as_ref());
     SHOWN.set(Shown::default());
     let tiles = SHOWN.with_borrow_mut(|shown| shown.renewed(number, sight));
     tiles::clear();
@@ -327,7 +327,7 @@ pub fn replace(app: &App, html: &str) {
     NEXT.set(number);
     let sight = sight_of(app);
     let tiles = SHOWN.with_borrow_mut(|shown| shown.renewed(number, sight));
-    send(Ask::Open { html: page_of(number, html), sight, tiles });
+    send(Ask::Open { html: page_of(number, html, crate::mail_view::dark(app).as_ref()), sight, tiles });
 }
 
 /// The pane moved or changed size, or the scale did: laid out again for a new width.
