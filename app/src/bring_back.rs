@@ -9,8 +9,15 @@
 use crate::App;
 use slint::{ComponentHandle, winit_030::WinitWindowAccessor};
 
-pub fn bring_back(app: &App) {
+/// Shows the window and has it drawn. The first `show` of a window that is there already loses the redraw asked for
+/// before it, and Slint asks for no other: on macOS the mailbox stayed on screen after signing out, deaf to every click.
+pub fn show(app: &App) {
     drop(app.show());
+    app.window().request_redraw();
+}
+
+pub fn bring_back(app: &App) {
+    show(app);
     app.window().with_winit_window(|window| {
         window.set_minimized(false);
         window.focus_window();
