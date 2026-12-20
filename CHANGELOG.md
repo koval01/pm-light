@@ -6,6 +6,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
 ### Added
 
 - In a dark window, an HTML mail that sets no colours of its own is shown dark too, with "Show original" above it. A
@@ -265,7 +267,8 @@ The first release. The builds are not signed by Apple or Microsoft, and the macO
 - An hour of random use on macOS, Windows and Linux, with every connection traced on Linux, reaches only Proton and
   Quad9, or through Tor only Tor's relays and directories.
 
-[Unreleased]: https://github.com/koval01/pm-light/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/koval01/pm-light/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/koval01/pm-light/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/koval01/pm-light/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/koval01/pm-light/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/koval01/pm-light/compare/v0.1.0...v0.2.0
