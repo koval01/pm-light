@@ -16,6 +16,11 @@ A fixed vulnerability is always listed, with its advisory.
   before (#115).
 - A package for the Microsoft Store, where the app is called PM Light Mail. It is not published there yet.
 
+### Fixed
+
+- On macOS the window could stay on the mailbox after signing out, showing the old mail and answering no click, though
+  the session had ended.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

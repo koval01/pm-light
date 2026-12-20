@@ -327,7 +327,7 @@ pub fn session_ended(app: &Weak<App>, ending: Ending) {
         view::forget_mailbox(&app);
         show_step(&app, STEP_CREDENTIALS);
         app.global::<Auth>().set_session_ended(ending == Ending::Refused);
-        drop(app.show());
+        crate::bring_back::show(&app);
     });
 }
 
