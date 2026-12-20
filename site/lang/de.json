@@ -57,5 +57,17 @@
  "trademark": "Proton und Proton Mail sind Marken der Proton AG.",
  "languages": "Sprachen",
  "lost": "Diese Seite gibt es nicht.",
- "home": "Zurück zur Startseite"
+ "home": "Zurück zur Startseite",
+ "privacy": "Datenschutz",
+ "ptitle": "Datenschutzerklärung von PM Light",
+ "pdescription": "Was PM Light, ein inoffizieller Desktop-Client für Proton Mail, an wen sendet, was auf deinem Computer bleibt und wie du es löschst.",
+ "plead": "PM Light hat keinen eigenen Server. Die App und ihr Autor sammeln nichts über dich. Gültig seit 20. Dezember 2026.",
+ "p1": "Was der Autor erhält", "p1t": "Nichts. Die App hat keine Telemetrie, keine Analyse, keine Werbung und keine Absturzberichte, und sie sucht nicht nach Updates. Stürzt sie ab, kann dein System nach seinen eigenen Einstellungen einen Bericht erstellen.",
+ "p2": "Was an Proton geht", "p2t": "Du meldest dich bei deinem eigenen Proton-Konto an, und die App tauscht E-Mails, Kontakte und Einstellungen direkt mit Proton aus. Proton sieht deine IP-Adresse, oder mit Tor die eines Tor-Relays, und dass der Client PM Light ist. Was Proton mit deinen Daten macht, steht in dessen eigener Datenschutzerklärung.",
+ "p3": "Der DNS-Server", "p3t": "Um Proton zu finden, fragt die App einen einzigen DNS-Server: Quad9, sofern du keinen anderen wählst. Dieser Server sieht deine IP-Adresse und die gefragten Namen: die von Proton, die Domains der Personen, denen du schreibst, und deine eigene Mail-Domain, wenn du sie prüfst. Mit Tor ist es immer Quad9, und deine Adresse sieht er nicht.",
+ "p4": "Alle anderen", "p4t": "Externe Bilder in einer E-Mail werden nur auf deinen Wunsch geladen und kommen über die Server von Proton. Bilder von Gravatar sind standardmäßig aus; eingeschaltet erfährt Gravatar in codierter Form die Adressen der Personen, die dir schreiben. Links öffnen sich in deinem Browser. Fragt Proton, ob du ein Mensch bist, zeigt die App die Seite von Proton, die Teile von anderen, von Proton gewählten Hosts laden kann.",
+ "p5": "Was auf deinem Computer bleibt", "p5t": "Die Sitzung liegt im Passwortspeicher deines Systems. Gelesene E-Mails bleiben bis zu 30 Tage verschlüsselt auf der Festplatte, was du abschalten kannst. Dazu kommen deine Einstellungen und ein verschlüsseltes Protokoll dessen, was die App getan hat, ohne Adressen, Betreffzeilen oder Text.",
+ "p6": "Wie du es löschst", "p6t": "Abmelden löscht die Sitzung und die gespeicherten E-Mails. Beenden der App löscht das Protokoll. Entfernst du die App, ohne dich vorher abzumelden, kann die Sitzung im Passwortspeicher bleiben. Was bei Proton liegt, löschst du in deinem Proton-Konto.",
+ "p7": "Diese Website und der Download", "p7t": "Diese Website hat keine Cookies und keine Skripte. Cloudflare liefert sie aus, und die Programme kommen von GitHub: Beide sehen deine IP-Adresse, wie jeder Webserver, und haben eigene Datenschutzerklärungen.",
+ "p8": "Änderungen und Fragen", "p8t": "Jede Änderung dieser Seite ist im öffentlichen Quellcode zu sehen. Fragen stellst du auf GitHub; was du dort schreibst, ist öffentlich, also lass Privates weg."
 }
