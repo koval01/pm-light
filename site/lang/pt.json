@@ -57,5 +57,17 @@
  "trademark": "Proton e Proton Mail são marcas da Proton AG.",
  "languages": "Idiomas",
  "lost": "Esta página não existe.",
- "home": "Voltar à página inicial"
+ "home": "Voltar à página inicial",
+ "privacy": "Privacidade",
+ "ptitle": "Política de privacidade do PM Light",
+ "pdescription": "O que o PM Light, um cliente de desktop não oficial para o Proton Mail, envia, a quem, o que guarda no seu computador e como apagar.",
+ "plead": "O PM Light não tem servidor próprio. O aplicativo e seu autor não coletam nada sobre você. Em vigor desde 20 de dezembro de 2026.",
+ "p1": "O que o autor recebe", "p1t": "Nada. O aplicativo não tem telemetria, análise de uso, publicidade nem relatórios de falhas, e não procura atualizações. Se ele falhar, seu sistema pode criar um relatório próprio, conforme as configurações dele.",
+ "p2": "O que vai para a Proton", "p2t": "Você entra na sua própria conta da Proton, e o aplicativo troca seus e-mails, contatos e configurações diretamente com a Proton. A Proton vê seu endereço IP, ou com o Tor o de um relé do Tor, e que o cliente é o PM Light. O que a Proton faz com seus dados está na política de privacidade dela.",
+ "p3": "O servidor DNS", "p3t": "Para encontrar a Proton, o aplicativo consulta um único servidor DNS: o Quad9, a menos que você escolha outro. Esse servidor vê seu endereço IP e os nomes consultados: os da Proton, os domínios das pessoas para quem você escreve e seu próprio domínio de e-mail quando você o verifica. Com o Tor é sempre o Quad9, e ele não vê seu endereço.",
+ "p4": "Os demais", "p4t": "As imagens remotas de um e-mail só são carregadas quando você pede e vêm pelos servidores da Proton. As imagens do Gravatar ficam desativadas por padrão; se ativadas, o Gravatar fica sabendo, em forma codificada, os endereços de quem escreve para você. Os links abrem no seu navegador. Se a Proton perguntar se você é humano, o aplicativo mostra a página da Proton, que pode carregar partes de outros servidores escolhidos por ela.",
+ "p5": "O que fica no seu computador", "p5t": "A sessão fica no cofre de senhas do seu sistema. Os e-mails lidos ficam no disco, criptografados, por até 30 dias, e você pode desativar isso. Também ficam suas preferências e um registro criptografado do que o aplicativo fez, sem endereços, assuntos ou texto.",
+ "p6": "Como apagar", "p6t": "Sair da conta apaga a sessão e os e-mails guardados. Encerrar o aplicativo apaga o registro. Se você remover o aplicativo sem sair da conta antes, a sessão pode permanecer no cofre de senhas. Para apagar o que a Proton guarda, use sua conta da Proton.",
+ "p7": "Este site e o download", "p7t": "Este site não tem cookies nem scripts. A Cloudflare o entrega, e os programas vêm do GitHub: ambos veem seu endereço IP, como qualquer servidor web, e têm políticas próprias.",
+ "p8": "Mudanças e perguntas", "p8t": "Cada mudança nesta página pode ser vista no código-fonte público. Faça perguntas no GitHub; o que você escreve lá é público, então não inclua nada privado."
 }

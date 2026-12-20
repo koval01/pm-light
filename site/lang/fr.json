@@ -57,5 +57,17 @@
  "trademark": "Proton et Proton Mail sont des marques de Proton AG.",
  "languages": "Langues",
  "lost": "Cette page n'existe pas.",
- "home": "Retour à la page d'accueil"
+ "home": "Retour à la page d'accueil",
+ "privacy": "Confidentialité",
+ "ptitle": "Politique de confidentialité de PM Light",
+ "pdescription": "Ce que PM Light, un client de bureau non officiel pour Proton Mail, envoie, à qui, ce qu'il garde sur votre ordinateur et comment l'effacer.",
+ "plead": "PM Light n'a pas de serveur à lui. L'application et son auteur ne collectent rien sur vous. En vigueur depuis le 20 décembre 2026.",
+ "p1": "Ce que l'auteur reçoit", "p1t": "Rien. L'application n'a ni télémétrie, ni analyse, ni publicité, ni rapports de plantage, et elle ne cherche pas de mises à jour. Si elle plante, votre système peut créer son propre rapport, selon ses réglages.",
+ "p2": "Ce qui va à Proton", "p2t": "Vous vous connectez à votre propre compte Proton, et l'application échange vos messages, contacts et réglages directement avec Proton. Proton voit votre adresse IP, ou avec Tor celle d'un relais Tor, et que le client est PM Light. Ce que Proton fait de vos données figure dans sa propre politique de confidentialité.",
+ "p3": "Le serveur DNS", "p3t": "Pour trouver Proton, l'application interroge un seul serveur DNS : Quad9, sauf si vous en choisissez un autre. Ce serveur voit votre adresse IP et les noms demandés : ceux de Proton, les domaines des personnes à qui vous écrivez et votre propre domaine de messagerie quand vous le vérifiez. Avec Tor, c'est toujours Quad9, et il ne voit pas votre adresse.",
+ "p4": "Les autres", "p4t": "Les images distantes d'un message ne se chargent que si vous le demandez et passent par les serveurs de Proton. Les images de Gravatar sont désactivées par défaut ; si vous les activez, Gravatar apprend sous forme codée les adresses des personnes qui vous écrivent. Les liens s'ouvrent dans votre navigateur. Si Proton demande si vous êtes humain, l'application affiche la page de Proton, qui peut charger des éléments depuis d'autres serveurs choisis par Proton.",
+ "p5": "Ce qui reste sur votre ordinateur", "p5t": "La session est gardée dans le coffre de mots de passe de votre système. Les messages lus restent sur le disque, chiffrés, jusqu'à 30 jours, ce que vous pouvez désactiver. S'y ajoutent vos préférences et un journal chiffré de ce que l'application a fait, sans adresses, objets ni texte.",
+ "p6": "Comment l'effacer", "p6t": "Se déconnecter efface la session et les messages gardés. Quitter l'application efface le journal. Si vous supprimez l'application sans vous déconnecter d'abord, la session peut rester dans le coffre de mots de passe. Pour effacer ce que Proton conserve, utilisez votre compte Proton.",
+ "p7": "Ce site et le téléchargement", "p7t": "Ce site n'a ni cookies ni scripts. Cloudflare le distribue, et les programmes viennent de GitHub : tous deux voient votre adresse IP, comme tout serveur web, et ont leurs propres politiques.",
+ "p8": "Modifications et questions", "p8t": "Chaque modification de cette page est visible dans le code source public. Posez vos questions sur GitHub ; ce que vous y écrivez est public, n'y mettez donc rien de privé."
 }

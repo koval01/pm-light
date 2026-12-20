@@ -52,8 +52,9 @@ manifest, and its notifications come under the package's own name. New files of 
 folder, and go when it is removed. The session is kept in Windows' Credential Manager, as outside the package: signing
 out takes it away, removing the app does not.
 
-The submission is a person's step. It needs the address of a privacy policy, a reason for `runFullTrust` (an ordinary
-desktop program, which no narrower right allows), and an account for the testers in the notes for certification.
+The submission is a person's step. It needs the address of a privacy policy (https://pm.koval-dev.org/privacy/), a
+reason for `runFullTrust` (an ordinary desktop program, which no narrower right allows), and an account for the testers
+in the notes for certification.
 
 Read each place's rules again before submitting: they say what must be told about how a program and its recipe were
 made.
