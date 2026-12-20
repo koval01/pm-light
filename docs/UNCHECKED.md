@@ -183,6 +183,8 @@ verification page through Tor, and anything of Tor on Windows. Not done: bridges
 
 ## Not looked at yet
 
+- A window that opens maximised or in full screen because it was closed so (`window_place.rs`), on Windows and Linux: on
+  macOS both were seen in a build running, with the size and place of before coming back.
 - A link arriving while the app is locked, which is written to wait for the lock to open.
 - The lock after the minutes chosen with the window left in front and no one at the machine. The system's count of
   time without input was read on macOS in a test; on Windows (`GetLastInputInfo`) it has not run, and on Linux only

@@ -310,8 +310,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     tor_link::begin(&service, &app);
     app.show()?;
     modal::after_show(&app, |app| {
-        window_place::restore_position(&app);
-        window_place::fit_on_display(&app);
+        window_place::restore(&app);
         look::taskbar_icon(&app);
         look::apply_zoom(&app);
         // The menus take the window's thread for a moment: before the envelope starts to move, not during it. The
