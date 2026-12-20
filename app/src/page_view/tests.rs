@@ -163,7 +163,7 @@ fn a_band_far_down_a_long_page_stands_where_the_scroll_says() {
 
 #[test]
 fn the_page_is_as_long_as_the_mail_and_its_cells_grow() {
-    let page = page_of(7, r#"<table><tr><td height="200">x</td></tr></table>"#);
+    let page = page_of(7, r#"<table><tr><td height="200">x</td></tr></table>"#, None);
     assert!(page.contains(proton_core::page::READER_STYLE), "{page}");
     assert!(page.contains("min-height:200px;"), "{page}");
 }

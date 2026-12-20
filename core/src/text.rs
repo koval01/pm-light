@@ -56,7 +56,7 @@ fn decode_entity(entity: &str) -> Option<String> {
     (code > 0).then(|| char::from_u32(code)).flatten().map(String::from)
 }
 
-fn decode_entities(text: &str) -> String {
+pub(crate) fn decode_entities(text: &str) -> String {
     ENTITY
         .replace_all(text, |captures: &regex::Captures<'_>| {
             decode_entity(group(captures, 1)).unwrap_or_else(|| group(captures, 0).to_string())

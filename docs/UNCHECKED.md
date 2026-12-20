@@ -21,6 +21,9 @@ affiliated with Proton AG.
   and its setting for counters are not followed.
 - **Reader:** the receipt banner, unsubscribing, the toolbar's actions on real mail, the print dialog and seals printed
   for real.
+- **Mail drawn dark:** on real mail in the real window, "Show original" pressed, with both engines. The page was drawn
+  by WebKit and Blitz alone, and the notice headless. A change of the system's theme reaches a mail already open only
+  when it is opened again.
 - **Contacts:** adding and removing.
 - **Palette and keys:** the commands with a real account.
 - **Settings:** most pages were seen on a free test account. Account, security, sessions, keys, domains,

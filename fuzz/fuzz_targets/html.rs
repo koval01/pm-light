@@ -2,7 +2,9 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::html::{clean_css, clean_signature, for_editor, hints::hints, protect, without_embedded};
+use proton_core::html::{
+    clean_css, clean_signature, colours::sets_colours, for_editor, hints::hints, protect, without_embedded,
+};
 use proton_core::text::to_text;
 
 fuzz_target!(|html: &str| {
@@ -12,5 +14,6 @@ fuzz_target!(|html: &str| {
     let _ = clean_css(html);
     let _ = without_embedded(html);
     let _ = hints(html);
+    let _ = sets_colours(html);
     let _ = to_text(html);
 });

@@ -18,6 +18,9 @@ What this client defends against, how, and what it does not. It records the find
   also keeps what engines read as numbers and colours within what browsers allow: a `colspan` of at most 1,000 and a
   `rowspan` of at most 65,534, colour attributes in ASCII only, and four layers of shadow at most (`html/attributes.rs`,
   `html/css.rs`; a larger span and a two-byte colour made Blitz panic, a thousand shadows held it for half a minute).
+- **A mail in a dark window** is drawn dark only when it sets no colour anywhere (`html/colours.rs`), so that nothing its
+  sender wrote can vanish. The check knows what has no colour, and takes everything else, and all it cannot read, for a
+  colour: such a mail stays on white. Pictures keep white under them, and "Show original" undoes it for the mail open.
 - **The window** is drawn by Slint in this program. No web page holds the app's state, tokens or keys, and there is no
   bridge from a page to them.
 - **The composer** edits in a webview of its own, whose one script carries a fresh nonce. It reports only the letter's

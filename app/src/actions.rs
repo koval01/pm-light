@@ -179,12 +179,12 @@ fn run(action: &str) {
     let id = view::current_id().unwrap_or_default();
     let ids = None;
     match action {
-        "unsubscribe" | "receipt" => {
+        "unsubscribe" | "receipt" | "original" => {
             let Some(app) = main_window() else { return };
-            if action == "receipt" {
-                reader::send_receipt(service, &app);
-            } else {
-                reader::unsubscribe(service, &app);
+            match action {
+                "receipt" => reader::send_receipt(service, &app),
+                "original" => view::pictures::show_original(&service, &app),
+                _ => reader::unsubscribe(service, &app),
             }
         }
         "unread" => {

@@ -676,7 +676,7 @@ fn fill_reader(app: &App, message: &Message, held_back: Option<&str>, pictures_c
     app.set_opening(false);
     if message.html && text {
         let html = held_back.unwrap_or(&message.safe_body);
-        if pictures_coming { pictures::wait(app, html) } else { mail_view::show_finished(app, html) }
+        pictures::open(app, html, pictures_coming);
     } else {
         mail_view::close();
         let lines: Vec<BodyLine> = lines_of(&message.body)
