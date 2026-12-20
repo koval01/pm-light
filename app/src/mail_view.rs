@@ -11,7 +11,9 @@ use std::{
 };
 use wry::{PageLoadEvent, Rect, WebView};
 
+mod document;
 mod layer;
+pub use document::{Dark, dark, document, settle};
 pub use layer::round_lower_corners;
 
 /// Run by this app, never by the mail: a fixed-width newsletter shrinks to the pane as it would on
@@ -133,18 +135,10 @@ fn behind_the_page(app: &App) -> (u8, u8, u8, u8) {
 }
 
 /// Hands the next page to the protocol, and gives its address.
-fn page(html: &str) -> String {
+fn page(html: &str, dark: Option<&Dark>) -> String {
     let number = PAGE.get() + 1;
     PAGE.set(number);
-    SERVED.serve(number, document(number, html, ""))
-}
-
-/// The reader's page around a cleaned mail. `hints` are rules of no specificity that go before every other: the
-/// legacy attributes Blitz does not read (`html::hints`).
-pub fn document(number: u64, html: &str, hints: &str) -> String {
-    format!(
-        r#"<!doctype html><html><head><title>{number}</title><meta charset="utf-8"><meta http-equiv="x-dns-prefetch-control" content="off"><meta http-equiv="Content-Security-Policy" content="{POLICY}"><style>{hints}</style><style>html{{background:#fff;overscroll-behavior:none}}::-webkit-scrollbar{{width:10px;height:0}}::-webkit-scrollbar-track{{background:transparent}}::-webkit-scrollbar-thumb{{background:#0003;border:2px solid transparent;background-clip:padding-box;border-radius:5px}}body{{margin:0;padding:16px 22px 24px;color:#000;font:14px system-ui,sans-serif;overflow-wrap:break-word;overscroll-behavior:none}}img{{max-width:100%;height:auto}}table{{max-width:100%!important}}td,th{{overflow-wrap:anywhere}}</style></head><body>{html}</body></html>"#
-    )
+    SERVED.serve(number, document(number, html, "", dark))
 }
 
 /// The toolkit's lengths grow with the zoom, and the system's do not.
@@ -252,7 +246,7 @@ pub fn show(app: &App, html: &str) {
     if crate::page_view::chosen() {
         return crate::page_view::replace(app, html);
     }
-    let address = page(html);
+    let address = page(html, dark(app).as_ref());
     app.set_page_failed(false);
     let reused = VIEW.with_borrow(|view| {
         view.as_ref()
@@ -425,10 +419,11 @@ pub fn close() {
     set_visible(false);
     if let Some(app) = crate::actions::main_window() {
         app.set_page_failed(false);
+        app.set_page_dark(false);
     }
     VIEW.with_borrow(|view| {
         if let Some(view) = view {
-            let _ = view.load_url(&page(""));
+            let _ = view.load_url(&page("", None));
         }
     });
 }

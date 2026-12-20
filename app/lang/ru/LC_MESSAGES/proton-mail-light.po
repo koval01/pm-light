@@ -744,6 +744,14 @@ msgid "This is a mailing list"
 msgstr "Это рассылка"
 
 msgctxt "App"
+msgid "Shown in dark colors to match the window"
+msgstr "Показано в тёмных цветах, как и окно"
+
+msgctxt "App"
+msgid "Show original"
+msgstr "Показать оригинал"
+
+msgctxt "App"
 msgid "The sender asks you to confirm you read this"
 msgstr "Отправитель просит подтвердить прочтение"
 
@@ -4737,6 +4745,10 @@ msgstr "Удалить"
 msgctxt "SideItem"
 msgid "Rename"
 msgstr "Переименовать"
+
+msgctxt "App"
+msgid "Subject: {}"
+msgstr "Тема: {}"
 
 msgctxt "App"
 msgid "This message is deleted by itself on {}."

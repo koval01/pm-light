@@ -744,6 +744,14 @@ msgid "This is a mailing list"
 msgstr "メーリングリストです"
 
 msgctxt "App"
+msgid "Shown in dark colors to match the window"
+msgstr "ウィンドウに合わせて暗い色で表示しています"
+
+msgctxt "App"
+msgid "Show original"
+msgstr "元の表示に戻す"
+
+msgctxt "App"
 msgid "The sender asks you to confirm you read this"
 msgstr "送信者が開封確認を求めています"
 
@@ -4733,6 +4741,10 @@ msgstr "削除"
 msgctxt "SideItem"
 msgid "Rename"
 msgstr "名前を変更"
+
+msgctxt "App"
+msgid "Subject: {}"
+msgstr "件名: {}"
 
 msgctxt "App"
 msgid "This message is deleted by itself on {}."

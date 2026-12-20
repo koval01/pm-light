@@ -35,6 +35,7 @@ pub fn clear(app: &App) {
     app.set_official(false);
     app.set_unsubscribable(false);
     app.set_receipt_asked(false);
+    app.set_protected_subject("".into());
     app.set_thread(ModelRc::default());
     app.set_thread_open(false);
 }
@@ -92,6 +93,7 @@ pub fn fill(app: &App, message: &Message) {
     app.set_official(message.official == Some(true));
     app.set_unsubscribable(message.unsubscribe.is_some());
     app.set_receipt_asked(message.receipt_requested);
+    app.set_protected_subject(message.protected_subject.as_deref().unwrap_or_default().into());
 }
 
 fn thread_rows(rows: &[MessageMeta], open: &str) -> Vec<ThreadRow> {

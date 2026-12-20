@@ -21,6 +21,9 @@ affiliated with Proton AG.
   and its setting for counters are not followed.
 - **Reader:** the receipt banner, unsubscribing, the toolbar's actions on real mail, the print dialog and seals printed
   for real.
+- **Mail drawn dark:** on real mail in the real window, "Show original" pressed, with both engines. The page was drawn
+  by WebKit and Blitz alone, and the notice headless. A change of the system's theme reaches a mail already open only
+  when it is opened again.
 - **Contacts:** adding and removing.
 - **Palette and keys:** the commands with a real account.
 - **Settings:** most pages were seen on a free test account. Account, security, sessions, keys, domains,
@@ -59,11 +62,13 @@ Saved to the account for Proton's own apps, and the settings say so. Everything 
 
 `core/src/crypto/tests.rs`, `letters`, reads mail GnuPG made (`scripts/pgp-letters.sh`): PGP/MIME signed and encrypted
 to a Curve25519 or an RSA address key, senders with Ed25519 and RSA keys of 2048 and 4096 bits, unsigned mail, a key
-that ran out after it signed, a revoked one, a public key sent along, a signature in MIME, and inline PGP. None of it
+that ran out after it signed, a revoked one, a public key sent along, a signature in MIME, a subject inside the
+encryption, and inline PGP. None of it
 has been seen in the
 real window with mail sent from Thunderbird or GnuPG. Known to differ from Proton's web client, by its `pmcrypto`:
 
-- The subject inside the encrypted part (`protected-headers`) is not read.
+- A subject sent as an attached part of headers (`text/rfc822-headers`, the older way of Enigmail) is not read, only one
+  in the outer headers of the encrypted part.
 - Inline PGP is shown as its armor. Whether Proton's web client opens it was not found in its code.
 
 ## Conversations

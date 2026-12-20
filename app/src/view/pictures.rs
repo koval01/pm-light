@@ -4,7 +4,7 @@
 use super::OPEN;
 use crate::{App, mail_view};
 use proton_core::service::Service;
-use slint::{Timer, TimerMode, Weak};
+use slint::{ComponentHandle as _, Timer, TimerMode, Weak};
 use std::{cell::RefCell, sync::Arc, time::Duration};
 use tokio::task::AbortHandle;
 
@@ -19,8 +19,26 @@ thread_local! {
     static COMING: RefCell<Option<AbortHandle>> = const { RefCell::new(None) };
 }
 
+/// Draws a mail just opened, at once or, with its pictures on their way, once they come.
+pub fn open(app: &App, html: &str, coming: bool) {
+    mail_view::settle(app, html);
+    if coming { wait(app, html) } else { mail_view::show_finished(app, html) }
+}
+
+/// Draws the mail on screen as its sender made it, with the pictures it was shown with.
+pub fn show_original(service: &Arc<Service>, app: &App) {
+    let Some(message) = OPEN.lock().clone() else { return };
+    app.set_page_dark(false);
+    if app.get_images_held() {
+        let held_back = service.with_embedded_held_back(&message);
+        mail_view::show(app, held_back.as_deref().unwrap_or(&message.safe_body));
+    } else {
+        show_images(service, &app.as_weak());
+    }
+}
+
 /// Holds `html` back until its pictures come or the wait is over.
-pub fn wait(app: &App, html: &str) {
+fn wait(app: &App, html: &str) {
     WAITING.set(Some(html.to_string()));
     app.set_page_coming(true);
     PATIENCE.with(|timer| {

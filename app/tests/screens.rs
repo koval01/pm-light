@@ -283,6 +283,44 @@ fn conversation(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     app.set_thread(ModelRc::default());
     app.set_thread_open(false);
     app.set_has_mail(false);
+    // The last mail drawn, after which no picture's animations move.
+    protected_subject(app, shoot_at);
+}
+
+/// A subject kept inside the encryption: the server's is "...", and the real one is on a line of its own. Shot after
+/// every other mail, since each picture moves the clock its animations run by.
+fn protected_subject(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    open_mail(app);
+    app.set_subject("...".into());
+    app.set_protected_subject("The plan for Monday, and who brings what".into());
+    shoot_at("mail-protected-subject-small", 900, 580, 1.0);
+    shoot_at("mail-protected-subject-large", 1280, 820, 1.0);
+    slint::select_bundled_translation("de").expect("German");
+    shoot_at("mail-protected-subject-small-de", 900, 580, 1.0);
+    slint::select_bundled_translation("en").expect("English");
+    app.set_protected_subject(SharedString::default());
+    drawn_dark(app, shoot_at);
+    app.set_has_mail(false);
+}
+
+/// A mail without colours of its own in a dark window, with the way back to how it was made. Its page is the web
+/// engine's, and is not in the picture.
+fn drawn_dark(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    app.set_subject("The plan for Monday".into());
+    app.set_plain(false);
+    app.set_lines(ModelRc::default());
+    app.set_unsubscribable(true);
+    app.set_page_dark(true);
+    app.global::<Theme>().set_choice(2);
+    shoot_at("mail-drawn-dark-small", 900, 580, 1.0);
+    shoot_at("mail-drawn-dark-large", 1280, 820, 1.0);
+    slint::select_bundled_translation("ru").expect("Russian");
+    shoot_at("mail-drawn-dark-small-ru", 900, 580, 1.0);
+    slint::select_bundled_translation("en").expect("English");
+    app.global::<Theme>().set_choice(1);
+    app.set_page_dark(false);
+    app.set_unsubscribable(false);
+    app.set_plain(true);
 }
 
 /// Rows of each kind a settings page is made of, as `settings/rows.rs` makes them: the kinds are its numbers.

@@ -18,6 +18,9 @@ What this client defends against, how, and what it does not. It records the find
   also keeps what engines read as numbers and colours within what browsers allow: a `colspan` of at most 1,000 and a
   `rowspan` of at most 65,534, colour attributes in ASCII only, and four layers of shadow at most (`html/attributes.rs`,
   `html/css.rs`; a larger span and a two-byte colour made Blitz panic, a thousand shadows held it for half a minute).
+- **A mail in a dark window** is drawn dark only when it sets no colour anywhere (`html/colours.rs`), so that nothing its
+  sender wrote can vanish. The check knows what has no colour, and takes everything else, and all it cannot read, for a
+  colour: such a mail stays on white. Pictures keep white under them, and "Show original" undoes it for the mail open.
 - **The window** is drawn by Slint in this program. No web page holds the app's state, tokens or keys, and there is no
   bridge from a page to them.
 - **The composer** edits in a webview of its own, whose one script carries a fresh nonce. It reports only the letter's
@@ -35,6 +38,9 @@ What this client defends against, how, and what it does not. It records the find
 - **A `mailto:` link** can come from any page and only fills in a letter for a person to read. Only recipients, subject
   and body are taken: `attach=` and the like are ignored, the body is escaped, a link over 64 KiB is refused, and a link
   that arrives while the app is locked waits until it is opened.
+- **The subject inside an encrypted mail** is the sender's own words, like the one outside. It is read from the outer
+  headers of the decrypted MIME only when the server's subject is "...", at most 998 characters, and shown on a line of
+  its own with a lock, as Proton's web client shows it. It never takes the place of the subject in the list.
 - **Seals, scans and signed files** are read only by a build with the `proofs` feature, which releases leave out
   ([PROOFS.md](PROOFS.md)). What follows on them is about such a build.
 - **Signed files** (`proofs/signed.rs`, `crypto/certified.rs`): a `.p7s` with its file, a `.p7m` and S/MIME mail are read as
@@ -194,7 +200,9 @@ What this client defends against, how, and what it does not. It records the find
   account, which holds nothing of worth.
 - **The process.** Core dumps are off. On Windows a crash report leaves the heap out, and libraries are not loaded
   from a network share or a low-integrity folder, with the system's own preferred. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and on Linux the
-  process is not dumpable. A second start hands its link to the first copy over a local socket and quits: a message
+  process stays dumpable, so another program of the same account may read its memory where the system allows
+  tracing (Yama's `ptrace_scope` 0): the desktop's portal refuses a process that is not, and the theme, file dialogs
+  and starting with the system need it. A second start hands its link to the first copy over a local socket and quits: a message
   over 256 KiB is dropped, and only `mailto:` links are taken from it. The socket is the person's own
   (`single_instance.rs`). On macOS and Linux it lies in a folder no other account may enter: `XDG_RUNTIME_DIR`, the
   temporary folder macOS gives each account, or a folder of the app's own made for that person alone, and a folder

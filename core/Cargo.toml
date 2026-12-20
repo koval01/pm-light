@@ -1,6 +1,6 @@
 [package]
 name = "proton-core"
-version = "0.3.0"
+version = "0.4.0"
 description = "Everything behind the window of PM Light: the API, keys, mail, cleaning and sending."
 authors = ["Yaroslav Koval"]
 repository = "https://github.com/koval01/pm-light"

@@ -12,8 +12,13 @@ macro_rules! letter {
 
 /// The message `m1` as Proton gives it, PGP/MIME from outside, opened with the sender's keys being `senders`.
 fn opened(body: &str, senders: &[&str]) -> Arc<Message> {
+    opened_with_subject(body, senders, "")
+}
+
+/// As `opened`, with the subject the server shows.
+fn opened_with_subject(body: &str, senders: &[&str], subject: &str) -> Arc<Message> {
     let message = serde_json::json!({"Code": 1000, "Message": {
-        "ID": "m1", "Body": body, "MIMEType": "multipart/mixed", "AddressID": "address-ecc",
+        "ID": "m1", "Subject": subject, "Body": body, "MIMEType": "multipart/mixed", "AddressID": "address-ecc",
         "Sender": {"Address": "sender@example.org"},
     }})
     .to_string();
@@ -70,4 +75,24 @@ fn the_signature_of_the_encrypted_message_comes_first() {
 fn a_mail_signed_nowhere_stays_unsigned() {
     let message = opened(letter!("unsigned.pgp"), &[letter!("sender-ecc.pub.asc")]);
     assert_eq!(message.signature, SignatureStatus::Unsigned);
+}
+
+/// As Proton's web client: a server's subject of "..." stands for the one inside, shown apart.
+#[test]
+fn the_subject_inside_the_encryption_is_read_when_the_servers_is_a_placeholder() {
+    let message = opened_with_subject(letter!("protected-subject.pgp"), &[letter!("sender-ecc.pub.asc")], "...");
+    assert_eq!(message.protected_subject.as_deref(), Some("The plan for Monday"));
+    assert_eq!(message.meta.subject, "...");
+}
+
+#[test]
+fn a_subject_the_server_knows_is_not_replaced() {
+    let message = opened_with_subject(letter!("protected-subject.pgp"), &[letter!("sender-ecc.pub.asc")], "Monday");
+    assert_eq!(message.protected_subject, None);
+}
+
+#[test]
+fn a_mail_with_no_subject_inside_has_none() {
+    let message = opened_with_subject(letter!("unsigned.pgp"), &[letter!("sender-ecc.pub.asc")], "...");
+    assert_eq!(message.protected_subject, None);
 }

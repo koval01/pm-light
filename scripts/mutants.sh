@@ -18,6 +18,7 @@ FILES=(
     core/src/file_kind.rs
     core/src/html.rs
     core/src/html/attributes.rs
+    core/src/html/colours.rs
     core/src/html/css.rs
     core/src/mailto.rs
     core/src/proofs/scan.rs

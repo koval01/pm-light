@@ -221,6 +221,7 @@ static CLEANER: LazyLock<Builder<'static>> = LazyLock::new(|| {
 });
 
 pub mod attributes;
+pub mod colours;
 mod css;
 pub mod hints;
 pub mod placed;
@@ -487,8 +488,7 @@ pub fn with_images<S: std::hash::BuildHasher>(html: &str, images: &HashMap<Strin
 
 /// Pictures from the web that the reader held back point at the web again.
 ///
-/// For what goes out: the one who gets it
-/// decides on loading them, and an address only this app understands would be an empty frame there.
+/// For what goes out: who gets it decides on loading them, and this app's own address would be an empty frame there.
 #[must_use]
 pub fn release_images(html: &str) -> String {
     let result = rewrite_str(

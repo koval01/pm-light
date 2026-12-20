@@ -6,6 +6,34 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- In a dark window, an HTML mail that sets no colours of its own is shown dark too, with "Show original" above it. A
+  mail that sets any colour, and every picture, stays as its sender made it (#110).
+
+## [0.4.0] - 2026-12-19
+
+### Added
+
+- A subject the sender hid inside the encryption is shown on a line of its own with a lock, above the mail, when the
+  server knows only "...", as Proton's web client shows it.
+- Mail signed as a whole in its MIME (`multipart/signed`, as Thunderbird and other OpenPGP mail programs send it) has
+  its signature checked, and `signature.asc` no longer shows as an attached file.
+
+### Changed
+
+- A signature that none of the sender's known keys made is called invalid, as Proton's web client calls it, rather
+  than unknown. A sender who moved to a key Proton does not know yet therefore gets the red mark, and such mail is not
+  marked "Official".
+- On Windows and Linux the tray icon is there only while *Stay in the tray when the window closes* is on: with it off,
+  closing the window ends the app and leaves nothing behind (#111).
+
+### Fixed
+
+- On Linux the window follows the desktop's dark or light theme, also when it changes while the app runs (#106). The
+  desktop's portal refused the app everything, because the app made its process unreadable to others; it no longer
+  does, and core files stay off. File dialogs and starting with the system in Flatpak go through the same portal.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added
@@ -234,7 +262,8 @@ The first release. The builds are not signed by Apple or Microsoft, and the macO
 - An hour of random use on macOS, Windows and Linux, with every connection traced on Linux, reaches only Proton and
   Quad9, or through Tor only Tor's relays and directories.
 
-[Unreleased]: https://github.com/koval01/pm-light/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/koval01/pm-light/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/koval01/pm-light/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/koval01/pm-light/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/koval01/pm-light/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/koval01/pm-light/releases/tag/v0.1.0
