@@ -47,5 +47,17 @@
  "trademark": "Proton and Proton Mail are trademarks of Proton AG.",
  "languages": "Languages",
  "lost": "This page does not exist.",
- "home": "Back to the home page"
+ "home": "Back to the home page",
+ "privacy": "Privacy",
+ "ptitle": "Privacy policy of PM Light",
+ "pdescription": "What PM Light, an unofficial desktop client for Proton Mail, sends, to whom, what it keeps on your computer, and how to erase it.",
+ "plead": "PM Light has no server of its own. The app and its author collect nothing about you. In effect since 20 December 2026.",
+ "p1": "What the author receives", "p1t": "Nothing. The app has no telemetry, no analytics, no advertising and no crash reports, and it does not check for updates. If it crashes, your system may make a report of its own, under its own settings.",
+ "p2": "What goes to Proton", "p2t": "You sign in to your own Proton account, and the app exchanges your mail, contacts and settings with Proton directly. Proton sees your IP address, or with Tor on a Tor relay's, and that the client is PM Light. What Proton does with your data is in its own privacy policy.",
+ "p3": "The DNS server", "p3t": "To find Proton, the app asks one DNS server: Quad9, unless you choose another. That server sees your IP address and the names asked for: Proton's, the domains of people you write to, and your own mail domain when you check it. With Tor on it is always Quad9, and it does not see your address.",
+ "p4": "Anyone else", "p4t": "Remote pictures in a mail load only when you ask, and come through Proton's servers. Pictures from Gravatar are off by default; turned on, Gravatar learns coded forms of the addresses of people who write to you. Links open in your browser. If Proton asks whether you are human, the app shows Proton's page, which can load parts from other hosts of Proton's choice.",
+ "p5": "What stays on your computer", "p5t": "The session is kept in your system's password store. Mail you have read stays on disk, encrypted, for up to 30 days, which you can turn off. So do your preferences and an encrypted journal of what the app did, without addresses, subjects or text.",
+ "p6": "How to erase it", "p6t": "Signing out erases the session and the stored mail. Quitting the app erases the journal. Removing the app without signing out first can leave the session in the password store. To delete what Proton holds, use your Proton account.",
+ "p7": "This site and the download", "p7t": "This site has no cookies and no scripts. Cloudflare delivers it, and the programs come from GitHub: both see your IP address, as any web server does, and have policies of their own.",
+ "p8": "Changes and questions", "p8t": "Every change to this page can be seen in the public source code. Ask questions on GitHub; what you write there is public, so leave out anything private."
 }

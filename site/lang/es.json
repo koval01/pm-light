@@ -57,5 +57,17 @@
  "trademark": "Proton y Proton Mail son marcas de Proton AG.",
  "languages": "Idiomas",
  "lost": "Esta página no existe.",
- "home": "Volver a la página de inicio"
+ "home": "Volver a la página de inicio",
+ "privacy": "Privacidad",
+ "ptitle": "Política de privacidad de PM Light",
+ "pdescription": "Qué envía PM Light, un cliente de escritorio no oficial para Proton Mail, a quién, qué guarda en tu ordenador y cómo borrarlo.",
+ "plead": "PM Light no tiene servidor propio. La aplicación y su autor no recopilan nada sobre ti. En vigor desde el 20 de diciembre de 2026.",
+ "p1": "Qué recibe el autor", "p1t": "Nada. La aplicación no tiene telemetría, analítica, publicidad ni informes de fallos, y no busca actualizaciones. Si falla, tu sistema puede crear un informe propio, según sus ajustes.",
+ "p2": "Qué se envía a Proton", "p2t": "Inicias sesión en tu propia cuenta de Proton, y la aplicación intercambia tu correo, contactos y ajustes directamente con Proton. Proton ve tu dirección IP, o con Tor la de un relé de Tor, y que el cliente es PM Light. Lo que Proton hace con tus datos está en su propia política de privacidad.",
+ "p3": "El servidor DNS", "p3t": "Para encontrar a Proton, la aplicación pregunta a un solo servidor DNS: Quad9, salvo que elijas otro. Ese servidor ve tu dirección IP y los nombres consultados: los de Proton, los dominios de las personas a las que escribes y tu propio dominio de correo cuando lo compruebas. Con Tor es siempre Quad9, y no ve tu dirección.",
+ "p4": "Los demás", "p4t": "Las imágenes remotas de un mensaje se cargan solo cuando lo pides y llegan a través de los servidores de Proton. Las imágenes de Gravatar están desactivadas de forma predeterminada; si las activas, Gravatar conoce en forma codificada las direcciones de quienes te escriben. Los enlaces se abren en tu navegador. Si Proton pregunta si eres una persona, la aplicación muestra la página de Proton, que puede cargar partes desde otros servidores que Proton elija.",
+ "p5": "Qué queda en tu ordenador", "p5t": "La sesión se guarda en el almacén de contraseñas de tu sistema. El correo leído queda en el disco, cifrado, hasta 30 días, y puedes desactivarlo. También quedan tus preferencias y un registro cifrado de lo que hizo la aplicación, sin direcciones, asuntos ni texto.",
+ "p6": "Cómo borrarlo", "p6t": "Cerrar sesión borra la sesión y el correo guardado. Salir de la aplicación borra el registro. Si quitas la aplicación sin cerrar sesión antes, la sesión puede quedar en el almacén de contraseñas. Para borrar lo que guarda Proton, usa tu cuenta de Proton.",
+ "p7": "Este sitio y la descarga", "p7t": "Este sitio no tiene cookies ni scripts. Lo entrega Cloudflare, y los programas vienen de GitHub: ambos ven tu dirección IP, como cualquier servidor web, y tienen sus propias políticas.",
+ "p8": "Cambios y preguntas", "p8t": "Cada cambio de esta página se puede ver en el código fuente público. Haz tus preguntas en GitHub; lo que escribas allí es público, así que no incluyas nada privado."
 }
