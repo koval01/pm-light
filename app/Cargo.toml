@@ -91,6 +91,8 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_
 webview2-com = "0.39"
 # The same version webview2-com uses, for the strings its calls take.
 windows-core = "0.62"
+# The same version webview2-com uses: what Windows tells a package from the Microsoft Store of itself, and its startup task.
+windows = { version = "0.62", features = ["ApplicationModel_Activation"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # The same versions wry uses, to draw a mail as a picture and put it on the clipboard.

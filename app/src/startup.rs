@@ -3,6 +3,8 @@
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 use std::path::{Path, PathBuf};
 
+#[cfg(target_os = "windows")]
+pub mod package;
 #[cfg(target_os = "linux")]
 pub mod portal;
 
@@ -14,6 +16,10 @@ const FORMER_NAME: &str = "Proton Mail Light";
 const HIDDEN: &str = "--hidden";
 
 pub fn started_hidden() -> bool {
+    #[cfg(target_os = "windows")]
+    if package::is_ours() && package::started_with_system() {
+        return true;
+    }
     crate::program::arguments().any(|argument| argument == HIDDEN)
 }
 
@@ -68,10 +74,18 @@ pub fn enabled() -> bool {
     if crate::sandbox::name().is_some() {
         return portal::enabled();
     }
+    #[cfg(target_os = "windows")]
+    if package::is_ours() {
+        return package::enabled();
+    }
     place().and_then(|path| launcher(&path)).is_some_and(|launcher| launcher.is_enabled().unwrap_or(false))
 }
 
 pub fn set(on: bool) -> bool {
+    #[cfg(target_os = "windows")]
+    if package::is_ours() {
+        return package::set(on);
+    }
     let Some(path) = place() else { return false };
     if on && others_may_change(&path) {
         log::warn!("no login item: the app runs from a folder another account may write to");
@@ -126,6 +140,11 @@ pub fn carry_over() {
     // The former name never came as a Flatpak, and in its sandbox there is no login item to find.
     #[cfg(target_os = "linux")]
     if crate::sandbox::name().is_some() {
+        return;
+    }
+    // Nor as a package, which sees the item of a copy outside it, and may not touch it.
+    #[cfg(target_os = "windows")]
+    if package::is_ours() {
         return;
     }
     let spawned = std::thread::Builder::new().name("login item".to_string()).spawn(|| {

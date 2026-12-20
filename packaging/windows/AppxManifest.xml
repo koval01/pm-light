@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The package for the Microsoft Store. Its identity is the one the Store gave the app (Partner Center, Product
+     identity), and no secret. scripts/pack-msix.py fills in the version. The Store signs the package itself. -->
+<Package
+    xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+    xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+    xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+    xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+    IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="YaroslavKoval.PMLightMail" Publisher="CN=3954862B-7532-4EE5-9961-F9B2F36D9470" Version="@VERSION@" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>PM Light Mail</DisplayName>
+    <PublisherDisplayName>Yaroslav Koval</PublisherDisplayName>
+    <Description>An unofficial client for Proton Mail, not affiliated with Proton AG</Description>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19045.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="de" />
+    <Resource Language="es" />
+    <Resource Language="fr" />
+    <Resource Language="ja" />
+    <Resource Language="pt" />
+    <Resource Language="ru" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="pm-light.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+          DisplayName="PM Light Mail"
+          Description="An unofficial client for Proton Mail, not affiliated with Proton AG"
+          BackgroundColor="transparent"
+          Square150x150Logo="Assets\Square150x150Logo.png"
+          Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Off until the person switches it on in the app's settings (app/src/startup/package.rs). -->
+        <desktop:Extension Category="windows.startupTask" Executable="pm-light.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="PMLight" Enabled="false" DisplayName="PM Light Mail" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <!-- An ordinary desktop program, run with the person's own rights. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
