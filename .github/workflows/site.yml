@@ -12,7 +12,6 @@ on:
       - "scripts/site.py"
       - "app/lang/**"
       - "app/ui/logo/source/logo.svg"
-      - "app/tests/screens/mail-small-200.png"
       - "docs/social/preview.png"
       - ".github/workflows/site.yml"
   pull_request:
@@ -21,7 +20,6 @@ on:
       - "scripts/site.py"
       - "app/lang/**"
       - "app/ui/logo/source/logo.svg"
-      - "app/tests/screens/mail-small-200.png"
       - "docs/social/preview.png"
       - ".github/workflows/site.yml"
   workflow_dispatch:

@@ -1,0 +1,19 @@
+{
+ "work": "Trabalho",
+ "travel": "Viagens",
+ "rows": [
+  ["Ana Exemplo", "O plano para segunda", "11:03"],
+  ["Bruno Amostra", "Fotos da viagem", "09:41"],
+  ["Carla, Daniel", "Re: o relatório, com as correções", "05/11"],
+  ["Loja Exemplo", "Seu pedido foi enviado", "04/11"],
+  ["Boletim", "Sete leituras para esta semana", "02/11"]
+ ],
+ "date": "07/11/2026 11:03",
+ "expires": "05/12/2026 11:03",
+ "lines": ["Olá,", "", "o plano para segunda está de pé. Nos encontramos às dez.", "", "Ana"],
+ "thread": [["Carla Exemplo", "04/11/2026 16:20"], ["Daniel Amostra", "05/11/2026 09:12"], ["Ana Exemplo", "07/11/2026 11:03"]],
+ "to": ["Bruno Amostra", "Carla Exemplo"],
+ "subject": "Ingressos para sábado",
+ "search": ["fatura", "shop@example.com", "2026-10-01"],
+ "storage": "3,5 MB de 500 MB"
+}
