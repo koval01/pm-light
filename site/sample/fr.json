@@ -1,0 +1,19 @@
+{
+ "work": "Travail",
+ "travel": "Voyages",
+ "rows": [
+  ["Anne Exemple", "Le programme de lundi", "11:03"],
+  ["Bruno Modèle", "Les photos du voyage", "09:41"],
+  ["Claire, Denis", "RE : le rapport, avec les corrections", "05/11"],
+  ["Boutique Exemple", "Votre commande a été expédiée", "04/11"],
+  ["Lettre d'info", "Sept lectures pour cette semaine", "02/11"]
+ ],
+ "date": "07/11/2026 11:03",
+ "expires": "05/12/2026 11:03",
+ "lines": ["Bonjour,", "", "le programme de lundi tient toujours. On se retrouve à dix heures.", "", "Anne"],
+ "thread": [["Claire Exemple", "04/11/2026 16:20"], ["Denis Modèle", "05/11/2026 09:12"], ["Anne Exemple", "07/11/2026 11:03"]],
+ "to": ["Bruno Modèle", "Claire Exemple"],
+ "subject": "Billets pour samedi",
+ "search": ["facture", "shop@example.com", "2026-10-01"],
+ "storage": "3,5 Mo sur 500 Mo"
+}
