@@ -38,7 +38,9 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # A release builds the checks and then the release profile, which took 50 of 60 minutes on macOS and Windows even
+    # with the cache, and timed out without it (0.5.0). It gets two hours; a push or a pull request keeps one.
+    timeout-minutes: ${{ inputs.release && 120 || 60 }}
     env:
       # A push or a pull request starts the debug build the tests have already made, in a minute; the release profile,
       # with its whole-program optimisation that takes a quarter of an hour, is built only for a release.
