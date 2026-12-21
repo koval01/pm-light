@@ -12,9 +12,10 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # A release a week old: a hijacked one is usually found and pulled within days.
+    # A release two weeks old (docs/DEVELOPMENT.md, "Dependencies"): a hijacked one is usually found and pulled within
+    # days, and scripts/dependencies.py refuses a younger one.
     cooldown:
-      default-days: 7
+      default-days: 14
     open-pull-requests-limit: 5
     groups:
       # One Tor, in parts that only fit one another at the same version.
@@ -67,9 +68,10 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # A release a week old: a hijacked one is usually found and pulled within days.
+    # A release two weeks old (docs/DEVELOPMENT.md, "Dependencies"): a hijacked one is usually found and pulled within
+    # days, and scripts/dependencies.py refuses a younger one.
     cooldown:
-      default-days: 7
+      default-days: 14
     groups:
       actions:
         patterns: ["*"]

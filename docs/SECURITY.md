@@ -281,6 +281,11 @@ Beside them, on every push and on a timetable, all in CI:
   to the owner. Advisories that cannot be fixed here are listed with their reasons in `deny.toml` and
   `osv-scanner.toml`. Many advisory feeds are sold to companies only: what reaches these open ones is known here
   within hours, and not before.
+- **No little-known or fresh crate** (`scripts/dependencies.py`, `dependencies.toml`, on every pull request and
+  weekly). A version is taken at 14 days at the earliest, a crate at a year and 100,000 downloads in 90 days or with a
+  family that has them, and a crate of the security area at two years and 1,000,000, and only once a person has named
+  it. What falls under the numbers comes in by a person's word, with where it comes from: today 38 crates, almost all
+  of them Tor's through arti, and `reseeding_rng`, the generator of random numbers in Tor's cryptography, among them.
 - **New versions at the sources, weekly** (`scripts/upstream.py`). Proton's cryptography is taken from its repository
   at one commit, and some crates are patched in `vendor/`: a fix there may come with no advisory, as one to how
   signatures are read did in November 2026. Anything new that nobody has read yet fails the run.

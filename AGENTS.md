@@ -54,6 +54,9 @@ holds the rules that bind people as well.
 - Security code is never ours: cryptography, TLS, certificate checks and parsers of hostile formats come from known
   crates. Only glue and policy are written here.
 - No git dependencies, no unknown registries, no yanked or pre-release versions unless the person asks for one.
+- No little-known or fresh crate, and in the security area least of all: `docs/DEVELOPMENT.md`, "Dependencies", has the
+  numbers, and `scripts/dependencies.py` holds every pull request to them. A crate under them, and every crate of the
+  security area, comes in only once the person has named it in `dependencies.toml`.
 
 ### 4. Security
 

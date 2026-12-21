@@ -32,6 +32,15 @@ and no "good enough":
   of a known crate needs a reason written in the code. Security code is never ours: cryptography, TLS, certificate
   checks and parsers of hostile formats come from known crates. No git dependencies, unknown registries, yanked or
   pre-release versions.
+- **Dependencies.** No little-known or fresh crate, anywhere in the project, and in the security area least of all:
+  1. A version is taken 14 days after it came out at the earliest; Dependabot waits as long.
+  2. A crate is a year old and was downloaded 100,000 times in 90 days, or comes from the repository of one that is.
+  3. In the security area (cryptography, authentication, the network, parsers, encodings, compression, as crates.io
+     files a crate), two years and 1,000,000 downloads, and a person has read the crate and named it in
+     `dependencies.toml` under `[security]`. A new one fails until a person has.
+  A crate under the numbers comes in only by a person's word, under `[accepted]` with where it comes from. Blitz is
+  kept whatever its numbers: it carries much of our glue code and is critical. `scripts/dependencies.py` checks it,
+  on every pull request and weekly (`dependencies.yml`), and what crates.io does not answer fails.
 - **No check weakened.** No `#[ignore]`, `#[allow]`, `continue-on-error`, lowered threshold, skipped test,
   `--no-verify`, disabled CI job or bypassed branch rule to get green. A lint exception is
   `#[expect(..., reason = "...")]` at the one place it is needed. Every new reader of outside input has limits, tests of
