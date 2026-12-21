@@ -395,6 +395,11 @@ screen, and it never touches the real Keychain entries.
   the window manager, so `set_minimized(false)` can change nothing and reach no one: the long run found the window
   minimised after two Minimises in a row, the system saying minimised and Slint not. `bring_back` asks winit itself,
   and `app/tests/structure.rs` keeps every other way out.
+- **A window shown twice.** The first `show` of a window that is already on screen clears the redraw asked for before
+  it (`set_visibility` in Slint's winit backend, 1.19.1), and as what changed stays marked as changed, nothing asks
+  again. On macOS, which draws from a display link, the window then kept its old picture for good: after the first
+  sign-out of a start, the mailbox, while the sign-in screen behind it took no click that showed. `bring_back::show`
+  asks for the redraw after the `show`, and `app/tests/structure.rs` keeps every other `show` of the main window out.
 - **A webview's icon on X11.** wry puts a webview in an X window of its own under a `GtkWindow`, which GDK knows as a
   foreign window. Made a toplevel, GTK gave it an icon again whenever its style's icon theme changed, and
   `gdk_window_update_icon` read the toplevel record a foreign window lacks: SIGSEGV inside `gtk_window_show`, as a mail

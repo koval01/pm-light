@@ -6,11 +6,20 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
 ### Added
 
 - In a dark window, an HTML mail that sets no colours of its own is shown dark too, with "Show original" above it. A
   mail that sets any colour, and every picture, stays as its sender made it (#110).
+- A window closed maximised or in full screen opens so again, and comes back from it to the size and place it had
+  before (#115).
 - A package for the Microsoft Store, where the app is called PM Light Mail. It is not published there yet.
+
+### Fixed
+
+- On macOS the window could stay on the mailbox after signing out, showing the old mail and answering no click, though
+  the session had ended.
 
 ## [0.4.0] - 2026-12-19
 
@@ -263,7 +272,8 @@ The first release. The builds are not signed by Apple or Microsoft, and the macO
 - An hour of random use on macOS, Windows and Linux, with every connection traced on Linux, reaches only Proton and
   Quad9, or through Tor only Tor's relays and directories.
 
-[Unreleased]: https://github.com/koval01/pm-light/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/koval01/pm-light/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/koval01/pm-light/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/koval01/pm-light/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/koval01/pm-light/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/koval01/pm-light/compare/v0.1.0...v0.2.0

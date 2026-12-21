@@ -56,7 +56,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/html/hints.rs", 363),
     ("app/src/settings/filter_pages.rs", 360),
     ("app/src/soak.rs", 357),
-    ("app/src/main.rs", 355),
+    ("app/src/main.rs", 354),
     ("app/src/soak/actions.rs", 349),
     ("core/src/page.rs", 338),
     ("app/src/settings/rows.rs", 332),
@@ -300,11 +300,11 @@ fn every_webview_takes_its_place_from_one_function() {
 }
 
 /// Slint's `show` leaves a minimised window minimised, and its `set_minimized(false)` may reach no one (on X11 neither
-/// brought one back): the main window comes back to the person through `bring_back` alone. Showing it at the start, and
-/// with the sign-in once a session ended, is not bringing it forward, and stays as it was.
+/// brought one back), and showing a window that is there already loses the redraw asked for: after the start, the main
+/// window is shown through `bring_back.rs` alone, and drawn again there.
 #[test]
 fn the_window_comes_back_through_one_function() {
-    let allowed = ["app/src/bring_back.rs", "app/src/main.rs", "app/src/auth.rs"];
+    let allowed = ["app/src/bring_back.rs", "app/src/main.rs"];
     let mut elsewhere = Vec::new();
     for (name, text) in sources().expect("the sources") {
         if is_test_file(&name) || allowed.contains(&name.as_str()) {
@@ -317,6 +317,10 @@ fn the_window_comes_back_through_one_function() {
         }
     }
     assert!(elsewhere.is_empty(), "the window is brought back outside bring_back: {elsewhere:?}");
+    let text = std::fs::read_to_string(root().join("app/src/bring_back.rs")).expect("bring_back");
+    let shown = text.split_once("app.show()").expect("the window is shown").1.split("\n}\n").next().expect("its end");
+    assert!(shown.contains("app.window().request_redraw()"), "the window is shown and not drawn again");
+    assert_eq!(text.matches("app.show()").count(), 1, "the window is shown in one place");
 }
 
 /// Fields go in the order they are written. On X11 a window takes its children along, and wry then destroys its own
