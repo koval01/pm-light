@@ -441,6 +441,9 @@ screen, and it never touches the real Keychain entries.
 - **A release without the cache.** GitHub keeps 10 GB of caches and drops the ones least used first. The macOS build's
   is used only by releases, so it is the first to go, and without it the release builds of 0.5.0 ran out of their hour.
   A release gets two hours (`build.yml`); a push or a pull request keeps one.
+- **Two counts of memory on Linux.** `/proc/<pid>/statm` and `VmRSS` are kept per thread and gathered late, so with
+  threads at work they lag `smaps_rollup`, which walks the pages, by megabytes. A test comparing one with the other
+  failed four runs in ten; figures compared with each other come from one reading of `smaps_rollup`.
 - **The target folder.** Debug builds keep line tables only, and none for dependencies: with arti, full debug info
   grew `target` past 80 GB. Cargo also keeps every build of a crate, one for each change of dependencies or features:
   `scripts/prune-target.py`, at the end of `check.sh`, keeps the newest four of our own.

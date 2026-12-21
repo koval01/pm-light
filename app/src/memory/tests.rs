@@ -187,23 +187,27 @@ fn a_rollup_that_cannot_be_read_whole_gives_no_figure() {
 }
 
 /// The real system: this process's private memory is less than its resident pages, which hold the shared libraries
-/// too, and a process it starts is counted with it.
+/// too, and a process it starts is counted with it. Both figures come from one reading of `smaps_rollup`: `statm` is
+/// kept per thread and gathered late, and with the other tests' threads at work it fell up to 17 MB behind.
 #[cfg(target_os = "linux")]
 mod linux {
+    use super::private_in_rollup;
     use super::system::*;
     use std::process::{self, Command, Stdio};
 
-    fn resident(pid: u32) -> u64 {
-        let statm = std::fs::read_to_string(format!("/proc/{pid}/statm")).expect("statm");
-        statm.split_whitespace().nth(1).and_then(|pages| pages.parse::<u64>().ok()).expect("pages") * 4096
+    fn resident_in(rollup: &str) -> u64 {
+        let line = rollup.lines().find_map(|line| line.strip_prefix("Rss:")).expect("an Rss line");
+        line.trim().strip_suffix("kB").and_then(|kilobytes| kilobytes.trim().parse::<u64>().ok()).expect("kB") * 1024
     }
 
     #[test]
     fn this_process_holds_private_memory_less_than_its_resident_pages() {
         let own = process::id();
-        let mine = private(own).expect("a figure");
+        let rollup = std::fs::read_to_string(format!("/proc/{own}/smaps_rollup")).expect("smaps_rollup");
+        let mine = private_in_rollup(&rollup).expect("a figure");
         assert!(mine > 0);
-        assert!(mine < resident(own), "{mine} against {}", resident(own));
+        assert!(mine < resident_in(&rollup), "{mine} against {}", resident_in(&rollup));
+        assert!(private(own).is_some_and(|bytes| bytes > 0), "no figure for this process");
         for nobody in [0, u32::MAX, 999_999_999] {
             assert_eq!(private(nobody), None, "pid {nobody}");
         }
