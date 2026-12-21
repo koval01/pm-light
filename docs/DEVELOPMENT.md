@@ -438,6 +438,9 @@ screen, and it never touches the real Keychain entries.
   app. Under Tor nothing is looked up locally (`dns::NoLookups`) and there is no fallback. A new way out of the program
   must be listed in `app/tests/network_paths.rs`, and a new page must forbid DNS prefetching. `live_tor_` tests reach
   the Tor network.
+- **A release without the cache.** GitHub keeps 10 GB of caches and drops the ones least used first. The macOS build's
+  is used only by releases, so it is the first to go, and without it the release builds of 0.5.0 ran out of their hour.
+  A release gets two hours (`build.yml`); a push or a pull request keeps one.
 - **The target folder.** Debug builds keep line tables only, and none for dependencies: with arti, full debug info
   grew `target` past 80 GB. Cargo also keeps every build of a crate, one for each change of dependencies or features:
   `scripts/prune-target.py`, at the end of `check.sh`, keeps the newest four of our own.
