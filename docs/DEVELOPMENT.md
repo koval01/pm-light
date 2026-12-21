@@ -441,6 +441,10 @@ screen, and it never touches the real Keychain entries.
 - **A release without the cache.** GitHub keeps 10 GB of caches and drops the ones least used first. The macOS build's
   is used only by releases, so it is the first to go, and without it the release builds of 0.5.0 ran out of their hour.
   A release gets two hours (`build.yml`); a push or a pull request keeps one.
+- **A window's icons on Windows.** The taskbar's picture is apart from the title bar's, and the toolkit gives a new
+  window at most the title bar's: set after the window was up, Windows showed its blank program for a second. Both are
+  given before a window exists, in `backend.rs`. Its name in Task Manager is `FileDescription`, which `winresource`
+  takes from the package's name unless told (`build.rs`).
 - **The target folder.** Debug builds keep line tables only, and none for dependencies: with arti, full debug info
   grew `target` past 80 GB. Cargo also keeps every build of a crate, one for each change of dependencies or features:
   `scripts/prune-target.py`, at the end of `check.sh`, keeps the newest four of our own.

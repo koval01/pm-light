@@ -11,6 +11,7 @@ mod account_panel;
 mod actions;
 mod auth;
 mod autolock;
+mod backend;
 mod bring_back;
 mod categories;
 mod checks;
@@ -100,30 +101,6 @@ const COMMIT_SHOWN: usize = 8;
 const BUTTONS_INSET: f32 = if cfg!(target_os = "macos") { 84.0 } else { 12.0 };
 const WIDTH: f32 = 1280.0;
 const HEIGHT: f32 = 820.0;
-
-/// The window's own buttons sit over the sidebar, with no title bar across the top. The toolkit's
-/// default menu goes: it would take the menu bar back each time a window gets focus.
-fn pick_backend() -> Result<(), Box<dyn std::error::Error>> {
-    let builder = i_slint_backend_winit::Backend::builder()
-        .with_renderer_name("software")
-        .with_custom_application_handler(Box::<shortcuts::AnyLayout>::default());
-    #[cfg(target_os = "macos")]
-    let builder = builder.with_default_menu_bar(false).with_window_attributes_hook(|attributes| {
-        use slint::winit_030::winit::platform::macos::WindowAttributesExtMacOS;
-        attributes.with_title_hidden(true).with_titlebar_transparent(true).with_fullsize_content_view(true)
-    });
-    #[cfg(target_os = "linux")]
-    let builder = builder.with_window_attributes_hook(|attributes| {
-        use slint::winit_030::winit::platform::x11::{WindowAttributesExtX11, WindowType};
-        if popup::opening_menu() {
-            attributes.with_resizable(false).with_x11_window_type(vec![WindowType::Utility])
-        } else {
-            attributes
-        }
-    });
-    slint::platform::set_platform(Box::new(builder.build()?))?;
-    Ok(())
-}
 
 /// What the window shows of itself before anything is signed in.
 fn dress(app: &App) {
@@ -248,7 +225,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     protection::keep_awake_in_background();
-    pick_backend()?;
+    backend::pick()?;
     #[cfg(target_os = "linux")]
     let gtk_started = gtk_loop::start();
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -311,7 +288,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     app.show()?;
     modal::after_show(&app, |app| {
         window_place::restore(&app);
-        look::taskbar_icon(&app);
         look::apply_zoom(&app);
         // The menus take the window's thread for a moment: before the envelope starts to move, not during it. The
         // event loop runs by now, which macOS wants before it takes a tray icon.
