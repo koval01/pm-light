@@ -445,6 +445,9 @@ screen, and it never touches the real Keychain entries.
   window at most the title bar's: set after the window was up, Windows showed its blank program for a second. Both are
   given before a window exists, in `backend.rs`. Its name in Task Manager is `FileDescription`, which `winresource`
   takes from the package's name unless told (`build.rs`).
+- **Two counts of memory on Linux.** `/proc/<pid>/statm` and `VmRSS` are kept per thread and gathered late, so with
+  threads at work they lag `smaps_rollup`, which walks the pages, by megabytes. A test comparing one with the other
+  failed four runs in ten; figures compared with each other come from one reading of `smaps_rollup`.
 - **The target folder.** Debug builds keep line tables only, and none for dependencies: with arti, full debug info
   grew `target` past 80 GB. Cargo also keeps every build of a crate, one for each change of dependencies or features:
   `scripts/prune-target.py`, at the end of `check.sh`, keeps the newest four of our own.
