@@ -33,7 +33,9 @@ and no "good enough":
   checks and parsers of hostile formats come from known crates. No git dependencies, unknown registries, yanked or
   pre-release versions.
 - **Dependencies.** No little-known or fresh crate, anywhere in the project, and in the security area least of all:
-  1. A version is taken 14 days after it came out at the earliest; Dependabot waits as long.
+  1. A version is taken 14 days after it came out at the earliest; Dependabot waits as long. Only an update that brings
+     fixes, CVE fixes among them, comes sooner, once a person has named it under `[fixes]` with what it fixes. A new
+     feature or behaviour waits, whatever it is.
   2. A crate is a year old and was downloaded 100,000 times in 90 days, or comes from the repository of one that is.
   3. In the security area (cryptography, authentication, the network, parsers, encodings, compression, as crates.io
      files a crate), two years and 1,000,000 downloads, and a person has read the crate and named it in

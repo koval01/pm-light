@@ -56,7 +56,8 @@ holds the rules that bind people as well.
 - No git dependencies, no unknown registries, no yanked or pre-release versions unless the person asks for one.
 - No little-known or fresh crate, and in the security area least of all: `docs/DEVELOPMENT.md`, "Dependencies", has the
   numbers, and `scripts/dependencies.py` holds every pull request to them. A crate under them, and every crate of the
-  security area, comes in only once the person has named it in `dependencies.toml`.
+  security area, comes in only once the person has named it in `dependencies.toml`. A version younger than 14 days comes in
+  only for its fixes, CVE fixes among them, named there under `[fixes]`.
 
 ### 4. Security
 

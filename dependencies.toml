@@ -10,6 +10,13 @@ repositories = [
     "github.com/dioxuslabs/anyrender",
 ]
 
+# A version younger than 14 days, let in by a person because it brings fixes, CVE fixes among them: "name@version" and
+# what it fixes. Nothing else shortens the wait.
+[fixes]
+"jiff@1.1.1" = "a deadlock of a logger that asks the time, and dates rounded the wrong way"
+"rand@0.10.5" = "a panic, or in release a silent overflow, in WeightedIndex; a panic in index::sample_weighted"
+"tokio@1.54.2" = "panics in the runtime when a waker or a panic payload panics"
+
 # Under the numbers, and let in by a person, with where it comes from.
 [accepted]
 "arti-client" = "ours"

@@ -282,7 +282,7 @@ Beside them, on every push and on a timetable, all in CI:
   `osv-scanner.toml`. Many advisory feeds are sold to companies only: what reaches these open ones is known here
   within hours, and not before.
 - **No little-known or fresh crate** (`scripts/dependencies.py`, `dependencies.toml`, on every pull request and
-  weekly). A version is taken at 14 days at the earliest, a crate at a year and 100,000 downloads in 90 days or with a
+  weekly). A version is taken at 14 days at the earliest, sooner only for its fixes and by a person's name, a crate at a year and 100,000 downloads in 90 days or with a
   family that has them, and a crate of the security area at two years and 1,000,000, and only once a person has named
   it. What falls under the numbers comes in by a person's word, with where it comes from: today 38 crates, almost all
   of them Tor's through arti, and `reseeding_rng`, the generator of random numbers in Tor's cryptography, among them.

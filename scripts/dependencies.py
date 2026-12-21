@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Holds the crates from crates.io to the rule in docs/DEVELOPMENT.md, "Dependencies", with dependencies.toml.
 
-1. A version is taken 14 days after it came out at the earliest.
+1. A version is taken 14 days after it came out at the earliest, unless it brings fixes, CVE fixes among them, and a
+   person has named it under [fixes] with what it fixes.
 2. A crate is a year old and was downloaded 100,000 times in 90 days, or comes from the repository of one that is.
 3. A crate of the security area is two years old and was downloaded 1,000,000 times in 90 days, or comes from the
    repository of one that is, and a person has read it and named it in dependencies.toml under [security].
@@ -87,7 +88,8 @@ def judge(name, version, family, ask, rules, now, check_version):
     out = []
     if check_version:
         days = version_days(crate, version, now)
-        if days is None or days < VERSION_DAYS:
+        fixed = days is not None and f"{name}@{version}" in rules.get("fixes", {})
+        if (days is None or days < VERSION_DAYS) and not fixed:
             out.append(f"{name} {version}: out {VERSION_DAYS} days at the earliest, it is {days or 0:.0f} days old")
     accepted = name in rules.get("accepted", {})
     if in_security_area(crate):
@@ -199,6 +201,10 @@ def test():
     assert "two years" in judge("weak", "1.0.0", set(), ask, rules, now, False)[0], "200,000 is not enough there"
     unread = judge("lock", "2.0.0", set(), ask, {"security": {}}, now, False)
     assert len(unread) == 1 and "[security]" in unread[0], "a crate of the area no person named"
+    fixes = {"fixes": {"old@1.1.0": "fixes a panic"}}
+    assert judge("old", "1.1.0", set(), ask, fixes, now, True) == [], "a young version a person named for its fixes"
+    assert "14 days" in judge("old", "1.1.0", set(), ask, {"fixes": {"old@1.0.9": "x"}}, now, True)[0], "another version"
+    assert "14 days" in judge("old", "9.9.9", set(), ask, {"fixes": {"old@9.9.9": "x"}}, now, True)[0], "not on crates.io"
     accepted_weak = judge("weak", "1.0.0", set(), ask, {"security": {"weak": "read"}, "accepted": {"weak": "why"}}, now, False)
     assert accepted_weak == [], "accepted under the numbers, and read"
     metadata = {"packages": [
