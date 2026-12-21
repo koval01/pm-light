@@ -3791,7 +3791,8 @@ dependencies = [
 [[package]]
 name = "gopenpgp-sys"
 version = "0.3.10"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
+source = "sparse+https://rust-registry.proton.me/index/"
+checksum = "b5bdca4e032c5df7919ce6792c45862c86e24b81506d9bc6e8070b63928f0120"
 dependencies = [
  "base64 0.23.1",
  "bindgen 0.72.1",
@@ -7668,7 +7669,8 @@ dependencies = [
 [[package]]
 name = "proton-crypto"
 version = "0.15.0"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
+source = "sparse+https://rust-registry.proton.me/index/"
+checksum = "6be9a7ef7adac798ff21cfe71b4264d39feb6e99901ad5245642a7df215988d5"
 dependencies = [
  "gopenpgp-sys",
  "hex",
@@ -7685,7 +7687,8 @@ dependencies = [
 [[package]]
 name = "proton-crypto-account"
 version = "0.20.2"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
+source = "sparse+https://rust-registry.proton.me/index/"
+checksum = "cf67ef99fa7a955267184f3be62b2193443486f95be8f1fa69eb961024f87127"
 dependencies = [
  "base64 0.23.1",
  "derive_more",
@@ -7767,7 +7770,8 @@ dependencies = [
 [[package]]
 name = "proton-rpgp"
 version = "0.10.0"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
+source = "sparse+https://rust-registry.proton.me/index/"
+checksum = "a3c1adc0983029cfa364f663ba5481c761facae851e304cafd68f4ccabdcf249"
 dependencies = [
  "hex",
  "kem",
@@ -7786,7 +7790,8 @@ dependencies = [
 [[package]]
 name = "proton-srp"
 version = "0.9.0"
-source = "git+https://github.com/ProtonMail/proton-crypto-rs?rev=55587324164e1ea31e9adf84e1e69865b3811257#55587324164e1ea31e9adf84e1e69865b3811257"
+source = "sparse+https://rust-registry.proton.me/index/"
+checksum = "3f73b0d6ad83a855072ed151d080ad117bd4286de8ce5154c68a5a4e28694215"
 dependencies = [
  "base64 0.23.1",
  "bcrypt",

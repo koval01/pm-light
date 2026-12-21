@@ -31,7 +31,7 @@ and no "good enough":
   last release and maintainers, passes `cargo deny` and OSV, and is agreed in the pull request. Writing our own in place
   of a known crate needs a reason written in the code. Security code is never ours: cryptography, TLS, certificate
   checks and parsers of hostile formats come from known crates. No git dependencies, unknown registries, yanked or
-  pre-release versions.
+  pre-release versions. The one other registry is Proton's own, for its cryptography.
 - **No check weakened.** No `#[ignore]`, `#[allow]`, `continue-on-error`, lowered threshold, skipped test,
   `--no-verify`, disabled CI job or bypassed branch rule to get green. A lint exception is
   `#[expect(..., reason = "...")]` at the one place it is needed. Every new reader of outside input has limits, tests of
@@ -441,7 +441,9 @@ screen, and it never touches the real Keychain entries.
 - **The target folder.** Debug builds keep line tables only, and none for dependencies: with arti, full debug info
   grew `target` past 80 GB. Cargo also keeps every build of a crate, one for each change of dependencies or features:
   `scripts/prune-target.py`, at the end of `check.sh`, keeps the newest four of our own.
-- **Proton registry.** The `proton-crypto-rs` crates need the registry in `.cargo/config.toml`.
+- **Proton registry.** The `proton-crypto-rs` crates come from Proton's registry, named in `.cargo/config.toml` and
+  allowed in `deny.toml`. The crates of the same names on crates.io are published by someone outside Proton, and a
+  commit of Proton's repository is left on no branch once Proton moves its last one on top again.
 - **Sync.** The interval is 30 seconds, as in Proton's clients. Polling more often is not allowed.
 - **The desktop's portal on Linux.** `xdg-desktop-portal` names every caller by opening `/proc/<pid>/root`, and a
   process made not dumpable (`PR_SET_DUMPABLE`) has that folder owned by root: the portal then answers `AccessDenied`
