@@ -14,6 +14,7 @@ repositories = [
 # what it fixes. Nothing else shortens the wait.
 [fixes]
 "jiff@1.1.1" = "a deadlock of a logger that asks the time, and dates rounded the wrong way"
+"jiff-static@1.1.1" = "released with jiff 1.1.1, which uses it at the same version"
 "rand@0.10.5" = "a panic, or in release a silent overflow, in WeightedIndex; a panic in index::sample_weighted"
 "tokio@1.54.2" = "panics in the runtime when a waker or a panic payload panics"
 
