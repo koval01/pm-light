@@ -250,3 +250,11 @@ jobs:
       # be all the program needs to start and draw a mail.
       - name: The Linux packages install and start
         run: scripts/linux-packages.sh packed
+      # On Ubuntu itself, whose AppArmor no container has: the .deb has to bring what lets WebKitGTK draw a mail in its
+      # own sandbox. Without the profile the same program has to draw it still, outside one.
+      - name: Pages are drawn in WebKitGTK's sandbox
+        run: |
+          sudo apt-get install -y ./packed/*.deb xvfb xauth
+          scripts/confined-pages.sh true
+          sudo apparmor_parser -R /etc/apparmor.d/pm-light
+          scripts/confined-pages.sh false

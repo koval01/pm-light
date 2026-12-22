@@ -40,7 +40,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/mapping.rs", 431),
     ("core/src/dns.rs", 420),
     ("app/src/settings/guarded_pages.rs", 415),
-    ("app/src/webviews.rs", 413),
+    ("app/src/webviews.rs", 389),
     ("app/src/memory.rs", 412),
     ("app/src/settings/account_pages.rs", 404),
     ("core/src/compose.rs", 400),

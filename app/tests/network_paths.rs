@@ -67,7 +67,11 @@ const WAYS_OUT: &[(&str, &[&str], &str)] = &[
     ("blitz_shell", &[], "Blitz's window, which brings blitz_net"),
     ("hyper::Client", &[], "an HTTP client of its own"),
     ("ureq::", &[], "an HTTP client of its own"),
-    ("Command::new", &["app/src/guard.rs"], "the app starting itself again"),
+    (
+        "Command::new",
+        &["app/src/guard.rs", "app/src/webviews/confined.rs"],
+        "the app starting itself again, and a trial of the sandbox for pages",
+    ),
 ];
 
 fn files(folder: &Path) -> Vec<PathBuf> {

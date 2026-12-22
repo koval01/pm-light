@@ -1,0 +1,12 @@
+# Lets PM Light, and only it, make user namespaces. WebKitGTK builds the sandbox around a mail's page with them, and
+# Ubuntu refuses them to every program without a profile. It limits and loosens nothing else, as the profiles Ubuntu
+# itself ships for browsers do. The .deb installs it as /etc/apparmor.d/pm-light.
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile pm-light /usr/bin/pm-light flags=(unconfined) {
+  userns,
+
+  include if exists <local/pm-light>
+}

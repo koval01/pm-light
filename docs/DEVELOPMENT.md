@@ -293,6 +293,10 @@ screen, and it never touches the real Keychain entries.
 
 ## Known pitfalls
 
+- **WebKitGTK's sandbox.** It is taken only before a context's first process, and an incognito webview's context is
+  made inside wry, hence `vendor/wry/PATCHED.md`. Turned on later, or on a system that refuses it, WebKitGTK ends the
+  program instead of answering with an error: `webviews/confined.rs` tries it first. It does not go together with
+  Landlock, under which nothing may mount: WebKitGTK's sandbox then fails, and the program with it.
 - **Verification page.** Proton's `frame-ancestors` forbids an iframe, and that is respected. The page runs at the top of
   a native child webview (`verify.rs`) and reports only by navigating to `proton-mail-light-verify://`. Navigation
   checks also see frames on macOS.

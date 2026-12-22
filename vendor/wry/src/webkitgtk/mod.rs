@@ -52,7 +52,7 @@ use webkit2gtk_sys::{
 #[cfg(feature = "x11")]
 use x11_dl::xlib::*;
 
-pub use web_context::WebContextImpl;
+pub use web_context::{WebContextImpl, sandbox_web_processes};
 
 use crate::{
   Error, NewWindowFeatures, NewWindowOpener, NewWindowResponse, PageLoadEvent, PermissionKind,

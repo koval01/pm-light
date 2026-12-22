@@ -14,12 +14,23 @@ use std::{
   env::current_dir,
   path::{Path, PathBuf},
   rc::Rc,
+  sync::atomic::{AtomicBool, Ordering},
 };
 use webkit2gtk::{
   ApplicationInfo, AutomationSessionExt, CookiePersistentStorage, DownloadExt, SecurityManagerExt,
   URIRequest, URIRequestExt, URISchemeRequest, URISchemeRequestExt, URISchemeResponse,
   URISchemeResponseExt, WebContext, WebContextExt as Webkit2gtkContextExt, WebView, WebViewExt,
 };
+
+// PATCHED: WebKitGTK takes this only before a context's first process, and the context of an incognito webview is made
+// and used inside `WebViewBuilder::build`, out of the caller's reach. See PATCHED.md.
+static SANDBOXED: AtomicBool = AtomicBool::new(false);
+
+/// PATCHED: puts the web processes of every context made from now on in WebKitGTK's own sandbox. Where the system
+/// refuses that sandbox WebKitGTK ends the program, so the caller tries it first.
+pub fn sandbox_web_processes() {
+  SANDBOXED.store(true, Ordering::Relaxed);
+}
 
 #[derive(Debug)]
 pub struct WebContextImpl {
@@ -60,6 +71,10 @@ impl WebContextImpl {
   pub fn create_context(context: WebContext) -> Self {
     let automation = false;
     context.set_automation_allowed(automation);
+    // PATCHED: before any webview, and so any process, of this context.
+    if SANDBOXED.load(Ordering::Relaxed) {
+      context.set_sandbox_enabled(true);
+    }
 
     // e.g. wry 0.9.4
     let app_info = ApplicationInfo::new();
