@@ -435,5 +435,6 @@ allow = [
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = ["https://github.com/ProtonMail/proton-crypto-rs"]
+# Proton's own registry, for its cryptography alone: the crates of the same names on crates.io are published by someone
+# outside Proton.
+allow-registry = ["https://github.com/rust-lang/crates.io-index", "sparse+https://rust-registry.proton.me/index/"]
