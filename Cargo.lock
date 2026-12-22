@@ -7074,9 +7074,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "pgp"
-version = "0.21.0"
+version = "0.21.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae70f4d9325a391db30d115d6191a7bb67cec856aa0bba131290f0c4e09a532a"
+checksum = "c7275cbf21850789239e1be05d9a887e6bba6aa8085a81be09ca021c8379baef"
 dependencies = [
  "aead 0.5.2",
  "aes 0.8.4",
@@ -7668,9 +7668,9 @@ dependencies = [
 
 [[package]]
 name = "proton-crypto"
-version = "0.15.0"
+version = "0.15.2"
 source = "sparse+https://rust-registry.proton.me/index/"
-checksum = "6be9a7ef7adac798ff21cfe71b4264d39feb6e99901ad5245642a7df215988d5"
+checksum = "0371e91e8c54e77556636c03c284836d2bc8dbbf4964023d27c623dd988f9b32"
 dependencies = [
  "gopenpgp-sys",
  "hex",
@@ -7686,9 +7686,9 @@ dependencies = [
 
 [[package]]
 name = "proton-crypto-account"
-version = "0.20.2"
+version = "0.20.4"
 source = "sparse+https://rust-registry.proton.me/index/"
-checksum = "cf67ef99fa7a955267184f3be62b2193443486f95be8f1fa69eb961024f87127"
+checksum = "d602f2f514e958113e8f074e34571cd8c3131b61bee5da29e1f728143f6c6dba"
 dependencies = [
  "base64 0.23.1",
  "derive_more",
@@ -7769,9 +7769,9 @@ dependencies = [
 
 [[package]]
 name = "proton-rpgp"
-version = "0.10.0"
+version = "0.11.2"
 source = "sparse+https://rust-registry.proton.me/index/"
-checksum = "a3c1adc0983029cfa364f663ba5481c761facae851e304cafd68f4ccabdcf249"
+checksum = "4ce7faf457f7b03f14c386986f649daa6bfd6f9f136ecd3065aa009f43f22ab3"
 dependencies = [
  "hex",
  "kem",

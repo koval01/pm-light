@@ -72,7 +72,7 @@ mailparse = "0.19"
 parking_lot = "0.12"
 # From Proton's own registry, named in .cargo/config.toml: the crates of the same names on crates.io are published by
 # someone outside Proton.
-proton-crypto-account = { version = "=0.20.2", registry = "proton", default-features = false, features = ["rustpgp"] }
+proton-crypto-account = { version = "=0.20.4", registry = "proton", default-features = false, features = ["rustpgp"] }
 qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 rand = "0.10"
 rqrr = { version = "0.11", optional = true }
