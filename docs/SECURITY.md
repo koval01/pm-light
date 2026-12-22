@@ -199,7 +199,10 @@ What this client defends against, how, and what it does not. It records the find
   took that token could change the repository's secrets and the environment's rules: what it holds is the test
   account, which holds nothing of worth.
 - **The process.** Core dumps are off. On Windows a crash report leaves the heap out, and libraries are not loaded
-  from a network share or a low-integrity folder, with the system's own preferred. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and
+  from a network share or a low-integrity folder, with the system's own preferred. The old ways by which Windows puts
+  another program's library into this one (extension points) are closed, and the variables by which WebView2 takes
+  another engine or more arguments (`WEBVIEW2_*`) are taken away before a window exists; CI names an engine that is not
+  there and requires the picture still. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and
   every build signed by `scripts/sign-local.sh` has the hardened runtime and library validation with no entitlement, certificate or not: macOS
   loads no library the environment names into it. CI starts the app with such a library and fails if it gets in. On Linux the
   process stays dumpable, so another program of the same account may read its memory where the system allows

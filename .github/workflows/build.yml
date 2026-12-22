@@ -133,6 +133,9 @@ jobs:
             [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
             $shot.Save((Join-Path $PWD "$out/$name.png"))
           }
+          # An engine the environment names must not take the place of the system's: this one is not there, so the
+          # picture fails if the program listens to it (app/src/protection.rs).
+          $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = "C:\no-engine-here"
           $app = Start-Process -FilePath "$out/pm-light.exe" -ArgumentList "--check-picture=$picture", "--check-window" `
             -RedirectStandardOutput "$out/started.log" -RedirectStandardError "$out/started.err.log" -PassThru
           # The window as it opened, maximised, full screen and back, at the middle of each step of --check-window.
@@ -146,7 +149,9 @@ jobs:
             throw "The app quit by itself with code $($app.ExitCode)"
           }
           Shot "started"
+          $points = (Get-ProcessMitigation -Id $app.Id).ExtensionPoint.DisableExtensionPoints
           Stop-Process -Id $app.Id
+          if ("$points" -ne "ON") { throw "Old ways to put a library into the program are open: $points" }
 
       # The program as the Microsoft Store would give it: packed, installed, and run from there.
       - name: The Store's package on Windows
