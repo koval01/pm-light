@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the sources Cargo needs as flatpak-builder takes them, since it builds with no network: each crate of Cargo.lock
-from crates.io with the SHA-256 the lock file gives it, and each git repository as GitHub's archive of its commit.
+from crates.io or Proton's registry with the SHA-256 the lock file gives it, and each git repository as GitHub's archive of its commit.
 
     python3 -I scripts/flatpak-sources.py <Cargo.lock> <file to write>
     python3 -I scripts/flatpak-sources.py --self-test
@@ -9,11 +9,18 @@ A package from anywhere else stops it: what cannot be checked is not built.
 """
 
 import json
+import pathlib
 import re
 import sys
 import tomllib
 
 CRATES = "registry+https://github.com/rust-lang/crates.io-index"
+PROTON = "sparse+https://rust-registry.proton.me/index/"
+# Where each registry keeps its crates, as the `dl` of its index's config.json says.
+REGISTRIES = {
+    CRATES: "https://static.crates.io/crates/{name}/{name}-{version}.crate",
+    PROTON: "https://rust-registry.proton.me/downloads/{name}@{version}.crate",
+}
 GIT = re.compile(r"git\+(https://github\.com/[A-Za-z0-9._-]+/([A-Za-z0-9_-]+))\?rev=([0-9a-f]{40})#([0-9a-f]{40})")
 # The lock file names a commit and no sum, so each archive has one here. A clone would need none, but flatpak-builder
 # finds only commits that are on a branch, and Proton moves its branch off the one it had. Before a new one is written
@@ -25,7 +32,11 @@ ARCHIVES = {
 NAME = re.compile(r"[A-Za-z0-9_-]+")
 VERSION = re.compile(r"[A-Za-z0-9.+-]+")
 SUM = re.compile(r"[0-9a-f]{64}")
-CONFIG = """[source.crates-io]
+CONFIG = f"""[source.crates-io]
+replace-with = "vendored"
+
+[source."{PROTON}"]
+registry = "{PROTON}"
 replace-with = "vendored"
 
 [source.vendored]
@@ -55,7 +66,7 @@ def sources(lock, archives):
             continue
         if not NAME.fullmatch(name) or not VERSION.fullmatch(version):
             raise Refused(f"{name} {version}: not a name and a version")
-        if source == CRATES:
+        if source in REGISTRIES:
             checksum = package.get("checksum", "")
             if not SUM.fullmatch(checksum):
                 raise Refused(f"{name} {version}: no SHA-256 in the lock file")
@@ -63,7 +74,7 @@ def sources(lock, archives):
             found.append({
                 "type": "archive",
                 "archive-type": "tar-gzip",
-                "url": f"https://static.crates.io/crates/{name}/{name}-{version}.crate",
+                "url": REGISTRIES[source].format(name=name, version=version),
                 "sha256": checksum,
                 "dest": folder,
             })
@@ -108,6 +119,7 @@ def self_test():
     checksum, commit, other = "a" * 64, "b" * 40, "c" * 40
     archives = {commit: "d" * 64, other: "e" * 64}
     crate = {"name": "one", "version": "1.0.0+x", "source": CRATES, "checksum": checksum}
+    proton = dict(crate, name="four", source=PROTON)
     git = {"name": "two", "version": "1.0.0", "source": f"git+https://github.com/a/b?rev={commit}#{commit}"}
     own = {"name": "own", "version": "0.1.0"}
     made = sources({"package": [own, crate, git, dict(git, name="three")]}, archives)
@@ -120,7 +132,13 @@ def self_test():
     assert config["crates-io"]["replace-with"] == "vendored"
     assert config[f"https://github.com/a/b?rev={commit}"]["replace-with"] == "b"
     assert config["b"]["directory"].endswith("/cargo/git/b")
+    assert config[PROTON] == {"registry": PROTON, "replace-with": "vendored"}
+    made = sources({"package": [proton]}, archives)
+    assert made[0]["url"] == "https://rust-registry.proton.me/downloads/four@1.0.0+x.crate", made
+    assert made[0]["sha256"] == checksum and made[1]["dest"] == made[0]["dest"] == "cargo/vendor/four-1.0.0+x"
     refused = [
+        [dict(proton, checksum="")],
+        [dict(proton, source="sparse+https://example.com/index/")],
         [dict(crate, checksum="")],
         [dict(crate, checksum="a" * 63)],
         [dict(crate, name="../one")],
@@ -140,6 +158,9 @@ def self_test():
         except Refused:
             continue
         raise AssertionError(f"taken: {packages}")
+    # The lock file as it is, so that a crate from a new place is met here and not in a release.
+    with open(pathlib.Path(__file__).resolve().parent.parent / "Cargo.lock", "rb") as lock:
+        sources(tomllib.load(lock), ARCHIVES)
 
 
 def main():
