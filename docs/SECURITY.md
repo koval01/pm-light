@@ -199,7 +199,12 @@ What this client defends against, how, and what it does not. It records the find
   took that token could change the repository's secrets and the environment's rules: what it holds is the test
   account, which holds nothing of worth.
 - **The process.** Core dumps are off. On Windows a crash report leaves the heap out, and libraries are not loaded
-  from a network share or a low-integrity folder, with the system's own preferred. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and on Linux the
+  from a network share or a low-integrity folder, with the system's own preferred. The old ways by which Windows puts
+  another program's library into this one (extension points) are closed, and the variables by which WebView2 takes
+  another engine or more arguments (`WEBVIEW2_*`) are taken away before a window exists; CI names an engine that is not
+  there and requires the picture still. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and
+  every build signed by `scripts/sign-local.sh` has the hardened runtime and library validation with no entitlement, certificate or not: macOS
+  loads no library the environment names into it. CI starts the app with such a library and fails if it gets in. On Linux the
   process stays dumpable, so another program of the same account may read its memory where the system allows
   tracing (Yama's `ptrace_scope` 0): the desktop's portal refuses a process that is not, and the theme, file dialogs
   and starting with the system need it. A second start hands its link to the first copy over a local socket and quits: a message
@@ -281,6 +286,11 @@ Beside them, on every push and on a timetable, all in CI:
   to the owner. Advisories that cannot be fixed here are listed with their reasons in `deny.toml` and
   `osv-scanner.toml`. Many advisory feeds are sold to companies only: what reaches these open ones is known here
   within hours, and not before.
+- **No little-known or fresh crate** (`scripts/dependencies.py`, `dependencies.toml`, on every pull request and
+  weekly). A version is taken at 14 days at the earliest, sooner only for its fixes and by a person's name, a crate at a year and 100,000 downloads in 90 days or with a
+  family that has them, and a crate of the security area at two years and 1,000,000, and only once a person has named
+  it. What falls under the numbers comes in by a person's word, with where it comes from: today 38 crates, almost all
+  of them Tor's through arti, and `reseeding_rng`, the generator of random numbers in Tor's cryptography, among them.
 - **New versions at the sources, weekly** (`scripts/upstream.py`). Proton's cryptography is taken from its repository
   at one commit, and some crates are patched in `vendor/`: a fix there may come with no advisory, as one to how
   signatures are read did in November 2026. Anything new that nobody has read yet fails the run.
@@ -443,8 +453,8 @@ with no sanitizer in front of them.
 - **A login item on Windows.** Windows grants by lists of rights, which the app does not read, so it does not refuse a
   login item for a program in a folder another account may write. Installed for all users or in the person's own
   folders, the program is not another account's to change.
-- **Unsigned builds.** There is no Developer ID, notarization or hardened runtime, so nothing protects the installed
-  app from being replaced by something running as the user.
+- **Unsigned builds.** There is no Developer ID or notarization, so nothing protects the installed app from being
+  replaced, or signed anew without its protections, by something running as the user.
 
 ### Advisories in dependencies
 

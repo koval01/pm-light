@@ -1,5 +1,5 @@
 # What came out at the sources neither Dependabot nor the advisory databases cover: Proton's cryptography, taken from
-# its repository at one commit, and the crates patched in vendor/. Weekly; a failed scheduled run reaches the owner by
+# Proton's own registry, and the crates patched in vendor/. Weekly; a failed scheduled run reaches the owner by
 # mail. Not run on pull requests: what others publish says nothing of a change made here.
 name: Upstream
 

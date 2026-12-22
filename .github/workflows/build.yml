@@ -96,8 +96,16 @@ jobs:
           RUST_BACKTRACE: "1"
         run: |
           program="$OUT/pm-light"
-          if [ -d "$OUT/PM Light.app" ]; then program="$OUT/PM Light.app/Contents/MacOS/pm-light"; fi
-          "$program" "--check-picture=$PWD/$OUT/picture.png" --check-window > "$OUT/started.log" 2>&1 & app=$!
+          if [ -d "$OUT/PM Light.app" ]; then
+            program="$OUT/PM Light.app/Contents/MacOS/pm-light"
+          else
+            # The bundle is signed as it is made. A build without one is signed here, to start as a release does.
+            scripts/sign-local.sh "$program"
+          fi
+          # A library the environment names must not get into the program (scripts/probe-library.sh).
+          scripts/probe-library.sh "$RUNNER_TEMP/probe"
+          PROBE_MARK="$RUNNER_TEMP/probe/ours.mark" DYLD_INSERT_LIBRARIES="$RUNNER_TEMP/probe/probe.dylib" \
+            "$program" "--check-picture=$PWD/$OUT/picture.png" --check-window > "$OUT/started.log" 2>&1 & app=$!
           # The window as it opened, maximised, full screen and back, at the middle of each step of --check-window.
           sleep 8; screencapture -x "$OUT/window-1-opened.png"
           sleep 4.5; screencapture -x "$OUT/window-2-maximised.png"
@@ -105,6 +113,7 @@ jobs:
           sleep 5; screencapture -x "$OUT/window-4-back.png"
           sleep 3
           kill -0 $app || { cat "$OUT/started.log"; echo "The app quit by itself"; exit 1; }
+          if [ -e "$RUNNER_TEMP/probe/ours.mark" ]; then echo "A library was loaded into the program"; exit 1; fi
           cp "$OUT/window-4-back.png" "$OUT/started.png"
           kill $app
 
@@ -124,6 +133,9 @@ jobs:
             [System.Drawing.Graphics]::FromImage($shot).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
             $shot.Save((Join-Path $PWD "$out/$name.png"))
           }
+          # An engine the environment names must not take the place of the system's: this one is not there, so the
+          # picture fails if the program listens to it (app/src/protection.rs).
+          $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = "C:\no-engine-here"
           $app = Start-Process -FilePath "$out/pm-light.exe" -ArgumentList "--check-picture=$picture", "--check-window" `
             -RedirectStandardOutput "$out/started.log" -RedirectStandardError "$out/started.err.log" -PassThru
           # The window as it opened, maximised, full screen and back, at the middle of each step of --check-window.
@@ -137,7 +149,9 @@ jobs:
             throw "The app quit by itself with code $($app.ExitCode)"
           }
           Shot "started"
+          $points = (Get-ProcessMitigation -Id $app.Id).ExtensionPoint.DisableExtensionPoints
           Stop-Process -Id $app.Id
+          if ("$points" -ne "ON") { throw "Old ways to put a library into the program are open: $points" }
 
       # The program as the Microsoft Store would give it: packed, installed, and run from there.
       - name: The Store's package on Windows

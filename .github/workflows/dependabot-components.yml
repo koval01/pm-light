@@ -101,6 +101,6 @@ jobs:
             api git/commits --input - --jq .sha)
           api "git/refs/heads/$BRANCH" -X PATCH -f sha="$commit" -F force=false > /dev/null
           # Every workflow a pull request starts with no paths named, the required checks among them.
-          for workflow in build.yml security.yml codeql.yml vulnerabilities.yml quality.yml sanitizers.yml fuzz.yml; do
+          for workflow in build.yml security.yml dependencies.yml codeql.yml vulnerabilities.yml quality.yml sanitizers.yml fuzz.yml; do
             gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
           done

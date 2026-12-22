@@ -116,6 +116,8 @@ looked at one by one on either.
 - Prepared before any run: every webview has a data folder of the app's own, a mail and the editor come over a protocol
   instead of `NavigateToString` and its 2 MB, notifications carry a registered app id, the title bar follows the theme,
   crash reports leave out the heap, and a webview that cannot start says so. None of it has run on Windows yet.
+- The old ways to put a library into a program are closed (`protection.rs`), and an input method that still works that
+  way would stop working in the app: typing Japanese, Chinese or Korean on Windows has not been tried since.
 - The package for the Microsoft Store (`scripts/check-msix.ps1`) is installed and started only by CI, on Windows Server:
   its picture in the taskbar and the Start menu, a notification under its name, and a real start with the system have
   not been seen. Nor has the copy the Store itself signs.
