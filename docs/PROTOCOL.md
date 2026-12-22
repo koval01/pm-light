@@ -321,7 +321,7 @@ Nothing here touches the protocol, but it decides what Proton's data looks like 
 
 ## Checking SRP
 
-Sign-in and keys are handled by Proton's official crates, pinned to one revision of `proton-crypto-rs`. The tests in
+Sign-in and keys are handled by Proton's official crates, pinned to one version from Proton's own registry. The tests in
 `core/src/crypto.rs` run on the key from Proton's example: unlocking with salt and password, encryption,
 decryption, send packets, password mail, refusing a forged modulus. The modulus signing key is built into Proton's
 crates.
