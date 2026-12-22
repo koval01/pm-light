@@ -228,6 +228,21 @@ fn a_picture_with_no_area_is_unreadable_and_no_panic() {
     assert!(has_area(&DynamicImage::new_luma8(1, 1)));
 }
 
+/// Found by the fuzzer: a picture one pixel wide was made smaller for a second look, to no width at all, and reading
+/// that panicked inside `image`.
+#[test]
+fn a_picture_too_thin_to_be_made_smaller_holds_no_code_and_no_panic() {
+    let gif = STANDARD.decode("R0lGODdhAQAgAAAsLCwsSUksAgAAAMn/UDZmLE4sLCwAZj8IeQEAANo=").unwrap();
+    assert_eq!(read_sheets(&gif).unwrap().0, Vec::<String>::new());
+    for (thin, long) in (1..=4).flat_map(|thin| [1, 2, 3, 32, 200].map(|long| (thin, long))) {
+        for (width, height) in [(thin, long), (long, thin)] {
+            for shade in [0, 255] {
+                assert!(read(GrayImage::from_pixel(width, height, Luma([shade]))).is_empty(), "{width}x{height}");
+            }
+        }
+    }
+}
+
 /// The same inside a PDF: a page with no width is not a page, and a file of only such pages is unreadable.
 #[test]
 fn a_pdf_page_with_no_area_is_no_page() {

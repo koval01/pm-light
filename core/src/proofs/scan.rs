@@ -160,7 +160,7 @@ fn codes_in(image: &DynamicImage) -> Vec<String> {
     };
     let mut found = Vec::new();
     for percent in SCALES {
-        let (width, height) = (full.width() * percent / 100, full.height() * percent / 100);
+        let (width, height) = ((full.width() * percent / 100).max(1), (full.height() * percent / 100).max(1));
         let scaled =
             if percent == 100 { full.clone() } else { imageops::resize(&full, width, height, FilterType::Triangle) };
         keep(&mut found, codes_by_pattern(&scaled, &mut hints));
