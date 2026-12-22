@@ -110,8 +110,10 @@ left to a real run.
 The author has run the app on Windows 11 and on Windows 10, and it works. On Windows 10 these were seen: signing in
 and the mailbox, a window that opens at the size and place it was closed at, maximised included, from the tray and from
 the program file, the session kept in the Credential Manager after quitting, the icons in the program file and the
-taskbar, and the program and its WebView2 processes together at about 20 MB in Task Manager. What follows has not been
-looked at one by one on either.
+taskbar, and the program and its WebView2 processes together at about 20 MB in Task Manager. On 22H2 (build 19045.2006)
+the windows opened from the sign-in page, the DNS server's and the journal's, had their envelope at once
+(`backend.rs`), and Task Manager named the program PM Light (`build.rs`). What follows has not been looked at one by one
+on either.
 
 - Prepared before any run: every webview has a data folder of the app's own, a mail and the editor come over a protocol
   instead of `NavigateToString` and its 2 MB, notifications carry a registered app id, the title bar follows the theme,
@@ -127,11 +129,8 @@ looked at one by one on either.
 - The Linux packages put PM Light in the menu and offer it for `mailto:` links. CI installs them on clean containers
   and starts the app; no desktop has shown the menu entry, its icon, or a link from a browser reaching it yet.
 - Notifications have not been seen. The start without a console window and the tray's icon were.
-- A new window showed Windows' blank program for a second or two before its envelope. The icons are now given before a
-  window exists (`backend.rs`), which has not been seen yet.
 - The unread mail on Windows, a dot on the tray's icon and the count on the taskbar's (`tray/unread.rs`), has not been
   seen. Before it only the tray's tooltip said it.
-- Task Manager named the program `proton-mail-light`, from the package; it is now PM Light (`build.rs`), not yet seen.
 - A panel over an open mail (the account panel, the tour) shows a picture of the mail's page on macOS, taken by
   WebKit. Windows and Linux have no picture yet: there the page is hidden while the panel is open.
 - The memory figure in the footer adds the program's private working set to its WebView2 processes', as Task Manager
