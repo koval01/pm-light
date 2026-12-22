@@ -200,7 +200,7 @@ What this client defends against, how, and what it does not. It records the find
   account, which holds nothing of worth.
 - **The process.** Core dumps are off. On Windows a crash report leaves the heap out, and libraries are not loaded
   from a network share or a low-integrity folder, with the system's own preferred. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and
-  every build signed by `scripts/sign-local.sh` has the hardened runtime with no entitlement, certificate or not: macOS
+  every build signed by `scripts/sign-local.sh` has the hardened runtime and library validation with no entitlement, certificate or not: macOS
   loads no library the environment names into it. CI starts the app with such a library and fails if it gets in. On Linux the
   process stays dumpable, so another program of the same account may read its memory where the system allows
   tracing (Yama's `ptrace_scope` 0): the desktop's portal refuses a process that is not, and the theme, file dialogs
