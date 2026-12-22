@@ -199,7 +199,9 @@ What this client defends against, how, and what it does not. It records the find
   took that token could change the repository's secrets and the environment's rules: what it holds is the test
   account, which holds nothing of worth.
 - **The process.** Core dumps are off. On Windows a crash report leaves the heap out, and libraries are not loaded
-  from a network share or a low-integrity folder, with the system's own preferred. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and on Linux the
+  from a network share or a low-integrity folder, with the system's own preferred. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and
+  every build signed by `scripts/sign-local.sh` has the hardened runtime and library validation with no entitlement, certificate or not: macOS
+  loads no library the environment names into it. CI starts the app with such a library and fails if it gets in. On Linux the
   process stays dumpable, so another program of the same account may read its memory where the system allows
   tracing (Yama's `ptrace_scope` 0): the desktop's portal refuses a process that is not, and the theme, file dialogs
   and starting with the system need it. A second start hands its link to the first copy over a local socket and quits: a message
@@ -448,8 +450,8 @@ with no sanitizer in front of them.
 - **A login item on Windows.** Windows grants by lists of rights, which the app does not read, so it does not refuse a
   login item for a program in a folder another account may write. Installed for all users or in the person's own
   folders, the program is not another account's to change.
-- **Unsigned builds.** There is no Developer ID, notarization or hardened runtime, so nothing protects the installed
-  app from being replaced by something running as the user.
+- **Unsigned builds.** There is no Developer ID or notarization, so nothing protects the installed app from being
+  replaced, or signed anew without its protections, by something running as the user.
 
 ### Advisories in dependencies
 
