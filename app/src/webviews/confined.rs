@@ -2,7 +2,7 @@
 //! person's files, and have no network of their own. WebKitGTK builds it with bubblewrap and leaves it off unless asked.
 //!
 //! Where the system refuses such a sandbox, WebKitGTK does not go on without it: it ends the whole program. Ubuntu
-//! refuses it to every program without an AppArmor profile, which the `.deb` brings (`packaging/linux/apparmor`). So
+//! refuses it to every program without an `AppArmor` profile, which the `.deb` brings (`packaging/linux/apparmor`). So
 //! the same kind of sandbox is tried first with a program that does nothing, and where that fails the pages are drawn
 //! as before, and the journal says so. In a Flatpak the pages stay inside Flatpak's sandbox.
 
