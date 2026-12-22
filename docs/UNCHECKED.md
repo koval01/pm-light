@@ -112,8 +112,8 @@ and the mailbox, a window that opens at the size and place it was closed at, max
 the program file, the session kept in the Credential Manager after quitting, the icons in the program file and the
 taskbar, and the program and its WebView2 processes together at about 20 MB in Task Manager. On 22H2 (build 19045.2006)
 the windows opened from the sign-in page, the DNS server's and the journal's, had their envelope at once
-(`backend.rs`), and Task Manager named the program PM Light (`build.rs`). What follows has not been looked at one by one
-on either.
+(`backend.rs`), Task Manager named the program PM Light (`build.rs`), typing reached the fields, and Proton's check for
+people was drawn by WebView2 and passed by hand. What follows has not been looked at one by one on either.
 
 - Prepared before any run: every webview has a data folder of the app's own, a mail and the editor come over a protocol
   instead of `NavigateToString` and its 2 MB, notifications carry a registered app id, the title bar follows the theme,
@@ -129,8 +129,10 @@ on either.
 - The Linux packages put PM Light in the menu and offer it for `mailto:` links. CI installs them on clean containers
   and starts the app; no desktop has shown the menu entry, its icon, or a link from a browser reaching it yet.
 - Notifications have not been seen. The start without a console window and the tray's icon were.
-- The unread mail on Windows, a dot on the tray's icon and the count on the taskbar's (`tray/unread.rs`), has not been
-  seen. Before it only the tray's tooltip said it.
+- The unread mail on Windows (`tray/unread.rs`): the count on the taskbar's icon was seen in CI's live check on Windows
+  Server 2025, the same as the inbox's. Its digits were drawn anew after that, in the app's font, and the new ones have
+  been seen only as a picture. The dot on the tray's icon has not been seen: there Windows keeps the icon under the
+  tray's arrow.
 - A panel over an open mail (the account panel, the tour) shows a picture of the mail's page on macOS, taken by
   WebKit. Windows and Linux have no picture yet: there the page is hidden while the panel is open.
 - The memory figure in the footer adds the program's private working set to its WebView2 processes', as Task Manager

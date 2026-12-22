@@ -1,5 +1,6 @@
 use super::*;
 
+const WHITE: Rgba<u8> = Rgba([255, 255, 255, 255]);
 const PLAIN: Rgba<u8> = Rgba([10, 20, 30, 255]);
 
 fn plain(side: u32) -> RgbaImage {
@@ -35,52 +36,78 @@ fn a_dot_sits_in_the_top_right_corner_and_nowhere_else() {
     assert!((230..=280).contains(&red), "{red} pixels: a circle of radius 9 has about 254");
 }
 
+/// The left, top, right and bottom edge of the pixels of this colour.
+fn edges(picture: &RgbaImage, colour: Rgba<u8>) -> (u32, u32, u32, u32) {
+    let found = || picture.enumerate_pixels().filter(|(_, _, pixel)| **pixel == colour);
+    let (left, right) = (found().map(|(x, ..)| x).min(), found().map(|(x, ..)| x).max());
+    let (top, bottom) = (found().map(|(_, y, _)| y).min(), found().map(|(_, y, _)| y).max());
+    (left.unwrap(), top.unwrap(), right.unwrap(), bottom.unwrap())
+}
+
+fn marked(text: &str) -> RgbaImage {
+    let mut picture = plain(128);
+    count(&mut picture, text);
+    picture
+}
+
 #[test]
 fn one_digit_sits_in_a_round_badge_at_the_top_right() {
-    let mut picture = plain(128);
-    count(&mut picture, "1");
-    // Cells of 8: the badge is 56 by 56 at x 72, the one's stem the middle column, 24 to 32 from the left of it.
-    assert_eq!(*picture.get_pixel(100, 28), WHITE, "the one's stem");
-    assert_eq!(*picture.get_pixel(76, 28), RED, "the badge beside the digit");
-    assert_eq!(*picture.get_pixel(100, 3), RED, "the badge above the digit");
-    assert_eq!(*picture.get_pixel(72, 0), PLAIN, "outside the round corner");
-    assert_eq!(*picture.get_pixel(60, 28), PLAIN, "left of the badge");
-    assert_eq!(*picture.get_pixel(100, 60), PLAIN, "below the badge");
-    assert_eq!(count_of(&picture, WHITE), 8 * 64, "eight cells of the one");
+    let picture = marked("7");
+    assert_eq!(edges(&picture, RED), (80, 0, 127, 47), "forty-eight across, in the corner");
+    assert_eq!(*picture.get_pixel(127, 0), PLAIN, "the corner is outside the round");
+    assert_eq!(*picture.get_pixel(78, 24), PLAIN, "left of the badge");
+    assert_eq!(*picture.get_pixel(100, 49), PLAIN, "below the badge");
 }
 
 #[test]
-fn three_glyphs_fill_the_pill_and_stay_inside_the_picture() {
-    let mut picture = plain(128);
-    count(&mut picture, "99+");
-    // Two nines of twelve cells and a plus of five, each cell 8 by 8.
-    assert_eq!(count_of(&picture, WHITE), (12 + 12 + 5) * 64);
-    assert_eq!(*picture.get_pixel(127, 28), RED, "the pill reaches the right edge");
-    assert_eq!(*picture.get_pixel(20, 28), RED, "and starts at 16 from the left");
-    assert_eq!(*picture.get_pixel(12, 28), PLAIN);
-    for y in 57..128 {
-        for x in 0..128 {
-            assert_eq!(*picture.get_pixel(x, y), PLAIN, "({x}, {y}) is below the pill");
-        }
+fn a_seven_is_a_seven() {
+    let picture = marked("7");
+    let (left, top, right, bottom) = edges(&picture, WHITE);
+    assert_eq!(*picture.get_pixel(left + 1, top + 1), WHITE, "its bar starts at the left");
+    assert_eq!(*picture.get_pixel(right - 1, top + 1), WHITE, "and ends at the right");
+    assert_eq!(*picture.get_pixel(left + 4, bottom - 1), WHITE, "its foot is on the left");
+    assert_eq!(*picture.get_pixel(right - 1, bottom - 1), RED, "and nothing is under its bar's end");
+}
+
+#[test]
+fn each_count_is_in_the_middle_of_its_pill() {
+    for text in (1..=99).map(|count| count.to_string()).chain(["99+".to_string()]) {
+        let picture = marked(&text);
+        let (pill, written) = (edges(&picture, RED), edges(&picture, WHITE));
+        let beside = (written.0 - pill.0).abs_diff(pill.2 - written.2);
+        let above = (written.1 - pill.1).abs_diff(pill.3 - written.3);
+        assert!(beside <= 4 && above <= 2, "{text}: {beside} off sideways, {above} up or down");
+        assert!(written.0 >= pill.0 + 5 && written.2 + 5 <= pill.2, "{text} is too close to the pill's ends");
     }
 }
 
 #[test]
-fn nothing_is_drawn_where_it_cannot_fit_or_mean_anything() {
-    for (side, text) in [(8, "5"), (128, ""), (15, "1")] {
-        let mut picture = plain(side);
-        count(&mut picture, text);
-        assert_eq!(picture, plain(side), "{side} {text:?}");
+fn each_character_is_drawn_and_like_no_other() {
+    let drawn: Vec<_> = "0123456789+".chars().map(|character| marked(&character.to_string())).collect();
+    for (at, picture) in drawn.iter().enumerate() {
+        assert!(count_of(picture, WHITE) > 50, "{at} is hardly there");
+        assert!(drawn.iter().skip(at + 1).all(|other| other != picture), "{at} looks like another");
     }
-    let mut wide = RgbaImage::from_pixel(128, 40, PLAIN);
-    count(&mut wide, "1");
-    assert_eq!(wide, RgbaImage::from_pixel(128, 40, PLAIN), "a picture too low for the pill");
+}
+
+#[test]
+fn the_longest_count_leaves_the_envelope_in_sight() {
+    let picture = marked("99+");
+    let (left, _, right, bottom) = edges(&picture, RED);
+    assert!(left >= 40, "the pill starts at {left}");
+    assert_eq!((right, bottom), (127, 47));
+}
+
+#[test]
+fn what_is_no_count_draws_nothing() {
+    for text in ["", "x", "1x", "-1"] {
+        assert_eq!(marked(text), plain(128), "{text:?}");
+    }
 }
 
 #[test]
 fn a_text_longer_than_the_picture_is_cut_at_its_edge_not_a_panic() {
     let mut picture = plain(32);
     count(&mut picture, "12345678901234567890");
-    assert!(count_of(&picture, WHITE) > 0);
-    assert_eq!(glyph('x'), [0; 5], "what is not a digit or a plus draws nothing");
+    assert!(count_of(&picture, RED) > 0);
 }

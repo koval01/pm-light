@@ -68,7 +68,7 @@ fn disc(source: RgbaImage, side: u32) -> RgbaImage {
 
 /// A logo of lines, its longer side drawn `side` pixels long whatever it says of itself. It may come from the sender's
 /// own site, so it opens no file: by itself the reader takes a picture's address in it for a path on this computer.
-fn drawn(svg: &[u8], side: u32) -> Option<RgbaImage> {
+pub fn drawn(svg: &[u8], side: u32) -> Option<RgbaImage> {
     let options = usvg::Options {
         image_href_resolver: usvg::ImageHrefResolver {
             resolve_data: usvg::ImageHrefResolver::default_data_resolver(),
