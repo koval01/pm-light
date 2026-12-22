@@ -1,0 +1,44 @@
+# The rule for crates (docs/DEVELOPMENT.md, "Dependencies"), by scripts/dependencies.py and dependencies.toml. On a pull
+# request, or a branch started by hand, it looks at what the lock adds or changes, the age of each new version too;
+# on main, weekly or by hand, at every crate, whose numbers can fall. A failed scheduled run reaches the owner by mail.
+name: Dependencies
+
+on:
+  pull_request:
+  schedule:
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependencies-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rule:
+    name: Crates within the rule
+    runs-on: ubuntu-24.04
+    # crates.io is asked once a second: every crate of the lock takes about twenty minutes.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A pull request, or a branch started by hand (dependabot-components.yml starts Dependabot's), is held to what it
+      # adds to the lock it would go into; main, weekly or by hand, to every crate.
+      - name: The lock it would go into
+        if: github.ref != 'refs/heads/main'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'main' }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BASE"
+          git show FETCH_HEAD:Cargo.lock > "$RUNNER_TEMP/base.lock"
+      - name: Within the rule
+        run: |
+          if [ -f "$RUNNER_TEMP/base.lock" ]; then
+            python3 -I scripts/dependencies.py --base "$RUNNER_TEMP/base.lock"
+          else
+            python3 -I scripts/dependencies.py
+          fi
