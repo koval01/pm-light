@@ -75,25 +75,19 @@ fn tell_the_system(choice: u8) {
     NSApplication::sharedApplication(marker).setAppearance(appearance.as_deref());
 }
 
-/// Windows takes the taskbar's picture apart from the title bar's, and the toolkit passes on only the title bar's when
-/// the icon is set before the window exists, as `app.slint` sets it: the taskbar showed Windows' blank program.
-#[cfg(target_os = "windows")]
-pub fn taskbar_icon(app: &App) {
-    use slint::winit_030::{WinitWindowAccessor, winit::platform::windows::WindowExtWindows};
-    let Some(icon) = window_icon() else { return };
-    app.window().with_winit_window(|window| window.set_taskbar_icon(Some(icon)));
+/// The app's envelope, large enough for a taskbar on a sharp screen.
+#[cfg(not(target_os = "macos"))]
+pub fn envelope() -> Option<image::RgbaImage> {
+    Some(image::load_from_memory(include_bytes!("../icons/128x128.png")).ok()?.to_rgba8())
 }
 
 /// The app's envelope for a window's title bar. macOS draws none there.
 #[cfg(not(target_os = "macos"))]
 pub fn window_icon() -> Option<slint::winit_030::winit::window::Icon> {
-    let picture = image::load_from_memory(include_bytes!("../icons/128x128.png")).ok()?.to_rgba8();
+    let picture = envelope()?;
     let (width, height) = picture.dimensions();
     slint::winit_030::winit::window::Icon::from_rgba(picture.into_raw(), width, height).ok()
 }
-
-#[cfg(not(target_os = "windows"))]
-pub const fn taskbar_icon(_app: &App) {}
 
 /// The title bar is the system's. Windows draws it light whatever the app is, unless told; with no
 /// choice, winit follows the system's own setting.

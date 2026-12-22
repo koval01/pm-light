@@ -22,8 +22,6 @@ const ICON: &[u8] =
 const OPEN: &str = "open";
 const QUIT: &str = "quit";
 const NAME: &str = "PM Light";
-/// Enough for a menu bar. Anything longer means "a lot".
-const MAX_SHOWN: u64 = 999;
 const DETAILS: &str = "details";
 const PROTECTION: &str = "protection";
 const HEADERS: &str = "headers";
@@ -52,10 +50,17 @@ thread_local! {
     static BAR: RefCell<Option<Menu>> = const { RefCell::new(None) };
 }
 
-fn icon() -> Option<Icon> {
-    let picture = image::load_from_memory_with_format(ICON, ImageFormat::Png).ok()?.to_rgba8();
+fn picture() -> Option<image::RgbaImage> {
+    Some(image::load_from_memory_with_format(ICON, ImageFormat::Png).ok()?.to_rgba8())
+}
+
+fn icon_of(picture: image::RgbaImage) -> Option<Icon> {
     let (width, height) = picture.dimensions();
     Icon::from_rgba(picture.into_raw(), width, height).ok()
+}
+
+fn icon() -> Option<Icon> {
+    icon_of(picture()?)
 }
 
 fn item(id: &'static str, text: &str) -> MenuItem {
@@ -190,45 +195,6 @@ pub fn install(app: &App) {
     }));
 }
 
-fn count_text(unread: u64) -> Option<String> {
-    match unread {
-        0 => None,
-        1..=MAX_SHOWN => Some(unread.to_string()),
-        _ => Some(format!("{MAX_SHOWN}+")),
-    }
-}
-
-/// The title shows on macOS and Linux only, and the tooltip is all Windows has.
-pub fn show_unread(_app: &App, count: u64) {
-    log::debug!("unread shown: {count}");
-    let text = count_text(count);
-    TRAY.with_borrow(|tray| {
-        if let Some(tray) = tray {
-            let tooltip = text.as_ref().map_or_else(|| NAME.to_string(), |text| format!("{NAME} ({text})"));
-            tray.set_title(text.as_deref());
-            let _ = tray.set_tooltip(Some(tooltip));
-        }
-    });
-    dock_badge(text.as_deref());
-}
-
-#[cfg(target_os = "macos")]
-fn dock_badge(text: Option<&str>) {
-    use objc2::MainThreadMarker;
-    use objc2_app_kit::NSApplication;
-    use objc2_foundation::NSString;
-
-    let Some(marker) = MainThreadMarker::new() else {
-        log::warn!("the Dock badge was asked for off the main thread");
-        return;
-    };
-    let label = text.map(NSString::from_str);
-    NSApplication::sharedApplication(marker).dockTile().setBadgeLabel(label.as_deref());
-}
-
-#[cfg(not(target_os = "macos"))]
-const fn dock_badge(_text: Option<&str>) {}
-
 fn plain_choices(options: &[String]) -> Vec<Entry> {
     options.iter().enumerate().map(|(position, option)| Entry::item(format!("{CHOICE}{position}"), option)).collect()
 }
@@ -361,3 +327,6 @@ fn show_in(_window: &slint::Window, _entries: &[Entry]) {}
 
 #[cfg(test)]
 mod tests;
+mod unread;
+
+pub use unread::show_unread;

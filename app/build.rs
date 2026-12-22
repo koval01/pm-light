@@ -13,6 +13,10 @@ fn windows_icon() -> Result<(), Box<dyn Error>> {
     if std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|system| system == "windows") {
         let mut resource = winresource::WindowsResource::new();
         resource.set_icon("icons/icon.ico");
+        // Task Manager and the file's properties show these. Left alone they were the package's name, which carries
+        // Proton's: the program is PM Light.
+        resource.set("FileDescription", "PM Light");
+        resource.set("ProductName", "PM Light");
         resource.compile()?;
     }
     Ok(())

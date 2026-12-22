@@ -452,6 +452,10 @@ screen, and it never touches the real Keychain entries.
 - **A release without the cache.** GitHub keeps 10 GB of caches and drops the ones least used first. The macOS build's
   is used only by releases, so it is the first to go, and without it the release builds of 0.5.0 ran out of their hour.
   A release gets two hours (`build.yml`); a push or a pull request keeps one.
+- **A window's icons on Windows.** The taskbar's picture is apart from the title bar's, and the toolkit gives a new
+  window at most the title bar's: set after the window was up, Windows showed its blank program for a second. Both are
+  given before a window exists, in `backend.rs`. Its name in Task Manager is `FileDescription`, which `winresource`
+  takes from the package's name unless told (`build.rs`).
 - **Two counts of memory on Linux.** `/proc/<pid>/statm` and `VmRSS` are kept per thread and gathered late, so with
   threads at work they lag `smaps_rollup`, which walks the pages, by megabytes. A test comparing one with the other
   failed four runs in ten; figures compared with each other come from one reading of `smaps_rollup`.

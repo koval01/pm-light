@@ -106,7 +106,8 @@ The logo is drawn from `app/ui/logo/source` by `scripts/logo.sh`, which also mak
 `target/native/PM Light.app` and signs it. macOS takes the menu bar's name and the Dock icon from the bundle, so
 a bare binary shows its file name and no icon.
 
-`scripts/sign-local.sh` signs with an Apple Development certificate when there is one, and for no one otherwise. The
+`scripts/sign-local.sh` signs with an Apple Development certificate when there is one, and for no one otherwise, with
+the hardened runtime either way. The
 Keychain admits a program by its Team ID, or by the exact hash of the build when it has none, so a self-signed
 certificate does not help: "Always allow" holds only for that one build. With a free Apple Development certificate it
 holds across builds: checked with a rebuild that changed the code hash.

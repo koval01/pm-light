@@ -31,20 +31,31 @@ pub fn harden_process() -> Vec<&'static str> {
     missing
 }
 
+/// WebView2's loader takes another engine, more arguments for it or another folder from variables of this prefix, over
+/// what the program asked for. Whoever starts the program could so have their own library loaded into it, or open the
+/// mail's page to a debugger. Windows does not tell the case of a variable's name apart.
+#[cfg(any(target_os = "windows", test))]
+fn changes_the_engine(variable: &std::ffi::OsStr) -> bool {
+    const PREFIX: &[u8] = b"WEBVIEW2_";
+    variable.as_encoded_bytes().get(..PREFIX.len()).is_some_and(|start| start.eq_ignore_ascii_case(PREFIX))
+}
+
 #[cfg(target_os = "windows")]
 mod windows {
     use std::ffi::c_void;
     use windows_sys::Win32::System::{
         ErrorReporting::{WER_FAULT_REPORTING_FLAG_NOHEAP, WerSetFlags},
         LibraryLoader::{LOAD_LIBRARY_SEARCH_SYSTEM32, SetDefaultDllDirectories},
-        SystemServices::PROCESS_MITIGATION_IMAGE_LOAD_POLICY,
-        Threading::{ProcessImageLoadPolicy, SetProcessMitigationPolicy},
+        SystemServices::{PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY, PROCESS_MITIGATION_IMAGE_LOAD_POLICY},
+        Threading::{ProcessExtensionPointDisablePolicy, ProcessImageLoadPolicy, SetProcessMitigationPolicy},
     };
 
     /// No libraries from a network share or from a low-integrity folder, and system ones first.
     const NO_REMOTE_IMAGES: u32 = 1;
     const NO_LOW_LABEL_IMAGES: u32 = 1 << 1;
     const PREFER_SYSTEM32_IMAGES: u32 = 1 << 2;
+    /// None of the old ways by which Windows puts another program's library into this one.
+    const DISABLE_EXTENSION_POINTS: u32 = 1;
 
     pub fn harden() -> Vec<&'static str> {
         let mut missing = Vec::new();
@@ -71,6 +82,21 @@ mod windows {
         let set = unsafe { SetProcessMitigationPolicy(ProcessImageLoadPolicy, buffer, size) };
         if set == 0 {
             missing.push("the library loading policy was not taken");
+        }
+        let mut policy = PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY::default();
+        policy.Anonymous.Flags = DISABLE_EXTENSION_POINTS;
+        let size = size_of::<PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY>();
+        let buffer = (&raw const policy).cast::<c_void>();
+        // Safety: the buffer is the policy's own structure, of its own size, alive for the call.
+        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
+        let set = unsafe { SetProcessMitigationPolicy(ProcessExtensionPointDisablePolicy, buffer, size) };
+        if set == 0 {
+            missing.push("the old ways to put a library in were not closed");
+        }
+        for (variable, _) in std::env::vars_os().filter(|(name, _)| super::changes_the_engine(name)) {
+            // Safety: Windows guards its variables itself, and no other thread runs yet.
+            // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
+            unsafe { std::env::remove_var(&variable) };
         }
         missing
     }
