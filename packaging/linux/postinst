@@ -1,0 +1,7 @@
+#!/bin/sh
+# Loads the profile now rather than at the next start of the system. Where AppArmor is off there is nothing to load,
+# and one that will not load leaves the app working, with its pages outside WebKitGTK's sandbox.
+set -e
+if [ "$1" = configure ] && aa-enabled --quiet 2>/dev/null; then
+    apparmor_parser -r -T -W /etc/apparmor.d/pm-light || echo "pm-light: its AppArmor profile was not loaded" >&2
+fi

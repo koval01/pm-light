@@ -57,6 +57,10 @@ lay_out() {
 deb=$work/deb
 lay_out "$deb"
 mkdir -p "$deb/DEBIAN"
+# Ubuntu lets no program without a profile make the sandbox WebKitGTK draws a mail in (app/src/webviews/confined.rs).
+install -Dm644 "$source/packaging/linux/apparmor" "$deb/etc/apparmor.d/pm-light"
+echo /etc/apparmor.d/pm-light > "$deb/DEBIAN/conffiles"
+install -m755 "$source/packaging/linux/postinst" "$deb/DEBIAN/postinst"
 cat > "$deb/DEBIAN/control" <<CONTROL
 Package: pm-light
 Version: $version

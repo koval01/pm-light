@@ -60,7 +60,8 @@ What this client defends against, how, and what it does not. It records the find
   whatever its name, and a file whose bytes differ from its name says so. What is shown is served by a protocol of its own
   that has this one file and nothing else, with the type that was found, `nosniff` and a policy that loads only from itself.
   Scripts are off, no navigation leaves it, nothing is kept on disk, and the engine goes when the sheet closes. Pictures,
-  video, sound and PDF are decoded inside WebKit's sandboxed processes, not in this program. Thumbnails are the exception:
+  video, sound and PDF are decoded inside the web engine's processes, not in this program: sandboxed ones on macOS and
+  Windows, and on Linux where the system allows it (below). Thumbnails are the exception:
   they are decoded here by the `image` crate, memory-safe Rust on a worker, after the size check. This is no virus scanner:
   a file that passes is only a file that was recognised, and saving it and opening it elsewhere is not protected by this.
 - **Image metadata** leaves a picture attached from disk when the account asks, by `image_metadata.rs`. It goes by the
@@ -215,6 +216,15 @@ What this client defends against, how, and what it does not. It records the find
   hands over only to a pipe whose server runs as the same person, and other accounts may only read a pipe they did not
   make. The program's arguments are read in one place (`program.rs`), never its own name: they switch on the checks
   CI runs, under which the core refuses every request but a read, or carry a `mailto:` link.
+- **WebKitGTK's sandbox.** On Linux the engine sandboxes the processes that draw pages only when asked, and up to 0.5.0
+  the app did not ask: outside a Flatpak a mail's page process could read all the person could. Now every page's
+  process sees the system's libraries and fonts and none of the person's files, and has no network of its own
+  (`webviews/confined.rs`). WebKitGTK ends the whole program where the system refuses such a sandbox, so the app first
+  tries one around a program that does nothing; where that fails, pages are drawn without it and the journal says so.
+  Ubuntu refuses it to every program without an AppArmor profile: the `.deb` brings one for `/usr/bin/pm-light` that
+  allows user namespaces and changes nothing else, so the archive started by hand on Ubuntu has no sandbox. CI installs the
+  `.deb` on Ubuntu, looks at the page processes' namespaces, and fails if they share the program's. The engine's
+  network process stays outside, by WebKitGTK's choice, and so does the app itself.
 - **The login item** starts the app from where it runs now, and is refused on macOS and Linux when a folder on the way
   to it may be written by anyone, as `/tmp` or `/Users/Shared`: another account could put its own program there once
   the app was gone.

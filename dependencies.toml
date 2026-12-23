@@ -13,6 +13,7 @@ repositories = [
 # A version younger than 14 days, let in by a person because it brings fixes, CVE fixes among them: "name@version" and
 # what it fixes. Nothing else shortens the wait.
 [fixes]
+"ammonia@4.2.7" = "RUSTSEC-2026-0716: a link that runs JavaScript let through where the tags math and set are allowed"
 "jiff@1.1.1" = "a deadlock of a logger that asks the time, and dates rounded the wrong way"
 "jiff-static@1.1.1" = "released with jiff 1.1.1, which uses it at the same version"
 "rand@0.10.5" = "a panic, or in release a silent overflow, in WeightedIndex; a panic in index::sample_weighted"

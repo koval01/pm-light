@@ -6,6 +6,14 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Security
+
+- On Linux a mail, an attachment's preview and the editor are drawn in WebKitGTK's own sandbox, which sees none of the
+  person's files. It was off, though `docs/SECURITY.md` spoke of sandboxed processes. The `.deb` brings the AppArmor
+  profile Ubuntu asks for; where the system allows no such sandbox, pages are drawn as before.
+- The library that cleans a mail's HTML, `ammonia`, is updated to 4.2.7, which fixes RUSTSEC-2026-0716. The app was not
+  open to it: it allows neither the `math` and `set` tags nor a link on them.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added

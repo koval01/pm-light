@@ -14,20 +14,13 @@ use std::{
     io::{Cursor, Read},
 };
 
+mod sizes;
+use sizes::{has_area, made_smaller, within_reach};
+
 /// A sheet at 600 dpi fits, with room to spare. The fuzzer's build takes 13 s to make a picture of 100 million pixels
 /// smaller, which a GIF of 39 bytes asked for, and reported that as a hang: it refuses such a size sooner.
 const MOST_PIXELS_ACROSS: u32 = if cfg!(feature = "fuzzing") { 3_000 } else { 12_000 };
 const MOST_MEMORY: u64 = 512 * 1024 * 1024;
-/// Codes are read from no more pixels than an A4 sheet at 300 dpi has, the scan the printed codes are made for
-/// (`print.rs`). A larger picture is made smaller first, so that neither the time a scan takes nor its memory grows with
-/// what the file claims to be: a GIF of thirty bytes that opened as 46 million pixels kept the readers busy for
-/// seconds, and one of the largest size let through ran out of a gigabyte. Such a file now takes 0.7 s in a release
-/// build (`scan::tests::hostile`, which holds it under 2.5 s).
-///
-/// The fuzzer's build, with its sanitizer and coverage, spent over ten seconds on those same 9 million pixels, about
-/// fifteen times as long, and reported each as a hang. It reads a smaller picture, so that it keeps looking for crashes
-/// in every step instead; the time at the real size is held by the test above, in a release build.
-const MOST_PIXELS_READ: u64 = if cfg!(feature = "fuzzing") { 1_000_000 } else { 9_000_000 };
 const PREVIEW_WIDTH: u32 = 1100;
 const MAX_CODE_BYTES: usize = 4096;
 const SCALES: [u32; 5] = [100, 66, 50, 40, 33];
@@ -160,9 +153,7 @@ fn codes_in(image: &DynamicImage) -> Vec<String> {
     };
     let mut found = Vec::new();
     for percent in SCALES {
-        let (width, height) = (full.width() * percent / 100, full.height() * percent / 100);
-        let scaled =
-            if percent == 100 { full.clone() } else { imageops::resize(&full, width, height, FilterType::Triangle) };
+        let scaled = made_smaller(&full, percent);
         keep(&mut found, codes_by_pattern(&scaled, &mut hints));
         keep(&mut found, codes_at(scaled));
     }
@@ -185,21 +176,6 @@ fn codes_in(image: &DynamicImage) -> Vec<String> {
         }
     }
     found
-}
-
-/// The picture at a size the readers finish in good time: as it is, or made smaller to `MOST_PIXELS_READ` with its
-/// shape kept. It is averaged down without a copy at full size, which a filtered resize would make.
-fn within_reach(image: DynamicImage) -> DynamicImage {
-    let (width, height) = (u64::from(image.width()), u64::from(image.height()));
-    if width * height <= MOST_PIXELS_READ {
-        return image;
-    }
-    let narrower = (MOST_PIXELS_READ * width / height).isqrt().clamp(1, width);
-    let shorter = (narrower * height / width).max(1);
-    let (Ok(narrower), Ok(shorter)) = (u32::try_from(narrower), u32::try_from(shorter)) else {
-        return DynamicImage::new_luma8(1, 1);
-    };
-    image.thumbnail_exact(narrower, shorter)
 }
 
 fn preview(image: &DynamicImage) -> Option<String> {
@@ -286,12 +262,6 @@ fn pdf_pages(bytes: &[u8], mut take: impl FnMut(DynamicImage)) -> usize {
         }
     }
     pages
-}
-
-/// A picture no row or no column wide holds no code, and the readers and `image` itself fail on one: a GIF 0 pixels
-/// wide and 11379 high ended the check with a panic (found by the fuzzer).
-fn has_area(image: &DynamicImage) -> bool {
-    image.width() > 0 && image.height() > 0
 }
 
 /// The codes in a file, and a picture of each sheet to put beside what they say.

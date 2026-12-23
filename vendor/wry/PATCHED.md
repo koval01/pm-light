@@ -1,9 +1,9 @@
 # wry 0.57.4, patched
 
-The crate as published on crates.io, without its examples and its CI files. Two changes,
+The crate as published on crates.io, without its examples and its CI files. Three changes,
 each marked `PATCHED`: the window of a webview on X11, in `src/webkitgtk/mod.rs`, `create_gtk_window`, below; and
 `cfg(macos_12_unavailable)`, which `build.rs` sets, added to the configurations `Cargo.toml` declares, since without it
-every build warned of an unexpected one.
+every build warned of an unexpected one; and `sandbox_web_processes`, in `src/webkitgtk/web_context.rs`, at the end.
 
 On X11 wry puts each webview in a window of its own inside ours: an X window it makes, which GDK knows only as a
 foreign one, under a `GtkWindow` that wry made a toplevel. GTK gives a toplevel's icon to its `GdkWindow` again
@@ -21,3 +21,9 @@ ends on a build without this patch.
 
 Drop this patch once upstream stops making the window a toplevel, or GTK stops reading a foreign window's toplevel
 record.
+
+WebKitGTK can keep the processes that draw pages in a sandbox of its own (`webkit_web_context_set_sandbox_enabled`),
+and takes that only before a context's first process: later it ends the program. An incognito webview's context is
+made inside wry and has its process before the caller gets the webview, so nothing outside could turn it on.
+`wry::sandbox_web_processes()` turns it on for every context made after the call. `app/src/webviews/confined.rs` calls
+it, once a trial says the system allows such a sandbox. Drop this patch once wry lets the caller do the same.

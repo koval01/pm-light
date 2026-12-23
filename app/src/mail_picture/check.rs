@@ -6,7 +6,8 @@
 //! Beside the picture, `<file>.txt` says what came of it, in numbers and words of this file only.
 //!
 //! Then the same mail is drawn once more, and once its page has loaded, the engine's page processes are ended, as a
-//! person might in Task Manager: the picture must come back by itself. The note says so with `revived=true`.
+//! person might in Task Manager: the picture must come back by itself. The note says so with `revived=true`. On Linux
+//! it also says whether the processes were in WebKitGTK's sandbox, with `confined=`.
 
 use super::{Purpose, draw, for_a_picture, options, stage, system};
 use crate::{App, modal, print_dialog};
@@ -105,6 +106,10 @@ fn draw_again() {
 pub fn page_loaded() {
     if ROUND.get() != Round::EndAtLoad {
         return;
+    }
+    #[cfg(target_os = "linux")]
+    if let Some(path) = WRITE_TO.with_borrow(Clone::clone) {
+        add_to_note(path, &format!("confined={}\n", crate::webviews::confined::pages_are_apart()));
     }
     let ended = ending::end_page_processes();
     log::info!("the picture check ended {ended} of the engine's page processes");

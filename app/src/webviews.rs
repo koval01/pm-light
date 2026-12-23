@@ -1,10 +1,5 @@
-//! Where webviews keep what they must write. With no folder given, WebView2 makes one beside the
-//! program, which cannot be written under Program Files, so no mail would open, and would leave its
-//! cache outside what quitting erases. Both folders live in the cache folder `guard` empties.
-//!
-//! WebView2 shares a folder only between webviews made with the same environment options. Ours all
-//! use wry's defaults, and Proton's page gets a folder of its own anyway, so that its cookies never
-//! sit beside a mail.
+//! The webviews of the app: how each is made, placed, watched and let go. Where they keep what they must write is in
+//! `contexts.rs`, and the sandbox around their processes on Linux in `confined.rs`.
 //!
 //! On Linux a context is where protocols are registered, once each. An incognito webview gets a
 //! context of its own there whatever is passed, so a webview with a protocol of its own must be
@@ -14,38 +9,19 @@
 //! process behind it ends, its keeper hears of it (`ends.rs`).
 
 use parking_lot::Mutex;
-use std::{borrow::Cow, cell::RefCell, path::PathBuf, sync::Arc};
+use std::{borrow::Cow, sync::Arc};
 use wry::{
-    NewWindowResponse, ProxyConfig, ProxyEndpoint, Rect, WebContext, WebViewBuilder,
+    NewWindowResponse, ProxyConfig, ProxyEndpoint, Rect, WebViewBuilder,
     dpi::{LogicalPosition, LogicalSize},
     http::{Request, Response, StatusCode, header},
 };
 
+#[cfg(target_os = "linux")]
+pub mod confined;
+mod contexts;
 mod ends;
+use contexts::{PAGES, PROTON, with_context};
 pub use ends::{Keeper, Remedy, Tries, given_up};
-
-thread_local! {
-    static PAGES: RefCell<WebContext> = RefCell::new(WebContext::new(folder("pages")));
-    static PROTON: RefCell<WebContext> = RefCell::new(WebContext::new(folder("proton")));
-}
-
-fn folder(name: &str) -> Option<PathBuf> {
-    Some(dirs::cache_dir()?.join(crate::guard::IDENTIFIER).join("webview").join(name))
-}
-
-fn with_context<T>(
-    context: &'static std::thread::LocalKey<RefCell<WebContext>>,
-    make: impl FnOnce(WebViewBuilder<'_>) -> T,
-) -> T {
-    context.with(|context| {
-        if let Ok(mut context) = context.try_borrow_mut() {
-            make(WebViewBuilder::new_with_web_context(&mut context))
-        } else {
-            log::warn!("a webview was made without its data folder");
-            make(WebViewBuilder::new())
-        }
-    })
-}
 
 /// For the app's own pages: mail, the editor, previews and printouts. None of them needs the network, so each is cut off
 /// from it: every connection it makes goes to the door to nowhere (`nowhere.rs`), and it opens no window. A page that
