@@ -331,7 +331,7 @@ fn ask(ctx: &Ctx, action: Action) {
     super::redraw(ctx);
 }
 
-fn copy(ctx: &Ctx, text: &str) {
+pub fn copy(ctx: &Ctx, text: &str) {
     if let Some(app) = ctx.app.upgrade() {
         app.invoke_copy_quietly(text.into());
         ctx.tell(&ctx.say("referral.copied"));

@@ -6,10 +6,10 @@
 //! `build.rs` took from `components/` for this system: nothing here is written twice.
 
 use super::{
-    Ctx,
-    rows::{self, ghost, note, plain, section},
+    Ctx, guarded_pages,
+    rows::{self, entry, ghost, note, plain, section},
 };
-use crate::preview;
+use crate::{SettingsRow, preview};
 use proton_core::REPOSITORY;
 
 /// The license and its additional terms, as the repository holds them.
@@ -23,7 +23,24 @@ const NOTICES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/notices.xz"));
 const SHOWN: usize = 150;
 const SEARCH: &str = "about-search";
 const LIST: &str = "about-list";
+const COPY_VERSION: &str = "about-version";
+const COMMIT_SHOWN: usize = 8;
 const COPYRIGHT: &str = "Copyright (C) 2026 Yaroslav Koval";
+
+/// The program, and the build and system it is: what a report of a bug needs. Built from an archive of the source, as
+/// packages are, it knows no `commit`.
+fn which(commit: &str) -> (String, String) {
+    let system = format!("{} {}", std::env::consts::OS, std::env::consts::ARCH);
+    let commit: String = commit.chars().take(COMMIT_SHOWN).collect();
+    let build = if commit.is_empty() { system } else { format!("{commit}, {system}") };
+    (format!("PM Light v{}", env!("CARGO_PKG_VERSION")), build)
+}
+
+/// Its one line on the clipboard.
+fn copied(commit: &str) -> String {
+    let (program, build) = which(commit);
+    format!("{program} ({build})")
+}
 
 /// One component of the program.
 #[derive(Debug, PartialEq, Eq)]
@@ -51,7 +68,7 @@ pub fn matching<'a>(wanted: &str, all: impl Iterator<Item = Component<'a>>) -> V
     .collect()
 }
 
-fn list_rows(ctx: &Ctx) -> Vec<crate::SettingsRow> {
+fn list_rows(ctx: &Ctx) -> Vec<SettingsRow> {
     let found = matching(&ctx.text(SEARCH), components());
     let mut lines: Vec<_> = found
         .iter()
@@ -73,11 +90,13 @@ pub fn page(ctx: &Ctx) {
         ctx.replace(LIST, list_rows(ctx));
         return;
     }
-    let version = env!("CARGO_PKG_VERSION");
+    let (program, build) = which(env!("BUILD_COMMIT"));
+    let version = SettingsRow { button: ctx.say("referral.copy").into(), ..entry(COPY_VERSION, &program, &build) };
     let count = components().count().to_string();
     ctx.show(vec![
         plain(vec![
-            note(&format!("PM Light v{version}. {}", ctx.say("login.unofficial"))),
+            version,
+            note(&ctx.say("login.unofficial")),
             note(COPYRIGHT),
             ghost("repository", REPOSITORY, true),
         ]),
@@ -93,7 +112,7 @@ pub fn page(ctx: &Ctx) {
             "",
             vec![
                 note(&ctx.say_with("about.components", &[("count", &count)])),
-                rows::SettingsRow { detail: ctx.say("about.search").into(), ..rows::field(SEARCH, "", "") },
+                SettingsRow { detail: ctx.say("about.search").into(), ..rows::field(SEARCH, "", "") },
                 ghost("about-notices", &ctx.say("about.readNotices"), true),
             ],
         ),
@@ -104,6 +123,7 @@ pub fn page(ctx: &Ctx) {
 pub fn heard(ctx: &Ctx, id: &str) {
     let Some(app) = ctx.app.upgrade() else { return };
     match id {
+        COPY_VERSION => guarded_pages::copy(ctx, &copied(env!("BUILD_COMMIT"))),
         "repository" => crate::outside::open_link(REPOSITORY),
         "about-license" => preview::show_text(&app, "LICENSE.txt", format!("{NOTICE}\n\n{LICENSE}").into_bytes()),
         "about-notices" => match liblzma::decode_all(NOTICES) {
