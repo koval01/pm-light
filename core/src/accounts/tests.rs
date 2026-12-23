@@ -3,10 +3,14 @@ use crate::{
     error::Error,
     service::{
         SessionStore,
-        tests::{Memory, runtime, sign_in_as},
+        tests::{Memory, sign_in_as},
     },
 };
 use std::collections::HashMap;
+
+fn runtime() -> tokio::runtime::Runtime {
+    tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap()
+}
 
 #[derive(Default)]
 struct Kept(Mutex<Option<Known>>);

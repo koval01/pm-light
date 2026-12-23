@@ -33,7 +33,7 @@ fn progress_steps_serialise_for_the_interface() {
 }
 
 #[derive(Default)]
-pub(crate) struct Memory(Mutex<Option<String>>, Mutex<Option<String>>);
+pub struct Memory(Mutex<Option<String>>, Mutex<Option<String>>);
 
 impl SessionStore for Memory {
     fn load(&self) -> Option<String> {
@@ -70,7 +70,7 @@ pub(super) fn signed_in() -> (Arc<Service>, Arc<Memory>) {
 }
 
 /// Signs `service` in as `email`, with keys open and tokens named after the address.
-pub(crate) fn sign_in_as(service: &Service, email: &str) {
+pub fn sign_in_as(service: &Service, email: &str) {
     *service.key_secret.lock() = Some(Zeroizing::new(b"key secret".to_vec()));
     *service.addresses.write() = vec![Address {
         id: "address".into(),
@@ -82,7 +82,7 @@ pub(crate) fn sign_in_as(service: &Service, email: &str) {
     service.client.set_session(Some(tokens_of(email, "access")));
 }
 
-pub(crate) fn tokens_of(email: &str, access: &str) -> Session {
+pub(super) fn tokens_of(email: &str, access: &str) -> Session {
     Session {
         uid: format!("uid of {email}"),
         access_token: access.into(),
@@ -91,7 +91,7 @@ pub(crate) fn tokens_of(email: &str, access: &str) -> Session {
     }
 }
 
-pub(crate) fn runtime() -> tokio::runtime::Runtime {
+pub(super) fn runtime() -> tokio::runtime::Runtime {
     tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap()
 }
 

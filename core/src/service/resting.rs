@@ -103,8 +103,8 @@ impl Service {
             return false;
         };
         self.rest.with_tokens_alone();
-        *self.rest.who.lock() = saved.who.clone();
-        self.client.take_up(saved.session.clone());
+        *self.rest.who.lock() = saved.who;
+        self.client.take_up(saved.session);
         true
     }
 

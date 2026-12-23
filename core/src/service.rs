@@ -313,4 +313,4 @@ pub use saved::Who;
 pub use sensitive::{Confirmation, TotpSetup};
 
 #[cfg(test)]
-pub(crate) mod tests;
+pub mod tests;

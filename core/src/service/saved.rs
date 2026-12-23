@@ -125,9 +125,12 @@ impl Service {
     fn sealed(&self, saved: &SavedSession) -> Option<Zeroizing<String>> {
         let plain = serde_json::to_string(saved).map(Zeroizing::new).ok()?;
         let lock = self.lock.lock();
-        let Some(key) = &lock.key else { return Some(plain) };
-        let envelope = vault::seal(key, &lock.salt, plain.as_bytes()).ok()?;
-        serde_json::to_string(&envelope).map(Zeroizing::new).ok()
+        let sealed = lock.key.as_ref().map(|key| vault::seal(key, &lock.salt, plain.as_bytes()));
+        drop(lock);
+        match sealed {
+            Some(envelope) => serde_json::to_string(&envelope.ok()?).map(Zeroizing::new).ok(),
+            None => Some(plain),
+        }
     }
 
     /// The start of the app: a saved session Proton cannot answer for yet is waited on, not lost.

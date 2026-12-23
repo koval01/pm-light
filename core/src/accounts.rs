@@ -88,8 +88,23 @@ impl Seats {
         Some(std::mem::replace(&mut self.open, chosen))
     }
 
+    /// When the account on screen is the one of `slot`, which ended, the next one takes its place.
+    fn open_next_after(&mut self, slot: &str) -> Option<Arc<Service>> {
+        if self.open.slot != slot || self.adding_from.is_some() {
+            return None;
+        }
+        let next = self.beside.first()?.slot.clone();
+        self.open_beside(&next)?;
+        Some(self.open.service.clone())
+    }
+
+    /// What is kept: without an account that is only being added.
     fn known(&self) -> Known {
-        Known { open: self.open.slot.clone(), beside: self.beside.iter().map(|seat| seat.slot.clone()).collect() }
+        let beside = self.beside.iter().map(|seat| seat.slot.clone());
+        match &self.adding_from {
+            Some(before) => Known { open: before.clone(), beside: beside.filter(|slot| slot != before).collect() },
+            None => Known { open: self.open.slot.clone(), beside: beside.collect() },
+        }
     }
 }
 
@@ -221,15 +236,7 @@ impl Accounts {
     /// The session of an account ended. Gives the account that takes the screen, if the one there went and another
     /// is left.
     pub fn ended(&self, slot: &str) -> Option<Arc<Service>> {
-        let next = {
-            let mut seats = self.seats.lock();
-            if seats.open.slot != slot || seats.adding_from.is_some() {
-                None
-            } else {
-                let next = seats.beside.first().map(|seat| seat.slot.clone());
-                next.and_then(|next| seats.open_beside(&next)).map(|_| seats.open.service.clone())
-            }
-        };
+        let next = self.seats.lock().open_next_after(slot);
         self.leave_out(slot);
         next
     }
@@ -239,20 +246,11 @@ impl Accounts {
         self.keep();
     }
 
-    /// The list as it is, without an account that is only being added.
     fn keep(&self) {
         if self.unread {
             return;
         }
-        let known = {
-            let seats = self.seats.lock();
-            let mut known = seats.known();
-            if let Some(before) = &seats.adding_from {
-                known.beside.retain(|slot| slot != before);
-                known.open.clone_from(before);
-            }
-            known
-        };
+        let known = self.seats.lock().known();
         self.keeper.save(&known);
     }
 

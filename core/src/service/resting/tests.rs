@@ -14,8 +14,8 @@ fn account(email: &str) -> (Arc<Service>, Arc<Memory>) {
     (service, store)
 }
 
-fn renewed(email: &str) -> Option<Session> {
-    Some(tokens_of(email, "newer"))
+fn renewed(email: &str) -> Session {
+    tokens_of(email, "newer")
 }
 
 #[test]
@@ -36,7 +36,7 @@ fn a_resting_account_keeps_its_tokens_and_lets_go_of_its_keys() {
 fn new_tokens_of_a_resting_account_are_kept_with_the_rest_of_it() {
     let (service, store) = account("a@proton.me");
     service.rest();
-    service.client.set_session(renewed("a@proton.me"));
+    service.client.set_session(Some(renewed("a@proton.me")));
     let saved = service.read_saved().unwrap();
     assert_eq!(saved.session.access_token, "newer");
     assert_eq!(saved.who.unwrap().email, "a@proton.me");
@@ -49,7 +49,7 @@ fn new_tokens_of_a_resting_account_stay_sealed() {
     let (service, store) = account("a@proton.me");
     runtime().block_on(service.set_app_password("1234")).unwrap();
     service.rest();
-    service.client.set_session(renewed("a@proton.me"));
+    service.client.set_session(Some(renewed("a@proton.me")));
     assert!(!store.load().unwrap().contains("newer"));
     assert_eq!(service.read_saved().unwrap().session.access_token, "newer");
 }
@@ -137,7 +137,7 @@ fn a_name_too_long_for_windows_gives_way_to_the_session() {
     for address in service.addresses.write().iter_mut() {
         address.display_name = "n".repeat(crate::WINDOWS_CREDENTIAL_BYTES);
     }
-    service.client.set_session(renewed("a@proton.me"));
+    service.client.set_session(Some(renewed("a@proton.me")));
     let kept = store.load().unwrap();
     assert!(kept.encode_utf16().count() * 2 <= crate::WINDOWS_CREDENTIAL_BYTES);
     let saved = service.read_saved().unwrap();
