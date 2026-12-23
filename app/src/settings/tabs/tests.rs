@@ -93,8 +93,18 @@ fn every_setting_is_found_by_its_name() {
     assert!(missing.is_empty(), "no search finds {missing:#?}");
 }
 
+/// The interface's own words by key, as a person reads them in English.
+fn in_english(known: &str, key: &str) -> String {
+    let after = known.split_once(&format!("key == \"{key}\" {{ return @tr(\"")).expect(key).1;
+    after.split_once("\");").expect("the end of a text").0.to_string()
+}
+
 #[test]
-fn staying_in_the_tray_is_found_on_its_page() {
-    let rows = shown(&same, "look.closeToTray");
-    assert_eq!(rows.iter().map(|row| row.id.as_str()).collect::<Vec<_>>(), ["appearance"]);
+fn the_word_tray_finds_the_setting_that_has_it() {
+    let known = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/say.slint")).unwrap();
+    for typed in ["tray", "Tray ", "stay in the tray"] {
+        let rows = shown(&|key| in_english(&known, key), typed);
+        assert_eq!(rows.iter().map(|row| row.id.as_str()).collect::<Vec<_>>(), ["appearance"], "{typed}");
+        assert_eq!(rows[0].title, "Appearance");
+    }
 }
