@@ -5443,6 +5443,10 @@ msgid "The sessions end, and mail saved for them on this computer is erased."
 msgstr "セッションが終了し、このコンピューターに保存されたメールが消去されます。"
 
 msgctxt "AccountWords"
+msgid "Up to 10 accounts can be signed in at once. Sign out of one to add another."
+msgstr "同時にサインインできるアカウントは 10 個までです。追加するには、どれか 1 つからサインアウトしてください。"
+
+msgctxt "AccountWords"
 msgid "and {{count}} more"
 msgstr "ほか{{count}}件"
 

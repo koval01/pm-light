@@ -25,8 +25,8 @@ pub enum Move {
 
 /// So many of the accounts used last are asked after their mail as often as the pinned.
 const NEAR: usize = 5;
-/// Each of the others is asked in one round of so many.
-const ROUNDS: u64 = 5;
+/// Each of the others is asked in one round of so many, a round a minute.
+const ROUNDS: u64 = 10;
 
 impl Accounts {
     pub fn list(&self, order: Order) -> Vec<Listed> {

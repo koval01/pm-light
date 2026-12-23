@@ -36,6 +36,11 @@ pub fn to(accounts: &'static Accounts, app: &App, slot: String) {
 }
 
 pub fn add(accounts: &'static Accounts, app: &App) {
+    // Said before the letter being written is put away for nothing.
+    if accounts.is_full() {
+        actions::toast(toasts::ACCOUNTS_FULL);
+        return;
+    }
     log::info!("an account is being added");
     leave(accounts, app, || accounts.add().is_some());
 }

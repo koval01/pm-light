@@ -11,6 +11,9 @@ use parking_lot::Mutex;
 pub use slots::{FIRST, Keeper, Known, name_for};
 use std::{collections::HashSet, sync::Arc};
 
+/// As many as are signed in at once: each asks Proton for its mail and takes memory. `accounts.full` names the number.
+pub const MOST: usize = 10;
+
 /// Makes the service of a slot, with its store, its folder of mail and the way to Proton.
 pub type Maker = Box<dyn Fn(&str) -> Arc<Service> + Send + Sync>;
 
@@ -148,9 +151,9 @@ impl Accounts {
     }
 
     /// An empty place to sign another account in, on screen at once. The one there rests. `None` when the list of
-    /// accounts could not be read, or when one is being added already.
+    /// accounts could not be read, when one is being added already, or when there are as many as there may be.
     pub fn add(&self) -> Option<Arc<Service>> {
-        if self.unread || self.is_adding() {
+        if self.unread || self.is_adding() || self.is_full() {
             return None;
         }
         let slot = slots::new_slot();
@@ -172,6 +175,11 @@ impl Accounts {
     pub fn stop_adding(&self) -> Option<Arc<Service>> {
         let before = self.seats.lock().adding_from.clone()?;
         self.switch_to(&before)
+    }
+
+    /// Whether there are as many accounts as there may be.
+    pub fn is_full(&self) -> bool {
+        self.seats.lock().beside.len().saturating_add(1) >= MOST
     }
 
     pub fn is_adding(&self) -> bool {

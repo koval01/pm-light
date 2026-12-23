@@ -5447,6 +5447,10 @@ msgid "The sessions end, and mail saved for them on this computer is erased."
 msgstr "Сеансы завершатся, а сохранённая на этом компьютере почта этих аккаунтов будет стёрта."
 
 msgctxt "AccountWords"
+msgid "Up to 10 accounts can be signed in at once. Sign out of one to add another."
+msgstr "Одновременно можно войти не больше чем в 10 аккаунтов. Чтобы добавить ещё один, выйдите из какого-нибудь."
+
+msgctxt "AccountWords"
 msgid "and {{count}} more"
 msgstr "и ещё {{count}}"
 

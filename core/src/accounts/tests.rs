@@ -148,6 +148,23 @@ fn an_account_being_added_is_not_kept_until_it_is_signed_in() {
 }
 
 #[test]
+fn no_more_accounts_are_added_than_there_may_be() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    for at in 3..=MOST {
+        assert!(!accounts.is_full());
+        sign_in_as(&accounts.add().unwrap(), &format!("{at}@proton.me"));
+        runtime().block_on(accounts.signed_in());
+    }
+    let open = open_slot(&accounts);
+    assert!(accounts.is_full() && accounts.add().is_none() && !accounts.is_adding());
+    assert_eq!((accounts.list(Order::Name).len(), open_slot(&accounts)), (MOST, open));
+    // One goes, and there is room again.
+    accounts.ended(FIRST);
+    assert!(!accounts.is_full() && accounts.add().is_some());
+}
+
+#[test]
 fn signed_in_twice_an_account_is_listed_once() {
     let computer = Computer::default();
     let accounts = two(&computer);

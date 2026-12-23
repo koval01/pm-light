@@ -5443,6 +5443,10 @@ msgid "The sessions end, and mail saved for them on this computer is erased."
 msgstr "Las sesiones terminan y se borra el correo guardado de ellas en este equipo."
 
 msgctxt "AccountWords"
+msgid "Up to 10 accounts can be signed in at once. Sign out of one to add another."
+msgstr "Puedes tener hasta 10 cuentas abiertas a la vez. Cierra la sesión de una para añadir otra."
+
+msgctxt "AccountWords"
 msgid "and {{count}} more"
 msgstr "y {{count}} más"
 

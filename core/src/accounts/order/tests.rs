@@ -135,17 +135,17 @@ fn a_few_accounts_are_all_asked_after_in_every_round() {
 }
 
 #[test]
-fn of_many_accounts_the_near_ones_are_asked_after_always_and_each_other_in_one_round_of_five() {
+fn of_many_accounts_the_near_ones_are_asked_after_always_and_each_other_in_one_round_of_ten() {
     let (_, accounts) = several(31);
     accounts.pin(&slot(1), true);
     accounts.pin(&slot(2), true);
     assert_eq!(checked(&accounts, 0).len(), 30);
     let near: BTreeSet<String> = slots(&[1, 2, 30, 29, 28, 27, 26]).into_iter().collect();
     let mut others: Vec<String> = Vec::new();
-    for round in 1..=ROUNDS {
+    for round in 1..=10 {
         let asked = checked(&accounts, round);
         assert!(near.is_subset(&asked));
-        assert!(asked.len() <= near.len() + 5, "{}", asked.len());
+        assert!(asked.len() <= near.len() + 3, "{}", asked.len());
         others.extend(asked.difference(&near).cloned());
     }
     others.sort();

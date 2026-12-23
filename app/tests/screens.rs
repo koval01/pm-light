@@ -671,7 +671,6 @@ fn accounts_page(app: &App) {
         title: "Accounts".into(),
         heading: "Account".into(),
         icon: "users".into(),
-        ..TabRow::default()
     }]));
     settings.set_tab("accounts".into());
     settings.set_sections(model(vec![section(head), section(actions), section(list)]));
