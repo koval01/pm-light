@@ -8,12 +8,17 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Added
 
+- Settings, About: the version stands with its build and system, and a button copies them, as for a bug report (#146).
 - Several accounts: the panel under the picture at the top right lists them, adds one more and switches to another. A
   letter being written is kept as a draft first. One app password locks all of them, and signing out concerns only the
   account on screen (#116).
 - With several accounts, the others are asked once a minute how much unread mail they have. The count on the Dock, the
   taskbar and the tray is the sum of all, and a notification says which account it is about. Pressing it
   opens that account (#116).
+
+### Fixed
+
+- The search in the settings finds each setting by its name. It knew only some of them, and "tray" found nothing (#145).
 
 ### Security
 

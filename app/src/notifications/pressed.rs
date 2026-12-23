@@ -32,10 +32,17 @@ fn show_only(notification: Notification) {
 #[cfg(not(target_os = "macos"))]
 pub fn show(app: &App, notification: Notification, whose: Option<Whose>) {
     let (Some(whose), Some(place)) = (whose, places::Place::take()) else { return show_only(notification) };
+    // Linux tells of a press only where there is something to press: this one is the notification itself.
+    #[cfg(target_os = "linux")]
+    let notification = {
+        let mut notification = notification;
+        notification.action("default", "");
+        notification
+    };
     let app = slint::ComponentHandle::as_weak(app);
     // A thread of its own, which quitting does not wait for as it does for the runtime's.
     let spawned = std::thread::Builder::new().name("notification".to_string()).spawn(move || {
-        crate::guard::contain("a notification", || wait(&app, notification, whose));
+        crate::guard::contain("a notification", || wait(&app, &notification, whose));
         drop(place);
     });
     if spawned.is_err() {
@@ -44,14 +51,7 @@ pub fn show(app: &App, notification: Notification, whose: Option<Whose>) {
 }
 
 #[cfg(not(target_os = "macos"))]
-fn wait(app: &slint::Weak<App>, notification: Notification, whose: Whose) {
-    // Linux tells of a press only where there is something to press: this one is the notification itself.
-    #[cfg(target_os = "linux")]
-    let notification = {
-        let mut notification = notification;
-        notification.action("default", "");
-        notification
-    };
+fn wait(app: &slint::Weak<App>, notification: &Notification, whose: Whose) {
     let Ok(shown) = notification.show() else {
         log::warn!("could not show a notification");
         return;
