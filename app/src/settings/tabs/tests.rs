@@ -101,7 +101,10 @@ fn in_english(known: &str, key: &str) -> String {
 
 #[test]
 fn the_word_tray_finds_the_setting_that_has_it() {
-    let known = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/say.slint")).unwrap();
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // The words of the proofs' page are apart, for a build without them has none.
+    let known = ["ui/say.slint", "ui/proofs/words.slint"].map(|file| fs::read_to_string(folder.join(file)).unwrap());
+    let known = known.concat();
     for typed in ["tray", "Tray ", "stay in the tray"] {
         let rows = shown(&|key| in_english(&known, key), typed);
         assert_eq!(rows.iter().map(|row| row.id.as_str()).collect::<Vec<_>>(), ["appearance"], "{typed}");
