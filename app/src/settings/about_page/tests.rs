@@ -19,6 +19,15 @@ fn the_additional_terms_keep_the_author_and_the_repository() {
     assert_eq!(REPOSITORY, "https://github.com/koval01/pm-light");
 }
 
+/// One line that says which program, which build and which system, and nothing of the person's.
+#[test]
+fn the_version_is_copied_with_its_build_and_system() {
+    let version = concat!("PM Light v", env!("CARGO_PKG_VERSION"));
+    let system = format!("{} {}", std::env::consts::OS, std::env::consts::ARCH);
+    assert_eq!(super::copied("0123456789abcdef"), format!("{version} (01234567, {system})"));
+    assert_eq!(super::copied(""), format!("{version} ({system})"));
+}
+
 #[test]
 fn the_components_of_this_system_are_listed() {
     let all: Vec<_> = components().collect();
