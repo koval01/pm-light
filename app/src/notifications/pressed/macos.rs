@@ -73,6 +73,7 @@ impl Presses {
     fn new() -> Retained<Self> {
         let made = Self::alloc().set_ivars(());
         // Safety: `init` is `NSObject`'s own, which takes nothing and gives the object back.
+        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
         unsafe { msg_send![super(made), init] }
     }
 }
