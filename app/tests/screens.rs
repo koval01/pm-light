@@ -665,6 +665,13 @@ fn accounts_page(app: &App) {
     let section = |rows: Vec<SettingsRow>| SettingsSection { rows: model(rows), ..SettingsSection::default() };
     let settings = app.global::<Settings>();
     settings.set_title("Accounts".into());
+    // Its own tabs: those of the screen before differ with the `proofs` feature.
+    settings.set_tabs(model(vec![TabRow {
+        id: "accounts".into(),
+        name: "Accounts".into(),
+        heading: "Account".into(),
+        ..TabRow::default()
+    }]));
     settings.set_tab("accounts".into());
     settings.set_sections(model(vec![section(head), section(actions), section(list)]));
     settings.set_loading(false);
