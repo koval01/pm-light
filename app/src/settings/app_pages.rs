@@ -5,7 +5,7 @@ use super::{
     Ctx,
     rows::{self, ghost, hint, keys, note, plain, record, section, segmented, swatches, switch},
 };
-use crate::{App, guard, keyboard, look, palette, preferences, startup, tray};
+use crate::{App, keyboard, look, palette, preferences, startup, tray};
 use parking_lot::Mutex;
 use proton_core::{
     journal,
@@ -458,7 +458,7 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
         }
         "mail-on-disk" => {
             preferences::change(|preferences| preferences.mail_on_disk = value == 1);
-            guard::use_mail_store(&ctx.service);
+            crate::accounts::use_mail_stores();
             application(ctx);
         }
         "measure" => connection(ctx),

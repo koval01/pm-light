@@ -47,6 +47,12 @@ fn fixture() -> Fixture {
     Fixture { crypto, public_key }
 }
 
+/// Proton's answer about an account that holds the example user key, and the secret that opens it.
+pub fn example_user() -> (String, Vec<u8>) {
+    let answer = serde_json::json!({ "Code": 1000, "User": { "Keys": [locked_user_key()] } });
+    (answer.to_string(), engine().key_secret(PASSWORD, &[locked_user_key()], &salts()).unwrap())
+}
+
 /// Unlocks Proton's example user key in `crypto`, and a fresh address key of `ADDRESS` under it. Gives that key's
 /// public half.
 pub fn unlock_example(crypto: &dyn Crypto) -> String {

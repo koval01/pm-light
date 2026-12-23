@@ -1,4 +1,4 @@
-use super::*;
+use super::{saved::SavedSession, *};
 use crate::model::SenderList;
 use crate::test_server::{Server, script, serve};
 
@@ -33,7 +33,7 @@ fn progress_steps_serialise_for_the_interface() {
 }
 
 #[derive(Default)]
-pub(super) struct Memory(Mutex<Option<String>>, Mutex<Option<String>>);
+pub struct Memory(Mutex<Option<String>>, Mutex<Option<String>>);
 
 impl SessionStore for Memory {
     fn load(&self) -> Option<String> {
@@ -67,6 +67,28 @@ pub(super) fn signed_in() -> (Arc<Service>, Arc<Memory>) {
         password_mode: 1,
     }));
     (service, store)
+}
+
+/// Signs `service` in as `email`, with keys open and tokens named after the address.
+pub fn sign_in_as(service: &Service, email: &str) {
+    *service.key_secret.lock() = Some(Zeroizing::new(b"key secret".to_vec()));
+    *service.addresses.write() = vec![Address {
+        id: "address".into(),
+        email: email.into(),
+        display_name: "A name".into(),
+        signature: String::new(),
+        can_send: true,
+    }];
+    service.client.set_session(Some(tokens_of(email, "access")));
+}
+
+pub(super) fn tokens_of(email: &str, access: &str) -> Session {
+    Session {
+        uid: format!("uid of {email}"),
+        access_token: access.into(),
+        refresh_token: format!("refresh of {email}"),
+        password_mode: 1,
+    }
 }
 
 pub(super) fn runtime() -> tokio::runtime::Runtime {

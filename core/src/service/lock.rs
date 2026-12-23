@@ -107,6 +107,8 @@ impl Service {
     /// Clears the process, and leaves the sealed session where it is. Returns false if no password
     /// is set: then nothing could bring the session back, so nothing is touched.
     pub fn lock_now(&self) -> bool {
+        // Held to the end: a session being saved now must not find the key gone and go down unsealed.
+        let _nothing_saved_meanwhile = self.rest.saving.lock();
         if self.lock.lock().key.is_none() {
             return false;
         }

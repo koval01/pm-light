@@ -8,6 +8,11 @@ use std::sync::atomic::Ordering;
 use zeroize::{Zeroize, ZeroizeOnDrop};
 
 impl Client {
+    /// Tokens read back from where they are kept, which need not be kept again.
+    pub(crate) fn take_up(&self, session: Session) {
+        *self.session.lock() = Some(session);
+    }
+
     /// Renews the tokens now, expired or not: for a session of CI's own, which each run starts afresh and hands back.
     /// A borrower that may not refresh may not do this either.
     pub async fn renew_now(&self) -> Result<()> {
