@@ -1,6 +1,6 @@
-use super::*;
+use super::{slots::is_slot, *};
 use crate::{
-    error::Error,
+    error::{Error, Result},
     service::{
         SessionStore,
         tests::{Memory, sign_in_as},

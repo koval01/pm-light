@@ -31,6 +31,7 @@ FILES=(
     core/src/tls.rs
     core/src/vault.rs
     core/src/accounts.rs
+    core/src/accounts/slots.rs
     core/src/service/resting.rs
     core/src/service/saved.rs
     core/src/dns.rs

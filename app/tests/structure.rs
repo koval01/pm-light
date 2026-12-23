@@ -56,7 +56,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/html/hints.rs", 363),
     ("app/src/settings/filter_pages.rs", 360),
     ("app/src/soak.rs", 357),
-    ("app/src/main.rs", 330),
+    ("app/src/main.rs", 321),
     ("app/src/soak/actions.rs", 349),
     ("core/src/page.rs", 338),
     ("app/src/settings/rows.rs", 332),
