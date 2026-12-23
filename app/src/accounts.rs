@@ -1,6 +1,7 @@
 //! The accounts of this computer, as the app makes them: each with its entry in the keychain, its folder of mail and the
 //! same way to Proton. What the window does when another takes it is in `switching`.
 
+pub mod beside;
 pub mod switching;
 
 use crate::{App, account_check, guard, session};
@@ -47,6 +48,27 @@ pub fn current() -> Option<Arc<Service>> {
     ACCOUNTS.get().map(Accounts::open)
 }
 
+/// The address of the account on screen with its slot, where there are others to tell it from.
+pub fn told_apart() -> Option<crate::notifications::Whose> {
+    let open = ACCOUNTS.get().filter(|_| another())?.list().into_iter().find(|one| one.open)?;
+    Some(crate::notifications::Whose { slot: open.slot, email: open.email })
+}
+
+/// A notification was pressed: the window comes forward with the account it was about.
+#[cfg(not(target_os = "macos"))]
+pub fn open_announced(app: &Weak<App>, slot: String) {
+    let _ = app.upgrade_in_event_loop(move |app| {
+        if let Some(accounts) = ACCOUNTS.get() {
+            switching::to_announced(accounts, &app, slot);
+        }
+    });
+}
+
+/// Unread in the inboxes of the accounts that are not on screen.
+pub fn unread_beside() -> u64 {
+    ACCOUNTS.get().map_or(0, Accounts::unread_beside)
+}
+
 /// Whether there is an account beside the one on screen.
 pub fn another() -> bool {
     ACCOUNTS.get().is_some_and(|accounts| !accounts.resting().is_empty())
@@ -59,7 +81,7 @@ pub fn on_screen(service: &Arc<Service>) -> bool {
 
 /// The account on screen is open: if it was being added it is kept from now on, and the others take up what is kept
 /// for them. On a worker, for the keychain may take its time.
-pub fn opened() {
+pub fn opened(app: Weak<App>) {
     let Some(accounts) = ACCOUNTS.get() else { return };
     tokio::spawn(async move {
         if accounts.is_adding() {
@@ -67,6 +89,7 @@ pub fn opened() {
             accounts.signed_in().await;
         }
         let _ = tokio::task::spawn_blocking(|| accounts.take_up_others()).await;
+        beside::check(accounts, app).await;
     });
 }
 

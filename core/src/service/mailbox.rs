@@ -2,14 +2,15 @@
 
 use super::rows::RowOpens;
 use super::{
-    Arc, Attachment, Counts, Deserialize, Engine, Error, Folder, KEPT_THREADS, ListOptions, MailChange, MailStore,
-    Message, MessageMeta, MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES, OPENED_MESSAGES, Ordering, PathBuf,
-    PublicKeyRow, Result, STANDARD, Service, StreamExt, Value, api, encoded, images::settle_inline, is_inline_image,
-    mail_store, on_worker, safety, send, stream, text, to_data_url,
+    Arc, Attachment, Deserialize, Engine, Error, Folder, KEPT_THREADS, ListOptions, MailStore, Message, MessageMeta,
+    MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES, OPENED_MESSAGES, Ordering, PathBuf, PublicKeyRow, Result,
+    STANDARD, Service, StreamExt, Value, api, encoded, images::settle_inline, is_inline_image, mail_store, on_worker,
+    safety, send, stream, text, to_data_url,
 };
 use crate::{crypto::SignatureStatus, html::placed::Placed, view::StoredList};
 use std::path::Path;
 
+mod counting;
 mod opening;
 
 /// Never grouped, as `ALWAYS_MESSAGE_LABELS` in Proton's client.
@@ -39,39 +40,6 @@ impl Service {
         let (folders, labels) =
             futures::try_join!(fetch("folder", api::LABEL_TYPE_FOLDER), fetch("label", api::LABEL_TYPE_LABEL))?;
         Ok(api::system_folders().into_iter().chain(folders).chain(labels).collect())
-    }
-
-    pub async fn counts(&self) -> Result<Counts> {
-        #[derive(Deserialize)]
-        #[serde(rename_all = "PascalCase")]
-        struct Reply {
-            counts: Vec<api::ApiCount>,
-        }
-        let path = if self.groups_mail() { "/mail/v4/conversations/count" } else { "/mail/v4/messages/count" };
-        // Where categories may be used, Proton is told whether to count them in the inbox only, as its client does.
-        let only_inbox = self.categories.read().count_parameter();
-        let path =
-            only_inbox.map_or_else(|| path.to_string(), |only| format!("{path}?OnlyInInboxForCategories={only}"));
-        let reply: Reply = self.client.get(&path).await?;
-        let counts = api::to_counts(&reply.counts);
-        *self.last_counts.lock() = Some(counts.clone());
-        Ok(counts)
-    }
-
-    /// What arrived since the last look; nothing when nothing changed.
-    pub async fn check_mail(&self) -> Result<Option<MailChange>> {
-        let before = self.last_counts.lock().clone();
-        let after = self.counts().await?;
-        if before.as_ref() == Some(&after) {
-            return Ok(None);
-        }
-        self.threads.lock().clear();
-        self.lists_read.lock().forget();
-        Ok(Some(MailChange {
-            new_mail: before.as_ref().map_or(0, |b| api::new_mail_count(b, &after)),
-            unread: after.get("inbox").map_or(0, |c| c.unread),
-            counts: after,
-        }))
     }
 
     fn groups_mail(&self) -> bool {

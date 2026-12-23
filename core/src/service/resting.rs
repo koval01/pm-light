@@ -2,7 +2,7 @@
 //! which Proton is asked for its counts. Each account has a `Service` of its own, so that an answer meant for one can
 //! never land in another.
 
-use super::{AtomicBool, LockState, Mutex, Ordering, Service, saved::Who};
+use super::{AtomicBool, LockState, Mutex, Ordering, Result, Service, api, saved::Who};
 use std::sync::atomic::AtomicU64;
 
 /// What an account is while its keys are not open.
@@ -92,6 +92,30 @@ impl Service {
 
     pub fn is_resting(&self) -> bool {
         self.rest.tokens_alone() && self.key_secret.lock().is_none()
+    }
+
+    /// Asks Proton for the counts of an account not on screen, which needs no keys. Gives how much mail came since the
+    /// last time, or `None` when the account does not rest, or no longer did when the answer came.
+    pub async fn check_beside(&self) -> Result<Option<u64>> {
+        let since = self.rest.let_go.load(Ordering::SeqCst);
+        if !self.is_resting() {
+            return Ok(None);
+        }
+        let before = self.last_counts.lock().clone();
+        // Whether Proton counts conversations or messages is a setting of the account, not read yet after a start.
+        if before.is_none() {
+            let settings = self.raw_mail_settings().await?;
+            self.keep_habits(&settings);
+        }
+        let after = self.asked_counts().await?;
+        // Held so that nothing is let go of between the look and the writing.
+        let _nothing_let_go_meanwhile = self.rest.saving.lock();
+        if !self.is_resting() || !self.rest.still(since) {
+            return Ok(None);
+        }
+        let new_mail = before.map_or(0, |before| api::new_mail_count(&before, &after));
+        *self.last_counts.lock() = Some(after);
+        Ok(Some(new_mail))
     }
 
     /// Takes up the tokens kept for an account that is not on screen, sealed as `open`'s are. False when there are

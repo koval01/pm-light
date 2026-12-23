@@ -469,7 +469,8 @@ screen, and it never touches the real Keychain entries.
 - **Proton registry.** The `proton-crypto-rs` crates come from Proton's registry, named in `.cargo/config.toml` and
   allowed in `deny.toml`. The crates of the same names on crates.io are published by someone outside Proton, and a
   commit of Proton's repository is left on no branch once Proton moves its last one on top again.
-- **Sync.** The interval is 30 seconds, as in Proton's clients. Polling more often is not allowed.
+- **Sync.** The interval is 30 seconds, as in Proton's clients. Polling more often is not allowed. An account that is
+  not on screen is asked for its counts alone, once a minute.
 - **The desktop's portal on Linux.** `xdg-desktop-portal` names every caller by opening `/proc/<pid>/root`, and a
   process made not dumpable (`PR_SET_DUMPABLE`) has that folder owned by root: the portal then answers `AccessDenied`
   to everything, so the window stayed light on a dark desktop (issue 106), and file dialogs and starting with the

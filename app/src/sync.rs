@@ -1,7 +1,7 @@
 //! Keeps the mailbox current whether or not the window is on screen: this thread does the work
 //! itself, so a hidden window cannot delay a notification.
 
-use crate::{App, actions, autolock, counts, notifications};
+use crate::{App, accounts::beside, actions, autolock, counts, notifications};
 use parking_lot::Mutex;
 use proton_core::{
     Service,
@@ -27,8 +27,8 @@ const MIN_INTERVAL: Duration = Duration::from_secs(5);
 static LAST_CHECK: Mutex<Option<Instant>> = Mutex::new(None);
 static LINK: Mutex<Link> = Mutex::new(Link::Online);
 
-fn due(since_heartbeat: Duration, since_sync: Duration) -> bool {
-    since_heartbeat >= WAKE_GAP || since_sync >= PERIOD
+fn due(since_heartbeat: Duration, since_check: Duration, period: Duration) -> bool {
+    since_heartbeat >= WAKE_GAP || since_check >= period
 }
 
 fn elapsed(since: SystemTime) -> Duration {
@@ -109,13 +109,13 @@ pub fn request_check() {
     }
 }
 
-fn beat(
-    accounts: &'static Accounts,
-    app: &Weak<App>,
-    runtime: &Handle,
-    heartbeat: SystemTime,
-    synced: &mut SystemTime,
-) {
+/// When each kind of check was last begun.
+struct Begun {
+    synced: SystemTime,
+    beside: SystemTime,
+}
+
+fn beat(accounts: &'static Accounts, app: &Weak<App>, runtime: &Handle, heartbeat: SystemTime, begun: &mut Begun) {
     let since_heartbeat = elapsed(heartbeat);
     autolock::check(accounts, app, if since_heartbeat >= WAKE_GAP { since_heartbeat } else { Duration::ZERO });
     // Offline, the light ping notices the moment Proton is back. Online, the mail check itself
@@ -128,11 +128,18 @@ fn beat(
             }
             Err(error) => report_link(app, error.link().unwrap_or(Link::Offline)),
         }
-    } else if due(elapsed(heartbeat), elapsed(*synced)) {
+        return;
+    }
+    if due(since_heartbeat, elapsed(begun.synced), PERIOD) {
         if claim_check(&mut LAST_CHECK.lock(), Instant::now()) {
             runtime.block_on(check(accounts.open(), app.clone()));
         }
-        *synced = SystemTime::now();
+        begun.synced = SystemTime::now();
+    }
+    // Not waited for: the heartbeat goes on while Proton takes its time.
+    if due(since_heartbeat, elapsed(begun.beside), beside::PERIOD) {
+        runtime.spawn(beside::check(accounts, app.clone()));
+        begun.beside = SystemTime::now();
     }
 }
 
@@ -140,10 +147,10 @@ pub fn start(accounts: &'static Accounts, app: &App) {
     let (app, runtime) = (app.as_weak(), Handle::current());
     let spawned = thread::Builder::new().name("mail-sync".into()).spawn(move || {
         let mut heartbeat = SystemTime::now();
-        let mut synced = heartbeat;
+        let mut begun = Begun { synced: heartbeat, beside: heartbeat };
         loop {
             thread::sleep(HEARTBEAT);
-            beat(accounts, &app, &runtime, heartbeat, &mut synced);
+            beat(accounts, &app, &runtime, heartbeat, &mut begun);
             heartbeat = SystemTime::now();
         }
     });

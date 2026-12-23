@@ -1,4 +1,7 @@
-//! Says how many, never who or what: a notification is visible on the lock screen.
+//! Says how many, never from whom or what: a notification is visible on the lock screen. With several accounts it also
+//! says in which of them.
+
+mod pressed;
 
 use crate::{App, Words, preferences};
 use slint::{ComponentHandle, winit_030::WinitWindowAccessor};
@@ -95,24 +98,47 @@ fn focused(app: &App) -> bool {
     app.window().with_winit_window(slint::winit_030::winit::window::Window::has_focus).unwrap_or(false)
 }
 
+/// The account a notification is about, where there are several.
+pub struct Whose {
+    #[cfg_attr(target_os = "macos", expect(dead_code, reason = "a press of a notification is not heard of on macOS"))]
+    pub slot: String,
+    pub email: String,
+}
+
+/// The title, with the account's address where there are several. It is the person's own, and nobody else is named.
+fn title_for(title: &str, whose: Option<&Whose>) -> String {
+    match whose {
+        Some(whose) if !whose.email.is_empty() => format!("{title}: {}", whose.email),
+        _ => title.to_string(),
+    }
+}
+
+/// New mail in the account on screen, which the person sees come in while they look at the window.
 pub fn announce(app: &App, count: u64) {
     log::debug!("new mail: {count}");
-    if focused(app) || !preferences::get().notifications {
+    if !focused(app) {
+        tell(app, count, crate::accounts::told_apart());
+    }
+}
+
+/// New mail in an account that is not on screen: the window, looked at or not, does not show it.
+pub fn announce_beside(app: &App, count: u64, whose: Whose) {
+    log::debug!("new mail in an account not on screen: {count}");
+    tell(app, count, Some(whose));
+}
+
+fn tell(app: &App, count: u64, whose: Option<Whose>) {
+    if !preferences::get().notifications {
         return;
     }
     let words = app.global::<Words>();
-    let title = words.get_notify_title().to_string();
+    let title = title_for(&words.get_notify_title(), whose.as_ref());
     let body = words.invoke_notify_body(count.to_string().into()).to_string();
-    // Off the window's thread: on some systems this waits for the notification to be delivered.
-    tokio::task::spawn_blocking(move || {
-        let mut notification = notify_rust::Notification::new();
-        notification.summary(&title).body(&body);
-        #[cfg(target_os = "windows")]
-        notification.app_id(&crate::startup::package::app_id().unwrap_or_else(|| IDENTIFIER.to_string()));
-        if notification.show().is_err() {
-            log::warn!("could not show a notification");
-        }
-    });
+    let mut notification = notify_rust::Notification::new();
+    notification.summary(&title).body(&body);
+    #[cfg(target_os = "windows")]
+    notification.app_id(&crate::startup::package::app_id().unwrap_or_else(|| IDENTIFIER.to_string()));
+    pressed::show(app, notification, whose);
 }
 
 #[cfg(test)]

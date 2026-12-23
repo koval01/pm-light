@@ -117,6 +117,11 @@ impl Accounts {
         self.beside().into_iter().map(|seat| (seat.slot, seat.service)).collect()
     }
 
+    /// Unread in the inboxes of the accounts resting, by their last counts.
+    pub fn unread_beside(&self) -> u64 {
+        self.beside().iter().filter_map(|seat| seat.service.unread()).fold(0, u64::saturating_add)
+    }
+
     /// In the order of Proton's own list: by name, then by address.
     pub fn list(&self) -> Vec<Listed> {
         let open = self.seats.lock().open.clone();

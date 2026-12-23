@@ -67,7 +67,7 @@ impl Service {
         Ok(api::read_choices(&raw))
     }
 
-    fn keep_habits(&self, raw: &Value) {
+    pub(super) fn keep_habits(&self, raw: &Value) {
         let habits = api::to_habits(raw);
         self.view.lock().set_page(habits.page_size);
         *self.habits.write() = habits;

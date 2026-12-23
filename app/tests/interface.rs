@@ -167,9 +167,17 @@ fn the_inbox_count_is_set_in_one_place() {
     let setting: usize = all.iter().map(|text| text.matches("set_inbox_unread(").count()).sum();
     assert_eq!(setting, 1, "the inbox count is set in more than one place");
     let counts = fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/counts.rs")).expect("counts");
-    let at = counts.find("fn show_inbox_unread").expect("the one place");
-    let body = counts.get(at..).and_then(|rest| rest.split("\n}\n").next()).unwrap_or_default();
-    assert!(body.contains("set_inbox_unread(") && body.contains("show_unread("), "{body}");
+    let body = |function: &str| {
+        let rest = counts.split_once(function).expect("the one place").1;
+        rest.split("\n}\n").next().unwrap_or_default().to_string()
+    };
+    let inbox = body("fn show_inbox_unread(");
+    assert!(inbox.contains("set_inbox_unread(") && inbox.contains("show_total("), "{inbox}");
+    // The Dock and the tray hold the sum of the accounts, so nothing else may write there.
+    let total = body("fn show_total(");
+    assert!(total.contains("get_inbox_unread(") && total.contains("unread_beside("), "{total}");
+    let shown: usize = all.iter().map(|text| text.matches("tray::show_unread(").count()).sum();
+    assert_eq!((shown, total.matches("tray::show_unread(").count()), (1, 1), "the icons are written to elsewhere");
 }
 
 /// Every screen of the window, with its file's name.
