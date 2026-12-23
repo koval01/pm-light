@@ -1,15 +1,23 @@
 //! A notification pressed opens the account it is about.
 //!
-//! Not on macOS: there the library learns of a press only by asking the system twice a second, on the window's thread,
-//! for as long as the notification lies in the notification centre.
+//! On macOS the system's notification centre tells of it (`macos`): the library learns of a press there only by asking
+//! the system twice a second, on the window's thread, for as long as the notification lies in the centre.
+
+#[cfg(target_os = "macos")]
+pub mod macos;
 
 use super::Whose;
 use crate::App;
 use notify_rust::Notification;
 
 #[cfg(target_os = "macos")]
-pub fn show(_app: &App, notification: Notification, _whose: Option<Whose>) {
-    show_only(notification);
+pub fn show(_app: &App, notification: Notification, whose: Option<Whose>) {
+    if super::in_a_bundle() {
+        let slot = whose.map(|whose| whose.slot);
+        macos::show(&notification.summary, &notification.body, slot.as_deref());
+    } else {
+        show_only(notification);
+    }
 }
 
 /// Off the window's thread: on some systems this waits for the notification to be delivered.

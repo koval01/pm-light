@@ -114,6 +114,11 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ("app/src/modal.rs", 3, "the window's handle comes as a bare pointer, and a sheet on Windows is made of C calls"),
     ("app/src/notifications.rs", 1, "the name Windows shows notifications under is set by a C call"),
     (
+        "app/src/notifications/pressed/macos.rs",
+        1,
+        "the system tells of a pressed notification only to an Objective-C delegate, and making a class is unsafe in objc2",
+    ),
+    (
         "app/src/protection.rs",
         6,
         "the system's own protections of a process are C calls, and Rust marks taking a variable away unsafe",

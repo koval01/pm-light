@@ -79,7 +79,7 @@ objc2-quartz-core = { version = "0.3", default-features = false, features = ["st
 objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "WKPDFConfiguration", "WKPreferences", "WKSnapshotConfiguration", "WKWebView", "WKWebViewConfiguration", "WKWebsiteDataStore", "block2", "objc2-app-kit", "objc2-core-foundation"] }
 objc2-local-authentication = { version = "0.3", features = ["LAContext", "block2"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAppearance", "NSApplication", "NSBezierPath", "NSBitmapImageRep", "NSColor", "NSDockTile", "NSGraphics", "NSGraphicsContext", "NSImage", "NSImageRep", "NSPDFImageRep", "NSPasteboard", "NSResponder", "NSSharingService", "NSView", "NSWindow", "block2", "objc2-core-foundation", "objc2-quartz-core"] }
-objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "UNUserNotificationCenter", "block2"] }
+objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationTrigger", "UNUserNotificationCenter", "block2"] }
 xattr = "1"
 
 [target.'cfg(target_os = "windows")'.dependencies]

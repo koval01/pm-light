@@ -55,7 +55,6 @@ pub fn told_apart() -> Option<crate::notifications::Whose> {
 }
 
 /// A notification was pressed: the window comes forward with the account it was about.
-#[cfg(not(target_os = "macos"))]
 pub fn open_announced(app: &Weak<App>, slot: String) {
     let _ = app.upgrade_in_event_loop(move |app| {
         if let Some(accounts) = ACCOUNTS.get() {
