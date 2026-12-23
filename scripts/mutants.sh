@@ -22,6 +22,7 @@ FILES=(
     core/src/html/css.rs
     core/src/mailto.rs
     core/src/proofs/scan.rs
+    core/src/proofs/scan/sizes.rs
     core/src/send.rs
     core/src/service/sending.rs
     core/src/compose/pictures.rs

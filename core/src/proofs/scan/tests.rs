@@ -1,4 +1,4 @@
-use super::*;
+use super::{sizes::MOST_PIXELS_READ, *};
 use image::{GenericImageView, Luma};
 use qrcode::{EcLevel, QrCode};
 
@@ -241,6 +241,16 @@ fn a_picture_too_thin_to_be_made_smaller_holds_no_code_and_no_panic() {
             }
         }
     }
+}
+
+#[test]
+fn a_picture_is_made_smaller_by_as_much_as_asked_and_keeps_a_pixel() {
+    let made = |width, height, percent| made_smaller(&GrayImage::new(width, height), percent).dimensions();
+    assert_eq!(made(100, 30, 100), (100, 30));
+    assert_eq!(made(100, 30, 66), (66, 19));
+    assert_eq!(made(30, 100, 33), (9, 33));
+    assert_eq!(made(1, 32, 66), (1, 21));
+    assert_eq!(made(32, 1, 50), (16, 1));
 }
 
 /// The same inside a PDF: a page with no width is not a page, and a file of only such pages is unreadable.
