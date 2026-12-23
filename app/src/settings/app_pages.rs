@@ -252,6 +252,8 @@ pub fn application(ctx: &Ctx) {
         &ctx.say("settings.autostartHint"),
         startup::enabled(),
     ));
+    let mut on_screen = crate::private_details::switches(|key| ctx.say(key));
+    on_screen.push(switch("gravatar", &ctx.say("privacy.gravatar"), &ctx.say("privacy.gravatarHint"), chosen.gravatar));
     ctx.show(vec![
         plain(first),
         section(
@@ -260,15 +262,7 @@ pub fn application(ctx: &Ctx) {
             "",
             vec![switch("mail-on-disk", &ctx.say("cache.keep"), &ctx.say("cache.about"), chosen.mail_on_disk)],
         ),
-        section(
-            "",
-            &ctx.say("privacy.screenTitle"),
-            "",
-            vec![
-                switch("hide-private", &ctx.say("privacy.hide"), &ctx.say("privacy.hideHint"), chosen.hide_private),
-                switch("gravatar", &ctx.say("privacy.gravatar"), &ctx.say("privacy.gravatarHint"), chosen.gravatar),
-            ],
-        ),
+        section("", &ctx.say("privacy.screenTitle"), "", on_screen),
         section(
             "",
             &ctx.say("tour.title"),
@@ -450,10 +444,8 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
             app.invoke_reload();
             application(ctx);
         }
-        "hide-private" => {
-            preferences::change(|preferences| preferences.hide_private = value == 1);
-            log::info!("private details: {}", if value == 1 { "covered" } else { "shown" });
-            look::dress(&slint::ComponentHandle::global::<crate::Theme>(&app));
+        "cover:signIns" | "cover:recovery" | "cover:payment" | "cover:accounts" => {
+            crate::private_details::turned(&app, id, value == 1);
             application(ctx);
         }
         "mail-on-disk" => {

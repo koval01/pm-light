@@ -57,9 +57,9 @@ fn quoted_after(text: &str, start: &str) -> Vec<String> {
 /// translated twice, and each is a text of its own.
 type Key = (String, String);
 
-/// The files where Rust finds a text by its key: the app's, and those of the proofs, which only their feature builds in.
+/// The files where Rust finds a text by its key: the app's two, and those of the proofs, which only their feature builds in.
 fn said() -> String {
-    let files = ["ui/say.slint", "ui/proofs/words.slint"];
+    let files = ["ui/say.slint", "ui/account_words.slint", "ui/proofs/words.slint"];
     files.map(|file| fs::read_to_string(app().join(file)).expect("the words")).concat()
 }
 

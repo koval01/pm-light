@@ -12,7 +12,10 @@ affiliated with Proton AG.
 - **Several accounts:** adding a second one, switching with a letter open, going back from the sign-in, signing one out,
   and locking all of them; the counts of the others, their sum on the icons, and a notification that opens its account
   when it is pressed; the page of accounts: pinning, moving, searching, and signing out of several at once; twenty or
-  thirty accounts, with what Proton says to being asked after so many and how much memory they take. Only the core and the drawn screens were tested; two real accounts are needed.
+  thirty accounts, with what Proton says to being asked after so many and how much memory they take. Only the core and
+  the drawn screens were tested; two real accounts are needed.
+- **Private details:** the question whether they are covered, after a first sign-in and after an update, and its four
+  switches in Settings. Only the choice itself and the drawn question were tested.
 - **Writing:** sending of every kind except one external address and password mail, which were seen working:
   plain text, scheduled, with expiry, with undo, from the options panel and the send button's menu. A letter with rich
   text, files, a picture in the text, Cc and Bcc, and a file taken out of the saved draft went from a test account to

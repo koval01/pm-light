@@ -1,7 +1,7 @@
 //! How the app looks, from the preferences. Every window has its own copy of `Theme`, so each one
 //! is dressed as it opens.
 
-use crate::{App, Theme, preferences};
+use crate::{App, Theme, preferences, private_details};
 use image::{ImageFormat, RgbaImage, imageops, imageops::FilterType};
 use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer, winit_030::WinitWindowAccessor};
 
@@ -49,7 +49,7 @@ pub fn dress(theme: &Theme<'_>) {
     theme.set_compact(chosen.compact);
     theme.set_rows(chosen.rows);
     theme.set_mail_text(mail_text());
-    theme.set_reveal_private(!chosen.hide_private);
+    theme.set_cover_accounts(private_details::covered(private_details::Private::Accounts));
     theme.set_other_font(if language() == "ja" {
         crate::japanese::font().unwrap_or_default().into()
     } else {

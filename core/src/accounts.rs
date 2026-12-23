@@ -6,8 +6,8 @@ mod order;
 mod slots;
 
 use crate::service::Service;
-use parking_lot::Mutex;
 pub use order::{Move, Order};
+use parking_lot::Mutex;
 pub use slots::{FIRST, Keeper, Known, name_for};
 use std::{collections::HashSet, sync::Arc};
 

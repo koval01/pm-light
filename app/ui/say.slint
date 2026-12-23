@@ -1,6 +1,6 @@
 // Rust asks here for text by a key. A new key goes here and into both files in `app/lang`.
 
-import { ProofWords } from "@proofs/words.slint";
+import { AccountWords } from "account_words.slint";
 
 export global Say {
     public pure function text(key: string) -> string {
@@ -97,8 +97,6 @@ export global Say {
         if key == "look.menuBarIcon" { return @tr("Icon in the menu bar"); }
         if key == "look.menuBarIconHint" { return @tr("Shows the mail not yet read, and opens the app. The Dock does both too."); }
         if key == "privacy.screenTitle" { return @tr("Privacy on screen"); }
-        if key == "privacy.hide" { return @tr("Cover private details"); }
-        if key == "privacy.hideHint" { return @tr("Addresses, IP addresses and the like stay covered until you point at them, for a screen others can see."); }
         if key == "tour.title" { return @tr("Tour"); }
         if key == "tour.about" { return @tr("A short look at where things are in the window."); }
         if key == "tour.again" { return @tr("Take the tour"); }
@@ -666,6 +664,6 @@ export global Say {
         if key == "dns.title" { return @tr("DNS server"); }
         if key == "connection.dns" { return @tr("Names are looked up by"); }
         if key == "connection.dnsAnswer" { return @tr("DNS answer"); }
-        return ProofWords.text(key);
+        return AccountWords.text(key);
     }
 }

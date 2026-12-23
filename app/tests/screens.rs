@@ -643,14 +643,16 @@ fn accounts_page(app: &App) {
     let orders = model(["Latest first", "By name", "Unread first"].map(SharedString::from).to_vec());
     let head = vec![
         SettingsRow {
-            detail: "The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."
-                .into(),
+            detail:
+                "The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."
+                    .into(),
             ..row(4)
         },
         SettingsRow { title: "Accounts that are not pinned".into(), options: orders, ..row(2) },
         SettingsRow { detail: "Name or address".into(), lines: 1, ..row(6) },
     ];
-    let long = "A name far too long to stand whole in the row of even the widest page of the settings, however it is cut";
+    let long =
+        "A name far too long to stand whole in the row of even the widest page of the settings, however it is cut";
     let list = vec![
         account("BS", "Bob Sample", "3", true, false),
         account("CE", long, "999+", true, false),
@@ -694,13 +696,21 @@ fn several_accounts(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     card.more_unread = "42".into();
     app.set_account_card(card);
     shoot_at("accounts-small", 900, 580, 1.0);
+    // With the addresses shown, as someone chose who is alone at the screen.
+    app.global::<Theme>().set_cover_accounts(false);
     shoot_at("accounts-full-hd", 1920, 1080, 1.0);
+    app.global::<Theme>().set_cover_accounts(true);
     app.set_account_open(false);
 
     accounts_page(app);
     shoot_at("accounts-page-small", 900, 580, 1.0);
     shoot_at("accounts-page-full-hd", 1920, 1080, 1.0);
     app.global::<Settings>().set_open(false);
+
+    app.global::<Covering>().set_asking(true);
+    shoot_at("cover-question-small", 900, 580, 1.0);
+    shoot_at("cover-question-large", 1280, 820, 1.0);
+    app.global::<Covering>().set_asking(false);
 
     let auth = app.global::<Auth>();
     auth.set_username("ann@example.com".into());
@@ -777,6 +787,9 @@ fn other_languages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
         app.set_account_open(true);
         shoot_at(&format!("account-panel-{language}"), 900, 580, 1.0);
         app.set_account_open(false);
+        app.global::<Covering>().set_asking(true);
+        shoot_at(&format!("cover-question-{language}"), 900, 580, 1.0);
+        app.global::<Covering>().set_asking(false);
         app.set_asking_tor(true);
         shoot_at(&format!("tor-question-{language}"), 900, 580, 1.0);
         app.set_asking_tor(false);
@@ -1014,7 +1027,7 @@ fn the_window_looks_as_it_did() {
         share: 0.2,
         loaded: true,
         can_lock: true,
-        others: ModelRc::default(),
+        ..AccountCard::default()
     });
     app.set_account_open(true);
     shoot_at("account-panel", 1280, 820, 1.0);

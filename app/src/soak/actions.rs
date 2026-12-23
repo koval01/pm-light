@@ -22,7 +22,7 @@ const SWITCHES: [(&str, &str, u64); 8] = [
     ("appearance", "list-style", 2),
     ("appearance", "theme", 3),
     ("appearance", "close-to-tray", 2),
-    ("privacy", "hide-private", 2),
+    ("privacy", "cover:accounts", 2),
     ("privacy", "mail-on-disk", 2),
 ];
 /// What a rush does, many times over and faster than anyone clicks: through the mail, and from folder to folder.

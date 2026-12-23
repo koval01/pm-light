@@ -113,7 +113,7 @@ component OtherRow {
             address := Secret {
                 height: 16px;
                 text: root.account.email;
-                hidden: true;
+                hidden: Theme.cover-accounts;
                 size: 11px;
                 clicked => { root.clicked(); }
             }
@@ -190,7 +190,7 @@ export component AccountPanel {
                     Secret {
                         height: 18px;
                         text: root.card.email;
-                        hidden: true;
+                        hidden: Theme.cover-accounts;
                         size: 12px;
                     }
                 }

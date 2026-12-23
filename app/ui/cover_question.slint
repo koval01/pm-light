@@ -1,0 +1,90 @@
+// Whether addresses stay covered on screen, asked once: after the first sign-in, and after an update that brought it.
+
+import { Theme } from "base.slint";
+import { SmallButton } from "buttons.slint";
+
+export global Covering {
+    in-out property <bool> asking;
+    // 0 shows, 1 covers, 2 leaves everything as it is.
+    callback answered(int);
+}
+
+component Question {
+    private property <length> card-width: min(440px, root.width - 32px);
+    Rectangle { background: #000000a6; }
+    TouchArea { }
+    FocusScope {
+        width: 0px;
+        height: 0px;
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                Covering.answered(2);
+                return accept;
+            }
+            return reject;
+        }
+    }
+    Rectangle {
+        x: (root.width - root.card-width) / 2;
+        y: max(8px, (root.height - self.height) / 2);
+        width: root.card-width;
+        height: column.preferred-height;
+        border-radius: 14px;
+        border-width: 1px;
+        border-color: Theme.border;
+        background: Theme.panel;
+        column := VerticalLayout {
+            padding: 20px;
+            spacing: 12px;
+            Text {
+                text: @tr("Cover addresses on screen?");
+                color: Theme.foreground;
+                font-size: 18px;
+                font-weight: 700;
+                wrap: word-wrap;
+                height: self.preferred-height;
+            }
+            Text {
+                text: @tr("Your email addresses and the IP addresses of your sign-ins can stay covered until you point at them, for a screen others can see. Recovery contacts and payment methods are covered either way.");
+                color: Theme.muted;
+                font-size: 13px;
+                wrap: word-wrap;
+                height: self.preferred-height;
+            }
+            // Side by side and alike: neither looks like the lesser one.
+            HorizontalLayout {
+                spacing: 10px;
+                SmallButton {
+                    width: (root.card-width - 40px - 10px) / 2;
+                    large: true;
+                    text: @tr("Show");
+                    clicked => { Covering.answered(0); }
+                }
+                SmallButton {
+                    width: (root.card-width - 40px - 10px) / 2;
+                    large: true;
+                    text: @tr("Cover");
+                    clicked => { Covering.answered(1); }
+                }
+            }
+            Text {
+                text: @tr("You can change this at any time in Settings, under Application.");
+                color: Theme.faint;
+                font-size: 12px;
+                wrap: word-wrap;
+                height: self.preferred-height;
+            }
+        }
+    }
+}
+
+// Lies over the whole window, and is empty until the question is on.
+export component CoverQuestion {
+    if Covering.asking: Question {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+    }
+}

@@ -3,7 +3,7 @@
 
 use super::{
     Ctx,
-    rows::{SettingsRow, account, button, field, ghost, note, plain, section, segmented},
+    rows::{SettingsRow, button, entry, field, ghost, note, plain, section, segmented},
 };
 use crate::{
     Settings, account_panel, accounts, actions, auth, preferences,
@@ -20,6 +20,8 @@ const ACTIONS: &str = "accounts-actions";
 const OUT: &str = "accounts-out";
 const ADD: &str = "accounts-add";
 const ACCOUNT: &str = "account:";
+/// The kind of its rows, drawn by `account_row.slint`.
+const KIND: i32 = 19;
 const OPEN: i32 = 0;
 const CHOOSE: i32 = 1;
 const PIN: i32 = 2;
@@ -43,20 +45,16 @@ fn found(listed: Vec<Listed>, wanted: &str) -> Vec<Listed> {
 }
 
 fn row(one: &Listed, chosen: bool) -> SettingsRow {
-    let unread = account_panel::unread_text(one.unread.unwrap_or(0));
     SettingsRow {
+        kind: KIND,
+        tag: account_panel::initials(&one.name, &one.email).into(),
+        value: account_panel::unread_text(one.unread.unwrap_or(0)).into(),
         hidden_detail: covered(Private::Accounts),
         on: chosen,
         selected: i32::from(one.open),
         // Drawn with its pin set.
         ghost: one.pinned,
-        ..account(
-            &format!("{ACCOUNT}{}", one.slot),
-            &one.name,
-            &one.email,
-            &account_panel::initials(&one.name, &one.email),
-            &unread,
-        )
+        ..entry(&format!("{ACCOUNT}{}", one.slot), &one.name, &one.email)
     }
 }
 

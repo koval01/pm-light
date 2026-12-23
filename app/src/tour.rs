@@ -44,6 +44,7 @@ pub fn connect(app: &App) {
         log::info!("the tour {} at step {step}", if skipped { "was left" } else { "ended" });
         if let Some(app) = weak.upgrade() {
             crate::list_style::offer(&app);
+            crate::private_details::offer(&app);
         }
     });
 }

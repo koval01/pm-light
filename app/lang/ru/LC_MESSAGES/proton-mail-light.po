@@ -4554,13 +4554,29 @@ msgctxt "Say"
 msgid "Privacy on screen"
 msgstr "Приватность на экране"
 
-msgctxt "Say"
-msgid "Cover private details"
-msgstr "Скрывать личные данные"
+msgctxt "AccountWords"
+msgid "What is covered shows when you point at it. For a screen others can see."
+msgstr "Скрытое видно, когда наводите на него указатель. На случай, если экран видят другие."
 
-msgctxt "Say"
-msgid "Addresses, IP addresses and the like stay covered until you point at them, for a screen others can see."
-msgstr "Адреса почты, IP-адреса и подобное остаются скрытыми, пока не наведёте на них указатель, — на случай, если экран видят другие."
+msgctxt "AccountWords"
+msgid "Cover account addresses"
+msgstr "Скрывать адреса аккаунтов"
+
+msgctxt "AccountWords"
+msgid "Cover IP addresses"
+msgstr "Скрывать IP-адреса"
+
+msgctxt "AccountWords"
+msgid "With the place and the device, in the sign-in log."
+msgstr "Вместе с местом и устройством, в журнале входов."
+
+msgctxt "AccountWords"
+msgid "Cover recovery contacts"
+msgstr "Скрывать контакты для восстановления"
+
+msgctxt "AccountWords"
+msgid "Cover payment methods"
+msgstr "Скрывать способы оплаты"
 
 msgctxt "Say"
 msgid "Off"
@@ -4837,6 +4853,26 @@ msgstr "Старые письма подгружаются, пока вы лис
 msgctxt "ListChoice"
 msgid "You can change this at any time in Settings, under Appearance."
 msgstr "Это можно изменить в любой момент в настройках, в разделе «Внешний вид»."
+
+msgctxt "Question"
+msgid "Cover addresses on screen?"
+msgstr "Скрывать адреса на экране?"
+
+msgctxt "Question"
+msgid "Your email addresses and the IP addresses of your sign-ins can stay covered until you point at them, for a screen others can see. Recovery contacts and payment methods are covered either way."
+msgstr "Ваши адреса почты и IP-адреса входов могут оставаться скрытыми, пока не наведёте на них указатель, — на случай, если экран видят другие. Контакты для восстановления и способы оплаты скрыты в любом случае."
+
+msgctxt "Question"
+msgid "Show"
+msgstr "Показывать"
+
+msgctxt "Question"
+msgid "Cover"
+msgstr "Скрывать"
+
+msgctxt "Question"
+msgid "You can change this at any time in Settings, under Application."
+msgstr "Это можно изменить в любой момент в настройках, в разделе «Приложение»."
 
 msgctxt "App"
 msgid "Picture of the mail copied"

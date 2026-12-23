@@ -90,9 +90,11 @@ impl Accounts {
         let (mut chosen, others): (Vec<Seat>, Vec<Seat>) =
             beside.into_iter().rev().partition(|seat| pinned.contains(&seat.slot));
         let turn = (0..ROUNDS).cycle();
-        let due = others.into_iter().zip(turn).enumerate().filter(|(at, (_, turn))| {
-            round == 0 || *at < NEAR || *turn == round % ROUNDS
-        });
+        let due = others
+            .into_iter()
+            .zip(turn)
+            .enumerate()
+            .filter(|(at, (_, turn))| round == 0 || *at < NEAR || *turn == round % ROUNDS);
         chosen.extend(due.map(|(_, (seat, _))| seat));
         chosen.into_iter().map(|seat| (seat.slot, seat.service)).collect()
     }

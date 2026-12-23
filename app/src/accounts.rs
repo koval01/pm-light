@@ -5,7 +5,11 @@ pub mod beside;
 pub mod switching;
 
 use crate::{App, account_check, guard, session};
-use proton_core::{PROTON_API, Result, Service, accounts::{Accounts, Order}, client::Way};
+use proton_core::{
+    PROTON_API, Result, Service,
+    accounts::{Accounts, Order},
+    client::Way,
+};
 use slint::{ComponentHandle, Weak};
 use std::sync::{Arc, OnceLock};
 

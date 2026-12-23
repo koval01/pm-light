@@ -31,7 +31,6 @@ const FILTER: i32 = 15;
 const PICTURE: i32 = 16;
 const CODE: i32 = 17;
 const HOP: i32 = 18;
-const ACCOUNT: i32 = 19;
 
 fn row(kind: i32) -> SettingsRow {
     SettingsRow { kind, enabled: true, ..SettingsRow::default() }
@@ -102,8 +101,8 @@ pub fn fact(title: &str, value: &str) -> SettingsRow {
 }
 
 /// The same, with the value out of sight until pointed at.
-pub fn hidden_fact(title: &str, value: &str) -> SettingsRow {
-    SettingsRow { hidden: true, ..fact(title, value) }
+pub fn hidden_fact(title: &str, value: &str, hidden: bool) -> SettingsRow {
+    SettingsRow { hidden, ..fact(title, value) }
 }
 
 pub fn entry(id: &str, title: &str, detail: &str) -> SettingsRow {
@@ -256,10 +255,6 @@ pub fn picture(picture: Image) -> SettingsRow {
 /// A filter: it can be switched, changed and removed where it stands.
 pub fn filter(id: &str, name: &str, on: bool) -> SettingsRow {
     SettingsRow { id: id.into(), title: name.into(), on, ..row(FILTER) }
-}
-
-pub fn account(id: &str, name: &str, email: &str, initials: &str, unread: &str) -> SettingsRow {
-    SettingsRow { tag: initials.into(), value: unread.into(), ..SettingsRow { kind: ACCOUNT, ..entry(id, name, email) } }
 }
 
 pub fn date_time(seconds: i64) -> String {
