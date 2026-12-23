@@ -668,8 +668,9 @@ fn accounts_page(app: &App) {
     // Its own tabs: those of the screen before differ with the `proofs` feature.
     settings.set_tabs(model(vec![TabRow {
         id: "accounts".into(),
-        name: "Accounts".into(),
+        title: "Accounts".into(),
         heading: "Account".into(),
+        icon: "users".into(),
         ..TabRow::default()
     }]));
     settings.set_tab("accounts".into());
