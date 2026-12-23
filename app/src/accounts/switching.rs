@@ -2,7 +2,7 @@
 //! stays, and the other is opened as at a start.
 
 use super::{ACCOUNTS, on_screen};
-use crate::{App, account_panel, actions, auth, composer, toasts, undo_send};
+use crate::{App, account_panel, actions, auth, composer, counts, toasts, undo_send};
 use proton_core::{Service, accounts::Accounts, client::Ending};
 use slint::{ComponentHandle, Weak};
 use std::sync::Arc;
@@ -20,6 +20,15 @@ fn leave(accounts: &'static Accounts, app: &App, change: impl FnOnce() -> bool +
             actions::toast(toasts::FAILED);
         }
     });
+}
+
+/// From a notification: the account it was about, which may have ended since.
+#[cfg(not(target_os = "macos"))]
+pub fn to_announced(accounts: &'static Accounts, app: &App, slot: String) {
+    crate::bring_back::bring_back(app);
+    if accounts.resting().iter().any(|(known, _)| *known == slot) {
+        to(accounts, app, slot);
+    }
 }
 
 pub fn to(accounts: &'static Accounts, app: &App, slot: String) {
@@ -72,6 +81,10 @@ pub fn ended(app: &Weak<App>, slot: String, ending: Ending) {
         let next = accounts.ended(&slot);
         if !was_open {
             log::info!("an account that was not on screen ended");
+            counts::show_total(&app);
+            if ending == Ending::Refused {
+                actions::toast(toasts::ACCOUNT_ENDED);
+            }
         } else if next.is_some() {
             log::info!("the account on screen ended, and the next one is opened");
             show(accounts, &app);

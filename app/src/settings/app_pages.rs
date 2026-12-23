@@ -150,7 +150,7 @@ fn apply_look(ctx: &Ctx, app: &App, id: &str, value: i32) -> bool {
     }
     if id == "menu-bar-icon" || id == "close-to-tray" {
         tray::install(app);
-        tray::show_unread(app, u64::try_from(app.get_inbox_unread()).unwrap_or(0));
+        crate::counts::show_total(app);
     }
     appearance(ctx);
     true

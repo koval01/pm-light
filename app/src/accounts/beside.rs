@@ -1,0 +1,57 @@
+//! The accounts not on screen: once a minute Proton is asked how much unread mail each has, and new mail is announced
+//! under the account's address. Their mail and keys are not in this process, and nothing else is asked for them.
+
+use crate::{App, account_panel, counts, notifications};
+use proton_core::{accounts::Accounts, error::Error};
+use slint::Weak;
+use std::{
+    sync::atomic::{AtomicBool, Ordering},
+    time::Duration,
+};
+
+pub const PERIOD: Duration = Duration::from_secs(60);
+
+static UNDER_WAY: AtomicBool = AtomicBool::new(false);
+
+/// Lets the next check begin, however this one ended.
+struct Turn;
+
+impl Turn {
+    fn take() -> Option<Self> {
+        (!UNDER_WAY.swap(true, Ordering::SeqCst)).then_some(Self)
+    }
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        UNDER_WAY.store(false, Ordering::SeqCst);
+    }
+}
+
+/// One after another, so that several accounts do not ask at one moment.
+pub async fn check(accounts: &'static Accounts, app: Weak<App>) {
+    let resting = accounts.resting();
+    if resting.is_empty() {
+        return;
+    }
+    let Some(_turn) = Turn::take() else { return };
+    for (slot, service) in resting {
+        match service.check_beside().await {
+            Ok(Some(new_mail)) if new_mail > 0 => {
+                let email = service.who().unwrap_or_default().email;
+                let _ = app.upgrade_in_event_loop(move |app| {
+                    notifications::announce_beside(&app, new_mail, notifications::Whose { slot, email });
+                });
+            }
+            Ok(_) | Err(Error::SessionEnded | Error::Cancelled) => {}
+            Err(error) => log::warn!("the check of an account not on screen failed: {}", error.kind()),
+        }
+    }
+    let _ = app.upgrade_in_event_loop(move |app| {
+        counts::show_total(&app);
+        account_panel::show_others(accounts, &app);
+    });
+}
+
+#[cfg(test)]
+mod tests;

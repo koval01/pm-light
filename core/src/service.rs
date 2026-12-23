@@ -35,9 +35,9 @@ use crate::{
     mime::{MimeAttachment, parse_mime},
     model::{
         Account, AccountSession, Attachment, AuthLogEntry, AutoReply, Billing, ContactEmail, Counts, FilterDraft,
-        Folder, Habits, Latency, ListOptions, MailChange, MailFilter, MailProtection, MailSettings, Message,
-        MessageChanges, MessageMeta, Organization, Outgoing, OwnAddress, Referrals, SavedDraft, SmtpToken, Storage,
-        TimeSetting, TimeSettings, UserChoices,
+        Folder, Habits, Latency, ListOptions, MailFilter, MailProtection, MailSettings, Message, MessageChanges,
+        MessageMeta, Organization, Outgoing, OwnAddress, Referrals, SavedDraft, SmtpToken, Storage, TimeSetting,
+        TimeSettings, UserChoices,
     },
     safety,
     send::{self, PasswordProtection, PublicKeyRow, Recipient, Uploaded},
