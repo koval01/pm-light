@@ -46,7 +46,7 @@ fn arguments(text: &str) -> &str {
         open += i32::from(letter == '(') - i32::from(letter == ')');
         open == 0
     });
-    &text[..end.expect("the call ends")]
+    text.split_at(end.expect("the call ends")).0
 }
 
 /// The names of the settings in the code of a page: the first text by key in each call that makes one.
@@ -54,11 +54,11 @@ fn named<'a>(code: &'a str, known: &str) -> Vec<&'a str> {
     let mut names = Vec::new();
     for kind in KINDS {
         for (start, call) in code.match_indices(&format!("{kind}(")) {
-            let before = &code[..start];
+            let (before, after) = code.split_at(start);
             if before.ends_with("fn ") || before.ends_with(|letter: char| letter.is_alphanumeric() || letter == '_') {
                 continue;
             }
-            let texts = arguments(&code[start + call.len()..]).split('"').skip(1).step_by(2);
+            let texts = arguments(after.split_at(call.len()).1).split('"').skip(1).step_by(2);
             names.extend(texts.into_iter().find(|text| known.contains(&format!("key == \"{text}\""))));
         }
     }
