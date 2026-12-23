@@ -5341,3 +5341,19 @@ msgstr "Esta assinatura assina um carimbo de tempo ou um resumo do arquivo em ve
 msgctxt "Mail from Proton itself"
 msgid "Official"
 msgstr "Oficial"
+
+msgctxt "OtherRow"
+msgid "Your account"
+msgstr "Sua conta"
+
+msgctxt "AccountPanel"
+msgid "Add account"
+msgstr "Adicionar conta"
+
+msgctxt "AuthScreen"
+msgid "Back to the other account"
+msgstr "Voltar à outra conta"
+
+msgctxt "App"
+msgid "Proton ended the session of one of your accounts. Add the account again to sign in."
+msgstr "O Proton encerrou a sessão de uma das suas contas. Adicione a conta novamente para entrar."

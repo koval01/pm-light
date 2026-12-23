@@ -7,9 +7,10 @@
 //! The question comes back from the sign-in screen, for someone who answered no and then finds their network blocks
 //! the DNS server or Proton: a way is chosen once for each start, so a yes then starts the app again through Tor.
 
-use crate::{App, Auth, auth, guard, preferences, settings};
+use crate::{App, Auth, accounts::choose_way, auth, guard, preferences, settings};
 use proton_core::{
     Service,
+    accounts::Accounts,
     client::Way,
     tor::{Hop, Route, Tor, TorState, TorStatus},
 };
@@ -41,8 +42,8 @@ pub fn chosen() -> bool {
 ///
 /// The question comes whenever Tor has never been asked about, and not only at an app's very first start: someone
 /// who used a version without Tor is told about it, and offered it, the first time a version with Tor starts.
-pub fn begin(service: &Arc<Service>, app: &App) {
-    let (answering, weak) = (service.clone(), app.as_weak());
+pub fn begin(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
     app.on_answer_tor(move |on, onion| {
         let route = if onion { Route::Onion } else { Route::Exit };
         let choice = preferences::TorChoice { on, route };
@@ -53,7 +54,7 @@ pub fn begin(service: &Arc<Service>, app: &App) {
         match answered(WAY_CHOSEN.load(Ordering::Relaxed), choice) {
             Answer::Go => {
                 preferences::change(|preferences| preferences.tor = Some(choice));
-                go(&answering, &weak, choice);
+                go(accounts, &weak, choice);
             }
             Answer::StartAgain => {
                 preferences::change(|preferences| preferences.tor = Some(choice));
@@ -71,11 +72,15 @@ pub fn begin(service: &Arc<Service>, app: &App) {
         }
     });
     if let Some(choice) = preferences::get().tor {
-        go(service, &app.as_weak(), choice);
+        go(accounts, &app.as_weak(), choice);
     } else if crate::account_check::asked() {
         // A check run by a machine: straight to Proton unless its long run asks for Tor, and nothing kept as the
         // person's answer.
-        go(service, &app.as_weak(), preferences::TorChoice { on: crate::soak::through_tor(), route: Route::default() });
+        go(
+            accounts,
+            &app.as_weak(),
+            preferences::TorChoice { on: crate::soak::through_tor(), route: Route::default() },
+        );
     } else {
         log::info!("Tor has not been asked about yet");
         app.set_asking_tor(true);
@@ -104,18 +109,18 @@ const fn answered(way_chosen: bool, choice: preferences::TorChoice) -> Answer {
     }
 }
 
-fn go(service: &Arc<Service>, app: &Weak<App>, choice: preferences::TorChoice) {
+fn go(accounts: &'static Accounts, app: &Weak<App>, choice: preferences::TorChoice) {
     WAY_CHOSEN.store(true, Ordering::Relaxed);
     if !choice.on {
-        if let Err(error) = service.choose_way(&Way::Direct(crate::dns_window::chosen())) {
+        if let Err(error) = choose_way(Way::Direct(crate::dns_window::chosen())) {
             log::error!("the way to Proton was not set: {}", error.kind());
         }
         show(app, SHOWN_OFF, "");
-        auth::start(service, app);
+        auth::start(&accounts.open(), app);
         return;
     }
     show(app, SHOWN_STARTING, &line(&TorStatus::default(), &words(app)));
-    let (service, app) = (service.clone(), app.clone());
+    let app = app.clone();
     tokio::spawn(async move {
         let Some(folder) = guard::tor_dir() else {
             log::error!("Tor has no folder to keep its state in");
@@ -131,9 +136,9 @@ fn go(service: &Arc<Service>, app: &Weak<App>, choice: preferences::TorChoice) {
             }
         };
         let _ = TOR.set(tor.clone());
-        let (watching, settings_service) = (app.clone(), service.clone());
+        let watching = app.clone();
         tor.on_status(Box::new(move |status| {
-            let (status, service) = (status.clone(), settings_service.clone());
+            let status = status.clone();
             let _ = watching.upgrade_in_event_loop(move |window| {
                 let shown = match status.state {
                     TorState::Starting => SHOWN_STARTING,
@@ -142,11 +147,11 @@ fn go(service: &Arc<Service>, app: &Weak<App>, choice: preferences::TorChoice) {
                 };
                 window.set_tor_state(shown);
                 window.set_tor_text(line(&status, &words_of(&window)).into());
-                settings::tor_changed(&service, &window);
+                settings::tor_changed(&accounts.open(), &window);
             });
         }));
-        match service.choose_way(&Way::Tor { tor, route: choice.route }) {
-            Ok(()) => auth::start(&service, &app),
+        match choose_way(Way::Tor { tor, route: choice.route }) {
+            Ok(()) => auth::start(&accounts.open(), &app),
             Err(error) => log::error!("the way through Tor was not set: {}", error.kind()),
         }
     });

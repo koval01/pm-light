@@ -97,6 +97,11 @@ impl Accounts {
         self.seats.lock().open.service.clone()
     }
 
+    /// Whether `slot` is the account on screen.
+    pub fn is_open(&self, slot: &str) -> bool {
+        self.seats.lock().open.slot == slot
+    }
+
     /// Every account with its slot, the one on screen first.
     pub fn all(&self) -> Vec<(String, Arc<Service>)> {
         let open = self.seats.lock().open.clone();

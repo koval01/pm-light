@@ -133,6 +133,7 @@ pub fn main_window(app: &App, sample: &Sample, shoot: &mut impl FnMut(&str)) {
         share: 0.2,
         loaded: true,
         can_lock: true,
+        ..AccountCard::default()
     });
     app.set_account_open(true);
     shoot("account");

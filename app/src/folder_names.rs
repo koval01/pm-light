@@ -4,7 +4,7 @@ use crate::{
     App, NameWindow, actions, auth, look, modal,
     settings::{self, Ctx},
 };
-use proton_core::{Service, model::Folder};
+use proton_core::{Service, accounts::Accounts, model::Folder};
 use slint::{ComponentHandle, Timer, Weak};
 use std::{cell::RefCell, future::Future, sync::Arc, time::Duration};
 
@@ -161,23 +161,23 @@ fn spawn(task: impl Future<Output = ()> + Send + 'static) {
     tokio::spawn(task);
 }
 
-pub fn connect(service: &Arc<Service>, app: &App) {
-    let (adding, weak) = (service.clone(), app.as_weak());
+pub fn connect(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
     app.on_add_folder(move |section| {
         if let Some(app) = weak.upgrade() {
-            add(&adding, &app, section);
+            add(&accounts.open(), &app, section);
         }
     });
-    let (renaming, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.on_rename_folder(move |id| {
         if let Some(app) = weak.upgrade() {
-            rename(&renaming, &app, id.to_string());
+            rename(&accounts.open(), &app, id.to_string());
         }
     });
-    let (removing, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.on_remove_folder(move |id| {
         if let Some(app) = weak.upgrade() {
-            remove(&removing, &app, id.to_string());
+            remove(&accounts.open(), &app, id.to_string());
         }
     });
 }

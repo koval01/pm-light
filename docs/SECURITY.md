@@ -133,6 +133,9 @@ What this client defends against, how, and what it does not. It records the find
   on screen holds no mail and no keys in memory, only its tokens, its name and address, and its counts. One app password
   seals all of them, one added later from its first moment, and a lock empties them all. The entry that lists them holds
   random names only. One that cannot be read is never written over: no account is added then, so none is lost.
+  In the window, everything asks for the account on screen at the moment it is used (`app/src/accounts.rs`), and what
+  an account answers after another took the window is dropped. Every account takes the one way to Proton chosen at the
+  start, through Tor or not, those added later too.
 
 - **The journal** holds what the app did, never who or what about: no addresses, subjects, file names, tokens, ids,
   server messages or panic messages. Each record is sealed with XChaCha20-Poly1305 under a random key in the Keychain,

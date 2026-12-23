@@ -5,12 +5,9 @@
 
 use crate::{App, auth, preferences};
 use parking_lot::Mutex;
-use proton_core::Service;
+use proton_core::accounts::Accounts;
 use slint::Weak;
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use std::time::{Duration, Instant};
 
 static AWAY_SINCE: Mutex<Option<Instant>> = Mutex::new(None);
 
@@ -27,14 +24,14 @@ fn is_due(minutes: u64, away: Option<Duration>, asleep: Duration, idle: Option<D
     minutes > 0 && (asleep >= limit || over(away) || over(idle))
 }
 
-pub fn check(service: &Arc<Service>, app: &Weak<App>, asleep: Duration) {
+pub fn check(accounts: &'static Accounts, app: &Weak<App>, asleep: Duration) {
     let away = AWAY_SINCE.lock().map(|since| since.elapsed());
-    if service.is_signed_in()
+    // While one is being added, the others are signed in still.
+    if (accounts.open().is_signed_in() || accounts.is_adding())
         && is_due(preferences::get().auto_lock_minutes, away, asleep, crate::idle::since_last_input())
-        && service.lock_now()
+        && accounts.lock()
     {
-        let service = service.clone();
-        let _ = app.upgrade_in_event_loop(move |app| auth::locked(&service, &app));
+        let _ = app.upgrade_in_event_loop(move |app| auth::locked(accounts, &app));
     }
 }
 

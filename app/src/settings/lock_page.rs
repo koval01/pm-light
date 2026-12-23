@@ -71,6 +71,9 @@ fn save(ctx: &Ctx) {
         if done.is_ok() && enabled {
             session::forget_unlock_key();
         }
+        if done.is_ok() {
+            crate::accounts::share_lock().await;
+        }
         let app = answer.app.clone();
         let _ = app.upgrade_in_event_loop(move |_| match done {
             Ok(()) => {

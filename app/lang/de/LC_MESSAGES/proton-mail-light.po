@@ -5345,3 +5345,19 @@ msgstr "Diese Signatur signiert einen Zeitstempel oder einen Hashwert der Datei 
 msgctxt "Mail from Proton itself"
 msgid "Official"
 msgstr "Offiziell"
+
+msgctxt "OtherRow"
+msgid "Your account"
+msgstr "Dein Konto"
+
+msgctxt "AccountPanel"
+msgid "Add account"
+msgstr "Konto hinzufügen"
+
+msgctxt "AuthScreen"
+msgid "Back to the other account"
+msgstr "Zurück zum anderen Konto"
+
+msgctxt "App"
+msgid "Proton ended the session of one of your accounts. Add the account again to sign in."
+msgstr "Proton hat die Sitzung eines deiner Konten beendet. Füge das Konto erneut hinzu, um dich anzumelden."

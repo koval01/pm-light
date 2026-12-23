@@ -3,7 +3,7 @@
 
 use crate::{App, composer, view::failed_toast};
 use parking_lot::Mutex;
-use proton_core::Service;
+use proton_core::{Service, accounts::Accounts};
 use slint::ComponentHandle;
 use std::sync::Arc;
 
@@ -17,6 +17,12 @@ pub fn offer(id: String, seconds: u64) {
             app.set_undo_seconds(i32::try_from(seconds).unwrap_or(0));
         }
     });
+}
+
+/// What another account sent cannot be called back from the one on screen.
+pub fn forget(app: &App) {
+    *UNDOABLE.lock() = None;
+    app.set_undo_seconds(0);
 }
 
 fn undo(service: &Arc<Service>, app: &App) {
@@ -34,11 +40,11 @@ fn undo(service: &Arc<Service>, app: &App) {
     });
 }
 
-pub fn connect(service: &Arc<Service>, app: &App) {
-    let (service, weak) = (service.clone(), app.as_weak());
+pub fn connect(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
     app.on_undo_send(move || {
         if let Some(app) = weak.upgrade() {
-            undo(&service, &app);
+            undo(&accounts.open(), &app);
         }
     });
 }

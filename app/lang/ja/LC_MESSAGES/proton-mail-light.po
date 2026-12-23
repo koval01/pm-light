@@ -5341,3 +5341,19 @@ msgstr "この署名はファイルそのものではなくタイムスタンプ
 msgctxt "Mail from Proton itself"
 msgid "Official"
 msgstr "公式"
+
+msgctxt "OtherRow"
+msgid "Your account"
+msgstr "アカウント"
+
+msgctxt "AccountPanel"
+msgid "Add account"
+msgstr "アカウントを追加"
+
+msgctxt "AuthScreen"
+msgid "Back to the other account"
+msgstr "別のアカウントに戻る"
+
+msgctxt "App"
+msgid "Proton ended the session of one of your accounts. Add the account again to sign in."
+msgstr "Protonがアカウントの1つのセッションを終了しました。サインインするには、アカウントをもう一度追加してください。"

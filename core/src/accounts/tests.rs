@@ -169,6 +169,7 @@ fn every_account_is_given_with_its_slot_the_open_one_first() {
     let slots: Vec<_> = accounts.all().into_iter().map(|(slot, _)| slot).collect();
     assert_eq!(slots, [open_slot(&accounts), FIRST.to_string()]);
     assert!(Arc::ptr_eq(&accounts.all()[0].1, &accounts.open()));
+    assert_eq!(slots.iter().map(|slot| accounts.is_open(slot)).collect::<Vec<_>>(), [true, false]);
 }
 
 #[test]
