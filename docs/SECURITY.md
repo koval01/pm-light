@@ -148,8 +148,10 @@ What this client defends against, how, and what it does not. It records the find
   erases it. It trims itself to 256 MiB and 30 days. Unlike the journal, it survives quitting, because that is its
   purpose. In memory, 16 messages or 16 MiB stay ready, and settings answers are kept until a change or a sign-out.
   Spam, trash and drafts are never read ahead, and reading ahead marks nothing as read and loads nothing remote.
-- **Contact data on screen.** Recovery contacts, payment details and addresses in the sign-in log stay under moving dust
-  until pointed at, against someone looking over a shoulder. It is not access control: they are in the window.
+- **Contact data on screen.** The accounts' addresses, the sign-in log, recovery contacts and payment methods can each
+  stay under moving dust until pointed at, against someone looking over a shoulder. It is not access control: they are
+  in the window. The app asks once. Until the answer a first start shows the accounts' addresses and the sign-in log,
+  and an updated app keeps everything covered; recovery contacts and payment methods show only by their own switch.
 - **Tor**, when chosen, carries everything the app sends: Proton's API, Quad9 and Proton's verification page. It runs
   inside the program as the Tor Project's own arti, with vanguards for onion services, and keeps its guards between
   starts. The default route is Proton's onion site, `mail-api.protonmailrmez3lotccipshtkleegetolb73fuirgj7r4o4vfu7ozyd.onion`,

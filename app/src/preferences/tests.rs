@@ -36,11 +36,16 @@ fn gravatar_is_off_unless_turned_on() {
     assert!(parse(r#"{"gravatar": true}"#).gravatar);
 }
 
-/// Covering private details is the default, and a file from before the setting existed keeps it.
+/// An older file covers private details unless it says otherwise; only a start with no file shows some of them.
 #[test]
-fn private_details_stay_covered_unless_asked() {
+fn only_a_first_start_shows_private_details_by_itself() {
     assert!(Preferences::default().hide_private);
-    assert!(first_start().hide_private);
+    assert_eq!(first_start().shown_private, Some(crate::private_details::shown_at_first()));
+    for older in ["not json", r#"{"notifications": true}"#, r#"{"hidePrivate": false}"#] {
+        assert_eq!(parse(older).shown_private, None);
+        assert!(!parse(older).cover_asked);
+    }
+    assert_eq!(parse(r#"{"shownPrivate": ["accounts"]}"#).shown_private, Some(vec!["accounts".to_string()]));
     assert!(parse(r#"{"notifications": true}"#).hide_private);
     assert!(!parse(r#"{"hidePrivate": false}"#).hide_private);
 }

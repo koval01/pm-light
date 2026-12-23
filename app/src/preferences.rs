@@ -43,8 +43,13 @@ pub struct Preferences {
     /// The tour of the window waits to be shown. Only a first start sets it: someone who used the app before has a
     /// file without it, which reads as false.
     pub tour_pending: bool,
-    /// Addresses, IP addresses and the like stay covered until pointed at, for a screen others can see.
+    /// The one switch of versions before `shown_private`, for every private detail at once. Only read.
     pub hide_private: bool,
+    /// The kinds of private details shown at once; any other stays covered until pointed at (`private_details.rs`).
+    /// `None` in a file from before the kinds, where `hide_private` speaks for all of them.
+    pub shown_private: Option<Vec<String>>,
+    /// Whether the person was asked about it, once.
+    pub cover_asked: bool,
     /// An icon in the menu bar, asked for on macOS, where the Dock is the way back to a closed window. Elsewhere the
     /// icon goes with `close_to_tray`: see `tray_icon`.
     pub menu_bar_icon: bool,
@@ -90,6 +95,8 @@ impl Default for Preferences {
             dns_own: String::new(),
             tour_pending: false,
             hide_private: true,
+            shown_private: None,
+            cover_asked: false,
             menu_bar_icon: !cfg!(target_os = "macos"),
             gravatar: false,
             list_pages: None,
@@ -116,7 +123,11 @@ fn load() -> Preferences {
 
 /// No file yet: the app has never run here, and the tour is offered once the mailbox opens.
 fn first_start() -> Preferences {
-    Preferences { tour_pending: true, ..Preferences::default() }
+    Preferences {
+        tour_pending: true,
+        shown_private: Some(crate::private_details::shown_at_first()),
+        ..Preferences::default()
+    }
 }
 
 fn save(preferences: &Preferences) {

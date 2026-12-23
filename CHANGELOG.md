@@ -11,6 +11,9 @@ A fixed vulnerability is always listed, with its advisory.
 - Several accounts: the panel under the picture at the top right lists them, adds one more and switches to another. A
   letter being written is kept as a draft first. One app password locks all of them, and signing out concerns only the
   account on screen (#116).
+- The app asks once whether your addresses and the IP addresses of your sign-ins stay covered on screen, instead of
+  covering them unasked. Settings, Application, has a switch for each kind: account addresses, sign-ins, recovery
+  contacts and payment methods. After an update everything stays as it was until you answer.
 
 ### Security
 

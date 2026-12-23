@@ -4550,13 +4550,29 @@ msgctxt "Say"
 msgid "Privacy on screen"
 msgstr "Confidentialité à l’écran"
 
-msgctxt "Say"
-msgid "Cover private details"
-msgstr "Masquer les données privées"
+msgctxt "AccountWords"
+msgid "What is covered shows when you point at it. For a screen others can see."
+msgstr "Ce qui est masqué s’affiche quand vous le pointez. Pour un écran que d’autres peuvent voir."
 
-msgctxt "Say"
-msgid "Addresses, IP addresses and the like stay covered until you point at them, for a screen others can see."
-msgstr "Les adresses, adresses IP et autres restent masquées tant que vous ne les pointez pas, pour un écran que d’autres peuvent voir."
+msgctxt "AccountWords"
+msgid "Cover account addresses"
+msgstr "Masquer les adresses des comptes"
+
+msgctxt "AccountWords"
+msgid "Cover IP addresses"
+msgstr "Masquer les adresses IP"
+
+msgctxt "AccountWords"
+msgid "With the place and the device, in the sign-in log."
+msgstr "Avec le lieu et l’appareil, dans le journal des connexions."
+
+msgctxt "AccountWords"
+msgid "Cover recovery contacts"
+msgstr "Masquer les contacts de récupération"
+
+msgctxt "AccountWords"
+msgid "Cover payment methods"
+msgstr "Masquer les moyens de paiement"
 
 msgctxt "Say"
 msgid "Off"
@@ -4833,6 +4849,26 @@ msgstr "Les messages plus anciens arrivent au fil du défilement, sans pages à 
 msgctxt "ListChoice"
 msgid "You can change this at any time in Settings, under Appearance."
 msgstr "Vous pouvez changer cela à tout moment dans Paramètres, sous Apparence."
+
+msgctxt "Question"
+msgid "Cover addresses on screen?"
+msgstr "Masquer les adresses à l’écran ?"
+
+msgctxt "Question"
+msgid "Your email addresses and the IP addresses of your sign-ins can stay covered until you point at them, for a screen others can see. Recovery contacts and payment methods are covered either way."
+msgstr "Vos adresses e-mail et les adresses IP de vos connexions peuvent rester masquées tant que vous ne les pointez pas, pour un écran que d’autres peuvent voir. Les contacts de récupération et les moyens de paiement sont masqués dans les deux cas."
+
+msgctxt "Question"
+msgid "Show"
+msgstr "Afficher"
+
+msgctxt "Question"
+msgid "Cover"
+msgstr "Masquer"
+
+msgctxt "Question"
+msgid "You can change this at any time in Settings, under Application."
+msgstr "Vous pouvez changer cela à tout moment dans Paramètres, sous Application."
 
 msgctxt "App"
 msgid "Picture of the mail copied"

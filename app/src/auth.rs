@@ -151,6 +151,7 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
             crate::account_panel::dress(service, app);
             crate::tour::offer(app);
             crate::list_style::offer(app);
+            crate::private_details::offer(app);
             app.global::<Auth>().set_session_ended(false);
             accounts::opened();
             open_mailbox(service, weak);

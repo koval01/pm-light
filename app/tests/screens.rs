@@ -643,8 +643,16 @@ fn several_accounts(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     ]);
     app.set_account_card(card);
     shoot_at("accounts-small", 900, 580, 1.0);
+    // With the addresses shown, as someone chose who is alone at the screen.
+    app.global::<Theme>().set_cover_accounts(false);
     shoot_at("accounts-full-hd", 1920, 1080, 1.0);
+    app.global::<Theme>().set_cover_accounts(true);
     app.set_account_open(false);
+
+    app.global::<Covering>().set_asking(true);
+    shoot_at("cover-question-small", 900, 580, 1.0);
+    shoot_at("cover-question-large", 1280, 820, 1.0);
+    app.global::<Covering>().set_asking(false);
 
     let auth = app.global::<Auth>();
     auth.set_username("ann@example.com".into());
@@ -721,6 +729,9 @@ fn other_languages(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
         app.set_account_open(true);
         shoot_at(&format!("account-panel-{language}"), 900, 580, 1.0);
         app.set_account_open(false);
+        app.global::<Covering>().set_asking(true);
+        shoot_at(&format!("cover-question-{language}"), 900, 580, 1.0);
+        app.global::<Covering>().set_asking(false);
         app.set_asking_tor(true);
         shoot_at(&format!("tor-question-{language}"), 900, 580, 1.0);
         app.set_asking_tor(false);

@@ -3,8 +3,10 @@
 
 use super::{
     Ctx, guarded_pages, lock_page, mail_pages,
-    rows::{self, area, button, entry, fact, ghost, hidden_fact, hint, meter, note, plain, section, segmented, switch},
+    rows::{self, area, button, entry, fact, ghost, hidden_fact, hint, meter, note, plain, section, switch},
+    sign_in_log,
 };
+use crate::private_details::{Private, covered};
 use crate::{SettingsRow, SettingsSection, actions, auth};
 use parking_lot::Mutex;
 use proton_core::{
@@ -52,7 +54,10 @@ pub fn overview(ctx: &Ctx) {
     };
     ctx.load(task, |ctx, (account, storage): (Account, Option<Storage>)| {
         let plan = plan_text(ctx, &account);
-        let mut lines = vec![hidden_fact(&account.name, &account.email), fact(&ctx.say("account.plan"), &plan)];
+        let mut lines = vec![
+            hidden_fact(&account.name, &account.email, covered(Private::Accounts)),
+            fact(&ctx.say("account.plan"), &plan),
+        ];
         lines.extend(storage.iter().map(|storage| storage_row(ctx, storage)));
         lines.push(ghost("sign-out", &ctx.say("settings.signOut"), true));
         ctx.show(vec![plain(lines)]);
@@ -93,11 +98,11 @@ pub fn subscription(ctx: &Ctx) {
                 .iter()
                 .map(|method| SettingsRow {
                     tag: if method.is_default { ctx.say("billing.default").into() } else { "".into() },
-                    hidden_detail: true,
+                    hidden_detail: covered(Private::Payment),
                     ..entry("", "", &method.label)
                 })
                 .collect();
-            lines.push(hint(&ctx.say("privacy.hoverPayment")));
+            lines.extend(covered(Private::Payment).then(|| hint(&ctx.say("privacy.hoverPayment"))));
             sections.push(section("", &ctx.say("billing.methods"), "", lines));
         }
         sections.push(section(
@@ -153,48 +158,6 @@ fn session_row(ctx: &Ctx, session: &AccountSession) -> SettingsRow {
     row
 }
 
-/// The events people meet most. The rest show the server's own description.
-fn log_label(ctx: &Ctx, entry: &AuthLogEntry) -> String {
-    let key = match entry.event {
-        0 => "log.failedPassword",
-        1 => "log.signedIn",
-        2 => "log.signedOut",
-        3 => "log.failed2fa",
-        4 => "log.awaiting2fa",
-        9 => "log.blocked",
-        70 => "log.revokedAll",
-        71 => "log.revokedOne",
-        _ => return entry.description.clone(),
-    };
-    ctx.say(key)
-}
-
-fn log_row(ctx: &Ctx, line: &AuthLogEntry) -> SettingsRow {
-    let place: Vec<&str> = [line.ip.as_str(), line.location.as_str(), line.device.as_str()]
-        .into_iter()
-        .filter(|text| !text.is_empty())
-        .collect();
-    SettingsRow {
-        bad: line.failed,
-        hidden: true,
-        value: place.join(" · ").into(),
-        ..entry("", &log_label(ctx, line), &rows::moment(line.time))
-    }
-}
-
-fn log_section(ctx: &Ctx, mode: u64, entries: &[AuthLogEntry]) -> SettingsSection {
-    let modes = ["security.logOff", "security.logBasic", "security.logAdvanced"].map(|key| ctx.say(key)).to_vec();
-    let mut lines = vec![segmented("log-mode", "", modes, usize::try_from(mode).unwrap_or(0))];
-    if mode > 0 && !entries.is_empty() {
-        let mut head = fact(&ctx.say_with("security.logEntries", &[("count", &entries.len().to_string())]), "");
-        head.id = "log-clear".into();
-        head.button = ctx.say("security.logClear").into();
-        lines.push(head);
-        lines.extend(entries.iter().map(|line| log_row(ctx, line)));
-    }
-    section("", &ctx.say("security.log"), "", lines)
-}
-
 pub fn security(ctx: &Ctx) {
     let service = ctx.service.clone();
     let task = async move {
@@ -219,7 +182,7 @@ pub fn security(ctx: &Ctx) {
             let mut sections = vec![
                 lock_page::section_of(ctx),
                 section("revoke-others", &ctx.say("sessions.title"), &others, lines),
-                log_section(ctx, mode, &log),
+                sign_in_log::section_of(ctx, mode, &log),
                 privacy_section(ctx, &choices),
             ];
             sections.extend(guarded_pages::card_for(ctx));
