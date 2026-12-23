@@ -3,6 +3,7 @@
 use keyring::{Entry, Error};
 use proton_core::{
     SessionStore,
+    accounts::{Keeper, Known, name_for},
     journal::{self, JournalKey, KEY_BYTES},
     vault,
 };
@@ -11,13 +12,18 @@ use zeroize::Zeroizing;
 
 const SERVICE: &str = "org.koval-dev.proton-mail-light";
 const ACCOUNT: &str = "session";
+/// Which accounts there are, only while there are several.
+const ACCOUNTS: &str = "accounts";
 const ATTEMPTS: &str = "unlock-attempts";
 const UNLOCK_KEY: &str = "unlock-key";
 /// An entry of its own: the system would stop the start to ask about a key another build made, and every other
 /// keychain call would wait behind that question.
 const JOURNAL_KEY: &str = "journal-key-native";
 
-struct Keychain;
+/// What one account keeps. Wrong app passwords are counted for all of them together, as the password is one.
+struct Keychain {
+    session: String,
+}
 
 /// The name of a keychain error, safe for the journal: its text can name the entry.
 const fn kind(error: &Error) -> &'static str {
@@ -39,18 +45,18 @@ fn entry_for(account: &str) -> Option<Entry> {
 
 impl SessionStore for Keychain {
     fn load(&self) -> Option<String> {
-        entry_for(ACCOUNT)?.get_password().ok()
+        entry_for(&self.session)?.get_password().ok()
     }
 
     fn save(&self, value: &str) {
-        let saved = entry_for(ACCOUNT).map(|entry| entry.set_password(value));
+        let saved = entry_for(&self.session).map(|entry| entry.set_password(value));
         if let Some(Err(error)) = saved {
             log::error!("the session could not be kept: {}", kind(&error));
         }
     }
 
     fn clear(&self) {
-        if let Some(entry) = entry_for(ACCOUNT) {
+        if let Some(entry) = entry_for(&self.session) {
             let _ = entry.delete_credential();
         }
     }
@@ -73,6 +79,37 @@ impl SessionStore for Keychain {
     }
 }
 
+struct AccountList;
+
+impl Keeper for AccountList {
+    fn load(&self) -> proton_core::Result<Option<Known>> {
+        let read = Entry::new(SERVICE, ACCOUNTS).and_then(|entry| entry.get_password());
+        match read {
+            Ok(text) => serde_json::from_str(&text).map(Some).map_err(proton_core::Error::other_from),
+            Err(Error::NoEntry) => Ok(None),
+            Err(error) => {
+                log::error!("the list of accounts could not be read: {}", kind(&error));
+                Err(proton_core::Error::other(kind(&error)))
+            }
+        }
+    }
+
+    fn save(&self, known: &Known) {
+        let Some(entry) = entry_for(ACCOUNTS) else { return };
+        // One account where it always was needs no list.
+        let kept = if *known == Known::default() {
+            entry.delete_credential()
+        } else {
+            serde_json::to_string(known).map_or(Ok(()), |text| entry.set_password(&text))
+        };
+        if let Err(error) = kept
+            && !matches!(error, Error::NoEntry)
+        {
+            log::error!("the list of accounts could not be kept: {}", kind(&error));
+        }
+    }
+}
+
 /// Apart from the session: signing out must not cost the record of what went wrong.
 pub fn journal_key() -> Option<JournalKey> {
     let entry = entry_for(JOURNAL_KEY)?;
@@ -91,8 +128,12 @@ pub fn journal_key() -> Option<JournalKey> {
     }
 }
 
-pub fn keychain() -> Arc<dyn SessionStore> {
-    Arc::new(Keychain)
+pub fn keychain(slot: &str) -> Arc<dyn SessionStore> {
+    Arc::new(Keychain { session: name_for(slot, ACCOUNT) })
+}
+
+pub fn account_list() -> Arc<dyn Keeper> {
+    Arc::new(AccountList)
 }
 
 pub fn forget_unlock_key() {

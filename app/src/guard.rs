@@ -5,7 +5,7 @@
 //! engine saying its process ended, runs inside `contain`: a panic there ends only that call.
 
 use crate::{App, Auth, actions, composer};
-use proton_core::journal;
+use proton_core::{accounts::name_for, journal};
 use slint::ComponentHandle;
 use std::{
     cell::Cell,
@@ -166,10 +166,10 @@ pub fn tor_dir() -> Option<PathBuf> {
     Some(data_dir()?.join("tor"))
 }
 
-/// Mail on disk, sealed with a key that lives in the session. Signing out erases it.
-pub fn use_mail_store(service: &proton_core::Service) {
+/// Mail on disk, in a folder of the account's own, sealed with a key that lives in its session. Signing out erases it.
+pub fn use_mail_store(slot: &str, service: &proton_core::Service) {
     if let Some(dir) = data_dir() {
-        let mail = dir.join(MAIL_FOLDER);
+        let mail = dir.join(name_for(slot, MAIL_FOLDER));
         let kept = crate::preferences::get().mail_on_disk.then(|| mail.clone());
         service.use_mail_dir(kept, Some(&mail));
     }

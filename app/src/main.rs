@@ -8,6 +8,7 @@
 
 mod account_check;
 mod account_panel;
+mod accounts;
 mod actions;
 mod auth;
 mod autolock;
@@ -81,7 +82,7 @@ mod webviews;
 mod window_check;
 mod window_place;
 
-use proton_core::{PROTON_API, REPOSITORY, Service};
+use proton_core::{REPOSITORY, Service};
 use std::sync::Arc;
 use view::{apply_filters, close_mail, list_title, open_info, open_mail, publish, show_images, show_stage};
 
@@ -240,17 +241,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     look::apply(&app);
     proton_core::timing::set_zone(&preferences::get().time_zone);
     dress(&app);
-    let ended = app.as_weak();
-    // No way to Proton yet: `tor_link::begin` chooses it, Tor or not, before anything goes out.
-    let service = Service::undecided(
-        PROTON_API,
-        session::keychain(),
-        Box::new(move |ending| auth::session_ended(&ended, ending)),
-    );
-    // The account check borrows the session: a refresh would rotate the tokens of whoever saved it.
+    let service = accounts::begin(&app);
     if account_check::asked() {
-        service.forbid_token_refresh();
-        service.forbid_changes();
         account_check::begin();
     }
 
@@ -270,7 +262,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     list_title(&app.as_weak(), auth::FIRST_FOLDER);
     notifications::prepare();
-    guard::use_mail_store(&service);
     sync::start(&service, &app);
     auth::connect(&service, &app);
     journal_window::connect(&app);

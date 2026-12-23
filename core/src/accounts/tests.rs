@@ -1,0 +1,311 @@
+use super::{slots::is_slot, *};
+use crate::{
+    error::{Error, Result},
+    service::{
+        SessionStore,
+        tests::{Memory, sign_in_as},
+    },
+};
+use std::collections::HashMap;
+
+fn runtime() -> tokio::runtime::Runtime {
+    tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap()
+}
+
+#[derive(Default)]
+struct Kept(Mutex<Option<Known>>);
+
+impl Keeper for Kept {
+    fn load(&self) -> Result<Option<Known>> {
+        Ok(self.0.lock().clone())
+    }
+    fn save(&self, known: &Known) {
+        *self.0.lock() = Some(known.clone());
+    }
+}
+
+/// A secret store that refuses to answer.
+struct Refusing;
+
+impl Keeper for Refusing {
+    fn load(&self) -> Result<Option<Known>> {
+        Err(Error::other("refused"))
+    }
+    fn save(&self, _: &Known) {
+        panic!("a list that could not be read was written over");
+    }
+}
+
+type Stores = Arc<Mutex<HashMap<String, Arc<Memory>>>>;
+
+/// The computer: what outlives a start of the app.
+#[derive(Default)]
+struct Computer {
+    list: Arc<Kept>,
+    stores: Stores,
+}
+
+impl Computer {
+    fn start(&self) -> Accounts {
+        Accounts::new(self.list.clone(), maker(&self.stores))
+    }
+
+    fn known(&self) -> Option<Known> {
+        self.list.0.lock().clone()
+    }
+
+    fn stored(&self, slot: &str) -> Option<String> {
+        self.stores.lock().get(slot).and_then(|store| store.load())
+    }
+}
+
+fn maker(stores: &Stores) -> Maker {
+    let stores = stores.clone();
+    Box::new(move |slot| {
+        let store = stores.lock().entry(slot.to_string()).or_default().clone();
+        Service::new("http://127.0.0.1:9", store, Box::new(|_| {})).unwrap()
+    })
+}
+
+fn open_slot(accounts: &Accounts) -> String {
+    accounts.list().into_iter().find(|one| one.open).unwrap().slot
+}
+
+fn slot_of(accounts: &Accounts, email: &str) -> String {
+    accounts.list().into_iter().find(|one| one.email == email).unwrap().slot
+}
+
+/// `a@` signed in first and `b@` added to it, so `b@` is on screen.
+fn two(computer: &Computer) -> Accounts {
+    let accounts = computer.start();
+    sign_in_as(&accounts.open(), "a@proton.me");
+    let added = accounts.add().unwrap();
+    sign_in_as(&added, "b@proton.me");
+    runtime().block_on(accounts.signed_in());
+    accounts
+}
+
+#[test]
+fn a_computer_with_one_account_finds_it_where_it_was() {
+    let computer = Computer::default();
+    let accounts = computer.start();
+    assert_eq!(open_slot(&accounts), FIRST);
+    assert!(accounts.resting().is_empty() && !accounts.is_adding());
+}
+
+#[test]
+fn an_added_account_takes_the_screen_and_the_other_rests() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let listed = accounts.list();
+    let shown: Vec<_> = listed.iter().map(|one| (one.email.as_str(), one.open)).collect();
+    assert_eq!(shown, [("a@proton.me", false), ("b@proton.me", true)]);
+    assert!(accounts.resting()[0].1.is_resting());
+    let known = computer.known().unwrap();
+    assert_eq!(known.beside, [FIRST]);
+    assert!(is_slot(&known.open) && known.open != FIRST);
+}
+
+#[test]
+fn switching_is_remembered_by_the_next_start() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let left = accounts.open();
+    let now = accounts.switch_to(FIRST).unwrap();
+    assert!(Arc::ptr_eq(&now, &accounts.open()) && left.is_resting());
+    let again = computer.start();
+    assert_eq!(open_slot(&again), FIRST);
+    assert_eq!(again.resting().len(), 1);
+}
+
+#[test]
+fn a_slot_that_is_not_there_changes_nothing() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let (slot, known) = (open_slot(&accounts), computer.known());
+    for wrong in ["", "0123456789abcdef", slot.as_str()] {
+        assert!(accounts.switch_to(wrong).is_none());
+    }
+    assert_eq!((open_slot(&accounts), computer.known()), (slot, known));
+    assert!(!accounts.open().is_resting());
+}
+
+#[test]
+fn an_account_being_added_is_not_kept_until_it_is_signed_in() {
+    let computer = Computer::default();
+    let accounts = computer.start();
+    sign_in_as(&accounts.open(), "a@proton.me");
+    let added = accounts.add().unwrap();
+    assert!(accounts.is_adding() && accounts.add().is_none());
+    assert_eq!(open_slot(&computer.start()), FIRST);
+    let back = accounts.stop_adding().unwrap();
+    assert!(Arc::ptr_eq(&back, &accounts.open()) && !accounts.is_adding());
+    assert_eq!(accounts.list().len(), 1);
+    // The answer to the sign-in comes only now.
+    sign_in_as(&added, "b@proton.me");
+    assert!(computer.stores.lock().iter().all(|(slot, store)| slot == FIRST || store.load().is_none()));
+    assert!(accounts.stop_adding().is_none());
+}
+
+#[test]
+fn signed_in_twice_an_account_is_listed_once() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let older = slot_of(&accounts, "a@proton.me");
+    let again = accounts.add().unwrap();
+    sign_in_as(&again, "a@proton.me");
+    runtime().block_on(accounts.signed_in());
+    let listed: Vec<_> = accounts.list().into_iter().map(|one| one.email).collect();
+    assert_eq!(listed, ["a@proton.me", "b@proton.me"]);
+    assert_ne!(open_slot(&accounts), older);
+    assert!(computer.stored(&older).is_none());
+    assert!(!computer.known().unwrap().beside.contains(&older));
+}
+
+#[test]
+fn every_account_is_given_with_its_slot_the_open_one_first() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let slots: Vec<_> = accounts.all().into_iter().map(|(slot, _)| slot).collect();
+    assert_eq!(slots, [open_slot(&accounts), FIRST.to_string()]);
+    assert!(Arc::ptr_eq(&accounts.all()[0].1, &accounts.open()));
+}
+
+#[test]
+fn the_account_to_go_back_to_may_end_while_another_is_added() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let before = open_slot(&accounts);
+    accounts.add().unwrap();
+    assert!(accounts.ended(&before).is_none());
+    assert_eq!(computer.known().unwrap(), Known::default(), "the one left is kept, and the one being added is not");
+    let back = accounts.stop_adding().unwrap();
+    assert_eq!(back.who().unwrap().email, "a@proton.me");
+    assert_eq!(accounts.list().len(), 1);
+}
+
+#[test]
+fn with_no_account_left_the_one_being_added_is_the_only_one() {
+    let computer = Computer::default();
+    let accounts = computer.start();
+    sign_in_as(&accounts.open(), "a@proton.me");
+    accounts.add().unwrap();
+    accounts.ended(FIRST);
+    assert!(!accounts.is_adding() && accounts.stop_adding().is_none());
+    assert_eq!(accounts.list().len(), 1);
+}
+
+#[test]
+fn when_the_open_account_ends_the_next_one_takes_the_screen() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let ended = open_slot(&accounts);
+    let next = accounts.ended(&ended).unwrap();
+    assert_eq!(next.who().unwrap().email, "a@proton.me");
+    assert_eq!(computer.known().unwrap(), Known::default());
+    assert!(accounts.ended(FIRST).is_none());
+    assert_eq!(open_slot(&accounts), FIRST);
+}
+
+#[test]
+fn a_resting_account_that_ends_leaves_the_screen_alone() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let open = open_slot(&accounts);
+    assert!(accounts.ended(FIRST).is_none());
+    assert_eq!(open_slot(&accounts), open);
+    assert_eq!(accounts.list().len(), 1);
+}
+
+#[test]
+fn one_password_seals_and_locks_every_account() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let slot = open_slot(&accounts);
+    assert!(!accounts.lock(), "locked with no password to open it again");
+    runtime().block_on(accounts.open().set_app_password("1234")).unwrap();
+    accounts.share_lock();
+    for slot in [FIRST, slot.as_str()] {
+        assert!(!computer.stored(slot).unwrap().contains("refresh of"), "{slot} is not sealed");
+    }
+    assert!(accounts.lock());
+    assert!(accounts.resting().iter().all(|(_, service)| !service.is_resting() && service.who().is_none()));
+    assert!(!accounts.open().is_signed_in());
+}
+
+#[test]
+fn an_account_added_under_a_password_is_sealed_from_the_start() {
+    let computer = Computer::default();
+    let accounts = computer.start();
+    sign_in_as(&accounts.open(), "a@proton.me");
+    runtime().block_on(accounts.open().set_app_password("1234")).unwrap();
+    sign_in_as(&accounts.add().unwrap(), "b@proton.me");
+    let slot = open_slot(&accounts);
+    assert!(!computer.stored(&slot).unwrap().contains("refresh of"));
+}
+
+#[test]
+fn locking_while_an_account_is_added_asks_for_the_password_of_the_one_before() {
+    let computer = Computer::default();
+    let accounts = computer.start();
+    sign_in_as(&accounts.open(), "a@proton.me");
+    runtime().block_on(accounts.open().set_app_password("1234")).unwrap();
+    accounts.add().unwrap();
+    assert!(accounts.lock());
+    assert!(!accounts.is_adding());
+    assert_eq!(open_slot(&accounts), FIRST);
+    assert!(accounts.open().app_lock_enabled());
+}
+
+#[test]
+fn the_others_take_up_what_is_kept_once_one_is_open() {
+    let computer = Computer::default();
+    drop(two(&computer));
+    let accounts = computer.start();
+    sign_in_as(&accounts.open(), "b@proton.me");
+    assert_eq!(accounts.list().iter().filter(|one| one.email.is_empty()).count(), 1);
+    accounts.take_up_others();
+    assert_eq!(slot_of(&accounts, "a@proton.me"), FIRST);
+    assert!(accounts.resting()[0].1.is_resting());
+}
+
+#[test]
+fn a_forgotten_password_gives_up_every_account() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let slot = open_slot(&accounts);
+    runtime().block_on(accounts.open().set_app_password("1234")).unwrap();
+    accounts.share_lock();
+    accounts.lock();
+    accounts.forget_all();
+    assert!(computer.stored(FIRST).is_none() && computer.stored(&slot).is_none());
+}
+
+#[test]
+fn a_list_that_cannot_be_read_is_never_written_over() {
+    let stores = Stores::default();
+    let accounts = Accounts::new(Arc::new(Refusing), maker(&stores));
+    sign_in_as(&accounts.open(), "a@proton.me");
+    runtime().block_on(accounts.signed_in());
+    assert!(accounts.add().is_none());
+    assert_eq!(open_slot(&accounts), FIRST);
+}
+
+#[test]
+fn only_slots_made_here_are_taken_from_the_list() {
+    let made = "0123456789abcdef".to_string();
+    let read = |open: &str, beside: &[&str]| {
+        Known { open: open.into(), beside: beside.iter().map(ToString::to_string).collect() }.checked()
+    };
+    let hostile = ["../../etc", "", "0123456789ABCDEF", "0123456789abcde", "0123456789abcdefa", "0123456789abcde/"];
+    assert_eq!(read(FIRST, &hostile), Known::default());
+    assert_eq!(read("../x", &[]), Known::default());
+    assert_eq!(read("../x", &[&made]), Known { open: made.clone(), beside: vec![] });
+    assert_eq!(read(&made, &[&made, FIRST, FIRST]), Known { open: made, beside: vec![FIRST.into()] });
+}
+
+#[test]
+fn the_first_account_keeps_its_names_and_the_others_get_their_own() {
+    assert_eq!(name_for(FIRST, "session"), "session");
+    assert_eq!(name_for("0123456789abcdef", "session"), "session-0123456789abcdef");
+}

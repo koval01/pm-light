@@ -128,6 +128,11 @@ What this client defends against, how, and what it does not. It records the find
   passes and one lane: tests hold it to OpenSSL's output and open a session sealed by an older build, so an update of
   the crate cannot lock anyone out. It is deleted when Proton refuses it twice, 10 s
   apart, and not because Proton is away or struggling: then the app waits and keeps trying.
+- **Several accounts** (`accounts.rs` and `service/resting.rs` in the core). Each has a `Service` of its own, with its own
+  entry in the Keychain, folder of mail and keys, so what is meant for one cannot land in another. An account that is not
+  on screen holds no mail and no keys in memory, only its tokens, its name and address, and its counts. One app password
+  seals all of them, one added later from its first moment, and a lock empties them all. The entry that lists them holds
+  random names only. One that cannot be read is never written over: no account is added then, so none is lost.
 
 - **The journal** holds what the app did, never who or what about: no addresses, subjects, file names, tokens, ids,
   server messages or panic messages. Each record is sealed with XChaCha20-Poly1305 under a random key in the Keychain,
