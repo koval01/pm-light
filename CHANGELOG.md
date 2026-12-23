@@ -6,6 +6,10 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- Settings, About: the version stands with its build and system, and a button copies them, as for a bug report (#146).
+
 ### Security
 
 - On Linux a mail, an attachment's preview and the editor are drawn in WebKitGTK's own sandbox, which sees none of the
