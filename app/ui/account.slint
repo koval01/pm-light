@@ -11,7 +11,7 @@ export struct OtherAccount {
     initials: string,
     name: string,
     email: string,
-    unread: int,
+    unread: string,
 }
 
 export struct AccountCard {
@@ -26,12 +26,16 @@ export struct AccountCard {
     // Only an app with a password of its own can be locked.
     can-lock: bool,
     others: [OtherAccount],
+    // There are accounts not listed here, with so much unread mail.
+    more: bool,
+    more-unread: string,
 }
 
 component PanelRow {
     in property <image> icon;
     in property <string> text;
     in property <bool> danger;
+    in property <string> count;
     callback clicked();
     height: 34px;
     Rectangle {
@@ -50,11 +54,19 @@ component PanelRow {
             tint: root.danger ? Theme.danger : Theme.muted;
         }
         Text {
+            horizontal-stretch: 1;
             text: root.text;
             color: root.danger ? Theme.danger : Theme.foreground;
             font-size: 13px;
             vertical-alignment: center;
             overflow: elide;
+        }
+        if root.count != "": Text {
+            text: root.count;
+            color: Theme.accent;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
         }
     }
     touch := TouchArea {
@@ -106,8 +118,8 @@ component OtherRow {
                 clicked => { root.clicked(); }
             }
         }
-        if root.account.unread > 0: Text {
-            text: root.account.unread > 999 ? "999+" : root.account.unread;
+        if root.account.unread != "": Text {
+            text: root.account.unread;
             color: Theme.accent;
             font-size: 12px;
             font-weight: 600;
@@ -118,7 +130,7 @@ component OtherRow {
 
 export component AccountPanel {
     in property <AccountCard> card;
-    // "settings", "lock", "sign-out", "add", "close", or the choice of another account.
+    // "all", "settings", "lock", "sign-out", "add", "close", or the choice of another account.
     callback chosen(string);
 
     // Anywhere outside the panel closes it.
@@ -217,9 +229,9 @@ export component AccountPanel {
             Rectangle { height: 1px; background: Theme.border; }
             VerticalLayout {
                 spacing: 2px;
-                // At the smallest window four stand beside everything else, and the rest are scrolled to.
+                // As many as the window leaves room for beside everything else, and the rest are scrolled to.
                 if root.card.others.length > 0: Flickable {
-                    height: min(root.card.others.length, 4) * 44px;
+                    height: min(root.card.others.length * 44px, max(88px, root.height - (root.card.more ? 400px : 364px)));
                     content-height: root.card.others.length * 44px;
                     VerticalLayout {
                         for account in root.card.others: OtherRow {
@@ -227,6 +239,12 @@ export component AccountPanel {
                             clicked => { root.chosen(account.choice); }
                         }
                     }
+                }
+                if root.card.more: PanelRow {
+                    icon: @image-url("icons/users.svg");
+                    text: @tr("Show the rest");
+                    count: root.card.more-unread;
+                    clicked => { root.chosen("all"); }
                 }
                 PanelRow {
                     icon: @image-url("icons/plus.svg");

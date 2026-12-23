@@ -8,6 +8,7 @@ import { CodeField } from "auth_fields.slint";
 import { JournalLink } from "journal_link.slint";
 import { Secret } from "secret.slint";
 import { Say } from "say.slint";
+import { AccountRow } from "account_row.slint";
 import { SmallButton } from "buttons.slint";
 import { CheckPage } from "@proofs/check.slint";
 import { ProofWords } from "@proofs/words.slint";
@@ -808,6 +809,17 @@ export component RowView {
                 source: root.line.picture;
                 image-rendering: pixelated;
             }
+        }
+        if root.line.kind == 19: AccountRow {
+            name: root.line.title;
+            email: root.line.detail;
+            initials: root.line.tag;
+            unread: root.line.value;
+            covered: root.line.hidden-detail;
+            chosen: root.line.on;
+            on-screen: root.line.selected == 1;
+            pinned: root.line.ghost;
+            event(part) => { root.event(part, 0); }
         }
         if root.line.kind == 15: HorizontalLayout {
             padding-top: 4px;

@@ -4,6 +4,7 @@
 
 mod about_page;
 mod account_pages;
+pub mod accounts_page;
 mod app_pages;
 mod category_page;
 mod filter_pages;
@@ -241,6 +242,7 @@ fn draw(ctx: &Ctx, id: &str) {
     }
     match id {
         "overview" => account_pages::overview(ctx),
+        "accounts" => accounts_page::page(ctx),
         "subscription" => account_pages::subscription(ctx),
         "recovery" => guarded_pages::recovery(ctx),
         "account" => guarded_pages::protection(ctx),
@@ -290,6 +292,7 @@ fn hear(ctx: &Ctx, tab: &str, id: &str, part: i32, value: i32) {
     }
     match tab {
         "overview" | "domains" => account_pages::heard(ctx, id, part),
+        "accounts" => accounts_page::heard(ctx, id, part, value),
         "recovery" | "account" => guarded_pages::heard(ctx, id, part, value),
         "subscription" => drop(account_pages::heard_account(ctx, id, value)),
         "encryption" => drop(mail_pages::heard_choice(ctx, id, value)),
@@ -319,6 +322,7 @@ fn typed(ctx: &Ctx, tab: &str, id: &str) {
         }
         "journal" if id == "journal-search" => app_pages::journal(ctx),
         "about" if id == "about-search" => about_page::page(ctx),
+        "accounts" => accounts_page::typed(ctx, id),
         "filters" => filter_pages::typed(ctx, id),
         "folders" => mail_pages::typed(ctx),
         "identity" => mail_pages::address_typed(ctx, id),

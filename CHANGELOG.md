@@ -11,7 +11,11 @@ A fixed vulnerability is always listed, with its advisory.
 - Several accounts: the panel under the picture at the top right lists them, adds one more and switches to another. A
   letter being written is kept as a draft first. One app password locks all of them, and signing out concerns only the
   account on screen (#116).
-- With several accounts, the others are asked once a minute how much unread mail they have. The count on the Dock, the
+- The account panel lists the pinned accounts and, up to five, those used last. "Show the rest" leads to a page of all
+  accounts in Settings, where they are found by name or address, pinned, put in order, and signed out, several at once
+  (#116).
+- With several accounts, the others are asked how much unread mail they have: the pinned and the five used last once a
+  minute, the rest once in five minutes. The count on the Dock, the
   taskbar and the tray is the sum of all, and a notification says which account it is about. Pressing it
   opens that account (#116).
 

@@ -5,7 +5,7 @@ pub mod beside;
 pub mod switching;
 
 use crate::{App, account_check, guard, session};
-use proton_core::{PROTON_API, Result, Service, accounts::Accounts, client::Way};
+use proton_core::{PROTON_API, Result, Service, accounts::{Accounts, Order}, client::Way};
 use slint::{ComponentHandle, Weak};
 use std::sync::{Arc, OnceLock};
 
@@ -43,6 +43,11 @@ pub fn choose_way(way: Way) -> Result<()> {
     ACCOUNTS.get().map_or(Ok(()), |accounts| accounts.all().iter().try_for_each(|(_, service)| service.choose_way(way)))
 }
 
+/// The accounts, once there are any to speak of.
+pub fn kept() -> Option<&'static Accounts> {
+    ACCOUNTS.get()
+}
+
 /// The account on screen.
 pub fn current() -> Option<Arc<Service>> {
     ACCOUNTS.get().map(Accounts::open)
@@ -50,7 +55,7 @@ pub fn current() -> Option<Arc<Service>> {
 
 /// The address of the account on screen with its slot, where there are others to tell it from.
 pub fn told_apart() -> Option<crate::notifications::Whose> {
-    let open = ACCOUNTS.get().filter(|_| another())?.list().into_iter().find(|one| one.open)?;
+    let open = ACCOUNTS.get().filter(|_| another())?.list(Order::Recent).into_iter().find(|one| one.open)?;
     Some(crate::notifications::Whose { slot: open.slot, email: open.email })
 }
 

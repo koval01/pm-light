@@ -2,7 +2,10 @@
 //! be done with the account from here. The picture shows the account's initials.
 
 use crate::{AccountCard, App, OtherAccount, accounts as here, auth, settings};
-use proton_core::{Service, accounts::Accounts};
+use proton_core::{
+    Service,
+    accounts::{Accounts, Listed, Order},
+};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::rc::Rc;
 
@@ -27,18 +30,52 @@ pub fn dress(service: &Service, app: &App) {
 /// What the panel asks for with an account's slot after it.
 const SWITCH: &str = "switch:";
 
-/// The accounts to switch to: with the last count of their unread mail, where one is known.
-fn others(accounts: &Accounts) -> ModelRc<OtherAccount> {
-    let rows: Vec<OtherAccount> = accounts
-        .list()
+/// So many accounts stand beside the one on screen. All pinned ones do, however many they are.
+const SHOWN: usize = 5;
+
+/// The order the person chose for the accounts that are not pinned.
+pub fn order() -> Order {
+    match crate::preferences::get().account_order {
+        1 => Order::Name,
+        2 => Order::Unread,
+        _ => Order::Recent,
+    }
+}
+
+pub fn unread_text(unread: u64) -> String {
+    match unread {
+        0 => String::new(),
+        1..=999 => unread.to_string(),
+        _ => "999+".to_string(),
+    }
+}
+
+/// The accounts the panel lists, and those it leaves to the page of all.
+fn split(listed: Vec<Listed>) -> (Vec<Listed>, Vec<Listed>) {
+    let mut shown: Vec<Listed> = listed.into_iter().filter(|one| !one.open).collect();
+    let pinned = shown.iter().filter(|one| one.pinned).count();
+    let rest = shown.split_off(shown.len().min(pinned.max(SHOWN)));
+    (shown, rest)
+}
+
+/// The accounts to switch to, with the last count of their unread mail where one is known, and what the row that
+/// leads to the rest says: whether there are any, and how much unread mail is in them.
+fn list(accounts: &Accounts, card: &mut AccountCard) {
+    let (shown, rest) = split(accounts.list(order()));
+    card.others = others(shown);
+    card.more = !rest.is_empty();
+    card.more_unread = unread_text(rest.iter().filter_map(|one| one.unread).fold(0, u64::saturating_add)).into();
+}
+
+fn others(shown: Vec<Listed>) -> ModelRc<OtherAccount> {
+    let rows: Vec<OtherAccount> = shown
         .into_iter()
-        .filter(|one| !one.open)
         .map(|one| OtherAccount {
             choice: format!("{SWITCH}{}", one.slot).into(),
             initials: initials(&one.name, &one.email).into(),
             name: one.name.into(),
             email: one.email.into(),
-            unread: one.unread.map_or(0, |unread| i32::try_from(unread).unwrap_or(i32::MAX)),
+            unread: unread_text(one.unread.unwrap_or(0)).into(),
         })
         .collect();
     ModelRc::from(Rc::new(VecModel::from(rows)))
@@ -47,7 +84,8 @@ fn others(accounts: &Accounts) -> ModelRc<OtherAccount> {
 /// Their counts came while the panel is open.
 pub fn show_others(accounts: &Accounts, app: &App) {
     if app.get_account_open() {
-        let card = AccountCard { others: others(accounts), ..app.get_account_card() };
+        let mut card = app.get_account_card();
+        list(accounts, &mut card);
         app.set_account_card(card);
     }
 }
@@ -64,14 +102,15 @@ fn open(accounts: &'static Accounts, app: &App) {
     let service = accounts.open();
     let (name, email) = first_address(&service);
     app.set_account_initials(initials(&name, &email).into());
-    app.set_account_card(AccountCard {
+    let mut card = AccountCard {
         initials: initials(&name, &email).into(),
         name: name.into(),
         email: email.into(),
         can_lock: service.lock_key().is_some(),
-        others: others(accounts),
         ..AccountCard::default()
-    });
+    };
+    list(accounts, &mut card);
+    app.set_account_card(card);
     // The mail's page sits above everything the toolkit draws, the panel too.
     crate::mail_view::covered(true);
     app.set_account_open(true);
@@ -110,6 +149,7 @@ fn chosen(accounts: &'static Accounts, app: &App, choice: &str) {
     app.set_account_open(false);
     match choice {
         "settings" => settings::open(&accounts.open(), app, "overview"),
+        "all" => settings::open(&accounts.open(), app, "accounts"),
         "lock" => {
             if accounts.lock() {
                 auth::locked(accounts, app);

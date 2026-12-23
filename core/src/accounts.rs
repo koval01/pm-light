@@ -2,10 +2,12 @@
 //!
 //! Each has a slot, a short name that says nothing of it. The slot leads to where its session and its mail are kept.
 
+mod order;
 mod slots;
 
 use crate::service::Service;
 use parking_lot::Mutex;
+pub use order::{Move, Order};
 pub use slots::{FIRST, Keeper, Known, name_for};
 use std::{collections::HashSet, sync::Arc};
 
@@ -20,6 +22,7 @@ pub struct Listed {
     pub email: String,
     pub open: bool,
     pub unread: Option<u64>,
+    pub pinned: bool,
 }
 
 #[derive(Clone)]
@@ -30,7 +33,9 @@ struct Seat {
 
 struct Seats {
     open: Seat,
+    /// In the order they were last on screen, the latest at the end.
     beside: Vec<Seat>,
+    pinned: Vec<String>,
     /// The account that was open before one was asked to be added: that one is not kept until it is signed in.
     adding_from: Option<String>,
 }
@@ -39,7 +44,7 @@ impl Seats {
     /// Puts the account of `slot` on screen, and gives the one that was there.
     fn open_beside(&mut self, slot: &str) -> Option<Seat> {
         let at = self.beside.iter().position(|seat| seat.slot == slot)?;
-        let chosen = self.beside.swap_remove(at);
+        let chosen = self.beside.remove(at);
         Some(std::mem::replace(&mut self.open, chosen))
     }
 
@@ -48,7 +53,7 @@ impl Seats {
         if self.open.slot != slot || self.adding_from.is_some() {
             return None;
         }
-        let next = self.beside.first()?.slot.clone();
+        let next = self.beside.last()?.slot.clone();
         self.open_beside(&next)?;
         Some(self.open.service.clone())
     }
@@ -56,18 +61,17 @@ impl Seats {
     /// The one that was open may end while another is added: then the way back leads to the next one.
     fn leave_out(&mut self, slot: &str) {
         self.beside.retain(|seat| seat.slot != slot);
+        self.pinned.retain(|pinned| pinned != slot);
         if self.adding_from.as_deref() == Some(slot) {
-            self.adding_from = self.beside.first().map(|seat| seat.slot.clone());
+            self.adding_from = self.beside.last().map(|seat| seat.slot.clone());
         }
     }
 
     /// What is kept: without an account that is only being added.
     fn known(&self) -> Known {
-        let beside = self.beside.iter().map(|seat| seat.slot.clone());
-        match &self.adding_from {
-            Some(before) => Known { open: before.clone(), beside: beside.filter(|slot| slot != before).collect() },
-            None => Known { open: self.open.slot.clone(), beside: beside.collect() },
-        }
+        let open = self.adding_from.as_ref().unwrap_or(&self.open.slot).clone();
+        let beside = self.beside.iter().map(|seat| seat.slot.clone()).filter(|slot| *slot != open).collect();
+        Known { open, beside, pinned: self.pinned.clone() }
     }
 }
 
@@ -87,8 +91,8 @@ impl Accounts {
         let unread = kept.is_err();
         let known = kept.ok().flatten().unwrap_or_default().checked();
         let seat = |slot: String| Seat { service: make(&slot), slot };
-        let seats =
-            Seats { open: seat(known.open), beside: known.beside.into_iter().map(seat).collect(), adding_from: None };
+        let (open, beside) = (seat(known.open), known.beside.into_iter().map(seat).collect());
+        let seats = Seats { open, beside, pinned: known.pinned, adding_from: None };
         Self { keeper, make, unread, seats: Mutex::new(seats) }
     }
 
@@ -120,20 +124,6 @@ impl Accounts {
     /// Unread in the inboxes of the accounts resting, by their last counts.
     pub fn unread_beside(&self) -> u64 {
         self.beside().iter().filter_map(|seat| seat.service.unread()).fold(0, u64::saturating_add)
-    }
-
-    /// In the order of Proton's own list: by name, then by address.
-    pub fn list(&self) -> Vec<Listed> {
-        let open = self.seats.lock().open.clone();
-        let mut listed: Vec<Listed> = std::iter::once((open, true))
-            .chain(self.beside().into_iter().map(|seat| (seat, false)))
-            .map(|(seat, open)| {
-                let who = seat.service.who().unwrap_or_default();
-                Listed { slot: seat.slot, name: who.name, email: who.email, open, unread: seat.service.unread() }
-            })
-            .collect();
-        listed.sort_by_cached_key(|one| (one.name.to_lowercase(), one.email.to_lowercase()));
-        listed
     }
 
     /// Another account takes the screen, and the one there rests. `None` when `slot` is not beside it.

@@ -12,13 +12,17 @@ const SLOT_BYTES: usize = 8;
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 pub struct Known {
     pub open: String,
+    /// In the order they were last on screen, the latest at the end.
     #[serde(default)]
     pub beside: Vec<String>,
+    /// Those the person keeps at the top of the list, in their own order.
+    #[serde(default)]
+    pub pinned: Vec<String>,
 }
 
 impl Default for Known {
     fn default() -> Self {
-        Self { open: FIRST.to_string(), beside: Vec::new() }
+        Self { open: FIRST.to_string(), beside: Vec::new(), pinned: Vec::new() }
     }
 }
 
@@ -29,7 +33,11 @@ impl Known {
         let mut seen = HashSet::new();
         let mut slots = std::iter::once(self.open).chain(self.beside);
         let mut slots = slots.by_ref().filter(|slot| is_slot(slot) && seen.insert(slot.clone()));
-        slots.next().map_or_default(|open| Self { open, beside: slots.collect() })
+        let Some(open) = slots.next() else { return Self::default() };
+        let beside: Vec<String> = slots.collect();
+        // Each slot is taken out as its pin is read, so a second pin of it is passed over.
+        let pinned = self.pinned.into_iter().filter(|slot| seen.remove(slot)).collect();
+        Self { open, beside, pinned }
     }
 }
 

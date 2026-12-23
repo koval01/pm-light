@@ -1,0 +1,115 @@
+// A row of the settings' page of accounts: chosen for signing out, opened, pinned, moved among the pinned, signed out.
+
+import { Theme, Icon, IconButton } from "base.slint";
+import { Secret } from "secret.slint";
+
+// The parts of the row, as `settings/accounts_page.rs` hears them.
+export component AccountRow {
+    in property <string> name;
+    in property <string> email;
+    in property <string> initials;
+    in property <string> unread;
+    in property <bool> covered;
+    in property <bool> chosen;
+    in property <bool> on-screen;
+    in property <bool> pinned;
+    // 0 opens it, 1 chooses it, 2 pins it, 3 and 4 move it up and down, 5 signs it out.
+    callback event(int);
+    height: 48px;
+    HorizontalLayout {
+        spacing: 6px;
+        Rectangle {
+            width: 28px;
+            accessible-role: checkbox;
+            accessible-label: root.name;
+            accessible-checkable: true;
+            accessible-checked: root.chosen;
+            Rectangle {
+                x: 0;
+                width: 18px;
+                height: 18px;
+                border-radius: 5px;
+                border-width: root.chosen ? 0 : 1px;
+                border-color: tick.has-hover ? Theme.accent : Theme.faint;
+                background: root.chosen ? Theme.accent : transparent;
+                if root.chosen: Icon {
+                    width: 12px;
+                    height: 12px;
+                    source: @image-url("icons/check.svg");
+                    tint: Theme.panel;
+                }
+            }
+            tick := TouchArea { mouse-cursor: pointer; clicked => { root.event(1); } }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: 100px;
+            border-radius: 8px;
+            background: open.has-hover || address.has-hover ? Theme.hover : transparent;
+            open := TouchArea { mouse-cursor: pointer; clicked => { root.event(0); } }
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 10px;
+                spacing: 10px;
+                Rectangle {
+                    y: (parent.height - self.height) / 2;
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 14px;
+                    background: root.on-screen ? Theme.accent : Theme.muted;
+                    Text { text: root.initials; color: Theme.panel; font-size: 11px; font-weight: 700; }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text {
+                        text: root.name != "" ? root.name : @tr("Your account");
+                        color: Theme.foreground;
+                        font-size: 14px;
+                        overflow: elide;
+                    }
+                    address := Secret {
+                        height: 16px;
+                        text: root.email;
+                        hidden: root.covered;
+                        size: 12px;
+                        clicked => { root.event(0); }
+                    }
+                }
+                Text {
+                    text: root.on-screen ? @tr("On screen") : root.unread;
+                    color: root.on-screen ? Theme.muted : Theme.accent;
+                    font-size: 12px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        if root.pinned: IconButton {
+            y: (parent.height - self.height) / 2;
+            icon: @image-url("icons/chevron-up.svg");
+            hint: @tr("Move up");
+            clicked => { root.event(3); }
+        }
+        if root.pinned: IconButton {
+            y: (parent.height - self.height) / 2;
+            icon: @image-url("icons/chevron-down.svg");
+            hint: @tr("Move down");
+            clicked => { root.event(4); }
+        }
+        IconButton {
+            y: (parent.height - self.height) / 2;
+            icon: @image-url("icons/pin.svg");
+            tint: root.pinned ? Theme.accent : Theme.muted;
+            hint: root.pinned ? @tr("Unpin") : @tr("Pin");
+            clicked => { root.event(2); }
+        }
+        IconButton {
+            y: (parent.height - self.height) / 2;
+            icon: @image-url("icons/log-out.svg");
+            hint: @tr("Sign out");
+            hint-left: true;
+            clicked => { root.event(5); }
+        }
+    }
+}

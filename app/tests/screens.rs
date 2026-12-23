@@ -623,28 +623,84 @@ fn sign_in(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
 
 /// Several accounts: the panel lists the others, and signing in to one more has a way back. Drawn after what stands
 /// still at a moment of its own, such as a caret, for each picture moves the clock.
+/// The settings' page of accounts as `settings/accounts_page.rs` makes it: two pinned, two chosen for signing out.
+fn accounts_page(app: &App) {
+    let row = |kind: i32| SettingsRow { kind, enabled: true, ..SettingsRow::default() };
+    let account = |initials: &str, name: &str, unread: &str, pinned: bool, on: bool| SettingsRow {
+        id: "account:first".into(),
+        title: name.into(),
+        detail: format!("{}@example.com", initials.to_lowercase()).into(),
+        tag: initials.into(),
+        value: unread.into(),
+        ghost: pinned,
+        on,
+        ..row(19)
+    };
+    let mut open = account("AE", "Ann Example", "", false, false);
+    open.selected = 1;
+    let mut covered = account("DE", "Dan Example", "12", false, true);
+    covered.hidden_detail = true;
+    let orders = model(["Latest first", "By name", "Unread first"].map(SharedString::from).to_vec());
+    let head = vec![
+        SettingsRow {
+            detail: "The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."
+                .into(),
+            ..row(4)
+        },
+        SettingsRow { title: "Accounts that are not pinned".into(), options: orders, ..row(2) },
+        SettingsRow { detail: "Name or address".into(), lines: 1, ..row(6) },
+    ];
+    let long = "A name far too long to stand whole in the row of even the widest page of the settings, however it is cut";
+    let list = vec![
+        account("BS", "Bob Sample", "3", true, false),
+        account("CE", long, "999+", true, false),
+        open,
+        covered,
+        account("EE", "Eve Example", "", false, true),
+    ];
+    let actions = vec![
+        SettingsRow { button: "Sign out of selected (2)".into(), ..row(7) },
+        SettingsRow { button: "Add account".into(), ghost: true, ..row(7) },
+    ];
+    let section = |rows: Vec<SettingsRow>| SettingsSection { rows: model(rows), ..SettingsSection::default() };
+    let settings = app.global::<Settings>();
+    settings.set_title("Accounts".into());
+    settings.set_tab("accounts".into());
+    settings.set_sections(model(vec![section(head), section(list), section(actions)]));
+    settings.set_loading(false);
+    settings.set_open(true);
+}
+
 fn several_accounts(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     app.set_account_open(true);
     // Several accounts, more than stand in the panel at once, one of them with no name yet.
-    let other = |initials: &str, name: &str, email: &str, unread: i32| OtherAccount {
+    let other = |initials: &str, name: &str, email: &str, unread: &str| OtherAccount {
         choice: "switch:first".into(),
         initials: initials.into(),
         name: name.into(),
         email: email.into(),
-        unread,
+        unread: unread.into(),
     };
     let mut card = app.get_account_card();
     card.others = model(vec![
-        other("BS", "Bob Sample", "bob@example.com", 3),
-        other("CE", "A name far too long to stand whole in this narrow panel", "carol@example.com", 1200),
-        other("", "", "", 0),
-        other("DE", "Dan Example", "dan@example.com", 0),
-        other("EE", "Eve Example", "eve@example.com", 7),
+        other("BS", "Bob Sample", "bob@example.com", "3"),
+        other("CE", "A name far too long to stand whole in this narrow panel", "carol@example.com", "999+"),
+        other("", "", "", ""),
+        other("DE", "Dan Example", "dan@example.com", ""),
+        other("EE", "Eve Example", "eve@example.com", "7"),
     ]);
+    // And more accounts than the panel lists.
+    card.more = true;
+    card.more_unread = "42".into();
     app.set_account_card(card);
     shoot_at("accounts-small", 900, 580, 1.0);
     shoot_at("accounts-full-hd", 1920, 1080, 1.0);
     app.set_account_open(false);
+
+    accounts_page(app);
+    shoot_at("accounts-page-small", 900, 580, 1.0);
+    shoot_at("accounts-page-full-hd", 1920, 1080, 1.0);
+    app.global::<Settings>().set_open(false);
 
     let auth = app.global::<Auth>();
     auth.set_username("ann@example.com".into());

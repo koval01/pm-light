@@ -311,6 +311,20 @@ pub fn ask_to_sign_out(service: &Arc<Service>, app: &App) {
     }
 }
 
+/// Several accounts at once. The one on screen goes last, so that none of the others takes its place for a moment.
+pub fn sign_out_of(accounts: &'static Accounts, slots: Vec<String>) {
+    let leaving = accounts.all().into_iter().rev().filter(move |(slot, _)| slots.contains(slot));
+    let services: Vec<Arc<Service>> = leaving.map(|(_, service)| service).collect();
+    log::info!("signing out of {} accounts", services.len());
+    tokio::spawn(async move {
+        for service in services {
+            if let Err(error) = service.sign_out().await {
+                log::warn!("signing out on Proton's side failed: {}", error.kind());
+            }
+        }
+    });
+}
+
 fn digits_of(text: &str) -> String {
     text.chars().filter(char::is_ascii_digit).take(CODE_LENGTH).collect()
 }

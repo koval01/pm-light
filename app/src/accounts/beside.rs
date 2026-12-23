@@ -1,17 +1,20 @@
-//! The accounts not on screen: once a minute Proton is asked how much unread mail each has, and new mail is announced
+//! The accounts not on screen: Proton is asked how much unread mail they have, once a minute for the pinned and those
+//! used last, and once in five for the others (`Accounts::to_check`), and new mail is announced
 //! under the account's address. Their mail and keys are not in this process, and nothing else is asked for them.
 
 use crate::{App, account_panel, counts, notifications};
 use proton_core::{accounts::Accounts, error::Error};
 use slint::Weak;
 use std::{
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::{AtomicBool, AtomicU64, Ordering},
     time::Duration,
 };
 
 pub const PERIOD: Duration = Duration::from_secs(60);
 
 static UNDER_WAY: AtomicBool = AtomicBool::new(false);
+/// How many checks there were since the start: the first asks after every account.
+static ROUND: AtomicU64 = AtomicU64::new(0);
 
 /// Lets the next check begin, however this one ended.
 struct Turn;
@@ -30,12 +33,11 @@ impl Drop for Turn {
 
 /// One after another, so that several accounts do not ask at one moment.
 pub async fn check(accounts: &'static Accounts, app: Weak<App>) {
-    let resting = accounts.resting();
-    if resting.is_empty() {
+    if accounts.resting().is_empty() {
         return;
     }
     let Some(_turn) = Turn::take() else { return };
-    for (slot, service) in resting {
+    for (slot, service) in accounts.to_check(ROUND.fetch_add(1, Ordering::SeqCst)) {
         match service.check_beside().await {
             Ok(Some(new_mail)) if new_mail > 0 => {
                 let email = service.who().unwrap_or_default().email;
