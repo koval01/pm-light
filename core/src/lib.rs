@@ -6,6 +6,7 @@
 // (rust-lang/rust#159228). 144 was enough; the nightly jobs in sanitizers.yml refuse any such warning.
 #![recursion_limit = "256"]
 
+pub mod accounts;
 pub mod calendar;
 pub mod categories;
 pub mod client;

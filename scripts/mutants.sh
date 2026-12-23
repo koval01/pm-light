@@ -30,6 +30,9 @@ FILES=(
     core/src/mime.rs
     core/src/tls.rs
     core/src/vault.rs
+    core/src/accounts.rs
+    core/src/service/resting.rs
+    core/src/service/saved.rs
     core/src/dns.rs
     core/src/dns/server.rs
     core/src/dns/plain.rs

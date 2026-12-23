@@ -48,7 +48,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("app/ui/panels.slint", 397),
     ("core/src/timing.rs", 385),
     ("app/src/preview.rs", 383),
-    ("core/src/service.rs", 380),
+    ("core/src/service.rs", 316),
     ("core/src/mapping/settings.rs", 368),
     ("core/src/journal.rs", 367),
     ("core/src/print.rs", 365),
@@ -64,7 +64,6 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/proofs/seal.rs", 326),
     ("core/src/service/sending.rs", 321),
     ("app/src/screen_tour.rs", 319),
-    ("core/src/service/sign_in.rs", 314),
     ("app/src/print_dialog.rs", 308),
     ("app/src/palette.rs", 307),
 ];

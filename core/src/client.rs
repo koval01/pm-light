@@ -245,7 +245,7 @@ impl Client {
     }
 
     /// Nothing asked before this moment answers anything asked after it.
-    fn forget_answers(&self) {
+    pub(crate) fn forget_answers(&self) {
         self.kept.lock().clear();
         self.reads.forget();
         self.fetches.forget();

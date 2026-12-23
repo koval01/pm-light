@@ -1,9 +1,8 @@
-//! Signing in and out, and reopening a saved session.
+//! Signing in and out, and opening the keys.
 
 use super::{
-    Address, AddressInput, AuthInfo, AuthStep, Deserialize, Ending, Engine, Error, KeySaltRow, Link, LockedKey, Login,
-    Method, Result, STANDARD, SavedSession, Service, Session, Stage, StageListener, TWO_FACTOR_TOTP, Value, Zeroizing,
-    json, mail_store, number, on_worker, text, vault,
+    Address, AddressInput, AuthInfo, AuthStep, Deserialize, Error, KeySaltRow, LockedKey, Login, Method, Result,
+    Service, Session, Stage, StageListener, TWO_FACTOR_TOTP, Value, Zeroizing, json, number, on_worker, text,
 };
 
 impl Service {
@@ -226,75 +225,10 @@ impl Service {
         *self.stage_listener.lock() = Some(listener);
     }
 
-    fn reach(&self, stage: Stage) {
+    pub(super) fn reach(&self, stage: Stage) {
         log::info!("start: {stage:?}");
         if let Some(listener) = self.stage_listener.lock().as_ref() {
             listener(stage);
-        }
-    }
-
-    /// The start of the app: a saved session Proton cannot answer for yet is waited on, not lost.
-    pub async fn reopen(&self) -> AuthStep {
-        // The page came back after resting: nothing here ever closed.
-        if self.key_secret.lock().is_some() {
-            return AuthStep::Ready;
-        }
-        self.restore()
-            .await
-            .unwrap_or_else(|error| AuthStep::Waiting { link: error.link().unwrap_or(Link::Unavailable) })
-    }
-
-    /// Reopens the last session. Only Proton's refusal forgets it: a machine that starts offline,
-    /// or a bad minute on Proton's side, must find the account still there.
-    pub async fn restore(&self) -> Result<AuthStep> {
-        self.reach(Stage::Session);
-        let store = self.store.clone();
-        // On a worker: this call lasts for as long as the system's question stays unanswered.
-        let Some(saved) = on_worker(move || Ok(store.load())).await?.map(Zeroizing::new) else {
-            return Ok(AuthStep::Credentials);
-        };
-        if serde_json::from_str::<vault::Envelope>(&saved).is_ok() {
-            return Ok(AuthStep::Locked);
-        }
-        self.resume(saved.as_bytes()).await
-    }
-
-    pub(super) async fn resume(&self, plain: &[u8]) -> Result<AuthStep> {
-        let Ok(saved) = serde_json::from_slice::<SavedSession>(plain) else {
-            self.store.clear();
-            return Ok(AuthStep::Credentials);
-        };
-        let Ok(secret) = STANDARD.decode(saved.key_secret.as_bytes()).map(Zeroizing::new) else {
-            self.store.clear();
-            return Ok(AuthStep::Credentials);
-        };
-        log::info!("reopening the saved session");
-        let store_key = saved.store_key.as_ref().and_then(|text| STANDARD.decode(text.as_bytes()).ok());
-        *self.store_key.lock() =
-            store_key.and_then(|bytes| <[u8; mail_store::KEY_BYTES]>::try_from(bytes).ok()).map(Zeroizing::new);
-        self.client.set_session(Some(saved.session.clone()));
-        self.reach(Stage::Connecting);
-        let reopened = async {
-            let (keys, rows) = self.fetch_key_material().await?;
-            self.reach(Stage::Keys);
-            self.open(keys, rows, secret).await
-        };
-        match reopened.await {
-            Ok(()) => {
-                log::info!("the session is open");
-                Ok(AuthStep::Ready)
-            }
-            Err(Error::SessionEnded) => Ok(AuthStep::Credentials),
-            // The saved secret no longer opens the keys, and no amount of waiting will change that.
-            Err(Error::Crypto(_)) => {
-                log::warn!("the saved secret no longer opens the keys");
-                self.client.end_session(Ending::Refused);
-                Ok(AuthStep::Credentials)
-            }
-            Err(error) => {
-                log::warn!("the session waits: {}", error.kind());
-                Err(error)
-            }
         }
     }
 

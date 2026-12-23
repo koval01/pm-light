@@ -15,7 +15,9 @@ mod programs;
 #[cfg(feature = "proofs")]
 pub mod proofs;
 mod protection;
+mod resting;
 mod rows;
+mod saved;
 mod sending;
 mod sensitive;
 mod settings;
@@ -116,17 +118,6 @@ pub trait SessionStore: Send + Sync {
     fn clear_attempts(&self) {}
 }
 
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct SavedSession {
-    session: Session,
-    /// Enough to read mail, not to log in.
-    key_secret: Zeroizing<String>,
-    /// Opens the mail kept on disk. Here it is sealed with the session, and goes with it.
-    #[serde(default)]
-    store_key: Option<Zeroizing<String>>,
-}
-
 /// What the start of the app is busy with, so that a wait has a name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -179,6 +170,7 @@ pub struct Service {
     crypto: Arc<dyn Crypto>,
     store: Arc<dyn SessionStore>,
     key_secret: Arc<Mutex<Option<Zeroizing<Vec<u8>>>>>,
+    rest: resting::Rest,
     addresses: RwLock<Vec<Address>>,
     login: Mutex<Login>,
     sender_keys: Mutex<HashMap<String, Vec<String>>>,
@@ -259,6 +251,7 @@ impl Service {
             crypto: engine(),
             store,
             key_secret: Arc::default(),
+            rest: resting::Rest::default(),
             addresses: RwLock::default(),
             login: Mutex::default(),
             sender_keys: Mutex::default(),
@@ -287,12 +280,9 @@ impl Service {
         let weak = Arc::downgrade(&service);
         service.client.on_session_change(Box::new(move |change| {
             let Some(service) = weak.upgrade() else { return };
-            match change {
-                SessionChange::Renewed(session) => service.persist(session),
-                SessionChange::Ended(ending) => {
-                    service.forget_everything();
-                    on_sign_out(ending);
-                }
+            service.session_changed(&change);
+            if let SessionChange::Ended(ending) = change {
+                on_sign_out(ending);
             }
         }));
         service
@@ -308,61 +298,6 @@ impl Service {
     pub fn through_tor(&self) -> bool {
         self.client.through_tor()
     }
-
-    /// However the session ended, by choice or because it was revoked from elsewhere, nothing of
-    /// the account stays behind: not on disk, and not in this process.
-    fn forget_everything(&self) {
-        self.wipe_memory();
-        if let Some(dir) = self.mail_dir.lock().as_ref() {
-            mail_store::erase(dir);
-        }
-        *self.lock.lock() = LockState::default();
-        self.store.clear();
-        self.reset_attempts();
-        self.cancel_login();
-    }
-
-    /// Everything of the account held by this process: secrets are overwritten, mail is released.
-    fn wipe_memory(&self) {
-        *self.view.lock() = crate::view::View::default();
-        *self.key_secret.lock() = None;
-        *self.mail_store.write() = None;
-        *self.store_key.lock() = None;
-        self.crypto.forget_keys();
-        self.addresses.write().clear();
-        self.sender_keys.lock().clear();
-        self.mime_files.lock().clear();
-        self.opened.lock().clear();
-        self.threads.lock().clear();
-        self.logos.lock().clear();
-        self.staged.lock().clear();
-        *self.last_counts.lock() = None;
-    }
-
-    fn persist(&self, session: &Session) {
-        let secret = self.key_secret.lock().as_ref().map(|s| Zeroizing::new(STANDARD.encode(s.as_slice())));
-        let Some(secret) = secret else {
-            return;
-        };
-        let store_key = self.store_key.lock().as_ref().map(|key| Zeroizing::new(STANDARD.encode(key.as_slice())));
-        let saved = SavedSession { session: session.clone(), key_secret: secret, store_key };
-        let Ok(plain) = serde_json::to_string(&saved).map(Zeroizing::new) else { return };
-        let lock = self.lock.lock();
-        let value = match &lock.key {
-            Some(key) => vault::seal(key, &lock.salt, plain.as_bytes())
-                .ok()
-                .and_then(|envelope| serde_json::to_string(&envelope).ok())
-                .map(Zeroizing::new),
-            None => Some(plain),
-        };
-        drop(lock);
-        if let Some(value) = value {
-            if value.encode_utf16().count() * 2 > crate::WINDOWS_CREDENTIAL_BYTES {
-                log::warn!("the saved session is longer than Windows keeps: {} characters", value.len());
-            }
-            self.store.save(&value);
-        }
-    }
 }
 
 fn text(value: &Value, name: &str) -> String {
@@ -374,7 +309,8 @@ fn number(value: &Value, name: &str) -> u64 {
 }
 
 pub use print::PrintScope;
+pub use saved::Who;
 pub use sensitive::{Confirmation, TotpSetup};
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

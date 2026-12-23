@@ -1,0 +1,135 @@
+//! An account beside the one on screen. It rests: its mail and keys leave this process, and only its tokens stay, with
+//! which Proton is asked for its counts. Each account has a `Service` of its own, so that an answer meant for one can
+//! never land in another.
+
+use super::{AtomicBool, LockState, Mutex, Ordering, Service, saved::Who};
+use std::sync::atomic::AtomicU64;
+
+/// What an account is while its keys are not open.
+#[derive(Default)]
+pub(super) struct Rest {
+    /// Held over reading, changing and writing what is kept: new tokens must never be written over by older ones.
+    pub(super) saving: Mutex<()>,
+    /// The tokens are here and the keys are not: new tokens are put into what is kept already.
+    tokens_alone: AtomicBool,
+    /// Counts each time everything open was let go of, for an opening that was still under way.
+    let_go: AtomicU64,
+    who: Mutex<Option<Who>>,
+    /// The person went back from signing in here, so an answer still on its way keeps nothing.
+    given_up: AtomicBool,
+}
+
+impl Rest {
+    pub(super) fn nothing_open(&self) {
+        self.tokens_alone.store(false, Ordering::SeqCst);
+        self.let_go.fetch_add(1, Ordering::SeqCst);
+        *self.who.lock() = None;
+    }
+
+    /// Gives what `still` asks for.
+    pub(super) fn with_tokens_alone(&self) -> u64 {
+        self.tokens_alone.store(true, Ordering::SeqCst);
+        self.let_go.load(Ordering::SeqCst)
+    }
+
+    pub(super) fn tokens_alone(&self) -> bool {
+        self.tokens_alone.load(Ordering::SeqCst)
+    }
+
+    pub(super) fn given_up(&self) -> bool {
+        self.given_up.load(Ordering::SeqCst)
+    }
+
+    /// Whether nothing was let go of since.
+    pub(super) fn still(&self, since: u64) -> bool {
+        self.let_go.load(Ordering::SeqCst) == since
+    }
+}
+
+impl Service {
+    /// The name and address the account is listed under.
+    pub fn who(&self) -> Option<Who> {
+        let open = self.addresses().into_iter().next().map(|own| Who { name: own.display_name, email: own.email });
+        open.or_else(|| self.rest.who.lock().clone())
+    }
+
+    /// Unread in the inbox, by the last count.
+    pub fn unread(&self) -> Option<u64> {
+        self.last_counts.lock().as_ref().map(|counts| counts.get("inbox").map_or(0, |inbox| inbox.unread))
+    }
+
+    /// Another account takes the screen. Mail and keys go from this process, the tokens and the counts stay, and
+    /// nothing more is drawn for this account.
+    pub fn rest(&self) {
+        log::info!("an account rests");
+        *self.view_listener.lock() = None;
+        *self.stage_listener.lock() = None;
+        self.let_go();
+    }
+
+    /// The sign-in here is given up. A session Proton opened already is ended there too, so that none is left listed.
+    pub(crate) fn give_up(&self) {
+        log::info!("signing in was given up");
+        self.rest.given_up.store(true, Ordering::SeqCst);
+        self.cancel_login();
+        let (Some(me), Ok(runtime)) = (self.me.upgrade(), tokio::runtime::Handle::try_current()) else { return };
+        if self.client.session().is_some() {
+            runtime.spawn(async move { me.sign_out().await });
+        }
+    }
+
+    pub(super) fn let_go(&self) {
+        let _nothing_saved_meanwhile = self.rest.saving.lock();
+        let (who, counts) = (self.who(), self.last_counts.lock().clone());
+        self.client.forget_answers();
+        self.wipe_memory();
+        if self.client.session().is_some() {
+            self.rest.with_tokens_alone();
+            *self.rest.who.lock() = who;
+            *self.last_counts.lock() = counts;
+        }
+    }
+
+    pub fn is_resting(&self) -> bool {
+        self.rest.tokens_alone() && self.key_secret.lock().is_none()
+    }
+
+    /// Takes up the tokens kept for an account that is not on screen, sealed as `open`'s are. False when there are
+    /// none, or when they are sealed with another password: opening the account then asks for what it needs.
+    pub fn rest_beside(&self, open: &Self) -> bool {
+        self.share_lock_of(open);
+        let Some(saved) = self.read_saved() else {
+            *self.lock.lock() = LockState::default();
+            return false;
+        };
+        self.rest.with_tokens_alone();
+        *self.rest.who.lock() = saved.who.clone();
+        self.client.take_up(saved.session.clone());
+        true
+    }
+
+    /// The app password was set, changed or taken away on `open`, and holds for this account from now on too.
+    /// False when what is kept could not be read: it stays as it is.
+    pub fn follow_lock_of(&self, open: &Self) -> bool {
+        let _one_at_a_time = self.rest.saving.lock();
+        let Some(mut saved) = self.read_saved() else { return false };
+        // Newer tokens may be here already, on their way to be kept.
+        if let Some(session) = self.client.session() {
+            saved.session = session;
+        }
+        self.share_lock_of(open);
+        self.write_saved(saved);
+        true
+    }
+
+    pub(crate) fn share_lock_of(&self, open: &Self) {
+        let shared = {
+            let lock = open.lock.lock();
+            LockState { key: lock.key.clone(), salt: lock.salt.clone() }
+        };
+        *self.lock.lock() = shared;
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -458,7 +458,7 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
         }
         "mail-on-disk" => {
             preferences::change(|preferences| preferences.mail_on_disk = value == 1);
-            guard::use_mail_store(&ctx.service);
+            crate::accounts::use_mail_stores();
             application(ctx);
         }
         "measure" => connection(ctx),
