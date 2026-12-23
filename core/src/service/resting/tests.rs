@@ -76,7 +76,7 @@ fn an_account_rests_beside_the_open_one_after_a_start() {
     assert!(beside.rest_beside(&open));
     assert!(beside.is_resting());
     assert_eq!(beside.who().unwrap().email, "b@proton.me");
-    assert_eq!(beside.client.session(), Some(tokens_of("b@proton.me", "access")));
+    assert!(beside.client.session() == Some(tokens_of("b@proton.me", "access")));
 }
 
 #[test]
