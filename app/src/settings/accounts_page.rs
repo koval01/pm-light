@@ -3,7 +3,7 @@
 
 use super::{
     Ctx,
-    rows::{SettingsRow, button, entry, field, ghost, note, plain, section, segmented},
+    rows::{SettingsRow, button, entry, field, note, plain, section, segmented},
 };
 use crate::{
     Settings, account_panel, accounts, actions, auth, preferences,
@@ -18,7 +18,6 @@ const ORDER: &str = "accounts-order";
 const LIST: &str = "accounts-list";
 const ACTIONS: &str = "accounts-actions";
 const OUT: &str = "accounts-out";
-const ADD: &str = "accounts-add";
 const ACCOUNT: &str = "account:";
 /// The kind of its rows, drawn by `account_row.slint`.
 const KIND: i32 = 19;
@@ -71,7 +70,7 @@ fn list_rows(ctx: &Ctx) -> Vec<SettingsRow> {
 fn action_rows(ctx: &Ctx) -> Vec<SettingsRow> {
     let count = CHOSEN.lock().len();
     let text = ctx.say_with("accounts.out", &[("count", &count.to_string())]);
-    vec![button(OUT, &text, count > 0), ghost(ADD, &ctx.say("accounts.add"), true)]
+    vec![SettingsRow { second: ctx.say("accounts.add").into(), ..button(OUT, &text, count > 0) }]
 }
 
 /// The rows alone: the field that is searched in keeps its text and the keyboard.
@@ -90,8 +89,9 @@ pub fn page(ctx: &Ctx) {
             segmented(ORDER, &ctx.say("accounts.order"), orders, order),
             SettingsRow { detail: ctx.say("accounts.search").into(), ..field(SEARCH, "", "") },
         ]),
-        section(LIST, "", "", list_rows(ctx)),
+        // Above the list, which may be long.
         section(ACTIONS, "", "", action_rows(ctx)),
+        section(LIST, "", "", list_rows(ctx)),
     ]);
 }
 
@@ -179,11 +179,11 @@ pub fn heard(ctx: &Ctx, id: &str, part: i32, value: i32) {
             log::info!("the accounts are listed in order {value}");
             ctx.replace(LIST, list_rows(ctx));
         }
-        OUT => {
+        OUT if part == 0 => {
             let chosen = CHOSEN.lock().clone();
             sign_out(ctx, &chosen);
         }
-        ADD => {
+        OUT => {
             if let (Some(app), Some(accounts)) = (ctx.app.upgrade(), accounts::kept()) {
                 accounts::switching::add(accounts, &app);
             }

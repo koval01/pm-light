@@ -660,15 +660,13 @@ fn accounts_page(app: &App) {
         covered,
         account("EE", "Eve Example", "", false, true),
     ];
-    let actions = vec![
-        SettingsRow { button: "Sign out of selected (2)".into(), ..row(7) },
-        SettingsRow { button: "Add account".into(), ghost: true, ..row(7) },
-    ];
+    let actions =
+        vec![SettingsRow { button: "Sign out of selected (2)".into(), second: "Add account".into(), ..row(7) }];
     let section = |rows: Vec<SettingsRow>| SettingsSection { rows: model(rows), ..SettingsSection::default() };
     let settings = app.global::<Settings>();
     settings.set_title("Accounts".into());
     settings.set_tab("accounts".into());
-    settings.set_sections(model(vec![section(head), section(list), section(actions)]));
+    settings.set_sections(model(vec![section(head), section(actions), section(list)]));
     settings.set_loading(false);
     settings.set_open(true);
 }
