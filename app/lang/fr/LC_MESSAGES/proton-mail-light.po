@@ -5341,3 +5341,19 @@ msgstr "Cette signature porte sur un horodatage ou une empreinte du fichier plut
 msgctxt "Mail from Proton itself"
 msgid "Official"
 msgstr "Officiel"
+
+msgctxt "OtherRow"
+msgid "Your account"
+msgstr "Votre compte"
+
+msgctxt "AccountPanel"
+msgid "Add account"
+msgstr "Ajouter un compte"
+
+msgctxt "AuthScreen"
+msgid "Back to the other account"
+msgstr "Revenir à l'autre compte"
+
+msgctxt "App"
+msgid "Proton ended the session of one of your accounts. Add the account again to sign in."
+msgstr "Proton a mis fin à la session de l'un de vos comptes. Ajoutez-le à nouveau pour vous connecter."

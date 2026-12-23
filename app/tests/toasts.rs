@@ -90,10 +90,16 @@ fn every_error_said_in_settings_goes_the_way_that_offers_the_journal() {
 #[test]
 fn the_journal_s_window_goes_when_the_app_locks_or_the_session_ends() {
     let text = fs::read_to_string(app().join("src/auth.rs")).expect("the sign-in");
+    let body = |text: &str, function: &str| {
+        let after = text.split_once(function).expect(function).1;
+        after.split("\n}\n").next().expect("its end").to_string()
+    };
+    let clearing = body(&text, "pub fn clear_mailbox(");
+    assert!(clearing.contains("journal_window::close()"), "the journal stays open");
+    assert!(clearing.contains("dns_window::close()"), "the choice of a DNS server stays open");
     for function in ["pub fn locked(", "pub fn session_ended("] {
-        let body = text.split_once(function).expect(function).1;
-        let body = body.split("\n}\n").next().expect("its end");
-        assert!(body.contains("journal_window::close()"), "{function} leaves the journal open");
-        assert!(body.contains("dns_window::close()"), "{function} leaves the choice of a DNS server open");
+        assert!(body(&text, function).contains("clear_mailbox(app)"), "{function} leaves the mailbox on screen");
     }
+    let switching = fs::read_to_string(app().join("src/accounts/switching.rs")).expect("the accounts");
+    assert!(body(&switching, "fn show(").contains("clear_mailbox(app)"), "another account leaves it on screen");
 }

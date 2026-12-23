@@ -23,6 +23,7 @@ use std::{cell::RefCell, sync::Arc, time::Duration};
 
 mod editor;
 mod files;
+pub mod leaving;
 
 const AUTOSAVE: Duration = Duration::from_millis(2500);
 const WIDTH: f32 = 720.0;
@@ -111,6 +112,7 @@ async fn save(service: Arc<Service>) {
         }
         Err(error) => {
             log::warn!("a draft was not saved: {}", error.kind());
+            DRAFT.lock().iter_mut().for_each(|draft| draft.changed = true);
             STATUS_FAILED
         }
     };
@@ -139,7 +141,7 @@ fn on_page_message(service: &Arc<Service>, message: &str) {
         }),
         "send" => send(service),
         "save" => drop(tokio::spawn(save(service.clone()))),
-        "close" => close(service),
+        "close" => leaving::close(service),
         _ => {}
     }
 }
@@ -406,25 +408,6 @@ fn send(service: &Arc<Service>) {
     });
 }
 
-/// Keeps what was written: closing is not throwing away.
-fn close(service: &Arc<Service>) {
-    OPEN.with_borrow(|open| {
-        if let Some(open) = open {
-            finish_typing(&open.window);
-            open.autosave.stop();
-        }
-    });
-    let service = service.clone();
-    tokio::spawn(async move {
-        let changed = DRAFT.lock().as_ref().is_some_and(|draft| draft.changed);
-        if changed {
-            save(service).await;
-        }
-        let saved = DRAFT.lock().as_ref().is_some_and(|draft| draft.state.draft_id.is_some());
-        finish(if saved { crate::toasts::DRAFT } else { 0 });
-    });
-}
-
 /// A saved draft goes only after a second press, asked for inside this window: a system alert would
 /// stop the whole program until it is answered.
 fn discard(service: &Arc<Service>, confirmed: bool) {
@@ -643,10 +626,10 @@ fn connect_actions(service: &Arc<Service>, window: &ComposeWindow) {
     let discarding = service.clone();
     window.on_discard_confirmed(move || discard(&discarding, true));
     let closing = service.clone();
-    window.on_dismissed(move || close(&closing));
+    window.on_dismissed(move || leaving::close(&closing));
     let closing = service.clone();
     window.window().on_close_requested(move || {
-        close(&closing);
+        leaving::close(&closing);
         slint::CloseRequestResponse::KeepWindowShown
     });
     let picking: Vec<String> = service.addresses().into_iter().map(|address| address.email).collect();

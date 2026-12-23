@@ -9,6 +9,8 @@ affiliated with Proton AG.
 
 - **Sign-in:** the app lock (setting, opening and freezing), the waiting screen on a real outage, Proton's check opening
   on the first try.
+- **Several accounts:** adding a second one, switching with a letter open, going back from the sign-in, signing one out,
+  and locking all of them. Only the core and the drawn screens were tested; two real accounts are needed.
 - **Writing:** sending of every kind except one external address and password mail, which were seen working:
   plain text, scheduled, with expiry, with undo, from the options panel and the send button's menu. A letter with rich
   text, files, a picture in the text, Cc and Bcc, and a file taken out of the saved draft went from a test account to

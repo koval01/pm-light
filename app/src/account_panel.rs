@@ -1,10 +1,10 @@
 //! The account panel, from the picture at the top right: who is signed in, the plan and the space used, and what can
 //! be done with the account from here. The picture shows the account's initials.
 
-use crate::{AccountCard, App, auth, settings};
-use proton_core::Service;
-use slint::ComponentHandle;
-use std::sync::Arc;
+use crate::{AccountCard, App, OtherAccount, accounts as here, auth, settings};
+use proton_core::{Service, accounts::Accounts};
+use slint::{ComponentHandle, ModelRc, VecModel};
+use std::rc::Rc;
 
 /// Up to two letters for the picture: the first of the first two words of the name, or the first of the address.
 pub fn initials(name: &str, email: &str) -> String {
@@ -24,34 +24,59 @@ pub fn dress(service: &Service, app: &App) {
     app.set_account_initials(initials(&name, &email).into());
 }
 
-fn first_address(service: &Service) -> (String, String) {
-    service.addresses().first().map_or_default(|address| (address.display_name.clone(), address.email.clone()))
+/// What the panel asks for with an account's slot after it.
+const SWITCH: &str = "switch:";
+
+/// The accounts to switch to: with the last count of their unread mail, where one is known.
+fn others(accounts: &Accounts) -> ModelRc<OtherAccount> {
+    let rows: Vec<OtherAccount> = accounts
+        .list()
+        .into_iter()
+        .filter(|one| !one.open)
+        .map(|one| OtherAccount {
+            choice: format!("{SWITCH}{}", one.slot).into(),
+            initials: initials(&one.name, &one.email).into(),
+            name: one.name.into(),
+            email: one.email.into(),
+            unread: one.unread.map_or(0, |unread| i32::try_from(unread).unwrap_or(i32::MAX)),
+        })
+        .collect();
+    ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 
-fn open(service: &Arc<Service>, app: &App) {
+fn first_address(service: &Service) -> (String, String) {
+    service.who().map_or_default(|who| (who.name, who.email))
+}
+
+fn open(accounts: &'static Accounts, app: &App) {
     // Asked again while open: it is open already, and covering the mail twice would leave it covered.
     if app.get_account_open() {
         return;
     }
-    let (name, email) = first_address(service);
+    let service = accounts.open();
+    let (name, email) = first_address(&service);
     app.set_account_initials(initials(&name, &email).into());
     app.set_account_card(AccountCard {
         initials: initials(&name, &email).into(),
         name: name.into(),
         email: email.into(),
         can_lock: service.lock_key().is_some(),
+        others: others(accounts),
         ..AccountCard::default()
     });
     // The mail's page sits above everything the toolkit draws, the panel too.
     crate::mail_view::covered(true);
     app.set_account_open(true);
     log::info!("the account panel opened");
-    let (service, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     tokio::spawn(async move {
         // Asked together, the user both read is fetched once.
         let (account, storage) = futures::join!(service.account(), service.storage());
         let (wording, storage) = (service.clone(), storage.ok());
         let _ = weak.upgrade_in_event_loop(move |app| {
+            if !here::on_screen(&wording) {
+                return;
+            }
             let Ok(account) = account else {
                 log::warn!("the account panel: the account did not load");
                 return;
@@ -70,34 +95,39 @@ fn open(service: &Arc<Service>, app: &App) {
     });
 }
 
-fn chosen(service: &Arc<Service>, app: &App, choice: &str) {
+fn chosen(accounts: &'static Accounts, app: &App, choice: &str) {
     if app.get_account_open() {
         crate::mail_view::covered(false);
     }
     app.set_account_open(false);
     match choice {
-        "settings" => settings::open(service, app, "overview"),
+        "settings" => settings::open(&accounts.open(), app, "overview"),
         "lock" => {
-            if service.lock_now() {
-                auth::locked(service, app);
+            if accounts.lock() {
+                auth::locked(accounts, app);
             }
         }
-        "sign-out" => auth::ask_to_sign_out(service, app),
-        _ => {}
+        "sign-out" => auth::ask_to_sign_out(&accounts.open(), app),
+        "add" => here::switching::add(accounts, app),
+        _ => {
+            if let Some(slot) = choice.strip_prefix(SWITCH) {
+                here::switching::to(accounts, app, slot.to_string());
+            }
+        }
     }
 }
 
-pub fn connect(service: &Arc<Service>, app: &App) {
-    let (opening, weak) = (service.clone(), app.as_weak());
+pub fn connect(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
     app.on_account_requested(move || {
         if let Some(app) = weak.upgrade() {
-            open(&opening, &app);
+            open(accounts, &app);
         }
     });
-    let (choosing, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.on_account_chosen(move |choice| {
         if let Some(app) = weak.upgrade() {
-            chosen(&choosing, &app, &choice);
+            chosen(accounts, &app, &choice);
         }
     });
 }

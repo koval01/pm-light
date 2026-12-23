@@ -82,9 +82,8 @@ mod webviews;
 mod window_check;
 mod window_place;
 
-use proton_core::{REPOSITORY, Service};
-use std::sync::Arc;
-use view::{apply_filters, close_mail, list_title, open_info, open_mail, publish, show_images, show_stage};
+use proton_core::{REPOSITORY, accounts::Accounts};
+use view::{apply_filters, close_mail, list_title, open_info, open_mail, show_images};
 
 /// The window as Slint generates it. That code is not ours to hold to our lints, so they stop at
 /// this module, and everything else is held to all of them.
@@ -115,39 +114,27 @@ fn dress(app: &App) {
     app.set_commit_link(format!("{REPOSITORY}/tree/{commit}").into());
 }
 
-/// The mailbox lives in the core, and every change of it is drawn here.
-fn follow_the_view(service: &Arc<Service>, app: &App) {
-    let (views, weak) = (Arc::downgrade(service), app.as_weak());
-    service.on_view(Box::new(move |update| {
-        if let Some(service) = views.upgrade() {
-            publish(&service, &weak, update);
-        }
-    }));
+fn connect_mail(accounts: &'static Accounts, app: &App) {
     let weak = app.as_weak();
-    service.on_stage(Box::new(move |stage| show_stage(&weak, stage)));
-}
-
-fn connect_mail(service: &Arc<Service>, app: &App) {
-    let (folders, weak) = (service.clone(), app.as_weak());
     app.on_open_folder(move |id| {
-        let (service, id, weak) = (folders.clone(), id.to_string(), weak.clone());
+        let (service, id, weak) = (accounts.open(), id.to_string(), weak.clone());
         log::info!("opening {}", view::folder_for_the_journal(&id));
         list_title(&weak, &id);
         mail_view::close();
         view::let_go_of_mail();
         tokio::spawn(async move { service.view_open(&id).await });
     });
-    let (mails, weak) = (service.clone(), app.as_weak());
-    app.on_open_mail(move |id| open_mail(&mails, &weak, &id));
-    let (closing, weak) = (service.clone(), app.as_weak());
-    app.on_close_mail(move || close_mail(&closing, &weak));
-    let (stepping, weak) = (service.clone(), app.as_weak());
-    app.on_step(move |delta| view::step(&stepping, &weak, delta));
+    let weak = app.as_weak();
+    app.on_open_mail(move |id| open_mail(&accounts.open(), &weak, &id));
+    let weak = app.as_weak();
+    app.on_close_mail(move || close_mail(&accounts.open(), &weak));
+    let weak = app.as_weak();
+    app.on_step(move |delta| view::step(&accounts.open(), &weak, delta));
     app.on_info_requested(open_info);
 }
 
 /// The window's own: its close button, the menus that are the system's, and the More button.
-fn connect_window(service: &Arc<Service>, app: &App) {
+fn connect_window(accounts: &'static Accounts, app: &App) {
     let weak = app.as_weak();
     app.on_more_requested(move || {
         if let Some(app) = weak.upgrade() {
@@ -156,7 +143,7 @@ fn connect_window(service: &Arc<Service>, app: &App) {
     });
     tray::listen(app);
     // Closing the window leaves the app in the tray, and its webview goes with the window.
-    let (closing, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.window().on_close_requested(move || {
         popup::close();
         if let Some(app) = weak.upgrade() {
@@ -168,31 +155,29 @@ fn connect_window(service: &Arc<Service>, app: &App) {
             log::info!("the window closed, the app quits");
             let _ = slint::quit_event_loop();
         }
-        close_mail(&closing, &weak);
+        close_mail(&accounts.open(), &weak);
         slint::CloseRequestResponse::HideWindow
     });
 }
 
-fn connect_list(service: &Arc<Service>, app: &App) {
+fn connect_list(accounts: &'static Accounts, app: &App) {
     app.on_open_link(|url| crate::outside::open_link(&url));
-    let paging = service.clone();
     app.on_load_more(move || {
-        let service = paging.clone();
+        let service = accounts.open();
         tokio::spawn(async move { service.view_more().await });
     });
-    let (images, weak) = (service.clone(), app.as_weak());
-    app.on_show_images(move || show_images(&images, &weak));
-    let reloading = service.clone();
+    let weak = app.as_weak();
+    app.on_show_images(move || show_images(&accounts.open(), &weak));
     app.on_reload(move || {
-        let service = reloading.clone();
+        let service = accounts.open();
         sync::request_check();
         tokio::spawn(async move { service.view_reload().await });
     });
 }
 
-fn connect_reading(service: &Arc<Service>, app: &App) {
-    let (filtering, weak) = (service.clone(), app.as_weak());
-    app.on_filters_changed(move || apply_filters(&filtering, &weak, None));
+fn connect_reading(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
+    app.on_filters_changed(move || apply_filters(&accounts.open(), &weak, None));
     let weak = app.as_weak();
     app.on_body_moved(move || {
         if let Some(app) = weak.upgrade() {
@@ -241,41 +226,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     look::apply(&app);
     proton_core::timing::set_zone(&preferences::get().time_zone);
     dress(&app);
-    let service = accounts::begin(&app);
+    let accounts = accounts::begin(&app);
     if account_check::asked() {
         account_check::begin();
     }
 
-    follow_the_view(&service, &app);
+    accounts::switching::follow(&accounts.open(), &app);
 
-    connect_mail(&service, &app);
-    actions::connect(&service, &app);
-    connect_window(&service, &app);
-    connect_list(&service, &app);
-    categories::connect(&service, &app);
-    search::connect(&service, &app);
-    keyboard::connect(&service, &app);
-    undo_send::connect(&service, &app);
-    settings::connect(&service, &app);
-    folder_names::connect(&service, &app);
-    connect_reading(&service, &app);
+    connect_mail(accounts, &app);
+    actions::connect(accounts, &app);
+    connect_window(accounts, &app);
+    connect_list(accounts, &app);
+    categories::connect(accounts, &app);
+    search::connect(accounts, &app);
+    keyboard::connect(accounts, &app);
+    undo_send::connect(accounts, &app);
+    settings::connect(accounts, &app);
+    folder_names::connect(accounts, &app);
+    connect_reading(accounts, &app);
 
     list_title(&app.as_weak(), auth::FIRST_FOLDER);
     notifications::prepare();
-    sync::start(&service, &app);
-    auth::connect(&service, &app);
+    sync::start(accounts, &app);
+    auth::connect(accounts, &app);
     journal_window::connect(&app);
     dns_window::connect(&app);
     tour::connect(&app);
-    list_style::connect(&service, &app);
+    list_style::connect(accounts, &app);
     incoming::listen();
-    let (tor_settings, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.on_open_tor_settings(move || {
         if let Some(app) = weak.upgrade() {
-            settings::open(&tor_settings, &app, "tor");
+            settings::open(&accounts.open(), &app, "tor");
         }
     });
-    tor_link::begin(&service, &app);
+    tor_link::begin(accounts, &app);
     app.show()?;
     modal::after_show(&app, |app| {
         window_place::restore(&app);

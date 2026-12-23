@@ -2,7 +2,17 @@
 // what can be done with the account from here. A click outside it or Escape closes it.
 
 import { Theme, Icon } from "base.slint";
-import { Secret } from "settings.slint";
+import { Secret } from "secret.slint";
+
+// An account signed in beside the one on screen.
+export struct OtherAccount {
+    // What the panel says when it is chosen.
+    choice: string,
+    initials: string,
+    name: string,
+    email: string,
+    unread: int,
+}
 
 export struct AccountCard {
     name: string,
@@ -15,6 +25,7 @@ export struct AccountCard {
     loaded: bool,
     // Only an app with a password of its own can be locked.
     can-lock: bool,
+    others: [OtherAccount],
 }
 
 component PanelRow {
@@ -52,9 +63,62 @@ component PanelRow {
     }
 }
 
+component OtherRow {
+    in property <OtherAccount> account;
+    callback clicked();
+    height: 44px;
+    accessible-role: button;
+    accessible-label: root.account.name;
+    Rectangle {
+        border-radius: 8px;
+        background: touch.has-hover || address.has-hover ? Theme.hover : transparent;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 10px;
+        spacing: 10px;
+        Rectangle {
+            y: (parent.height - self.height) / 2;
+            width: 28px;
+            height: 28px;
+            border-radius: 14px;
+            background: Theme.muted;
+            Text { text: root.account.initials; color: Theme.panel; font-size: 11px; font-weight: 700; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.account.name != "" ? root.account.name : @tr("Your account");
+                color: Theme.foreground;
+                font-size: 13px;
+                overflow: elide;
+            }
+            address := Secret {
+                height: 16px;
+                text: root.account.email;
+                hidden: true;
+                size: 11px;
+                clicked => { root.clicked(); }
+            }
+        }
+        if root.account.unread > 0: Text {
+            text: root.account.unread > 999 ? "999+" : root.account.unread;
+            color: Theme.accent;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
 export component AccountPanel {
     in property <AccountCard> card;
-    // "settings", "lock", "sign-out", or "close".
+    // "settings", "lock", "sign-out", "add", "close", or the choice of another account.
     callback chosen(string);
 
     // Anywhere outside the panel closes it.
@@ -153,6 +217,22 @@ export component AccountPanel {
             Rectangle { height: 1px; background: Theme.border; }
             VerticalLayout {
                 spacing: 2px;
+                // At the smallest window four stand beside everything else, and the rest are scrolled to.
+                if root.card.others.length > 0: Flickable {
+                    height: min(root.card.others.length, 4) * 44px;
+                    content-height: root.card.others.length * 44px;
+                    VerticalLayout {
+                        for account in root.card.others: OtherRow {
+                            account: account;
+                            clicked => { root.chosen(account.choice); }
+                        }
+                    }
+                }
+                PanelRow {
+                    icon: @image-url("icons/plus.svg");
+                    text: @tr("Add account");
+                    clicked => { root.chosen("add"); }
+                }
                 PanelRow {
                     icon: @image-url("icons/settings.svg");
                     text: @tr("Account settings");

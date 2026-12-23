@@ -3,12 +3,15 @@
 //! again by itself, and the words Proton answered with go to the person, never to a log.
 
 mod silence;
+mod verification;
 
 use crate::{
-    App, Auth, actions, composer, guard, incoming, keyboard, preview, session, settings, sync, tray, verify, view,
+    App, Auth, accounts, actions, composer, guard, incoming, keyboard, preview, session, settings, sync, tray, verify,
+    view,
 };
 use proton_core::{
     AuthStep, Service,
+    accounts::Accounts,
     client::Ending,
     error::{Error, Link},
 };
@@ -89,6 +92,7 @@ fn show_step(app: &App, step: i32) {
         crate::dns_window::close();
     }
     auth.set_dns_name(crate::dns_window::name(app).into());
+    auth.set_another_account(accounts::another());
     auth.set_step(step);
     view::reveal(app);
 }
@@ -134,6 +138,7 @@ async fn who_was_silent(service: &Service, answer: &proton_core::error::Result<A
 fn go_on(service: &Arc<Service>, weak: &Weak<App>, answer: proton_core::error::Result<AuthStep>, silent: Option<i32>) {
     let (service, again) = (service.clone(), weak.clone());
     let _ = weak.upgrade_in_event_loop(move |app| match answer {
+        _ if !accounts::on_screen(&service) => log::info!("an account answered after another took the window"),
         Ok(step) => apply(&service, &app, &again, step),
         Err(error) => show_error(&app, &error, silent),
     });
@@ -147,6 +152,7 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
             crate::tour::offer(app);
             crate::list_style::offer(app);
             app.global::<Auth>().set_session_ended(false);
+            accounts::opened();
             open_mailbox(service, weak);
             guard::say_if_restarted(app);
         }
@@ -155,12 +161,12 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
         AuthStep::Mailbox => show_step(app, STEP_MAILBOX),
         AuthStep::Locked => show_locked(service, app),
         AuthStep::Waiting { link } => wait_for(service, app, weak, link),
-        AuthStep::Verify { challenge } => show_verification(service, app, weak, &challenge.web_url),
+        AuthStep::Verify { challenge } => verification::show(service, app, weak, &challenge.web_url),
     }
 }
 
-/// The app locked itself: nothing of the mailbox stays on screen until it is opened again.
-pub fn locked(service: &Arc<Service>, app: &App) {
+/// Nothing of a mailbox stays on screen: it was locked, its session ended, or another account takes its place.
+pub fn clear_mailbox(app: &App) {
     // First: it may lie over a window that goes next.
     crate::popup::close();
     crate::journal_window::close();
@@ -171,7 +177,23 @@ pub fn locked(service: &Arc<Service>, app: &App) {
     settings::abandon(app);
     view::forget_mailbox(app);
     tray::show_unread(app, 0);
-    show_locked(service, app);
+}
+
+/// The app locked itself, and stays so until it is opened again.
+pub fn locked(accounts: &Accounts, app: &App) {
+    clear_mailbox(app);
+    // Locked while an account was being added, the one before it is back.
+    accounts::switching::follow(&accounts.open(), app);
+    show_locked(&accounts.open(), app);
+}
+
+/// Before an account's first screen: none of the one before it.
+pub fn begin_again(app: &App) {
+    let auth = app.global::<Auth>();
+    auth.set_username(SharedString::new());
+    auth.set_session_ended(false);
+    app.set_loading(true);
+    show_step(app, STEP_NONE);
 }
 
 fn show_locked(service: &Arc<Service>, app: &App) {
@@ -193,7 +215,7 @@ fn wait_for(service: &Arc<Service>, app: &App, weak: &Weak<App>, link: Link) {
     let (service, weak) = (service.clone(), weak.clone());
     Timer::single_shot(link.retry_delay(), move || {
         let waiting = weak.upgrade().is_some_and(|app| app.global::<Auth>().get_step() == STEP_WAITING);
-        if waiting {
+        if waiting && accounts::on_screen(&service) {
             try_again(&service, &weak);
         }
     });
@@ -209,57 +231,6 @@ fn try_again(service: &Arc<Service>, weak: &Weak<App>) {
     });
 }
 
-fn verification_ended(service: &Arc<Service>, app: &App, solved: Option<(String, String)>) {
-    verify::close();
-    let (service_too, weak) = (service.clone(), app.as_weak());
-    app.global::<Auth>().set_busy(true);
-    tokio::spawn(async move {
-        let answer = service_too.continue_after_verification(solved).await;
-        let silent = who_was_silent(&service_too, &answer).await;
-        let (service, again) = (service_too.clone(), weak.clone());
-        let _ = weak.upgrade_in_event_loop(move |app| match answer {
-            Ok(step) => apply(&service, &app, &again, step),
-            // A wrong password cannot be fixed from the verification screen.
-            Err(error) => {
-                show_step(&app, STEP_CREDENTIALS);
-                show_error(&app, &error, silent);
-            }
-        });
-    });
-}
-
-fn show_verification(service: &Arc<Service>, app: &App, weak: &Weak<App>, address: &str) {
-    show_step(app, STEP_VERIFY);
-    let auth = app.global::<Auth>();
-    auth.set_verify_address(address.into());
-    auth.set_verify_in_browser(false);
-    let language = sys_locale::get_locale().unwrap_or_default();
-    let language = language.split(['-', '_']).next().unwrap_or("en").to_lowercase();
-    let page = verify::page_url(address, &language, auth.get_dark());
-    let (service, weak) = (service.clone(), weak.clone());
-    // After a frame: the space for the page does not exist until the screen has been laid out, and a
-    // webview opened into nothing stays invisible.
-    Timer::single_shot(LAID_OUT, move || {
-        let Some(app) = weak.upgrade() else { return };
-        let reporting = weak.clone();
-        let opened = page.is_some_and(|page| {
-            verify::open(&app, &page, move |outcome| {
-                let Some(app) = reporting.upgrade() else { return };
-                match outcome {
-                    verify::Outcome::Solved(solved) => verification_ended(&service, &app, solved),
-                    verify::Outcome::Closed => back_to_credentials(&service, &app),
-                }
-            })
-        });
-        app.global::<Auth>().set_verify_failed(!opened);
-    });
-}
-
-fn back_to_credentials(service: &Arc<Service>, app: &App) {
-    service.cancel_login();
-    show_step(app, STEP_CREDENTIALS);
-}
-
 /// The session is open: from here on this is the mailbox.
 fn open_mailbox(service: &Arc<Service>, app: &Weak<App>) {
     let (service, app) = (service.clone(), app.clone());
@@ -270,9 +241,11 @@ fn open_mailbox(service: &Arc<Service>, app: &Weak<App>) {
         // First: whether mail stands in conversations, and whether the inbox is shown by category, decide which counts
         // are asked for.
         futures::join!(service.read_habits(), service.read_categories());
-        let folder_count = if let (Ok(folders), Ok(counts), _) =
-            futures::join!(service.folders(), service.counts(), service.time_settings())
-        {
+        let answers = futures::join!(service.folders(), service.counts(), service.time_settings());
+        if !accounts::on_screen(&service) {
+            return;
+        }
+        let folder_count = if let (Ok(folders), Ok(counts), _) = answers {
             view::folder_rows(&app, &folders, &counts, FIRST_FOLDER);
             folders.len()
         } else {
@@ -298,7 +271,9 @@ pub fn refresh_folders_after(service: &Arc<Service>, app: &Weak<App>, then: impl
     let active =
         crate::actions::main_window().map_or_else(|| FIRST_FOLDER.to_string(), |app| app.get_folder_id().to_string());
     tokio::spawn(async move {
-        if let (Ok(folders), Ok(counts)) = (service.folders().await, service.counts().await) {
+        if let (Ok(folders), Ok(counts)) = (service.folders().await, service.counts().await)
+            && accounts::on_screen(&service)
+        {
             view::folder_rows(&weak, &folders, &counts, &active);
         }
         let _ = weak.upgrade_in_event_loop(move |app| then(&app));
@@ -313,22 +288,16 @@ pub fn start(service: &Arc<Service>, app: &Weak<App>) {
     });
 }
 
-/// However the session ended, nothing of the account stays on screen.
-pub fn session_ended(app: &Weak<App>, ending: Ending) {
-    let _ = app.upgrade_in_event_loop(move |app| {
-        crate::popup::close();
-        crate::journal_window::close();
-        crate::dns_window::close();
-        incoming::mailbox_closed();
-        preview::close();
+/// However the session ended, nothing of the account stays on screen. The key Touch ID gives opens every account, and
+/// goes with the `last` of them.
+pub fn session_ended(app: &App, ending: Ending, last: bool) {
+    clear_mailbox(app);
+    if last {
         session::forget_unlock_key();
-        composer::abandon();
-        settings::abandon(&app);
-        view::forget_mailbox(&app);
-        show_step(&app, STEP_CREDENTIALS);
-        app.global::<Auth>().set_session_ended(ending == Ending::Refused);
-        crate::bring_back::show(&app);
-    });
+    }
+    show_step(app, STEP_CREDENTIALS);
+    app.global::<Auth>().set_session_ended(ending == Ending::Refused);
+    crate::bring_back::show(app);
 }
 
 pub fn ask_to_sign_out(service: &Arc<Service>, app: &App) {
@@ -346,22 +315,22 @@ fn digits_of(text: &str) -> String {
     text.chars().filter(char::is_ascii_digit).take(CODE_LENGTH).collect()
 }
 
-pub fn connect(service: &Arc<Service>, app: &App) {
+pub fn connect(accounts: &'static Accounts, app: &App) {
     let auth = app.global::<Auth>();
-    let (signing, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     auth.on_sign_in(move || {
         let Some(app) = weak.upgrade() else { return };
         let auth = app.global::<Auth>();
         let username = auth.get_username().to_string();
         let password = Zeroizing::new(auth.get_password().to_string());
-        let service = signing.clone();
-        act(&signing, &app, async move { service.sign_in(&username, &password).await });
+        let service = accounts.open();
+        act(&accounts.open(), &app, async move { service.sign_in(&username, &password).await });
     });
-    let (coding, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     let submit_code = move |code: String| {
         let Some(app) = weak.upgrade() else { return };
-        let service = coding.clone();
-        act(&coding, &app, async move { service.submit_totp(&code).await });
+        let service = accounts.open();
+        act(&accounts.open(), &app, async move { service.submit_totp(&code).await });
     };
     let submit = submit_code.clone();
     let weak = app.as_weak();
@@ -376,28 +345,28 @@ pub fn connect(service: &Arc<Service>, app: &App) {
         }
     });
     auth.on_recovery_sent(move |code| submit_code(code.trim().to_string()));
-    let (opening, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     auth.on_mailbox_sent(move || {
         let Some(app) = weak.upgrade() else { return };
         let auth = app.global::<Auth>();
         let password = Zeroizing::new(auth.get_mailbox().to_string());
-        let service = opening.clone();
-        act(&opening, &app, async move { service.submit_mailbox_password(&password).await });
+        let service = accounts.open();
+        act(&accounts.open(), &app, async move { service.submit_mailbox_password(&password).await });
     });
-    let (unlocking, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     auth.on_unlock(move || {
         let Some(app) = weak.upgrade() else { return };
         let auth = app.global::<Auth>();
         let password = Zeroizing::new(auth.get_lock_password().to_string());
-        let service = unlocking.clone();
-        act(&unlocking, &app, async move { service.unlock_app(&password).await });
+        let service = accounts.open();
+        act(&accounts.open(), &app, async move { service.unlock_app(&password).await });
     });
-    let (touching, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     auth.on_touch_unlock(move || {
         let Some(app) = weak.upgrade() else { return };
         let reason = app.global::<Auth>().get_touch_reason().to_string();
-        let service = touching.clone();
-        act(&touching, &app, async move {
+        let service = accounts.open();
+        act(&accounts.open(), &app, async move {
             let confirmed = tokio::task::spawn_blocking(move || session::touch_id::confirm(&reason)).await;
             if !confirmed.unwrap_or(false) {
                 return Err(Error::Cancelled);
@@ -406,11 +375,17 @@ pub fn connect(service: &Arc<Service>, app: &App) {
             service.unlock_with_key(key).await
         });
     });
-    let (forgetting, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
+    auth.on_other_account(move || {
+        if let Some(app) = weak.upgrade() {
+            accounts::switching::back(accounts, &app);
+        }
+    });
+    let weak = app.as_weak();
     auth.on_forgot(move || {
         let Some(app) = weak.upgrade() else { return };
         if actions::ask_to_forget(&app) {
-            forgetting.forget_locked_session();
+            accounts.forget_all();
         }
     });
     let weak = app.as_weak();
@@ -421,40 +396,10 @@ pub fn connect(service: &Arc<Service>, app: &App) {
             crate::tor_link::leave();
         }
     });
-    connect_verification(service, app);
-}
-
-/// Proton's check of a person: back, in the browser, done, and the page kept over its place.
-fn connect_verification(service: &Arc<Service>, app: &App) {
-    let auth = app.global::<Auth>();
-    let (leaving, weak) = (service.clone(), app.as_weak());
-    auth.on_verify_back(move || {
-        if let Some(app) = weak.upgrade() {
-            back_to_credentials(&leaving, &app);
-        }
-    });
-    let weak = app.as_weak();
-    auth.on_verify_in_browser_requested(move || {
-        let Some(app) = weak.upgrade() else { return };
-        let auth = app.global::<Auth>();
-        auth.set_verify_in_browser(true);
-        crate::outside::open_link(&auth.get_verify_address());
-    });
-    let (returning, weak) = (service.clone(), app.as_weak());
-    auth.on_verify_done(move || {
-        if let Some(app) = weak.upgrade() {
-            verification_ended(&returning, &app, None);
-        }
-    });
-    let weak = app.as_weak();
-    auth.on_verify_moved(move || {
-        if let Some(app) = weak.upgrade() {
-            verify::place(&app);
-        }
-    });
+    verification::connect(accounts, app);
     auth.on_repository_requested(|| crate::outside::open_link(proton_core::REPOSITORY));
     auth.on_releases_requested(|| crate::outside::open_link(&format!("{}/releases", proton_core::REPOSITORY)));
-    crate::account_panel::connect(service, app);
+    crate::account_panel::connect(accounts, app);
 }
 
 #[cfg(test)]

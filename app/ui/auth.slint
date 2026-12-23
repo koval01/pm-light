@@ -2,6 +2,7 @@
 // never shows these. The words a server answers with come from Rust as they are.
 
 import { Theme, Logo } from "base.slint";
+import { CodeField, LoginField, MainButton } from "auth_fields.slint";
 import { JournalLink } from "journal_link.slint";
 import { Say } from "say.slint";
 
@@ -20,6 +21,8 @@ export global Auth {
     in property <int> error;
     in property <string> error-text;
     in property <bool> session-ended;
+    // Another account is signed in: whoever is adding one, or whose session here went, may go back to it.
+    in property <bool> another-account;
     in property <int> waiting-for;
     // This start goes through Tor: a person waiting long enough may leave it, after a warning.
     in property <bool> through-tor;
@@ -53,6 +56,7 @@ export global Auth {
     callback unlock();
     callback touch-unlock();
     callback forgot();
+    callback other-account();
     callback leave-tor();
     callback verify-back();
     callback verify-in-browser-requested();
@@ -63,177 +67,6 @@ export global Auth {
     callback journal-requested();
     callback dns-requested();
     callback tor-requested();
-}
-
-component LoginField {
-    in property <string> label;
-    in property <bool> secret;
-    in property <bool> enabled: true;
-    in-out property <string> text;
-    callback accepted();
-    public function take-focus() { input.focus(); }
-    forward-focus: input;
-    height: 42px;
-    opacity: root.enabled ? 1 : 0.55;
-    Rectangle {
-        border-radius: 10px;
-        // The active field stands out from the others at a glance.
-        background: input.has-focus ? Theme.panel : Theme.field;
-        border-width: input.has-focus && root.enabled ? 2px : 1px;
-        border-color: input.has-focus && root.enabled ? Theme.accent : Theme.border;
-        animate background, border-color { duration: 120ms; }
-        input := TextInput {
-            x: 14px;
-            width: parent.width - 28px;
-            height: 100%;
-            text <=> root.text;
-            enabled: root.enabled;
-            input-type: root.secret ? InputType.password : InputType.text;
-            vertical-alignment: center;
-            color: Theme.foreground;
-            // The toolkit's mask is a fixed black circle as wide as a capital, so only its size can change.
-            font-size: root.secret && root.text != "" ? 9px : 14px;
-            letter-spacing: root.secret ? 1px : 0;
-            single-line: true;
-            accepted => { root.accepted(); }
-        }
-        if root.text == "": Text {
-            x: 14px;
-            text: root.label;
-            color: Theme.muted;
-            font-size: 14px;
-            height: 100%;
-            vertical-alignment: center;
-        }
-    }
-}
-
-// One digit of a code. The block around it draws the edge, so a cell has only a line to its right,
-// and the frame of the active one lies over that line and takes the block's corners.
-component CodeCell {
-    in property <string> digit;
-    in property <bool> active;
-    in property <bool> caret;
-    in property <bool> first;
-    in property <bool> last;
-    height: 52px;
-    if !root.last: Rectangle {
-        x: parent.width - 1px;
-        width: 1px;
-        background: Theme.border;
-    }
-    Text { text: root.digit; color: Theme.foreground; font-size: 20px; font-weight: 600; }
-    if root.caret: Rectangle { width: 1.5px; height: 22px; background: Theme.accent; }
-    if root.active: Rectangle {
-        border-width: 2px;
-        border-color: Theme.accent;
-        border-top-left-radius: root.first ? 10px : 0;
-        border-bottom-left-radius: root.first ? 10px : 0;
-        border-top-right-radius: root.last ? 10px : 0;
-        border-bottom-right-radius: root.last ? 10px : 0;
-    }
-}
-
-// One real field under the cells, so that typing and pasting just work.
-export component CodeField {
-    in-out property <string> code;
-    // The digits one by one, since a string cannot be cut here.
-    in property <[string]> cells;
-    in property <bool> locked;
-    in property <bool> autofocus: true;
-    callback edited();
-    private property <int> filled: root.code.character-count;
-    private property <bool> blink: true;
-    public function take-focus() { input.focus(); }
-    pure function active(cell: int) -> bool {
-        return input.has-focus && cell == min(root.filled, 5);
-    }
-    height: 52px;
-    HorizontalLayout {
-        spacing: 10px;
-        Rectangle {
-            horizontal-stretch: 1;
-            border-radius: 10px;
-            background: Theme.panel;
-            border-width: 1px;
-            border-color: Theme.border;
-            HorizontalLayout {
-                for cell in [0, 1, 2]: CodeCell {
-                    digit: root.cells[cell];
-                    active: root.active(cell);
-                    caret: input.has-focus && root.blink && cell == root.filled;
-                    first: cell == 0;
-                    last: cell == 2;
-                }
-            }
-        }
-        VerticalLayout {
-            alignment: center;
-            Rectangle { width: 8px; height: 2px; border-radius: 1px; background: Theme.muted; }
-        }
-        Rectangle {
-            horizontal-stretch: 1;
-            border-radius: 10px;
-            background: Theme.panel;
-            border-width: 1px;
-            border-color: Theme.border;
-            HorizontalLayout {
-                for cell in [3, 4, 5]: CodeCell {
-                    digit: root.cells[cell];
-                    active: root.active(cell);
-                    caret: input.has-focus && root.blink && cell == root.filled;
-                    first: cell == 3;
-                    last: cell == 5;
-                }
-            }
-        }
-    }
-    Timer {
-        interval: 550ms;
-        running: input.has-focus;
-        triggered => { root.blink = !root.blink; }
-    }
-    input := TextInput {
-        width: 100%;
-        height: 100%;
-        text <=> root.code;
-        read-only: root.locked;
-        color: transparent;
-        selection-background-color: transparent;
-        selection-foreground-color: transparent;
-        // The cells draw the caret. macOS draws this one in the selection's colour made solid, black for a clear one.
-        text-cursor-width: 0px;
-        single-line: true;
-        edited => { root.edited(); }
-        init => {
-            if root.autofocus {
-                self.focus();
-            }
-        }
-    }
-}
-
-component MainButton {
-    in property <string> label;
-    in property <bool> enabled: true;
-    in property <bool> ghost;
-    callback clicked();
-    height: 42px;
-    Rectangle {
-        border-radius: 10px;
-        background: root.ghost ? (touch.has-hover ? Theme.hover : transparent) : root.enabled ? Theme.strong : Theme.field;
-        Text {
-            text: root.label;
-            color: root.ghost ? Theme.foreground : root.enabled ? Theme.on-strong : Theme.muted;
-            font-size: 14px;
-            font-weight: 600;
-        }
-        touch := TouchArea {
-            enabled: root.enabled;
-            mouse-cursor: pointer;
-            clicked => { root.clicked(); }
-        }
-    }
 }
 
 export component AuthScreen {
@@ -466,6 +299,12 @@ export component AuthScreen {
                         label: Auth.word-leave-tor;
                         clicked => { Auth.leave-tor(); }
                     }
+                }
+                if Auth.another-account && root.journal-offered: MainButton {
+                    ghost: true;
+                    enabled: !Auth.busy;
+                    label: @tr("Back to the other account");
+                    clicked => { Auth.other-account(); }
                 }
                 if root.error-text() != "": Text {
                     text: root.error-text();

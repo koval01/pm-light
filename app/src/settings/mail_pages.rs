@@ -29,11 +29,11 @@ const NEW_NAME: &str = "folder-name";
 const NEW_SAVE: &str = "folder-save";
 
 /// The auto-reply as it is being edited, and which folder or label is.
-static REPLY: Mutex<Option<AutoReply>> = Mutex::new(None);
-static EDITING: Mutex<Option<Editing>> = Mutex::new(None);
+pub(super) static REPLY: Mutex<Option<AutoReply>> = Mutex::new(None);
+pub(super) static EDITING: Mutex<Option<Editing>> = Mutex::new(None);
 
 #[derive(Clone)]
-enum Editing {
+pub(super) enum Editing {
     New(&'static str),
     Rename { id: String, color: String, name: String },
 }

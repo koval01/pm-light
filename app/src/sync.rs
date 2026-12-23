@@ -5,6 +5,7 @@ use crate::{App, actions, autolock, counts, notifications};
 use parking_lot::Mutex;
 use proton_core::{
     Service,
+    accounts::Accounts,
     error::{Error, Link},
 };
 use slint::{ComponentHandle, Weak};
@@ -68,7 +69,11 @@ async fn check(service: Arc<Service>, app: Weak<App>) {
     if !service.is_signed_in() {
         return;
     }
-    match service.check_mail().await {
+    let answer = service.check_mail().await;
+    if !crate::accounts::on_screen(&service) {
+        return;
+    }
+    match answer {
         Ok(None) => {
             report_link(&app, Link::Online);
             service.view_confirmed();
@@ -104,35 +109,41 @@ pub fn request_check() {
     }
 }
 
-fn beat(service: &Arc<Service>, app: &Weak<App>, runtime: &Handle, heartbeat: SystemTime, synced: &mut SystemTime) {
+fn beat(
+    accounts: &'static Accounts,
+    app: &Weak<App>,
+    runtime: &Handle,
+    heartbeat: SystemTime,
+    synced: &mut SystemTime,
+) {
     let since_heartbeat = elapsed(heartbeat);
-    autolock::check(service, app, if since_heartbeat >= WAKE_GAP { since_heartbeat } else { Duration::ZERO });
+    autolock::check(accounts, app, if since_heartbeat >= WAKE_GAP { since_heartbeat } else { Duration::ZERO });
     // Offline, the light ping notices the moment Proton is back. Online, the mail check itself
     // proves the connection, so nothing is polled for nothing.
     if *LINK.lock() == Link::Offline {
-        match runtime.block_on(service.ping()) {
+        match runtime.block_on(accounts.open().ping()) {
             Ok(()) => {
                 report_link(app, Link::Online);
-                runtime.block_on(check(service.clone(), app.clone()));
+                runtime.block_on(check(accounts.open(), app.clone()));
             }
             Err(error) => report_link(app, error.link().unwrap_or(Link::Offline)),
         }
     } else if due(elapsed(heartbeat), elapsed(*synced)) {
         if claim_check(&mut LAST_CHECK.lock(), Instant::now()) {
-            runtime.block_on(check(service.clone(), app.clone()));
+            runtime.block_on(check(accounts.open(), app.clone()));
         }
         *synced = SystemTime::now();
     }
 }
 
-pub fn start(service: &Arc<Service>, app: &App) {
-    let (service, app, runtime) = (service.clone(), app.as_weak(), Handle::current());
+pub fn start(accounts: &'static Accounts, app: &App) {
+    let (app, runtime) = (app.as_weak(), Handle::current());
     let spawned = thread::Builder::new().name("mail-sync".into()).spawn(move || {
         let mut heartbeat = SystemTime::now();
         let mut synced = heartbeat;
         loop {
             thread::sleep(HEARTBEAT);
-            beat(&service, &app, &runtime, heartbeat, &mut synced);
+            beat(accounts, &app, &runtime, heartbeat, &mut synced);
             heartbeat = SystemTime::now();
         }
     });
