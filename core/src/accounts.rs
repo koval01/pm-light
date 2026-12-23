@@ -53,6 +53,14 @@ impl Seats {
         Some(self.open.service.clone())
     }
 
+    /// The one that was open may end while another is added: then the way back leads to the next one.
+    fn leave_out(&mut self, slot: &str) {
+        self.beside.retain(|seat| seat.slot != slot);
+        if self.adding_from.as_deref() == Some(slot) {
+            self.adding_from = self.beside.first().map(|seat| seat.slot.clone());
+        }
+    }
+
     /// What is kept: without an account that is only being added.
     fn known(&self) -> Known {
         let beside = self.beside.iter().map(|seat| seat.slot.clone());
@@ -197,7 +205,7 @@ impl Accounts {
     }
 
     fn leave_out(&self, slot: &str) {
-        self.seats.lock().beside.retain(|seat| seat.slot != slot);
+        self.seats.lock().leave_out(slot);
         self.keep();
     }
 
@@ -213,8 +221,8 @@ impl Accounts {
     pub fn take_up_others(&self) {
         let open = self.open();
         for seat in self.beside() {
-            if !seat.service.is_resting() && !seat.service.rest_beside(&open) {
-                log::warn!("a resting account could not be taken up");
+            if !seat.service.is_resting() {
+                seat.service.rest_beside(&open);
             }
         }
     }
@@ -223,9 +231,7 @@ impl Accounts {
     pub fn share_lock(&self) {
         let open = self.open();
         for seat in self.beside() {
-            if !seat.service.follow_lock_of(&open) {
-                log::warn!("a resting account kept its former lock");
-            }
+            seat.service.follow_lock_of(&open);
         }
     }
 

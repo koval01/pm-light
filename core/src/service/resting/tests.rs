@@ -1,9 +1,11 @@
 use super::super::{
-    Error, Service, Session, SessionStore, Zeroizing,
+    AuthStep, Error, Service, Session, SessionStore, Zeroizing,
+    saved::SavedSession,
     tests::{Memory, runtime, sign_in_as, tokens_of},
 };
-use crate::model::Count;
-use std::sync::Arc;
+use crate::{crypto::tests::example_user, model::Count, test_server::serve};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use std::sync::{Arc, OnceLock};
 
 const NOWHERE: &str = "http://127.0.0.1:9";
 
@@ -135,7 +137,7 @@ fn a_sign_in_given_up_keeps_nothing_that_comes_later() {
 fn a_name_too_long_for_windows_gives_way_to_the_session() {
     let (service, store) = account("a@proton.me");
     for address in service.addresses.write().iter_mut() {
-        address.display_name = "n".repeat(crate::WINDOWS_CREDENTIAL_BYTES);
+        address.display_name = "n".repeat(crate::WINDOWS_CREDENTIAL_BYTES / 2);
     }
     service.client.set_session(Some(renewed("a@proton.me")));
     let kept = store.load().unwrap();
@@ -163,4 +165,56 @@ fn whoever_signs_in_next_finds_no_lists_or_categories_of_the_one_before() {
     service.client.set_session(None);
     assert!(!service.list_stands("inbox"));
     assert_eq!(*service.categories.read(), crate::categories::Categories::default());
+}
+
+#[test]
+fn with_nothing_open_new_tokens_are_not_kept() {
+    let (_, store) = account("a@proton.me");
+    let kept = store.load();
+    let started = Service::new(NOWHERE, store.clone(), Box::new(|_| {})).unwrap();
+    started.persist(&renewed("a@proton.me"));
+    assert_eq!(store.load(), kept);
+}
+
+/// A start of an account Proton answers for, with what is kept for it. While Proton answers, `meanwhile` happens.
+fn started_while(meanwhile: fn(&Service)) -> Arc<Service> {
+    let (user, secret) = example_user();
+    let started: Arc<OnceLock<Arc<Service>>> = Arc::default();
+    let known = started.clone();
+    let server = serve(move |path, _| {
+        if path != "/core/v4/users" {
+            return Some((200, r#"{"Code":1000,"Addresses":[]}"#.to_string()));
+        }
+        meanwhile(known.get().unwrap());
+        Some((200, user.clone()))
+    });
+    let service = Service::new(&server.base, Arc::new(Memory::default()), Box::new(|_| {})).unwrap();
+    service.write_saved(SavedSession {
+        session: tokens_of("a@proton.me", "access"),
+        key_secret: Zeroizing::new(STANDARD.encode(secret)),
+        store_key: Some(Zeroizing::new(STANDARD.encode([7; crate::mail_store::KEY_BYTES]))),
+        who: None,
+    });
+    assert!(started.set(service.clone()).is_ok());
+    service
+}
+
+#[test]
+fn an_account_left_alone_while_it_opens_is_open() {
+    let service = started_while(|_| {});
+    assert_eq!(runtime().block_on(service.restore()).unwrap(), AuthStep::Ready);
+    assert!(service.is_signed_in() && !service.is_resting());
+    assert!(service.store_key.lock().as_ref().is_some_and(|key| **key == [7; crate::mail_store::KEY_BYTES]));
+}
+
+#[test]
+fn an_account_left_for_another_while_it_opens_rests() {
+    let service = started_while(Service::rest);
+    assert!(matches!(runtime().block_on(service.restore()), Err(Error::Cancelled)));
+    assert!(service.is_resting() && !service.is_signed_in());
+    assert!(service.key_secret.lock().is_none() && service.store_key.lock().is_none());
+    let saved = service.read_saved().unwrap();
+    assert!(saved.session == tokens_of("a@proton.me", "access"));
+    let store_key = STANDARD.encode([7; crate::mail_store::KEY_BYTES]);
+    assert_eq!(saved.store_key.as_deref(), Some(&store_key), "the mail kept on disk can no longer be opened");
 }

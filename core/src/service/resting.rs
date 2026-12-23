@@ -99,6 +99,7 @@ impl Service {
     pub fn rest_beside(&self, open: &Self) -> bool {
         self.share_lock_of(open);
         let Some(saved) = self.read_saved() else {
+            log::warn!("a resting account could not be taken up");
             *self.lock.lock() = LockState::default();
             return false;
         };
@@ -112,7 +113,10 @@ impl Service {
     /// False when what is kept could not be read: it stays as it is.
     pub fn follow_lock_of(&self, open: &Self) -> bool {
         let _one_at_a_time = self.rest.saving.lock();
-        let Some(mut saved) = self.read_saved() else { return false };
+        let Some(mut saved) = self.read_saved() else {
+            log::warn!("a resting account kept its former lock");
+            return false;
+        };
         // Newer tokens may be here already, on their way to be kept.
         if let Some(session) = self.client.session() {
             saved.session = session;

@@ -163,6 +163,39 @@ fn signed_in_twice_an_account_is_listed_once() {
 }
 
 #[test]
+fn every_account_is_given_with_its_slot_the_open_one_first() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let slots: Vec<_> = accounts.all().into_iter().map(|(slot, _)| slot).collect();
+    assert_eq!(slots, [open_slot(&accounts), FIRST.to_string()]);
+    assert!(Arc::ptr_eq(&accounts.all()[0].1, &accounts.open()));
+}
+
+#[test]
+fn the_account_to_go_back_to_may_end_while_another_is_added() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let before = open_slot(&accounts);
+    accounts.add().unwrap();
+    assert!(accounts.ended(&before).is_none());
+    assert_eq!(computer.known().unwrap(), Known::default(), "the one left is kept, and the one being added is not");
+    let back = accounts.stop_adding().unwrap();
+    assert_eq!(back.who().unwrap().email, "a@proton.me");
+    assert_eq!(accounts.list().len(), 1);
+}
+
+#[test]
+fn with_no_account_left_the_one_being_added_is_the_only_one() {
+    let computer = Computer::default();
+    let accounts = computer.start();
+    sign_in_as(&accounts.open(), "a@proton.me");
+    accounts.add().unwrap();
+    accounts.ended(FIRST);
+    assert!(!accounts.is_adding() && accounts.stop_adding().is_none());
+    assert_eq!(accounts.list().len(), 1);
+}
+
+#[test]
 fn when_the_open_account_ends_the_next_one_takes_the_screen() {
     let computer = Computer::default();
     let accounts = two(&computer);

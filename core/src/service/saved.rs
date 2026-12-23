@@ -112,12 +112,11 @@ impl Service {
     /// session is what the person needs.
     pub(super) fn write_saved(&self, mut saved: SavedSession) {
         let Some(mut value) = self.sealed(&saved) else { return };
-        if !fits_windows(&value) && saved.who.take().is_some() {
-            let Some(shorter) = self.sealed(&saved) else { return };
-            value = shorter;
-        }
         if !fits_windows(&value) {
             log::warn!("the saved session is longer than Windows keeps: {} characters", value.len());
+            saved.who = None;
+            let Some(shorter) = self.sealed(&saved) else { return };
+            value = shorter;
         }
         self.store.save(&value);
     }
@@ -169,7 +168,6 @@ impl Service {
             return Ok(AuthStep::Credentials);
         };
         log::info!("reopening the saved session");
-        *self.store_key.lock() = saved.store_key.as_ref().and_then(|text| store_key(text));
         let opening = self.rest.with_tokens_alone();
         // Tokens this process holds already are as new as the kept ones, or newer.
         if self.client.session().is_none() {
@@ -179,6 +177,8 @@ impl Service {
         let reopened = async {
             let (keys, rows) = self.fetch_key_material().await?;
             self.reach(Stage::Keys);
+            // Only now: whatever was let go of while Proton answered, the mail on disk keeps its key.
+            *self.store_key.lock() = saved.store_key.as_ref().and_then(|text| store_key(text));
             self.open(keys, rows, secret).await
         };
         match reopened.await {
