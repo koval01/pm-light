@@ -5,7 +5,7 @@ use super::{
     Ctx,
     rows::{self, ghost, hint, keys, note, plain, record, section, segmented, swatches, switch},
 };
-use crate::{App, guard, keyboard, look, palette, preferences, startup, tray};
+use crate::{App, keyboard, look, palette, preferences, startup, tray};
 use parking_lot::Mutex;
 use proton_core::{
     journal,
