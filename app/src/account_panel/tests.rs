@@ -1,4 +1,46 @@
-use super::initials;
+use super::{initials, others};
+use proton_core::{
+    PROTON_API, Service, SessionStore,
+    accounts::{Accounts, Keeper, Known},
+};
+use slint::Model;
+use std::sync::Arc;
+
+struct Nothing;
+
+impl SessionStore for Nothing {
+    fn load(&self) -> Option<String> {
+        None
+    }
+    fn save(&self, _: &str) {}
+    fn clear(&self) {}
+    fn load_attempts(&self) -> Option<String> {
+        None
+    }
+    fn save_attempts(&self, _: &str) {}
+    fn clear_attempts(&self) {}
+}
+
+struct Two;
+
+impl Keeper for Two {
+    fn load(&self) -> proton_core::Result<Option<Known>> {
+        Ok(Some(Known { open: "0123456789abcdef".into(), beside: vec!["first".into()] }))
+    }
+    fn save(&self, _: &Known) {}
+}
+
+#[test]
+fn the_panel_lists_the_others_and_what_choosing_one_says() {
+    let make = |_: &str| Service::undecided(PROTON_API, Arc::new(Nothing), Box::new(|_| {}));
+    let accounts = Accounts::new(Arc::new(Two), Box::new(make));
+    let listed = others(&accounts);
+    let choices: Vec<_> = listed.iter().map(|one| one.choice.to_string()).collect();
+    assert_eq!(choices, ["switch:first"], "the one on screen is not among them");
+    let slot = choices[0].strip_prefix(super::SWITCH).unwrap();
+    assert!(accounts.switch_to(slot).is_some());
+    assert_eq!(others(&accounts).iter().next().unwrap().choice, "switch:0123456789abcdef");
+}
 
 #[test]
 fn the_picture_takes_the_first_letters_of_the_name() {

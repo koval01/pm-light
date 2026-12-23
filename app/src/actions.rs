@@ -5,6 +5,7 @@ use crate::{App, Auth, composer, preview, reader, tray, view};
 use parking_lot::Mutex;
 use proton_core::{
     Service,
+    accounts::Accounts,
     compose::ComposeMode,
     crypto::SignatureStatus,
     file_kind,
@@ -14,27 +15,19 @@ use proton_core::{
 };
 use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
 use slint::{ComponentHandle, Weak};
-use std::{
-    path::Path,
-    sync::{Arc, OnceLock},
-};
+use std::{path::Path, sync::Arc};
 
-static SERVICE: OnceLock<Arc<Service>> = OnceLock::new();
 static WINDOW: Mutex<Option<Weak<App>>> = Mutex::new(None);
 
 use crate::toasts::{BLOCKED, FAILED, SAVED};
 
-pub fn connect(service: &Arc<Service>, app: &App) {
-    let _ = SERVICE.set(service.clone());
+pub fn connect(accounts: &'static Accounts, app: &App) {
     *WINDOW.lock() = Some(app.as_weak());
     app.on_act(|action| run(action.as_str()));
-    let toggling = service.clone();
-    app.on_row_toggled(move |id| toggling.view_toggle(&id));
-    let checking = service.clone();
-    app.on_check_all(move |on| checking.view_check_all(on));
-    let starring = service.clone();
+    app.on_row_toggled(move |id| accounts.open().view_toggle(&id));
+    app.on_check_all(move |on| accounts.open().view_check_all(on));
     app.on_row_starred(move |id, on| {
-        let service = starring.clone();
+        let service = accounts.open();
         let changes = MessageChanges { starred: Some(on), ..Default::default() };
         spawn("marking", async move { service.view_mark(Some(vec![id.to_string()]), changes).await });
     });
@@ -46,7 +39,7 @@ pub fn connect(service: &Arc<Service>, app: &App) {
     });
     app.on_save_file(save_file);
     app.on_open_file(open_file);
-    let (writing, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.on_compose(move |mode| {
         let Some(app) = weak.upgrade() else { return };
         let mode = match mode.as_str() {
@@ -56,13 +49,13 @@ pub fn connect(service: &Arc<Service>, app: &App) {
             "draft" => ComposeMode::Draft,
             _ => ComposeMode::New,
         };
-        composer::start(&writing, &weak, mode, composer::labels(&app));
+        composer::start(&accounts.open(), &weak, mode, composer::labels(&app));
     });
 }
 
 /// The compose window has closed: say what became of the message, and show the list as it is now.
 pub fn after_compose(notice: i32) {
-    let Some(service) = SERVICE.get().cloned() else { return };
+    let Some(service) = service() else { return };
     if notice != 0 {
         toast(notice);
     }
@@ -175,7 +168,7 @@ pub fn ask_to_unsubscribe(app: &App, text: &str) -> bool {
 
 /// Everything here acts on what the core calls the targets: the rows ticked, or else the open one.
 fn run(action: &str) {
-    let Some(service) = SERVICE.get().cloned() else { return };
+    let Some(service) = service() else { return };
     let id = view::current_id().unwrap_or_default();
     let ids = None;
     match action {
@@ -255,7 +248,7 @@ fn delete(service: Arc<Service>, ids: Option<Vec<String>>) {
 }
 
 pub fn service() -> Option<Arc<Service>> {
-    SERVICE.get().cloned()
+    crate::accounts::current()
 }
 
 pub fn main_window() -> Option<App> {
@@ -263,14 +256,13 @@ pub fn main_window() -> Option<App> {
 }
 
 pub fn choose_sender(email: &str) {
-    if let Some(service) = SERVICE.get() {
-        composer::set_from(service, email);
+    if let Some(service) = service() {
+        composer::set_from(&service, email);
     }
 }
 
 pub fn block_sender() {
-    let (Some(service), Some(app)) = (SERVICE.get().cloned(), WINDOW.lock().clone().and_then(|app| app.upgrade()))
-    else {
+    let (Some(service), Some(app)) = (service(), WINDOW.lock().clone().and_then(|app| app.upgrade())) else {
         return;
     };
     let Some(email) = view::current_sender() else { return };
@@ -291,12 +283,12 @@ pub fn block_sender() {
 }
 
 pub fn snooze(choice: SnoozeChoice) {
-    let (Some(service), Some(id)) = (SERVICE.get().cloned(), view::current_id()) else { return };
+    let (Some(service), Some(id)) = (service(), view::current_id()) else { return };
     spawn("snoozing", async move { service.view_snooze(&id, choice).await });
 }
 
 pub fn move_to(target: String) {
-    let Some(service) = SERVICE.get().cloned() else { return };
+    let Some(service) = service() else { return };
     if let Some(category) = target.strip_prefix(crate::categories::TARGET).map(str::to_string) {
         spawn("moving to another category", async move { service.view_categorize(None, &category).await });
         return;
@@ -305,7 +297,7 @@ pub fn move_to(target: String) {
 }
 
 pub fn set_label(label: String, on: bool) {
-    let Some(service) = SERVICE.get().cloned() else { return };
+    let Some(service) = service() else { return };
     spawn("labelling", async move { service.view_label(None, &label, on).await });
 }
 
@@ -403,7 +395,7 @@ pub fn write_out(app: &App, file: &Attachment, data: &[u8], signature: Signature
 }
 
 pub fn save_eml() {
-    let Some(service) = SERVICE.get().cloned() else { return };
+    let Some(service) = service() else { return };
     let Some(message) = view::open_message() else { return };
     let weak = WINDOW.lock().clone();
     tokio::spawn(async move {
@@ -439,7 +431,7 @@ pub fn save_eml() {
 
 /// What can be drawn safely is looked at first, and anything else goes straight to the disk.
 fn open_file(index: i32) {
-    let Some(service) = SERVICE.get().cloned() else { return };
+    let Some(service) = service() else { return };
     let Some(message) = view::open_message() else { return };
     let Ok(index_of_file) = usize::try_from(index) else { return };
     let file = message.attachments.iter().filter(|file| !file.inline).nth(index_of_file).cloned();
@@ -452,7 +444,7 @@ fn open_file(index: i32) {
 }
 
 fn save_file(index: i32) {
-    let Some(service) = SERVICE.get().cloned() else { return };
+    let Some(service) = service() else { return };
     let Some(message) = view::open_message() else { return };
     let Ok(index) = usize::try_from(index) else { return };
     let Some(file) = message.attachments.iter().filter(|file| !file.inline).nth(index).cloned() else { return };

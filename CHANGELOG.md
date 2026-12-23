@@ -6,6 +6,12 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- Several accounts: the panel under the picture at the top right lists them, adds one more and switches to another. A
+  letter being written is kept as a draft first. One app password locks all of them, and signing out concerns only the
+  account on screen (#116).
+
 ### Security
 
 - On Linux a mail, an attachment's preview and the editor are drawn in WebKitGTK's own sandbox, which sees none of the

@@ -9,6 +9,7 @@ mod category_page;
 mod filter_pages;
 mod guarded_pages;
 mod languages;
+mod leaving;
 mod lock_page;
 mod mail_pages;
 #[cfg(feature = "proofs")]
@@ -18,8 +19,8 @@ pub mod rows;
 pub mod tabs;
 mod tor_page;
 
-use crate::{App, Say, Settings, SettingsRow, SettingsSection, mail_view, view};
-use proton_core::{Service, error::Error};
+use crate::{App, Say, Settings, SettingsRow, SettingsSection, mail_view};
+use proton_core::{Service, accounts::Accounts, error::Error};
 use slint::{ComponentHandle, Model, ModelRc, VecModel, Weak};
 use std::{cell::Cell, future::Future, rc::Rc, sync::Arc};
 
@@ -393,14 +394,6 @@ pub fn language_changed(ctx: &Ctx) {
     }
 }
 
-/// The session is gone, and what these pages showed with it.
-pub fn abandon(app: &App) {
-    GENERATION.set(GENERATION.get() + 1);
-    let settings = app.global::<Settings>();
-    settings.set_open(false);
-    settings.set_sections(ModelRc::default());
-}
-
 /// The mail goes while settings are open, and comes back after them.
 pub fn open(service: &Arc<Service>, app: &App, tab: &str) {
     log::info!("settings: {tab}");
@@ -414,43 +407,24 @@ pub fn open(service: &Arc<Service>, app: &App, tab: &str) {
     go(&Ctx { service: service.clone(), app: app.as_weak() }, tab);
 }
 
-/// Settings closed from one of its pages, for something that happens in the window behind it.
-pub fn close_for(ctx: &Ctx) {
-    if let Some(app) = ctx.app.upgrade() {
-        close(&ctx.service, &app);
-    }
-}
+pub use leaving::{abandon, close_for};
 
-fn close(service: &Arc<Service>, app: &App) {
-    GENERATION.set(GENERATION.get() + 1);
-    program_pages::forget();
-    guarded_pages::forget();
+pub fn connect(accounts: &'static Accounts, app: &App) {
     let settings = app.global::<Settings>();
-    settings.set_open(false);
-    settings.set_sections(ModelRc::default());
-    settings.set_tabs(ModelRc::default());
-    // The message being read comes back, not its row: the row may have left the list meanwhile, and a conversation's
-    // id is no message's.
-    if let Some(id) = view::open_message_id() {
-        view::open_mail(service, &app.as_weak(), &id);
-    }
-}
-
-pub fn connect(service: &Arc<Service>, app: &App) {
-    let settings = app.global::<Settings>();
-    let ctx = Ctx { service: service.clone(), app: app.as_weak() };
+    let weak = app.as_weak();
+    let ctx = move || Ctx { service: accounts.open(), app: weak.clone() };
 
     let (going, weak) = (ctx.clone(), app.as_weak());
     settings.on_go(move |id| {
         if let Some(app) = weak.upgrade() {
             app.global::<Settings>().set_notice("".into());
         }
-        go(&going, &id);
+        go(&going(), &id);
     });
-    let (leaving, weak) = (ctx.clone(), app.as_weak());
+    let weak = app.as_weak();
     settings.on_back(move || {
         if let Some(app) = weak.upgrade() {
-            close(&leaving.service, &app);
+            leaving::close(&accounts.open(), &app);
         }
     });
     let weak = app.as_weak();
@@ -463,25 +437,25 @@ pub fn connect(service: &Arc<Service>, app: &App) {
     settings.on_event(move |id, part, value| {
         if let Some(app) = weak.upgrade() {
             let tab = app.global::<Settings>().get_tab();
-            hear(&hearing, &tab, &id, part, value);
+            hear(&hearing(), &tab, &id, part, value);
         }
     });
     #[cfg(feature = "proofs")]
-    print_check::connect(&ctx, app);
+    print_check::connect(ctx.clone(), app);
     let (typing, weak) = (ctx, app.as_weak());
     settings.on_edited(move |id| {
         if let Some(app) = weak.upgrade() {
             let tab = app.global::<Settings>().get_tab();
-            typed(&typing, &tab, &id);
+            typed(&typing(), &tab, &id);
         }
     });
-    let (tools, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.on_tool_chosen(move |tool| {
         let Some(app) = weak.upgrade() else { return };
         match tool.as_str() {
-            "settings" => open(&tools, &app, FIRST_TAB),
-            "contacts" => crate::contacts::open(&tools, &app),
-            _ => open(&tools, &app, "keyboard"),
+            "settings" => open(&accounts.open(), &app, FIRST_TAB),
+            "contacts" => crate::contacts::open(&accounts.open(), &app),
+            _ => open(&accounts.open(), &app, "keyboard"),
         }
     });
 }

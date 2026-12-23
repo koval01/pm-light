@@ -1,26 +1,29 @@
-//! The accounts of this computer, as the app makes them: each with its entry in the keychain and its folder of mail.
+//! The accounts of this computer, as the app makes them: each with its entry in the keychain, its folder of mail and the
+//! same way to Proton. What the window does when another takes it is in `switching`.
 
-use crate::{App, account_check, auth, guard, session};
-use proton_core::{PROTON_API, Service, accounts::Accounts};
+pub mod switching;
+
+use crate::{App, account_check, guard, session};
+use proton_core::{PROTON_API, Result, Service, accounts::Accounts, client::Way};
 use slint::{ComponentHandle, Weak};
 use std::sync::{Arc, OnceLock};
 
 static ACCOUNTS: OnceLock<Accounts> = OnceLock::new();
+/// Chosen once for each start, and taken by every account, those added later too.
+static WAY: OnceLock<Way> = OnceLock::new();
 
-/// The account on screen. No way to Proton yet: `tor_link::begin` chooses it, Tor or not, before anything goes out.
-pub fn begin(app: &App) -> Arc<Service> {
+/// The accounts kept here. No way to Proton yet: `tor_link::begin` chooses it, Tor or not, before anything goes out.
+pub fn begin(app: &App) -> &'static Accounts {
     let weak = app.as_weak();
-    let accounts =
-        ACCOUNTS.get_or_init(|| Accounts::new(session::account_list(), Box::new(move |slot| make(slot, &weak))));
-    accounts.open()
+    ACCOUNTS.get_or_init(|| Accounts::new(session::account_list(), Box::new(move |slot| make(slot, &weak))))
 }
 
 fn make(slot: &str, app: &Weak<App>) -> Arc<Service> {
-    let ended = app.clone();
+    let (app, ended) = (app.clone(), slot.to_string());
     let service = Service::undecided(
         PROTON_API,
         session::keychain(slot),
-        Box::new(move |ending| auth::session_ended(&ended, ending)),
+        Box::new(move |ending| switching::ended(&app, ended.clone(), ending)),
     );
     // The account check borrows the session: a refresh would rotate the tokens of whoever saved it.
     if account_check::asked() {
@@ -28,7 +31,48 @@ fn make(slot: &str, app: &Weak<App>) -> Arc<Service> {
         service.forbid_changes();
     }
     guard::use_mail_store(slot, &service);
+    if let Some(Err(error)) = WAY.get().map(|way| service.choose_way(way)) {
+        log::error!("the way to Proton was not set for an account: {}", error.kind());
+    }
     service
+}
+
+pub fn choose_way(way: Way) -> Result<()> {
+    let way = WAY.get_or_init(|| way);
+    ACCOUNTS.get().map_or(Ok(()), |accounts| accounts.all().iter().try_for_each(|(_, service)| service.choose_way(way)))
+}
+
+/// The account on screen.
+pub fn current() -> Option<Arc<Service>> {
+    ACCOUNTS.get().map(Accounts::open)
+}
+
+/// Whether there is an account beside the one on screen.
+pub fn another() -> bool {
+    ACCOUNTS.get().is_some_and(|accounts| !accounts.resting().is_empty())
+}
+
+/// Whether what `service` answered may be drawn: another account may have taken the window while it was asked.
+pub fn on_screen(service: &Arc<Service>) -> bool {
+    current().is_some_and(|open| Arc::ptr_eq(&open, service))
+}
+
+/// The account on screen is open: if it was being added it is kept from now on, and the others take up what is kept
+/// for them. On a worker, for the keychain may take its time.
+pub fn opened() {
+    let Some(accounts) = ACCOUNTS.get() else { return };
+    tokio::spawn(async move {
+        if accounts.is_adding() {
+            log::info!("another account was added");
+            accounts.signed_in().await;
+        }
+        let _ = tokio::task::spawn_blocking(|| accounts.take_up_others()).await;
+    });
+}
+
+/// The app password changed on the account on screen, and holds for all.
+pub async fn share_lock() {
+    let _ = tokio::task::spawn_blocking(|| ACCOUNTS.get().map(Accounts::share_lock)).await;
 }
 
 /// After the choice whether mail is kept on disk: it holds for every account.

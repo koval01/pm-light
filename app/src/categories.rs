@@ -2,12 +2,12 @@
 //! which opens the inbox at that category as Proton's own tab does, filters and the open mail let go.
 
 use crate::{App, CategoryTab, actions, mail_view, view};
-use proton_core::{Service, categories, model::Counts};
+use proton_core::{accounts::Accounts, categories, model::Counts};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
-use std::{rc::Rc, sync::Arc};
+use std::rc::Rc;
 
-pub fn connect(service: &Arc<Service>, app: &App) {
-    let (service, weak) = (service.clone(), app.as_weak());
+pub fn connect(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
     app.on_category_chosen(move |id| {
         let id = id.to_string();
         // Proton's own word for it: the id is a number of Proton's, and names nothing of the person's.
@@ -17,7 +17,7 @@ pub fn connect(service: &Arc<Service>, app: &App) {
         if let Some(app) = weak.upgrade() {
             app.set_has_mail(false);
         }
-        let service = service.clone();
+        let service = accounts.open();
         tokio::spawn(async move { service.view_category(&id).await });
     });
 }

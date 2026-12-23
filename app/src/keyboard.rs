@@ -4,6 +4,7 @@
 use crate::{App, Settings, contacts, mail_view, palette, settings, tray, view};
 use proton_core::{
     Service,
+    accounts::Accounts,
     keymap::{Action, KeyReader},
 };
 use slint::{ComponentHandle, Weak};
@@ -116,13 +117,14 @@ pub fn allow(on: bool) {
     ALLOWED.store(on, Ordering::Relaxed);
 }
 
-/// Once there is a session to ask with.
 /// Once there is a session to ask with: the shortcuts, and whether the trash and spam empty themselves, which their
 /// lists say.
 pub fn read_settings(service: &Arc<Service>, app: &slint::Weak<crate::App>) {
     let (asking, app) = (service.clone(), app.clone());
     tokio::spawn(async move {
-        if let Ok(settings) = asking.mail_settings().await {
+        if let Ok(settings) = asking.mail_settings().await
+            && crate::accounts::on_screen(&asking)
+        {
             ALLOWED.store(settings.shortcuts, Ordering::Relaxed);
             let auto_delete = settings.auto_delete_old;
             let _ = app.upgrade_in_event_loop(move |app| app.set_auto_delete(auto_delete));
@@ -130,12 +132,12 @@ pub fn read_settings(service: &Arc<Service>, app: &slint::Weak<crate::App>) {
     });
 }
 
-pub fn connect(service: &Arc<Service>, app: &App) {
-    let (service, weak) = (service.clone(), app.as_weak());
+pub fn connect(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
     app.on_shortcut(move |key| {
         let Some(app) = weak.upgrade() else { return false };
         if key == "Command+K" {
-            palette::open(&service, &app);
+            palette::open(&accounts.open(), &app);
             return true;
         }
         // The mail is not on screen, and a key would act on a selection nobody can see.
@@ -144,7 +146,7 @@ pub fn connect(service: &Arc<Service>, app: &App) {
         }
         let action = READER.with_borrow_mut(|reader| reader.read(&key));
         if let Some(action) = action {
-            run(&service, &app, &weak, action);
+            run(&accounts.open(), &app, &weak, action);
         }
         action.is_some()
     });

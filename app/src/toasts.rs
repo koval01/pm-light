@@ -19,3 +19,5 @@ pub const NO_ENGINE: i32 = 12;
 pub const PICTURE_COPIED: i32 = 13;
 /// A mail too long for one picture: it holds the beginning.
 pub const PICTURE_CUT: i32 = 14;
+/// Proton ended the session of one account, and another took its place.
+pub const ACCOUNT_ENDED: i32 = 15;

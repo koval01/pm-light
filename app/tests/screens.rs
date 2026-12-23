@@ -621,6 +621,57 @@ fn sign_in(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     auth.set_step(0);
 }
 
+/// Several accounts: the panel lists the others, and signing in to one more has a way back. Drawn after what stands
+/// still at a moment of its own, such as a caret, for each picture moves the clock.
+fn several_accounts(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    app.set_account_open(true);
+    // Several accounts, more than stand in the panel at once, one of them with no name yet.
+    let other = |initials: &str, name: &str, email: &str, unread: i32| OtherAccount {
+        choice: "switch:first".into(),
+        initials: initials.into(),
+        name: name.into(),
+        email: email.into(),
+        unread,
+    };
+    let mut card = app.get_account_card();
+    card.others = model(vec![
+        other("BS", "Bob Sample", "bob@example.com", 3),
+        other("CE", "A name far too long to stand whole in this narrow panel", "carol@example.com", 1200),
+        other("", "", "", 0),
+        other("DE", "Dan Example", "dan@example.com", 0),
+        other("EE", "Eve Example", "eve@example.com", 7),
+    ]);
+    app.set_account_card(card);
+    shoot_at("accounts-small", 900, 580, 1.0);
+    shoot_at("accounts-full-hd", 1920, 1080, 1.0);
+    app.set_account_open(false);
+
+    let auth = app.global::<Auth>();
+    auth.set_username("ann@example.com".into());
+    // Another account is signed in, and the way back to it stands: with the longest error too.
+    auth.set_another_account(true);
+    auth.set_step(1);
+    shoot_at("sign-in-another-small", 900, 580, 1.0);
+    auth.set_error(7);
+    slint::select_bundled_translation("de").expect("German");
+    shoot_at("sign-in-longest-another-small-de", 900, 580, 1.0);
+    slint::select_bundled_translation("en").expect("English");
+    auth.set_error(0);
+    auth.set_another_account(false);
+    auth.set_username(SharedString::default());
+    auth.set_step(0);
+}
+
+/// Every part a step lights, on the rail and beside a whole sidebar: the frame holds it, and nothing else.
+fn the_tour(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    for (step, part) in [(2, "folders"), (3, "state"), (4, "search"), (5, "mail"), (6, "tools"), (7, "account")] {
+        app.set_tour_step(step);
+        shoot_at(&format!("tour-{part}"), 900, 580, 1.0);
+        shoot_at(&format!("tour-{part}-large"), 1280, 820, 1.0);
+    }
+    app.set_tour_step(0);
+}
+
 /// A failure offers the journal, and a success does not.
 fn failures_offer_the_journal(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     app.set_toast(1);
@@ -907,18 +958,13 @@ fn the_window_looks_as_it_did() {
         share: 0.2,
         loaded: true,
         can_lock: true,
+        others: ModelRc::default(),
     });
     app.set_account_open(true);
     shoot_at("account-panel", 1280, 820, 1.0);
     app.set_account_open(false);
 
-    // Every part a step lights, on the rail and beside a whole sidebar: the frame holds it, and nothing else.
-    for (step, part) in [(2, "folders"), (3, "state"), (4, "search"), (5, "mail"), (6, "tools"), (7, "account")] {
-        app.set_tour_step(step);
-        shoot_at(&format!("tour-{part}"), 900, 580, 1.0);
-        shoot_at(&format!("tour-{part}-large"), 1280, 820, 1.0);
-    }
-    app.set_tour_step(0);
+    the_tour(&app, &mut shoot_at);
 
     app.set_has_mail(false);
     app.set_folder_id("trash".into());
@@ -946,6 +992,7 @@ fn the_window_looks_as_it_did() {
     app.set_folder_id("inbox".into());
     app.set_auto_delete(false);
     conversation(&app, &mut shoot_at);
+    several_accounts(&app, &mut shoot_at);
 
     // Last, since the one window of this test now draws another: the journal in its own.
     app.hide().expect("hidden");

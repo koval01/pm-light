@@ -4,9 +4,10 @@
 use crate::{App, SearchBuilder, SearchHint, SearchSpan, actions, modal, moment_picker, view};
 use proton_core::{
     Service,
+    accounts::Accounts,
     search::{self, Form, Part, Problem},
 };
-use slint::{ComponentHandle, ModelRc, Timer, TimerMode, VecModel, Weak};
+use slint::{ComponentHandle, ModelRc, Timer, TimerMode, VecModel};
 use std::{cell::RefCell, rc::Rc, sync::Arc, time::Duration};
 
 const PAUSE: Duration = Duration::from_millis(300);
@@ -191,25 +192,25 @@ fn open_builder(service: &Arc<Service>, app: &App) {
     BUILDER.set(Some(window));
 }
 
-pub fn connect(service: &Arc<Service>, app: &App) {
-    let (typing, weak) = (service.clone(), app.as_weak());
+pub fn connect(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
     app.on_search(move |text| {
         if let Some(app) = weak.upgrade() {
-            edited(&typing, &app, &text);
+            edited(&accounts.open(), &app, &text);
         }
     });
-    let (choosing, weak) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.on_hint_chosen(move |insert| {
         let Some(app) = weak.upgrade() else { return };
         let text = search::with_hint(&app.get_query_text(), &insert);
         app.set_query_text(text.as_str().into());
         app.invoke_caret_to_end();
-        edited(&choosing, &app, &text);
+        edited(&accounts.open(), &app, &text);
     });
-    let (building, weak): (Arc<Service>, Weak<App>) = (service.clone(), app.as_weak());
+    let weak = app.as_weak();
     app.on_builder_requested(move || {
         if let Some(app) = weak.upgrade() {
-            open_builder(&building, &app);
+            open_builder(&accounts.open(), &app);
         }
     });
     show(app, "");

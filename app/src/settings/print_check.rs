@@ -34,12 +34,12 @@ pub fn page(ctx: &Ctx) {
 }
 
 /// Wires the page's two actions, once, when the window is made.
-pub fn connect(ctx: &Ctx, app: &App) {
+/// `ctx` gives the account on screen at the moment it is asked.
+pub fn connect(ctx: impl Fn() -> Ctx + Clone + 'static, app: &App) {
     let check = app.global::<Check>();
     let choosing = ctx.clone();
-    check.on_choose(move || choose(&choosing));
-    let pasting = ctx.clone();
-    check.on_check_codes(move || codes(&pasting));
+    check.on_choose(move || choose(&choosing()));
+    check.on_check_codes(move || codes(&ctx()));
 }
 
 fn say(ctx: &Ctx) -> impl Fn(&str) -> String + '_ {

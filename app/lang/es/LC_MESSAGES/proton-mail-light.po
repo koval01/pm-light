@@ -5341,3 +5341,19 @@ msgstr "Esta firma firma un sello de tiempo o un resumen del archivo en lugar de
 msgctxt "Mail from Proton itself"
 msgid "Official"
 msgstr "Oficial"
+
+msgctxt "OtherRow"
+msgid "Your account"
+msgstr "Tu cuenta"
+
+msgctxt "AccountPanel"
+msgid "Add account"
+msgstr "Añadir cuenta"
+
+msgctxt "AuthScreen"
+msgid "Back to the other account"
+msgstr "Volver a la otra cuenta"
+
+msgctxt "App"
+msgid "Proton ended the session of one of your accounts. Add the account again to sign in."
+msgstr "Proton cerró la sesión de una de tus cuentas. Vuelve a añadir la cuenta para iniciar sesión."
