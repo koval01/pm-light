@@ -3,7 +3,12 @@ use super::super::{
     saved::SavedSession,
     tests::{Memory, runtime, sign_in_as, tokens_of},
 };
-use crate::{crypto::tests::example_user, model::Count, test_server::serve};
+use crate::{
+    accounts::{Accounts, Keeper, Known},
+    crypto::tests::example_user,
+    model::Count,
+    test_server::serve,
+};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use std::sync::{Arc, OnceLock};
 
@@ -217,4 +222,110 @@ fn an_account_left_for_another_while_it_opens_rests() {
     assert!(saved.session == tokens_of("a@proton.me", "access"));
     let store_key = STANDARD.encode([7; crate::mail_store::KEY_BYTES]);
     assert_eq!(saved.store_key.as_deref(), Some(&store_key), "the mail kept on disk can no longer be opened");
+}
+
+const SETTINGS: &str = r#"{"Code":1000,"MailSettings":{"ViewMode":1}}"#;
+
+fn counted(unread: usize) -> String {
+    format!(r#"{{"Code":1000,"Counts":[{{"LabelID":"0","Total":90,"Unread":{unread}}}]}}"#)
+}
+
+/// An account resting beside another after a start, at a server that counts one more unread mail each time it is asked.
+/// While it answers, `meanwhile` happens.
+fn beside_while(meanwhile: fn(&Service)) -> (Arc<Service>, crate::test_server::Server) {
+    let started: Arc<OnceLock<Arc<Service>>> = Arc::default();
+    let known = started.clone();
+    let server = serve(move |path, asked| {
+        if path == "/mail/v4/settings" {
+            return Some((200, SETTINGS.to_string()));
+        }
+        meanwhile(known.get().unwrap());
+        Some((200, counted(asked)))
+    });
+    let store = Arc::new(Memory::default());
+    let service = Service::new(&server.base, store, Box::new(|_| {})).unwrap();
+    sign_in_as(&service, "b@proton.me");
+    service.rest();
+    assert!(started.set(service.clone()).is_ok());
+    (service, server)
+}
+
+#[test]
+fn an_account_beside_is_asked_for_its_counts_alone() {
+    let (service, server) = beside_while(|_| {});
+    let runtime = runtime();
+    assert_eq!(runtime.block_on(service.check_beside()).unwrap(), Some(0), "mail there before is not new");
+    assert_eq!(service.unread(), Some(1));
+    assert_eq!(runtime.block_on(service.check_beside()).unwrap(), Some(1));
+    assert_eq!(service.unread(), Some(2));
+    // Mail is grouped by messages in this account, which its settings say: they are read once.
+    let asked = ["/mail/v4/settings", "/mail/v4/messages/count", "/mail/v4/messages/count"];
+    assert_eq!(*server.seen.lock(), asked);
+    assert!(service.is_resting() && service.addresses.read().is_empty());
+}
+
+#[test]
+fn an_account_that_does_not_rest_is_not_asked() {
+    let server = serve(|_, _| Some((200, counted(1))));
+    let service = Service::new(&server.base, Arc::new(Memory::default()), Box::new(|_| {})).unwrap();
+    let runtime = runtime();
+    assert_eq!(runtime.block_on(service.check_beside()).unwrap(), None, "nobody is signed in");
+    sign_in_as(&service, "a@proton.me");
+    assert_eq!(runtime.block_on(service.check_beside()).unwrap(), None, "it is on screen, with a check of its own");
+    assert!(server.seen.lock().is_empty());
+}
+
+#[test]
+fn an_answer_for_an_account_let_go_of_meanwhile_is_dropped() {
+    let (service, _server) = beside_while(Service::wipe_memory);
+    assert_eq!(runtime().block_on(service.check_beside()).unwrap(), None);
+    assert_eq!(service.unread(), None, "a locked account shows a count");
+    // Opened and left again: the count is of the time before.
+    let (service, _server) = beside_while(|service| {
+        service.let_go();
+        *service.last_counts.lock() = Some([("inbox".to_string(), Count { unread: 7, total: 9 })].into());
+    });
+    assert_eq!(runtime().block_on(service.check_beside()).unwrap(), None);
+    assert_eq!(service.unread(), Some(7));
+    // Opened, with a check of its own from now on, which announces what is new.
+    let (service, _server) = beside_while(|service| sign_in_as(service, "b@proton.me"));
+    assert_eq!(runtime().block_on(service.check_beside()).unwrap(), None);
+    assert_eq!(service.unread(), None);
+}
+
+struct Three;
+
+impl Keeper for Three {
+    fn load(&self) -> crate::error::Result<Option<Known>> {
+        let slot = |digit: &str| digit.repeat(16);
+        Ok(Some(Known { open: slot("a"), beside: vec![slot("b"), slot("c"), slot("d")] }))
+    }
+    fn save(&self, _: &Known) {}
+}
+
+#[test]
+fn the_unread_mail_beside_is_added_up_without_the_account_on_screen() {
+    let make = |slot: &str| {
+        let service = Service::new(NOWHERE, Arc::new(Memory::default()), Box::new(|_| {})).unwrap();
+        let unread = match slot.chars().next() {
+            Some('a') => Some(100),
+            Some('b') => Some(3),
+            Some('c') => Some(4),
+            _ => None,
+        };
+        *service.last_counts.lock() = unread.map(|unread| [("inbox".to_string(), Count { unread, total: 200 })].into());
+        service
+    };
+    assert_eq!(Accounts::new(Arc::new(Three), Box::new(make)).unread_beside(), 7);
+}
+
+#[test]
+fn an_account_whose_settings_did_not_come_is_not_counted() {
+    let server = serve(|_, _| Some((422, r#"{"Code":2000,"Error":"no"}"#)));
+    let service = Service::new(&server.base, Arc::new(Memory::default()), Box::new(|_| {})).unwrap();
+    sign_in_as(&service, "a@proton.me");
+    service.rest();
+    assert!(runtime().block_on(service.check_beside()).is_err());
+    assert_eq!(*server.seen.lock(), ["/mail/v4/settings"]);
+    assert_eq!(service.unread(), None);
 }

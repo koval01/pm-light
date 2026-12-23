@@ -23,7 +23,18 @@ pub fn show_listed_unread(app: &App) {
 /// Two ways set it, the folders at the start and the list after it, and the badge once followed only a third.
 fn show_inbox_unread(app: &App, unread: u64) {
     app.set_inbox_unread(i32::try_from(unread).unwrap_or(i32::MAX));
-    crate::tray::show_unread(app, unread);
+    show_total(app);
+}
+
+/// The Dock and the tray count every account: the inbox on screen, and those of the others by their last check.
+pub fn show_total(app: &App) {
+    let here = u64::try_from(app.get_inbox_unread()).unwrap_or(0);
+    crate::tray::show_unread(app, here.saturating_add(crate::accounts::unread_beside()));
+}
+
+/// The mailbox went from the window, and its count with it.
+pub fn forget(app: &App) {
+    show_inbox_unread(app, 0);
 }
 
 /// Every count the window shows, and the Dock and the tray with them: a count taken by the list itself, after a mail

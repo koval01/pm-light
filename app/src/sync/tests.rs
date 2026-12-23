@@ -4,17 +4,24 @@ const SECOND: Duration = Duration::from_secs(1);
 
 #[test]
 fn stays_quiet_between_periods() {
-    assert!(!due(HEARTBEAT, 10 * SECOND));
+    assert!(!due(HEARTBEAT, 10 * SECOND, PERIOD));
 }
 
 #[test]
 fn fires_every_period() {
-    assert!(due(HEARTBEAT, PERIOD));
+    assert!(due(HEARTBEAT, PERIOD, PERIOD));
+}
+
+#[test]
+fn the_accounts_not_on_screen_are_asked_once_a_minute() {
+    assert_eq!(beside::PERIOD, 60 * SECOND);
+    assert!(!due(HEARTBEAT, PERIOD, beside::PERIOD));
+    assert!(due(HEARTBEAT, beside::PERIOD, beside::PERIOD));
 }
 
 #[test]
 fn a_late_heartbeat_means_the_machine_woke_up() {
-    assert!(due(WAKE_GAP, SECOND));
+    assert!(due(WAKE_GAP, SECOND, PERIOD));
 }
 
 #[test]

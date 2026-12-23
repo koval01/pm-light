@@ -1,4 +1,7 @@
-//! Says how many, never who or what: a notification is visible on the lock screen.
+//! Says how many, never from whom or what: a notification is visible on the lock screen. With several accounts it also
+//! says in which of them.
+
+mod pressed;
 
 use crate::{App, Words, preferences};
 use slint::{ComponentHandle, winit_030::WinitWindowAccessor};
@@ -15,30 +18,35 @@ pub fn refused_by_the_system() -> bool {
 }
 
 #[cfg(target_os = "macos")]
-pub fn prepare() {
+pub fn prepare(app: &App) {
     let _ = notify_rust::set_application(IDENTIFIER);
-    ask_for_badges();
+    if in_a_bundle() {
+        pressed::macos::listen(app);
+        ask_for_badges();
+    }
 }
 
-/// The system shows an app's Dock badge only once the app has asked for notifications with badges: before, the
-/// number was set and never seen. A program outside a bundle has no place among the system's apps, and asking from
-/// one ends it, so only the bundle asks.
+/// A program outside a bundle can still carry an identifier, from its signature: what counts is the folder it runs
+/// from. The bare program in target/native ended at its start on asking the notification centre.
+#[cfg(target_os = "macos")]
+fn in_a_bundle() -> bool {
+    is_bundled(&objc2_foundation::NSBundle::mainBundle().bundlePath().to_string())
+}
+
 /// Whether the program runs from an app bundle, the only place the system's notification centre takes it from.
 #[cfg(any(target_os = "macos", test))]
 fn is_bundled(path: &str) -> bool {
     std::path::Path::new(path).extension().is_some_and(|extension| extension.eq_ignore_ascii_case("app"))
 }
 
+/// The system shows an app's Dock badge only once the app has asked for notifications with badges: before, the
+/// number was set and never seen. A program outside a bundle has no place among the system's apps, and asking from
+/// one ends it, so only the bundle asks.
 #[cfg(target_os = "macos")]
 fn ask_for_badges() {
-    use objc2_foundation::{NSBundle, NSError};
+    use objc2_foundation::NSError;
     use objc2_user_notifications::{UNAuthorizationOptions, UNUserNotificationCenter};
 
-    // A program outside a bundle can still carry an identifier, from its signature: what counts is the folder it
-    // runs from. The bare program in target/native ended at its start on this.
-    if !is_bundled(&NSBundle::mainBundle().bundlePath().to_string()) {
-        return;
-    }
     let answered = block2::RcBlock::new(|granted: objc2::runtime::Bool, _error: *mut NSError| {
         log::info!("notifications and badges: {}", if granted.as_bool() { "allowed" } else { "not allowed" });
         REFUSED.store(!granted.as_bool(), std::sync::atomic::Ordering::Relaxed);
@@ -49,7 +57,7 @@ fn ask_for_badges() {
 }
 
 #[cfg(target_os = "windows")]
-pub fn prepare() {
+pub fn prepare(_app: &App) {
     // A package has a name of its own with Windows, and one set over it would be another program's.
     if !crate::startup::package::is_ours() {
         windows::register();
@@ -57,7 +65,7 @@ pub fn prepare() {
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-pub const fn prepare() {}
+pub const fn prepare(_app: &App) {}
 
 /// Windows shows a notification under the name an app id is registered with. With none, it comes
 /// from PowerShell, or does not show at all. The Store's package registers it; without one the
@@ -95,24 +103,46 @@ fn focused(app: &App) -> bool {
     app.window().with_winit_window(slint::winit_030::winit::window::Window::has_focus).unwrap_or(false)
 }
 
+/// The account a notification is about, where there are several.
+pub struct Whose {
+    pub slot: String,
+    pub email: String,
+}
+
+/// The title, with the account's address where there are several. It is the person's own, and nobody else is named.
+fn title_for(title: &str, whose: Option<&Whose>) -> String {
+    match whose {
+        Some(whose) if !whose.email.is_empty() => format!("{title}: {}", whose.email),
+        _ => title.to_string(),
+    }
+}
+
+/// New mail in the account on screen, which the person sees come in while they look at the window.
 pub fn announce(app: &App, count: u64) {
     log::debug!("new mail: {count}");
-    if focused(app) || !preferences::get().notifications {
+    if !focused(app) {
+        tell(app, count, crate::accounts::told_apart());
+    }
+}
+
+/// New mail in an account that is not on screen: the window, looked at or not, does not show it.
+pub fn announce_beside(app: &App, count: u64, whose: Whose) {
+    log::debug!("new mail in an account not on screen: {count}");
+    tell(app, count, Some(whose));
+}
+
+fn tell(app: &App, count: u64, whose: Option<Whose>) {
+    if !preferences::get().notifications {
         return;
     }
     let words = app.global::<Words>();
-    let title = words.get_notify_title().to_string();
+    let title = title_for(&words.get_notify_title(), whose.as_ref());
     let body = words.invoke_notify_body(count.to_string().into()).to_string();
-    // Off the window's thread: on some systems this waits for the notification to be delivered.
-    tokio::task::spawn_blocking(move || {
-        let mut notification = notify_rust::Notification::new();
-        notification.summary(&title).body(&body);
-        #[cfg(target_os = "windows")]
-        notification.app_id(&crate::startup::package::app_id().unwrap_or_else(|| IDENTIFIER.to_string()));
-        if notification.show().is_err() {
-            log::warn!("could not show a notification");
-        }
-    });
+    let mut notification = notify_rust::Notification::new();
+    notification.summary(&title).body(&body);
+    #[cfg(target_os = "windows")]
+    notification.app_id(&crate::startup::package::app_id().unwrap_or_else(|| IDENTIFIER.to_string()));
+    pressed::show(app, notification, whose);
 }
 
 #[cfg(test)]

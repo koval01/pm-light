@@ -44,6 +44,14 @@ fn others(accounts: &Accounts) -> ModelRc<OtherAccount> {
     ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 
+/// Their counts came while the panel is open.
+pub fn show_others(accounts: &Accounts, app: &App) {
+    if app.get_account_open() {
+        let card = AccountCard { others: others(accounts), ..app.get_account_card() };
+        app.set_account_card(card);
+    }
+}
+
 fn first_address(service: &Service) -> (String, String) {
     service.who().map_or_default(|who| (who.name, who.email))
 }

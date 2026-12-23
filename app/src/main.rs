@@ -247,7 +247,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     connect_reading(accounts, &app);
 
     list_title(&app.as_weak(), auth::FIRST_FOLDER);
-    notifications::prepare();
+    notifications::prepare(&app);
     sync::start(accounts, &app);
     auth::connect(accounts, &app);
     journal_window::connect(&app);

@@ -6,8 +6,8 @@ mod silence;
 mod verification;
 
 use crate::{
-    App, Auth, accounts, actions, composer, guard, incoming, keyboard, preview, session, settings, sync, tray, verify,
-    view,
+    App, Auth, accounts, actions, composer, counts, guard, incoming, keyboard, preview, session, settings, sync,
+    verify, view,
 };
 use proton_core::{
     AuthStep, Service,
@@ -153,7 +153,7 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
             crate::list_style::offer(app);
             crate::private_details::offer(app);
             app.global::<Auth>().set_session_ended(false);
-            accounts::opened();
+            accounts::opened(weak.clone());
             open_mailbox(service, weak);
             guard::say_if_restarted(app);
         }
@@ -177,7 +177,7 @@ pub fn clear_mailbox(app: &App) {
     composer::abandon();
     settings::abandon(app);
     view::forget_mailbox(app);
-    tray::show_unread(app, 0);
+    counts::forget(app);
 }
 
 /// The app locked itself, and stays so until it is opened again.
