@@ -12,24 +12,19 @@ fn outcome(url: &str) -> Option<Outcome> {
 
 #[test]
 fn a_captcha_needs_no_token_of_its_own() {
-    let solved =
-        outcome("pm-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=abc&type=captcha");
+    let solved = outcome("pm-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=abc&type=captcha");
     assert_eq!(solved, Some(Outcome::Solved(None)));
 }
 
 #[test]
 fn other_methods_hand_back_their_token() {
-    let solved =
-        outcome("pm-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=a+b&type=email");
+    let solved = outcome("pm-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=a+b&type=email");
     assert_eq!(solved, Some(Outcome::Solved(Some(("a b".to_string(), "email".to_string())))));
 }
 
 #[test]
 fn the_page_can_ask_to_leave() {
-    assert_eq!(
-        outcome("pm-light-verify://closed?nonce=0123456789abcdef0123456789abcdef"),
-        Some(Outcome::Closed)
-    );
+    assert_eq!(outcome("pm-light-verify://closed?nonce=0123456789abcdef0123456789abcdef"), Some(Outcome::Closed));
 }
 
 #[test]

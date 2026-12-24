@@ -77,14 +77,16 @@ mod folders {
     #[test]
     fn the_door_is_in_the_first_private_folder_the_system_offers() {
         let (shared, first, second) = (Folder::new(0o1777), Folder::new(0o700), Folder::new(0o700));
-        let door = place::door(crate::guard::IDENTIFIER, [shared.0.clone(), first.0.clone(), second.0.clone()], || None);
+        let door =
+            place::door(crate::guard::IDENTIFIER, [shared.0.clone(), first.0.clone(), second.0.clone()], || None);
         assert_eq!(door, Some(first.0.join("org.koval-dev.pm-light.sock")));
     }
 
     #[test]
     fn with_no_private_folder_of_the_systems_it_is_in_the_apps_own() {
         let (shared, own) = (Folder::new(0o777), Folder::new(0o700));
-        let door = place::door(crate::guard::IDENTIFIER, [shared.0.clone(), PathBuf::from("/tmp")], || Some(own.0.clone()));
+        let door =
+            place::door(crate::guard::IDENTIFIER, [shared.0.clone(), PathBuf::from("/tmp")], || Some(own.0.clone()));
         assert_eq!(door, Some(own.0.join("door")));
     }
 
@@ -199,7 +201,10 @@ mod windows {
 
     #[test]
     fn each_person_has_a_pipe_of_their_own() {
-        let (one, other) = (place::named_for(crate::guard::IDENTIFIER, &[1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0]), place::named_for(crate::guard::IDENTIFIER, &[1, 2, 0xab]));
+        let (one, other) = (
+            place::named_for(crate::guard::IDENTIFIER, &[1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0]),
+            place::named_for(crate::guard::IDENTIFIER, &[1, 2, 0xab]),
+        );
         assert_eq!(one, "org.koval-dev.pm-light.010100000000000512000000");
         assert_eq!(other, "org.koval-dev.pm-light.0102ab");
         assert_ne!(one, other);

@@ -12,17 +12,20 @@ const LEFT_BEHIND: [&str; 3] = ["journal", "native-journal", "instance"];
 
 pub struct Folders {
     /// From and to, the folder of data last: it is the sign that something is left to move.
-    pub moved: Vec<(PathBuf, PathBuf)>,
-    pub cache: Option<PathBuf>,
+    moved: Vec<(PathBuf, PathBuf)>,
+    cache: Option<PathBuf>,
 }
 
 impl Folders {
     pub fn of_this_person() -> Option<Self> {
-        let data = dirs::data_dir()?;
-        let settings = dirs::config_dir().filter(|settings| *settings != data);
-        let pair = |parent: PathBuf| (parent.join(FORMER), parent.join(IDENTIFIER));
-        let moved = settings.into_iter().chain([data]).map(pair).collect();
-        Some(Self { moved, cache: dirs::cache_dir().map(|dir| dir.join(FORMER)) })
+        Some(Self::within(dirs::data_dir()?, dirs::config_dir(), dirs::cache_dir()))
+    }
+
+    /// macOS and Windows keep settings and data in one place.
+    pub fn within(data: PathBuf, settings: Option<PathBuf>, cache: Option<PathBuf>) -> Self {
+        let settings = settings.filter(|settings| *settings != data);
+        let pair = |place: PathBuf| (place.join(FORMER), place.join(IDENTIFIER));
+        Self { moved: settings.into_iter().chain([data]).map(pair).collect(), cache: cache.map(|dir| dir.join(FORMER)) }
     }
 
     pub fn are_left(&self) -> bool {

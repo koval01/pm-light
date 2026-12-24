@@ -16,8 +16,7 @@ fn main() -> ExitCode {
         say("no session in LIVE_SESSION");
         return ExitCode::FAILURE;
     };
-    let stored =
-        Entry::new("org.koval-dev.pm-light", "session").and_then(|entry| entry.set_password(&session));
+    let stored = Entry::new("org.koval-dev.pm-light", "session").and_then(|entry| entry.set_password(&session));
     match stored {
         Ok(()) => {
             say(&format!("the session is in the system's store ({} bytes)", session.len()));

@@ -20,7 +20,9 @@ struct Shelf {
 
 impl Shelf {
     fn holding(service: &str, entries: &[(&str, &str)]) -> Self {
-        let kept = entries.iter().map(|(name, secret)| ((service.to_string(), (*name).to_string()), secret.as_bytes().to_vec()));
+        let kept = entries
+            .iter()
+            .map(|(name, secret)| ((service.to_string(), (*name).to_string()), secret.as_bytes().to_vec()));
         Self { kept: RefCell::new(kept.collect()), calls_left: Cell::new(usize::MAX), spoils: false }
     }
 
@@ -94,8 +96,8 @@ impl Home {
     }
 
     fn folders(&self) -> Folders {
-        let pair = |place: &str| (self.0.join(place).join(FORMER), self.0.join(place).join(IDENTIFIER));
-        Folders { moved: vec![pair("config"), pair("data")], cache: Some(self.0.join("cache").join(FORMER)) }
+        let at = |place: &str| self.0.join(place);
+        Folders::within(at("data"), Some(at("config")), Some(at("cache")))
     }
 
     fn has_moved(&self) {
@@ -226,6 +228,18 @@ fn what_is_under_the_present_name_stays() {
     assert!(!home.folders().are_left());
 }
 
+/// Between the two folders the program may be ended: what is left is found by the folder of data, so it goes last.
+#[test]
+fn the_folder_of_data_goes_last() {
+    let home = Home::new();
+    let settings = home.0.join("config").join(FORMER);
+    fs::remove_dir_all(&settings).unwrap();
+    // A file where a folder is expected cannot be deleted as one.
+    fs::write(&settings, "in the way").unwrap();
+    home.folders().delete();
+    assert!(home.folders().are_left());
+}
+
 /// Signed out, or with a secret store that never kept anything: only the folders go.
 #[test]
 fn with_no_secrets_the_folders_go_alone() {
@@ -240,7 +254,8 @@ fn with_no_secrets_the_folders_go_alone() {
 fn one_folder_for_all_goes_over_too() {
     let (home, shelf) = (Home::new(), shelf());
     home.write("data", FORMER, "preferences.json", "beside the mail");
-    let folders = Folders { moved: home.folders().moved.split_off(1), cache: None };
+    let data = home.0.join("data");
+    let folders = Folders::within(data.clone(), Some(data), None);
     assert_eq!(take_over(&folders, &shelf), Ok(()));
     assert_eq!(home.read("data", "preferences.json").as_deref(), Some("beside the mail"));
     assert!(!folders.are_left());
