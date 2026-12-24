@@ -7,7 +7,8 @@
 //!
 //! Then the same mail is drawn once more, and once its page has loaded, the engine's page processes are ended, as a
 //! person might in Task Manager: the picture must come back by itself. The note says so with `revived=true`. On Linux
-//! it also says whether the processes were in WebKitGTK's sandbox, with `confined=`.
+//! it also says whether the processes were in WebKitGTK's sandbox, with `confined=`, and how many of the engine's
+//! processes are left once its last page is gone, with `engine_left=`: none, or their memory is held for nothing.
 
 use super::{Purpose, draw, for_a_picture, options, stage, system};
 use crate::{App, modal, print_dialog};
@@ -23,6 +24,9 @@ mod ending;
 const ARGUMENT: &str = "--check-picture=";
 /// Far longer than a picture takes: past it the check reports the stage it stopped at.
 const PATIENCE: std::time::Duration = std::time::Duration::from_secs(20);
+/// The engine's processes are given this long to end once its last page is gone.
+#[cfg(target_os = "linux")]
+const ENGINE_ENDS: std::time::Duration = std::time::Duration::from_secs(5);
 
 thread_local! {
     static WRITE_TO: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
@@ -137,7 +141,16 @@ pub fn finish(png: &[u8], cut: bool) {
     if let Round::Ended(ended) = ROUND.get() {
         let Some(path) = WRITE_TO.take() else { return };
         log::info!("the mail picture came back after its engine was ended: {} KB", png.len() / 1024);
-        add_to_note(path, &revived(png, ended));
+        add_to_note(path.clone(), &revived(png, ended));
+        #[cfg(target_os = "linux")]
+        slint::Timer::single_shot(ENGINE_ENDS, move || {
+            // The program itself is counted too.
+            let left = crate::memory::counted_processes().len().saturating_sub(1);
+            log::info!("the mail picture is gone, and {left} processes of its engine are left");
+            add_to_note(path, &format!("engine_left={left}\n"));
+        });
+        #[cfg(not(target_os = "linux"))]
+        drop(path);
         return;
     }
     let Some(path) = WRITE_TO.with_borrow(Clone::clone) else { return };

@@ -68,6 +68,7 @@ docker run --rm \
             cat /tmp/picture.png.txt 2>/dev/null || { echo "-- no picture check"; failed=1; }
             grep -q "^width=[1-9]" /tmp/picture.png.txt 2>/dev/null || { echo "-- the mail picture was not drawn"; failed=1; }
             grep -qx "revived=true" /tmp/picture.png.txt 2>/dev/null || { echo "-- the mail picture did not come back after its engine was ended"; failed=1; }
+            grep -qx "engine_left=0" /tmp/picture.png.txt 2>/dev/null || { echo "-- the web engine left processes behind"; failed=1; }
             grep -q "a menu of [1-9]" /tmp/start.log 2>/dev/null || { echo "-- the window menu did not open"; failed=1; }
             grep -viE "^\s*$" /tmp/start.log | cut -c1-300 | tail -40
         else

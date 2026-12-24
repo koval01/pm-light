@@ -14,12 +14,12 @@ use std::{
   env::current_dir,
   path::{Path, PathBuf},
   rc::Rc,
-  sync::atomic::{AtomicBool, Ordering},
+  sync::atomic::{AtomicBool, AtomicU32, Ordering},
 };
 use webkit2gtk::{
-  ApplicationInfo, AutomationSessionExt, CookiePersistentStorage, DownloadExt, SecurityManagerExt,
-  URIRequest, URIRequestExt, URISchemeRequest, URISchemeRequestExt, URISchemeResponse,
-  URISchemeResponseExt, WebContext, WebContextExt as Webkit2gtkContextExt, WebView, WebViewExt,
+  ApplicationInfo, AutomationSessionExt, CookiePersistentStorage, DownloadExt, MemoryPressureSettings,
+  SecurityManagerExt,  URIRequest, URIRequestExt, URISchemeRequest, URISchemeRequestExt, URISchemeResponse,
+  URISchemeResponseExt, WebContext, WebContextExt as Webkit2gtkContextExt, WebView, WebViewExt, WebsiteDataManager,
 };
 
 // PATCHED: WebKitGTK takes this only before a context's first process, and the context of an incognito webview is made
@@ -32,6 +32,17 @@ pub fn sandbox_web_processes() {
   SANDBOXED.store(true, Ordering::Relaxed);
 }
 
+// PATCHED: megabytes, for the same reason. None, and WebKitGTK keeps its own limit. See PATCHED.md.
+static MEMORY_LIMIT: AtomicU32 = AtomicU32::new(0);
+/// PATCHED: seconds between two looks at the memory, where WebKitGTK takes thirty.
+const LOOKED_AT_EVERY: f64 = 1.0;
+
+/// PATCHED: the memory a web process of every ephemeral context made from now on is meant to live within, in
+/// megabytes. WebKitGTK frees what it can spare from a third of it on, and what it can make again from half.
+pub fn limit_web_processes(megabytes: u32) {
+  MEMORY_LIMIT.store(megabytes, Ordering::Relaxed);
+}
+
 #[derive(Debug)]
 pub struct WebContextImpl {
   context: WebContext,
@@ -41,7 +52,7 @@ pub struct WebContextImpl {
 
 impl WebContextImpl {
   pub fn new(data_directory: Option<&Path>) -> Self {
-    use webkit2gtk::{CookieManagerExt, WebsiteDataManager, WebsiteDataManagerExt};
+    use webkit2gtk::{CookieManagerExt, WebsiteDataManagerExt};
     let mut context_builder = WebContext::builder();
     if let Some(data_directory) = data_directory {
       let data_manager = WebsiteDataManager::builder()
@@ -63,7 +74,19 @@ impl WebContextImpl {
   }
 
   pub fn new_ephemeral() -> Self {
-    let context = WebContext::new_ephemeral();
+    // PATCHED: a context takes its limit only while it is built.
+    let context = match MEMORY_LIMIT.load(Ordering::Relaxed) {
+      0 => WebContext::new_ephemeral(),
+      megabytes => {
+        let mut settings = MemoryPressureSettings::new();
+        settings.set_memory_limit(megabytes);
+        settings.set_poll_interval(LOOKED_AT_EVERY);
+        WebContext::builder()
+          .website_data_manager(&WebsiteDataManager::new_ephemeral())
+          .memory_pressure_settings(&settings)
+          .build()
+      }
+    };
 
     Self::create_context(context)
   }
