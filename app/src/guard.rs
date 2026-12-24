@@ -22,7 +22,7 @@ const MAIN_THREAD: &str = "main";
 const RESTART_WINDOW_SECONDS: u64 = 120;
 const MOST_RESTARTS: u32 = 3;
 
-pub const IDENTIFIER: &str = "org.koval-dev.proton-mail-light";
+pub const IDENTIFIER: &str = "org.koval-dev.pm-light";
 const MAIL_FOLDER: &str = "mail";
 
 static SAID: AtomicBool = AtomicBool::new(false);

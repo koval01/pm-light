@@ -67,7 +67,7 @@ fn sieve() -> String {
 }
 
 async fn run() -> Result<(), String> {
-    let saved = Entry::new("org.koval-dev.proton-mail-light", "session")
+    let saved = Entry::new("org.koval-dev.pm-light", "session")
         .and_then(|entry| entry.get_password())
         .map_err(|e| format!("keychain: {e}"))?;
     let service =

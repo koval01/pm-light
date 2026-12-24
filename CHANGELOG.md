@@ -22,6 +22,13 @@ A fixed vulnerability is always listed, with its advisory.
   covering them unasked. Settings, Application, has a switch for each kind: account addresses, sign-ins, recovery
   contacts and payment methods. After an update everything stays as it was until you answer.
 
+### Changed
+
+- The app keeps its data under `org.koval-dev.pm-light`, without Proton's name in it. The first start takes over the
+  sign-in, the mail and the settings of an earlier version, which must be closed. macOS may ask whether PM Light may read
+  what the earlier version kept: choose Always Allow. It also asks anew about notifications, and PM Light has to be chosen
+  again as the program for mail links. Going back to an earlier version means signing in there anew.
+
 ### Fixed
 
 - The search in the settings finds each setting by its name. It knew only some of them, and "tray" found nothing (#145).

@@ -35,7 +35,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>CFBundleDisplayName</key><string>PM Light</string>
     <key>CFBundleExecutable</key><string>pm-light</string>
     <key>CFBundleIconFile</key><string>icon</string>
-    <key>CFBundleIdentifier</key><string>org.koval-dev.proton-mail-light</string>
+    <key>CFBundleIdentifier</key><string>org.koval-dev.pm-light</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
     <key>CFBundleName</key><string>PM Light</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -43,7 +43,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <array>
       <dict>
         <key>CFBundleTypeRole</key><string>Editor</string>
-        <key>CFBundleURLName</key><string>org.koval-dev.proton-mail-light.mailto</string>
+        <key>CFBundleURLName</key><string>org.koval-dev.pm-light.mailto</string>
         <key>CFBundleURLSchemes</key><array><string>mailto</string></array>
       </dict>
     </array>

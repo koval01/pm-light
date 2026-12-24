@@ -293,12 +293,18 @@ screen, and it never touches the real Keychain entries.
 
 ## Known pitfalls
 
+- **A new identifier.** Changed alone, it leaves every person signed out, with their mail and settings under a name
+  nothing reads. `moving.rs` takes all of it over at the first start: every secret is read before the first change,
+  none is deleted before its copy was read back, and the former folder of data goes last, as it is what says that
+  something is left. macOS reads an entry to delete it, and so asks: the former journal's key is left there. The count
+  of wrong app passwords goes before any session. macOS asks about each former secret, as the build that made it is
+  another, asks anew whether the app may show notifications, and forgets a choice of it as the program for `mailto:`.
 - **WebKitGTK's sandbox.** It is taken only before a context's first process, and an incognito webview's context is
   made inside wry, hence `vendor/wry/PATCHED.md`. Turned on later, or on a system that refuses it, WebKitGTK ends the
   program instead of answering with an error: `webviews/confined.rs` tries it first. It does not go together with
   Landlock, under which nothing may mount: WebKitGTK's sandbox then fails, and the program with it.
 - **Verification page.** Proton's `frame-ancestors` forbids an iframe, and that is respected. The page runs at the top of
-  a native child webview (`verify.rs`) and reports only by navigating to `proton-mail-light-verify://`. Navigation
+  a native child webview (`verify.rs`) and reports only by navigating to `pm-light-verify://`. Navigation
   checks also see frames on macOS.
 - **A refused refresh.** Only 400/401/422 on `/auth/v4/refresh` end a session, and only when repeated (`client.rs`).
   Everything else is a `Link`: the session stays, and the window is told how the connection stands.
@@ -489,8 +495,10 @@ screen, and it never touches the real Keychain entries.
   beside the line that it is not affiliated with Proton AG. No Proton logo, product icon, purple, fonts or artwork,
   and nothing that would let a person take the app for Proton's. A new name is checked first: TMview and USPTO for
   live marks on software (classes 9 and 42), then GitHub and crates.io.
-- The identifier `org.koval-dev.proton-mail-light` is the one name left from before the rename to PM Light: it holds
-  the Keychain entry, the folders and the settings of every copy already installed, and no person sees it.
+- The identifier is `org.koval-dev.pm-light`: it names the Keychain entries, the folders, the door for a second start and
+  the bundle. Up to 0.5 it was `org.koval-dev.proton-mail-light`, and `app/src/moving.rs` takes over what lies under it.
+  A test build has an identifier of its own and must have a former one of its own too (`FORMER` there): else it takes
+  the data of the app installed on that computer.
 
 ## Code and design
 

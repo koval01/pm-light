@@ -86,7 +86,7 @@ async fn arrival(service: &Service, subject: &str) -> Result<Option<Arc<Message>
 
 async fn run() -> Result<usize, String> {
     let account = std::env::var("LIVE_ACCOUNT").map_err(|_| "set LIVE_ACCOUNT".to_string())?;
-    let entry = Entry::new("org.koval-dev.proton-mail-light", "session").map_err(|e| e.to_string())?;
+    let entry = Entry::new("org.koval-dev.pm-light", "session").map_err(|e| e.to_string())?;
     let saved = entry.get_password().map_err(|e| format!("keychain: {e}"))?;
     let service =
         Service::new(PROTON_API, Arc::new(Borrowed(Some(saved))), Box::new(|_| {})).map_err(|e| e.to_string())?;

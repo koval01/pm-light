@@ -10,7 +10,7 @@
 # library in.
 set -euo pipefail
 
-identifier="org.koval-dev.proton-mail-light"
+identifier="org.koval-dev.pm-light"
 binary="${1:?usage: sign-local.sh path/to/binary}"
 
 # By hash: an expired certificate with the same name would make the name ambiguous.

@@ -20,7 +20,6 @@ use std::{
 #[cfg(windows)]
 mod user;
 
-const NAME: &str = "org.koval-dev.proton-mail-light";
 /// Any other program of this person can write here, so it is read as a link would be: with a limit.
 const MOST_BYTES: u64 = 256 * 1024;
 
@@ -51,10 +50,15 @@ fn listen(name: Name<'static>, then: impl Fn(&str) + Send + 'static) -> io::Resu
     Ok(())
 }
 
+/// Whether a copy of this person's that goes by `identifier` runs. Knocking brings its window to the front.
+pub fn runs(identifier: &str) -> bool {
+    place::name(identifier).is_ok_and(|name| hand_over(name, &[]))
+}
+
 /// False when another copy took over and this one should leave. A restart after a crash never
 /// hands over: the copy it would hand over to is the one that is ending.
 pub fn claim() -> bool {
-    let Ok(name) = place::name() else {
+    let Ok(name) = place::name(guard::IDENTIFIER) else {
         log::warn!("no door of this person's own: a second start runs beside this one");
         return true;
     };
@@ -97,28 +101,32 @@ mod place {
     }
 
     /// A folder of the app's own, made for this person alone, for a system that offers none.
-    fn own_folder() -> Option<PathBuf> {
-        let folder = dirs::data_dir()?.join(crate::guard::IDENTIFIER).join(OWN_FOLDER);
+    fn own_folder(identifier: &str) -> Option<PathBuf> {
+        let folder = dirs::data_dir()?.join(identifier).join(OWN_FOLDER);
         fs::DirBuilder::new().recursive(true).mode(0o700).create(&folder).ok()?;
         Some(folder)
     }
 
     /// The door's path: in the first private folder the system offers, else in the app's own, else nowhere.
-    pub fn door(system: impl IntoIterator<Item = PathBuf>, own: impl FnOnce() -> Option<PathBuf>) -> Option<PathBuf> {
+    pub fn door(
+        identifier: &str,
+        system: impl IntoIterator<Item = PathBuf>,
+        own: impl FnOnce() -> Option<PathBuf>,
+    ) -> Option<PathBuf> {
         let shared = system.into_iter().find(|folder| is_private(folder));
         shared
-            .map(|folder| folder.join(format!("{}.sock", super::NAME)))
+            .map(|folder| folder.join(format!("{identifier}.sock")))
             .or_else(|| own().filter(|folder| is_private(folder)).map(|folder| folder.join(IN_OWN_FOLDER)))
     }
 
-    pub fn name() -> io::Result<Name<'static>> {
+    pub fn name(identifier: &str) -> io::Result<Name<'static>> {
         // In Flatpak's sandbox the runtime folder is each copy's own: a second start would not find the first.
         #[cfg(target_os = "linux")]
         let sandboxed = crate::sandbox::shared_folder();
         #[cfg(not(target_os = "linux"))]
         let sandboxed = None;
         let system = [sandboxed, dirs::runtime_dir(), Some(temporary())].into_iter().flatten();
-        door(system, own_folder)
+        door(identifier, system, || own_folder(identifier))
             .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?
             .to_fs_name::<GenericFilePath>()
     }
@@ -136,17 +144,17 @@ mod place {
     use std::{fmt::Write as _, io};
 
     /// The pipe's name with the person's security identifier in it, so that two people on one machine each have one.
-    pub fn named_for(person: &[u8]) -> String {
-        let mut name = format!("{}.", super::NAME);
+    pub fn named_for(identifier: &str, person: &[u8]) -> String {
+        let mut name = format!("{identifier}.");
         for byte in person {
             let _ = write!(name, "{byte:02x}");
         }
         name
     }
 
-    pub fn name() -> io::Result<Name<'static>> {
+    pub fn name(identifier: &str) -> io::Result<Name<'static>> {
         let person = user::own().ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
-        named_for(&person).to_ns_name::<GenericNamespaced>()
+        named_for(identifier, &person).to_ns_name::<GenericNamespaced>()
     }
 
     /// Whether the copy on the other side runs as this person: any account may make a pipe of any name, this one too.
@@ -163,7 +171,7 @@ mod place {
     use interprocess::local_socket::{Name, Stream};
     use std::io;
 
-    pub fn name() -> io::Result<Name<'static>> {
+    pub fn name(identifier: &str) -> io::Result<Name<'static>> {
         Err(io::Error::from(io::ErrorKind::Unsupported))
     }
 

@@ -20,7 +20,7 @@ ABOUT = (
     "PM Light is an unofficial desktop client for Proton Mail, written in Rust. "
     "It is not affiliated with Proton AG."
 )
-IDENTIFIER = "org.koval-dev.proton-mail-light"
+IDENTIFIER = "org.koval-dev.pm-light"
 WINGET = "koval01.PMLight"
 WINGET_SCHEMA = "1.28.0"
 

@@ -35,7 +35,7 @@ fn saved_session() -> Result<String, String> {
     if let Some(session) = std::env::var("LIVE_SESSION").ok().filter(|value| !value.trim().is_empty()) {
         return Ok(session);
     }
-    let entry = Entry::new("org.koval-dev.proton-mail-light", "session").map_err(|e| e.to_string())?;
+    let entry = Entry::new("org.koval-dev.pm-light", "session").map_err(|e| e.to_string())?;
     entry.get_password().map_err(|e| format!("keychain: {e}"))
 }
 

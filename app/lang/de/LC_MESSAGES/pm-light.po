@@ -5485,3 +5485,31 @@ msgstr "Abmelden"
 msgctxt "AccountPanel"
 msgid "Show the rest"
 msgstr "Weitere anzeigen"
+
+msgctxt "AccountWords"
+msgid "The earlier version of PM Light is still open"
+msgstr "Die frühere Version von PM Light ist noch geöffnet"
+
+msgctxt "AccountWords"
+msgid "Quit it, from its tray icon too, and then go on here. This version takes over your sign-in, mail and settings."
+msgstr "Beenden Sie sie, auch über ihr Symbol in der Taskleiste, und machen Sie dann hier weiter. Diese Version übernimmt Ihre Anmeldung, E-Mails und Einstellungen."
+
+msgctxt "AccountWords"
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgctxt "AccountWords"
+msgid "Start anew without your sign-in?"
+msgstr "Ohne Ihre Anmeldung neu beginnen?"
+
+msgctxt "AccountWords"
+msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. If you go on, that is deleted and you sign in again. To try once more instead, cancel and open the app again."
+msgstr "Die App speichert ihre Daten jetzt unter einem neuen Namen, und das System hat nicht herausgegeben, was die frühere Version gespeichert hatte. Wenn Sie fortfahren, wird es gelöscht, und Sie melden sich noch einmal an. Um es stattdessen noch einmal zu versuchen, brechen Sie ab und öffnen Sie die App erneut."
+
+msgctxt "AccountWords"
+msgid "Start anew"
+msgstr "Neu beginnen"
+
+msgctxt "AccountWords"
+msgid "Quit"
+msgstr "Beenden"

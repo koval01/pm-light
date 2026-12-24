@@ -134,7 +134,8 @@ broken code, a bug found becomes a test before its fix, and no test is deleted o
   sending, the local store, the journal, printing, seals. The entry point is `service.rs`, with one file per area in
   `service/`. The mailbox lives in `view.rs`. Cryptography lives only in `crypto.rs`: key objects never leave that file.
 - `app` (`pm-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
-  process protection (`protection.rs`), panic containment (`guard.rs`). Screens are in `app/ui`, preferences in
+  process protection (`protection.rs`), panic containment (`guard.rs`), taking over from a version up to 0.5
+  (`moving.rs`). Screens are in `app/ui`, preferences in
   `app/src/preferences.rs`.
 - `vendor`: patched `softbuffer` and `i-slint-backend-winit`, each with a `PATCHED.md`.
 
@@ -281,9 +282,9 @@ lesson.
   beside the line that it is not affiliated with Proton AG. No Proton logo, product icon, purple, fonts or artwork,
   and nothing that would let a person take the app for Proton's. A new name is checked first: TMview and USPTO for
   live marks on software (classes 9 and 42), then GitHub and crates.io.
-- The identifier `org.koval-dev.proton-mail-light` is the one name left from before the rename: it holds the Keychain
-  entry, folders and settings of installed copies. The journal keeps the records of `pm_light` and `pm_light_core`
-  alone, beside Tor's (`journal.rs`).
+- The identifier is `org.koval-dev.pm-light`: it names the Keychain entries, the folders, the door for a second start and
+  the bundle. Up to 0.5 it was `org.koval-dev.proton-mail-light`, and `app/src/moving.rs` takes over what lies under it.
+- The journal keeps the records of `pm_light` and `pm_light_core` alone, beside Tor's (`journal.rs`).
 
 ## Code and design
 

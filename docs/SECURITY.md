@@ -128,6 +128,10 @@ What this client defends against, how, and what it does not. It records the find
   passes and one lane: tests hold it to OpenSSL's output and open a session sealed by an older build, so an update of
   the crate cannot lock anyone out. It is deleted when Proton refuses it twice, 10 s
   apart, and not because Proton is away or struggling: then the app waits and keeps trying.
+- **Taking over from a version up to 0.5** (`moving.rs`): its secrets lay under the app's former name. Each is written
+  under the present one, read back, and only then deleted there; the count of wrong app passwords goes before any
+  session. A store that refuses leaves everything as it was. Starting anew after a refusal deletes the former session, so
+  it opens nothing the app lock guards.
 - **Several accounts** (`accounts.rs` and `service/resting.rs` in the core). Each has a `Service` of its own, with its own
   entry in the Keychain, folder of mail and keys, so what is meant for one cannot land in another. An account that is not
   on screen holds no mail and no keys in memory, only its tokens, its name and address, and its counts. One app password
