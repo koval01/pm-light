@@ -11,7 +11,7 @@ affiliated with Proton AG.
   on the first try.
 - **Several accounts:** adding a second one, switching with a letter open, going back from the sign-in, signing one out,
   and locking all of them; the counts of the others, their sum on the icons, and a notification that opens its account
-  when it is pressed on Windows and Linux. Only the core and the drawn screens were tested; two real accounts are needed.
+  when it is pressed. Only the core and the drawn screens were tested; two real accounts are needed.
 - **Writing:** sending of every kind except one external address and password mail, which were seen working:
   plain text, scheduled, with expiry, with undo, from the options panel and the send button's menu. A letter with rich
   text, files, a picture in the text, Cc and Bcc, and a file taken out of the saved draft went from a test account to

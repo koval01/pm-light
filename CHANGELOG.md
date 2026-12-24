@@ -13,8 +13,8 @@ A fixed vulnerability is always listed, with its advisory.
   letter being written is kept as a draft first. One app password locks all of them, and signing out concerns only the
   account on screen (#116).
 - With several accounts, the others are asked once a minute how much unread mail they have. The count on the Dock, the
-  taskbar and the tray is the sum of all, and a notification says which account it is about. On Windows and Linux
-  pressing it opens that account (#116).
+  taskbar and the tray is the sum of all, and a notification says which account it is about. Pressing it
+  opens that account (#116).
 
 ### Fixed
 

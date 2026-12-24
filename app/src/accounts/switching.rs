@@ -23,7 +23,6 @@ fn leave(accounts: &'static Accounts, app: &App, change: impl FnOnce() -> bool +
 }
 
 /// From a notification: the account it was about, which may have ended since.
-#[cfg(not(target_os = "macos"))]
 pub fn to_announced(accounts: &'static Accounts, app: &App, slot: String) {
     crate::bring_back::bring_back(app);
     if accounts.resting().iter().any(|(known, _)| *known == slot) {
