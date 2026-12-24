@@ -176,6 +176,10 @@ recorded for the app, and the count appeared after the switch was turned on in t
 new person gets at the first start has not been seen, nor the notice in Settings, under Application, that points to
 the system's settings when they are refused.
 
+A notification of new mail has been seen with the window minimised, while it still said only how many came. Not seen: one
+that names the sender and the subject, three at once, and all of it on Windows and Linux, where the desktop decides how
+much of two lines it shows.
+
 ## Seen once, not reproduced
 
 - The bundle on macOS: an exception inside the system's print panel (`PrintingUI`) while it laid

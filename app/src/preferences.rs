@@ -17,6 +17,8 @@ pub struct Preferences {
     pub window: Option<crate::window_place::WindowPlace>,
     pub auto_lock_minutes: u64,
     pub notifications: bool,
+    /// Whether a notification names the sender and the subject. Without it, only how many came.
+    pub notification_details: bool,
     pub zoom: u32,
     pub close_to_tray: bool,
     /// Keeps read mail on disk, encrypted, for the next start.
@@ -80,6 +82,7 @@ impl Default for Preferences {
             window: None,
             auto_lock_minutes: DEFAULT_AUTO_LOCK_MINUTES,
             notifications: true,
+            notification_details: true,
             zoom: DEFAULT_ZOOM,
             close_to_tray: true,
             mail_on_disk: true,

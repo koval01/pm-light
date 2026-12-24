@@ -89,6 +89,7 @@ extra traffic.
 | ---------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------- |
 | `GET /mail/v4/messages`: `LabelID`, `Page`, `PageSize`, `Sort`, `Desc`, `Keyword`, `Unread`, `Attachments` | Web        | matches                                           |
 | The same, for search: `From`, `Recipients`, `Subject`, `Begin`, `End`, `Starred`                           | Web        | matches `queryMessageMetadata`                    |
+| The newest unread mail of the inbox, up to three, for a notification of it                                 | none       | Web reads its event loop, which this app does not |
 | `ConversationID` filter                                                                                    | not in Web | fixed: removed                                    |
 | `GET /mail/v4/conversations/{id}`                                                                          | Web        | fixed                                             |
 | `GET /mail/v4/messages/{id}`                                                                               | Go, Web    | matches                                           |

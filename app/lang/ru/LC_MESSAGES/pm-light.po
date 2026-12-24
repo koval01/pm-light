@@ -3750,6 +3750,14 @@ msgid "When the window is in the background. Message text never appears in them.
 msgstr "Когда окно неактивно. Текст писем в уведомления не попадает."
 
 msgctxt "Say"
+msgid "Sender and subject in notifications"
+msgstr "Отправитель и тема в уведомлениях"
+
+msgctxt "Say"
+msgid "They may be readable on a locked screen. Turned off, a notification only says how many messages came."
+msgstr "Их может быть видно на заблокированном экране. Если выключить, уведомление скажет только, сколько писем пришло."
+
+msgctxt "Say"
 msgid "Reading"
 msgstr "Чтение"
 

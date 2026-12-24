@@ -1,10 +1,17 @@
-//! Says how many, never from whom or what: a notification is visible on the lock screen. With several accounts it also
-//! says in which of them.
+//! Says from whom new mail came and under what subject, as Proton's client does, and never its text. A notification may
+//! be read on a locked screen: where the person does not want that, or it is not known, it says only how many came. With
+//! several accounts it also says in which of them.
 
 mod pressed;
 
 use crate::{App, Words, preferences};
+use pm_light_core::{
+    Service,
+    model::{Arrived, NewMail},
+    text,
+};
 use slint::{ComponentHandle, winit_030::WinitWindowAccessor};
+use std::sync::Arc;
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 use crate::guard::IDENTIFIER;
@@ -104,6 +111,7 @@ fn focused(app: &App) -> bool {
 }
 
 /// The account a notification is about, where there are several.
+#[derive(Clone)]
 pub struct Whose {
     pub slot: String,
     pub email: String,
@@ -118,31 +126,62 @@ fn title_for(title: &str, whose: Option<&Whose>) -> String {
 }
 
 /// New mail in the account on screen, which the person sees come in while they look at the window.
-pub fn announce(app: &App, count: u64) {
-    log::debug!("new mail: {count}");
+pub fn announce(app: &App, service: Arc<Service>, new: NewMail) {
+    log::debug!("new mail: {}", new.count);
     if !focused(app) {
-        tell(app, count, crate::accounts::told_apart());
+        tell(app, service, new, crate::accounts::told_apart());
     }
 }
 
 /// New mail in an account that is not on screen: the window, looked at or not, does not show it.
-pub fn announce_beside(app: &App, count: u64, whose: Whose) {
-    log::debug!("new mail in an account not on screen: {count}");
-    tell(app, count, Some(whose));
+pub fn announce_beside(app: &App, service: Arc<Service>, new: NewMail, whose: Whose) {
+    log::debug!("new mail in an account not on screen: {}", new.count);
+    tell(app, service, new, Some(whose));
 }
 
-fn tell(app: &App, count: u64, whose: Option<Whose>) {
-    if !preferences::get().notifications {
+fn tell(app: &App, service: Arc<Service>, new: NewMail, whose: Option<Whose>) {
+    let chosen = preferences::get();
+    if !chosen.notifications {
         return;
     }
+    if !chosen.notification_details {
+        show(app, &[], new.count, whose.as_ref());
+        return;
+    }
+    let app = app.as_weak();
+    tokio::spawn(async move {
+        let arrived = service.arrivals(new).await.unwrap_or_else(|error| {
+            log::warn!("who wrote the new mail is not known: {}", error.kind());
+            Vec::new()
+        });
+        let _ = app.upgrade_in_event_loop(move |app| show(&app, &arrived, new.count, whose.as_ref()));
+    });
+}
+
+/// One for each letter that is known, or one that says how many came.
+fn show(app: &App, arrived: &[Arrived], count: u64, whose: Option<&Whose>) {
     let words = app.global::<Words>();
-    let title = title_for(&words.get_notify_title(), whose.as_ref());
-    let body = words.invoke_notify_body(count.to_string().into()).to_string();
-    let mut notification = notify_rust::Notification::new();
-    notification.summary(&title).body(&body);
-    #[cfg(target_os = "windows")]
-    notification.app_id(&crate::startup::package::app_id().unwrap_or_else(|| IDENTIFIER.to_string()));
-    pressed::show(app, notification, whose);
+    let title = title_for(&words.get_notify_title(), whose);
+    let how_many = words.invoke_notify_body(count.to_string().into());
+    for body in bodies(arrived, &how_many, cfg!(target_os = "linux")) {
+        let mut notification = notify_rust::Notification::new();
+        notification.summary(&title).body(&body);
+        #[cfg(target_os = "windows")]
+        notification.app_id(&crate::startup::package::app_id().unwrap_or_else(|| IDENTIFIER.to_string()));
+        pressed::show(app, notification, whose.cloned());
+    }
+}
+
+/// `markup`: Linux's desktops read tags in a notification, and a stranger's subject must not put a link into it.
+fn bodies(arrived: &[Arrived], how_many: &str, markup: bool) -> Vec<String> {
+    if arrived.is_empty() {
+        return vec![how_many.to_string()];
+    }
+    let body = |one: &Arrived| {
+        let lines = format!("{}\n{}", one.sender, one.subject);
+        if markup { text::escape(lines.trim()) } else { lines.trim().to_string() }
+    };
+    arrived.iter().map(body).collect()
 }
 
 #[cfg(test)]

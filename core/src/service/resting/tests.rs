@@ -1,12 +1,14 @@
 use super::super::{
     AuthStep, Error, Service, Session, SessionStore, Zeroizing,
+    mailbox::counting::Counted,
+    now_seconds,
     saved::SavedSession,
     tests::{Memory, runtime, sign_in_as, tokens_of},
 };
 use crate::{
     accounts::{Accounts, Keeper, Known},
     crypto::tests::example_user,
-    model::Count,
+    model::{Count, NewMail},
     test_server::serve,
 };
 use base64::{Engine as _, engine::general_purpose::STANDARD};
@@ -21,6 +23,10 @@ fn account(email: &str) -> (Arc<Service>, Arc<Memory>) {
     (service, store)
 }
 
+fn counted_unread(unread: u64) -> Counted {
+    Counted { counts: [("inbox".to_string(), Count { unread, total: 200 })].into(), at: 0 }
+}
+
 fn renewed(email: &str) -> Session {
     tokens_of(email, "newer")
 }
@@ -29,7 +35,7 @@ fn renewed(email: &str) -> Session {
 fn a_resting_account_keeps_its_tokens_and_lets_go_of_its_keys() {
     let (service, store) = account("a@proton.me");
     let kept = store.load();
-    *service.last_counts.lock() = Some([("inbox".to_string(), Count { unread: 3, total: 9 })].into());
+    *service.last_counts.lock() = Some(counted_unread(3));
     service.rest();
     assert!(service.is_resting() && !service.is_signed_in());
     assert!(service.client.session().is_some());
@@ -254,9 +260,14 @@ fn beside_while(meanwhile: fn(&Service)) -> (Arc<Service>, crate::test_server::S
 fn an_account_beside_is_asked_for_its_counts_alone() {
     let (service, server) = beside_while(|_| {});
     let runtime = runtime();
-    assert_eq!(runtime.block_on(service.check_beside()).unwrap(), Some(0), "mail there before is not new");
+    let started = now_seconds();
+    let first = runtime.block_on(service.check_beside()).unwrap();
+    assert_eq!(first, Some(NewMail::default()), "mail there before is not new");
     assert_eq!(service.unread(), Some(1));
-    assert_eq!(runtime.block_on(service.check_beside()).unwrap(), Some(1));
+    let asked = started..=now_seconds();
+    let new = runtime.block_on(service.check_beside()).unwrap().unwrap();
+    assert_eq!(new.count, 1);
+    assert!(asked.contains(&new.since), "new is what came after the look before: {new:?}, {asked:?}");
     assert_eq!(service.unread(), Some(2));
     // Mail is grouped by messages in this account, which its settings say: they are read once.
     let asked = ["/mail/v4/settings", "/mail/v4/messages/count", "/mail/v4/messages/count"];
@@ -283,7 +294,7 @@ fn an_answer_for_an_account_let_go_of_meanwhile_is_dropped() {
     // Opened and left again: the count is of the time before.
     let (service, _server) = beside_while(|service| {
         service.let_go();
-        *service.last_counts.lock() = Some([("inbox".to_string(), Count { unread: 7, total: 9 })].into());
+        *service.last_counts.lock() = Some(counted_unread(7));
     });
     assert_eq!(runtime().block_on(service.check_beside()).unwrap(), None);
     assert_eq!(service.unread(), Some(7));
@@ -313,7 +324,7 @@ fn the_unread_mail_beside_is_added_up_without_the_account_on_screen() {
             Some('c') => Some(4),
             _ => None,
         };
-        *service.last_counts.lock() = unread.map(|unread| [("inbox".to_string(), Count { unread, total: 200 })].into());
+        *service.last_counts.lock() = unread.map(counted_unread);
         service
     };
     assert_eq!(Accounts::new(Arc::new(Three), Box::new(make)).unread_beside(), 7);
