@@ -1,5 +1,5 @@
 use super::{SHOWN, initials, list, others as others_of, split, unread_text};
-use crate::{AccountCard, App};
+use crate::{AccountCard, App, Theme};
 use pm_light_core::{
     PROTON_API, Service, SessionStore,
     accounts::{Accounts, Keeper, Known, Listed, MOST},
@@ -130,6 +130,8 @@ fn the_rows_stand_still_when_the_plan_comes() {
     window.set_size(PhysicalSize::new(900, 580));
     app.set_ready(true);
     app.set_loading(false);
+    // The specks over a covered address move with time.
+    app.global::<Theme>().set_cover_accounts(false);
     app.set_account_open(true);
     let drawn = |loaded: bool| {
         app.set_account_card(AccountCard {
