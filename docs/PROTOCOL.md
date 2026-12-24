@@ -51,7 +51,7 @@ source only; see [What only the live server can confirm](#what-only-the-live-ser
 The page cannot sit in an iframe: its CSP has `frame-ancestors https://mail.proton.me https://calendar.proton.me
 https://drive.proton.me`. That limit is respected. The page runs at the top of a native child webview inside the
 app's window (`app/src/verify.rs`), the way Proton's own apps run it, unchanged and in a private data store.
-It has no channel to the program: it can only navigate to `proton-mail-light-verify://`, which reports the outcome. The client never solves
+It has no channel to the program: it can only navigate to `pm-light-verify://`, which reports the outcome. The client never solves
 the check itself.
 
 Proton's page reports to `window.parent`, which at the top of a webview is the page itself. A small script listens for

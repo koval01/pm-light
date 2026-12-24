@@ -10,15 +10,15 @@ use pm_light_core::{
 use std::sync::Arc;
 use zeroize::Zeroizing;
 
-const SERVICE: &str = "org.koval-dev.proton-mail-light";
-const ACCOUNT: &str = "session";
+const SERVICE: &str = crate::guard::IDENTIFIER;
+pub const ACCOUNT: &str = "session";
 /// Which accounts there are, only while there are several.
-const ACCOUNTS: &str = "accounts";
-const ATTEMPTS: &str = "unlock-attempts";
-const UNLOCK_KEY: &str = "unlock-key";
+pub const ACCOUNTS: &str = "accounts";
+pub const ATTEMPTS: &str = "unlock-attempts";
+pub const UNLOCK_KEY: &str = "unlock-key";
 /// An entry of its own: the system would stop the start to ask about a key another build made, and every other
 /// keychain call would wait behind that question.
-const JOURNAL_KEY: &str = "journal-key-native";
+pub const JOURNAL_KEY: &str = "journal-key-native";
 
 /// What one account keeps. Wrong app passwords are counted for all of them together, as the password is one.
 struct Keychain {
@@ -26,7 +26,7 @@ struct Keychain {
 }
 
 /// The name of a keychain error, safe for the journal: its text can name the entry.
-const fn kind(error: &Error) -> &'static str {
+pub const fn kind(error: &Error) -> &'static str {
     match error {
         Error::NoEntry => "no entry",
         Error::TooLong(..) => "too long for the system",

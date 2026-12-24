@@ -5481,3 +5481,31 @@ msgstr "サインアウト"
 msgctxt "AccountPanel"
 msgid "Show the rest"
 msgstr "残りを表示"
+
+msgctxt "AccountWords"
+msgid "The earlier version of PM Light is still open"
+msgstr "以前のバージョンの PM Light がまだ開いています"
+
+msgctxt "AccountWords"
+msgid "Quit it, from its tray icon too, and choose Try again. This version then takes over your sign-in, mail and settings."
+msgstr "トレイのアイコンからも終了し、「再試行」を選んでください。このバージョンがサインイン、メール、設定を引き継ぎます。"
+
+msgctxt "AccountWords"
+msgid "Try again"
+msgstr "再試行"
+
+msgctxt "AccountWords"
+msgid "Your sign-in could not be taken over"
+msgstr "サインインを引き継げませんでした"
+
+msgctxt "AccountWords"
+msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. To try once more, quit and open the app again. Or start anew: what the earlier version kept is deleted, and you sign in again."
+msgstr "アプリはデータを新しい名前で保存するようになりましたが、以前のバージョンが保存したものをシステムから受け取れませんでした。もう一度試すには、アプリを終了して開き直してください。または最初から始めることもできます。以前のバージョンが保存したものは削除され、もう一度サインインします。"
+
+msgctxt "AccountWords"
+msgid "Start anew"
+msgstr "最初から始める"
+
+msgctxt "AccountWords"
+msgid "Quit"
+msgstr "終了"

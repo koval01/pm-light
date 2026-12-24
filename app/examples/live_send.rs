@@ -66,7 +66,7 @@ async fn send(service: &Service, mail: &Outgoing, allowed: &str) -> Result<Strin
 
 async fn run() -> Result<(), String> {
     let allowed = std::env::var("LIVE_SEND_TO").map_err(|_| "set LIVE_SEND_TO".to_string())?;
-    let entry = Entry::new("org.koval-dev.proton-mail-light", "session").map_err(|e| e.to_string())?;
+    let entry = Entry::new("org.koval-dev.pm-light", "session").map_err(|e| e.to_string())?;
     let saved = entry.get_password().map_err(|e| format!("keychain: {e}"))?;
     let service =
         Service::new(PROTON_API, Arc::new(Borrowed(Some(saved))), Box::new(|_| {})).map_err(|e| e.to_string())?;

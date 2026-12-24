@@ -5481,3 +5481,31 @@ msgstr "Sair"
 msgctxt "AccountPanel"
 msgid "Show the rest"
 msgstr "Mostrar as demais"
+
+msgctxt "AccountWords"
+msgid "The earlier version of PM Light is still open"
+msgstr "A versão anterior do PM Light ainda está aberta"
+
+msgctxt "AccountWords"
+msgid "Quit it, from its tray icon too, and choose Try again. This version then takes over your sign-in, mail and settings."
+msgstr "Encerre-a, também pelo ícone na bandeja, e escolha “Tentar novamente”. Esta versão assume então a sua sessão, os e-mails e as configurações."
+
+msgctxt "AccountWords"
+msgid "Try again"
+msgstr "Tentar novamente"
+
+msgctxt "AccountWords"
+msgid "Your sign-in could not be taken over"
+msgstr "Não foi possível recuperar a sua sessão"
+
+msgctxt "AccountWords"
+msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. To try once more, quit and open the app again. Or start anew: what the earlier version kept is deleted, and you sign in again."
+msgstr "O aplicativo agora guarda os dados com um novo nome, e o sistema não entregou o que a versão anterior guardou. Para tentar mais uma vez, encerre o aplicativo e abra-o de novo. Ou comece do zero: o que a versão anterior guardou é excluído e você entra novamente."
+
+msgctxt "AccountWords"
+msgid "Start anew"
+msgstr "Começar do zero"
+
+msgctxt "AccountWords"
+msgid "Quit"
+msgstr "Encerrar"

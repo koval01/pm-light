@@ -39,6 +39,7 @@ mod memory_check;
 mod menu;
 mod modal;
 mod moment_picker;
+mod moving;
 mod notifications;
 mod nowhere;
 mod numbers;
@@ -211,6 +212,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !single_instance::claim() {
         return Ok(());
     }
+    let stopped = moving::begin().err();
     protection::keep_awake_in_background();
     backend::pick()?;
     #[cfg(target_os = "linux")]
@@ -225,6 +227,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = App::new()?;
     look::apply_language();
     look::apply(&app);
+    if let Some(why) = stopped {
+        moving::ask(&app, why);
+        return Ok(());
+    }
     pm_light_core::timing::set_zone(&preferences::get().time_zone);
     dress(&app);
     let accounts = accounts::begin(&app);

@@ -16,7 +16,7 @@ use url::Url;
 use wry::{PageLoadEvent, ProxyConfig, ProxyEndpoint, Rect, WebViewBuilder};
 
 const PAGE_HOST: &str = "verify.proton.me";
-const OUTCOME_SCHEME: &str = "proton-mail-light-verify";
+const OUTCOME_SCHEME: &str = "pm-light-verify";
 /// `ThemeTypes.Carbon` in Proton's sources.
 const DARK_THEME: &str = "1";
 
@@ -47,10 +47,10 @@ if (window.top === window) {
     } catch {
       return;
     }
-    if (message.type === "CLOSE") location.href = "proton-mail-light-verify://closed?" + new URLSearchParams({ nonce: NONCE });
+    if (message.type === "CLOSE") location.href = "pm-light-verify://closed?" + new URLSearchParams({ nonce: NONCE });
     if (message.type === "HUMAN_VERIFICATION_SUCCESS") {
       const { token, type } = message.payload;
-      location.href = "proton-mail-light-verify://solved?" + new URLSearchParams({ nonce: NONCE, token, type });
+      location.href = "pm-light-verify://solved?" + new URLSearchParams({ nonce: NONCE, token, type });
     }
   });
 }

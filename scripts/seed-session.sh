@@ -19,10 +19,10 @@ if [ "$(uname -s)" = Darwin ]; then
     # shellcheck disable=SC2046 # the list of keychains is split on purpose
     security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
     security default-keychain -d user -s "$keychain"
-    security add-generic-password -U -A -s org.koval-dev.proton-mail-light -a session -w "$LIVE_SESSION" "$keychain"
+    security add-generic-password -U -A -s org.koval-dev.pm-light -a session -w "$LIVE_SESSION" "$keychain"
     cdhash=$(codesign -dvvv "$app" 2>&1 | sed -n 's/^CDHash=//p' | head -n 1)
     security set-generic-password-partition-list -S "apple-tool:,apple:,unsigned:${cdhash:+,cdhash:$cdhash}" \
-        -s org.koval-dev.proton-mail-light -a session -k "$password" "$keychain" > /dev/null
+        -s org.koval-dev.pm-light -a session -k "$password" "$keychain" > /dev/null
     unset password
     echo "the session is in a keychain of the run's own"
 else

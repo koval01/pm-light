@@ -19,7 +19,7 @@ set -euo pipefail
 
 repo=koval01/pm-light
 service=${1:?the identifier of the test build the session comes from}
-if [ "$service" = org.koval-dev.proton-mail-light ]; then
+if [ "$service" = org.koval-dev.pm-light ]; then
     echo "that is the app's own session: CI would sign the app out at its first renewal" >&2
     exit 1
 fi

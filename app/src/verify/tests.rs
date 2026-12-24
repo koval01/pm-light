@@ -13,21 +13,21 @@ fn outcome(url: &str) -> Option<Outcome> {
 #[test]
 fn a_captcha_needs_no_token_of_its_own() {
     let solved =
-        outcome("proton-mail-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=abc&type=captcha");
+        outcome("pm-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=abc&type=captcha");
     assert_eq!(solved, Some(Outcome::Solved(None)));
 }
 
 #[test]
 fn other_methods_hand_back_their_token() {
     let solved =
-        outcome("proton-mail-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=a+b&type=email");
+        outcome("pm-light-verify://solved?nonce=0123456789abcdef0123456789abcdef&token=a+b&type=email");
     assert_eq!(solved, Some(Outcome::Solved(Some(("a b".to_string(), "email".to_string())))));
 }
 
 #[test]
 fn the_page_can_ask_to_leave() {
     assert_eq!(
-        outcome("proton-mail-light-verify://closed?nonce=0123456789abcdef0123456789abcdef"),
+        outcome("pm-light-verify://closed?nonce=0123456789abcdef0123456789abcdef"),
         Some(Outcome::Closed)
     );
 }
@@ -70,16 +70,16 @@ fn loads_the_web_and_nothing_else() {
 #[test]
 fn a_report_without_the_pages_secret_is_not_taken() {
     for url in [
-        "proton-mail-light-verify://solved?token=abc&type=email",
-        "proton-mail-light-verify://solved?nonce=&token=abc&type=email",
-        "proton-mail-light-verify://solved?nonce=0123456789abcdef0123456789abcdee&token=abc&type=email",
-        "proton-mail-light-verify://closed",
-        "proton-mail-light-verify://closed?nonce=guess",
+        "pm-light-verify://solved?token=abc&type=email",
+        "pm-light-verify://solved?nonce=&token=abc&type=email",
+        "pm-light-verify://solved?nonce=0123456789abcdef0123456789abcdee&token=abc&type=email",
+        "pm-light-verify://closed",
+        "pm-light-verify://closed?nonce=guess",
     ] {
         assert_eq!(outcome(url), None, "{url}");
     }
     // A page with no secret takes nothing, even a report with none.
-    assert_eq!(outcome_of(&parsed("proton-mail-light-verify://closed?nonce="), ""), None);
+    assert_eq!(outcome_of(&parsed("pm-light-verify://closed?nonce="), ""), None);
 }
 
 #[test]
