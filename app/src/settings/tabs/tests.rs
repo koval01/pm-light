@@ -19,7 +19,7 @@ fn a_heading_stands_only_above_the_first_of_a_group() {
 #[test]
 fn a_search_also_looks_in_what_a_tab_is_about() {
     let rows = shown(&same, "signOut");
-    assert_eq!(rows.iter().map(|row| row.id.as_str()).collect::<Vec<_>>(), ["overview"]);
+    assert_eq!(rows.iter().map(|row| row.id.as_str()).collect::<Vec<_>>(), ["overview", "accounts"]);
 }
 
 #[test]

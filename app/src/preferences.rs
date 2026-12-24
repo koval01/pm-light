@@ -59,6 +59,8 @@ pub struct Preferences {
     /// A folder a page at a time, or one list that grows as it is scrolled. `None` until the person has been asked,
     /// once, after the mailbox first opened; pages until then.
     pub list_pages: Option<bool>,
+    /// How accounts that are not pinned are listed: 0 the latest first, 1 by name, 2 the most unread mail first.
+    pub account_order: u8,
     /// Told that a picture of a mail leaves Proton's encryption, before the first was made.
     pub picture_warned: bool,
     /// Inside Flatpak's sandbox alone: the desktop agreed to start the app with the system (`startup/portal.rs`).
@@ -100,6 +102,7 @@ impl Default for Preferences {
             menu_bar_icon: !cfg!(target_os = "macos"),
             gravatar: false,
             list_pages: None,
+            account_order: 0,
             picture_warned: false,
             starts_with_system: false,
         }

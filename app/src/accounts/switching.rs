@@ -36,6 +36,11 @@ pub fn to(accounts: &'static Accounts, app: &App, slot: String) {
 }
 
 pub fn add(accounts: &'static Accounts, app: &App) {
+    // Said before the letter being written is put away for nothing.
+    if accounts.is_full() {
+        actions::toast(toasts::ACCOUNTS_FULL);
+        return;
+    }
     log::info!("an account is being added");
     leave(accounts, app, || accounts.add().is_some());
 }
@@ -45,7 +50,7 @@ pub fn back(accounts: &'static Accounts, app: &App) {
     log::info!("back from signing in to another account");
     leave(accounts, app, || {
         accounts.stop_adding().is_some()
-            || accounts.resting().first().is_some_and(|(slot, _)| accounts.switch_to(slot).is_some())
+            || accounts.resting().last().is_some_and(|(slot, _)| accounts.switch_to(slot).is_some())
     });
 }
 
@@ -80,6 +85,7 @@ pub fn ended(app: &Weak<App>, slot: String, ending: Ending) {
         let next = accounts.ended(&slot);
         if !was_open {
             log::info!("an account that was not on screen ended");
+            crate::settings::accounts_page::ended(&app, &slot);
             counts::show_total(&app);
             if ending == Ending::Refused {
                 actions::toast(toasts::ACCOUNT_ENDED);

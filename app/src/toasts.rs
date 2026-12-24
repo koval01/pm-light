@@ -21,3 +21,5 @@ pub const PICTURE_COPIED: i32 = 13;
 pub const PICTURE_CUT: i32 = 14;
 /// Proton ended the session of one account, and another took its place.
 pub const ACCOUNT_ENDED: i32 = 15;
+/// As many accounts as there may be: one has to go before another is added.
+pub const ACCOUNTS_FULL: i32 = 16;

@@ -5393,3 +5393,91 @@ msgstr "Volver a la otra cuenta"
 msgctxt "App"
 msgid "Proton ended the session of one of your accounts. Add the account again to sign in."
 msgstr "Proton cerró la sesión de una de tus cuentas. Vuelve a añadir la cuenta para iniciar sesión."
+
+msgctxt "AccountWords"
+msgid "Accounts"
+msgstr "Cuentas"
+
+msgctxt "AccountWords"
+msgid "The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."
+msgstr "El panel bajo tu imagen muestra las cuentas fijadas y, hasta cinco, las siguientes en este orden."
+
+msgctxt "AccountWords"
+msgid "Accounts that are not pinned"
+msgstr "Cuentas no fijadas"
+
+msgctxt "AccountWords"
+msgid "Latest first"
+msgstr "Recientes primero"
+
+msgctxt "AccountWords"
+msgid "By name"
+msgstr "Por nombre"
+
+msgctxt "AccountWords"
+msgid "Unread first"
+msgstr "No leídos primero"
+
+msgctxt "AccountWords"
+msgid "Name or address"
+msgstr "Nombre o dirección"
+
+msgctxt "AccountWords"
+msgid "No account found."
+msgstr "No se encontró ninguna cuenta."
+
+msgctxt "AccountWords"
+msgid "Sign out of selected ({{count}})"
+msgstr "Cerrar sesión en las seleccionadas ({{count}})"
+
+msgctxt "AccountWords"
+msgid "Add account"
+msgstr "Añadir cuenta"
+
+msgctxt "AccountWords"
+msgid "Sign out?"
+msgstr "¿Cerrar sesión?"
+
+msgctxt "AccountWords"
+msgid "The sessions end, and mail saved for them on this computer is erased."
+msgstr "Las sesiones terminan y se borra el correo guardado de ellas en este equipo."
+
+msgctxt "AccountWords"
+msgid "Up to 10 accounts can be signed in at once. Sign out of one to add another."
+msgstr "Puedes tener hasta 10 cuentas abiertas a la vez. Cierra la sesión de una para añadir otra."
+
+msgctxt "AccountWords"
+msgid "and {{count}} more"
+msgstr "y {{count}} más"
+
+msgctxt "AccountRow"
+msgid "Your account"
+msgstr "Tu cuenta"
+
+msgctxt "AccountRow"
+msgid "On screen"
+msgstr "En pantalla"
+
+msgctxt "AccountRow"
+msgid "Move up"
+msgstr "Subir"
+
+msgctxt "AccountRow"
+msgid "Move down"
+msgstr "Bajar"
+
+msgctxt "AccountRow"
+msgid "Unpin"
+msgstr "Desfijar"
+
+msgctxt "AccountRow"
+msgid "Pin"
+msgstr "Fijar"
+
+msgctxt "AccountRow"
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+msgctxt "AccountPanel"
+msgid "Show the rest"
+msgstr "Mostrar las demás"

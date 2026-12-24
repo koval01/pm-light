@@ -298,7 +298,7 @@ struct Three;
 impl Keeper for Three {
     fn load(&self) -> crate::error::Result<Option<Known>> {
         let slot = |digit: &str| digit.repeat(16);
-        Ok(Some(Known { open: slot("a"), beside: vec![slot("b"), slot("c"), slot("d")] }))
+        Ok(Some(Known { open: slot("a"), beside: vec![slot("b"), slot("c"), slot("d")], pinned: vec![] }))
     }
     fn save(&self, _: &Known) {}
 }

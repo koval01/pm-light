@@ -26,6 +26,7 @@ pub const GROUPS: [(&str, &[Tab]); 4] = [
         "tabs.groupAccount",
         &[
             tab("overview", "tabs.overview", "house", &["account.plan", "settings.signOut"]),
+            tab("accounts", "tabs.accounts", "users", &["accounts.order", "accounts.add", "settings.signOut"]),
             tab(
                 "subscription",
                 "tabs.subscription",

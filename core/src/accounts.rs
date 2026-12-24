@@ -2,12 +2,17 @@
 //!
 //! Each has a slot, a short name that says nothing of it. The slot leads to where its session and its mail are kept.
 
+mod order;
 mod slots;
 
 use crate::service::Service;
+pub use order::{Move, Order};
 use parking_lot::Mutex;
 pub use slots::{FIRST, Keeper, Known, name_for};
 use std::{collections::HashSet, sync::Arc};
+
+/// As many as are signed in at once: each asks Proton for its mail and takes memory. `accounts.full` names the number.
+pub const MOST: usize = 10;
 
 /// Makes the service of a slot, with its store, its folder of mail and the way to Proton.
 pub type Maker = Box<dyn Fn(&str) -> Arc<Service> + Send + Sync>;
@@ -20,6 +25,7 @@ pub struct Listed {
     pub email: String,
     pub open: bool,
     pub unread: Option<u64>,
+    pub pinned: bool,
 }
 
 #[derive(Clone)]
@@ -30,7 +36,9 @@ struct Seat {
 
 struct Seats {
     open: Seat,
+    /// In the order they were last on screen, the latest at the end.
     beside: Vec<Seat>,
+    pinned: Vec<String>,
     /// The account that was open before one was asked to be added: that one is not kept until it is signed in.
     adding_from: Option<String>,
 }
@@ -39,7 +47,7 @@ impl Seats {
     /// Puts the account of `slot` on screen, and gives the one that was there.
     fn open_beside(&mut self, slot: &str) -> Option<Seat> {
         let at = self.beside.iter().position(|seat| seat.slot == slot)?;
-        let chosen = self.beside.swap_remove(at);
+        let chosen = self.beside.remove(at);
         Some(std::mem::replace(&mut self.open, chosen))
     }
 
@@ -48,7 +56,7 @@ impl Seats {
         if self.open.slot != slot || self.adding_from.is_some() {
             return None;
         }
-        let next = self.beside.first()?.slot.clone();
+        let next = self.beside.last()?.slot.clone();
         self.open_beside(&next)?;
         Some(self.open.service.clone())
     }
@@ -56,18 +64,17 @@ impl Seats {
     /// The one that was open may end while another is added: then the way back leads to the next one.
     fn leave_out(&mut self, slot: &str) {
         self.beside.retain(|seat| seat.slot != slot);
+        self.pinned.retain(|pinned| pinned != slot);
         if self.adding_from.as_deref() == Some(slot) {
-            self.adding_from = self.beside.first().map(|seat| seat.slot.clone());
+            self.adding_from = self.beside.last().map(|seat| seat.slot.clone());
         }
     }
 
     /// What is kept: without an account that is only being added.
     fn known(&self) -> Known {
-        let beside = self.beside.iter().map(|seat| seat.slot.clone());
-        match &self.adding_from {
-            Some(before) => Known { open: before.clone(), beside: beside.filter(|slot| slot != before).collect() },
-            None => Known { open: self.open.slot.clone(), beside: beside.collect() },
-        }
+        let open = self.adding_from.as_ref().unwrap_or(&self.open.slot).clone();
+        let beside = self.beside.iter().map(|seat| seat.slot.clone()).filter(|slot| *slot != open).collect();
+        Known { open, beside, pinned: self.pinned.clone() }
     }
 }
 
@@ -87,8 +94,8 @@ impl Accounts {
         let unread = kept.is_err();
         let known = kept.ok().flatten().unwrap_or_default().checked();
         let seat = |slot: String| Seat { service: make(&slot), slot };
-        let seats =
-            Seats { open: seat(known.open), beside: known.beside.into_iter().map(seat).collect(), adding_from: None };
+        let (open, beside) = (seat(known.open), known.beside.into_iter().map(seat).collect());
+        let seats = Seats { open, beside, pinned: known.pinned, adding_from: None };
         Self { keeper, make, unread, seats: Mutex::new(seats) }
     }
 
@@ -122,20 +129,6 @@ impl Accounts {
         self.beside().iter().filter_map(|seat| seat.service.unread()).fold(0, u64::saturating_add)
     }
 
-    /// In the order of Proton's own list: by name, then by address.
-    pub fn list(&self) -> Vec<Listed> {
-        let open = self.seats.lock().open.clone();
-        let mut listed: Vec<Listed> = std::iter::once((open, true))
-            .chain(self.beside().into_iter().map(|seat| (seat, false)))
-            .map(|(seat, open)| {
-                let who = seat.service.who().unwrap_or_default();
-                Listed { slot: seat.slot, name: who.name, email: who.email, open, unread: seat.service.unread() }
-            })
-            .collect();
-        listed.sort_by_cached_key(|one| (one.name.to_lowercase(), one.email.to_lowercase()));
-        listed
-    }
-
     /// Another account takes the screen, and the one there rests. `None` when `slot` is not beside it.
     pub fn switch_to(&self, slot: &str) -> Option<Arc<Service>> {
         let (left, now, added) = {
@@ -158,9 +151,9 @@ impl Accounts {
     }
 
     /// An empty place to sign another account in, on screen at once. The one there rests. `None` when the list of
-    /// accounts could not be read, or when one is being added already.
+    /// accounts could not be read, when one is being added already, or when there are as many as there may be.
     pub fn add(&self) -> Option<Arc<Service>> {
-        if self.unread || self.is_adding() {
+        if self.unread || self.is_adding() || self.is_full() {
             return None;
         }
         let slot = slots::new_slot();
@@ -182,6 +175,11 @@ impl Accounts {
     pub fn stop_adding(&self) -> Option<Arc<Service>> {
         let before = self.seats.lock().adding_from.clone()?;
         self.switch_to(&before)
+    }
+
+    /// Whether there are as many accounts as there may be.
+    pub fn is_full(&self) -> bool {
+        self.seats.lock().beside.len().saturating_add(1) >= MOST
     }
 
     pub fn is_adding(&self) -> bool {

@@ -68,11 +68,11 @@ fn maker(stores: &Stores) -> Maker {
 }
 
 fn open_slot(accounts: &Accounts) -> String {
-    accounts.list().into_iter().find(|one| one.open).unwrap().slot
+    accounts.list(Order::Name).into_iter().find(|one| one.open).unwrap().slot
 }
 
 fn slot_of(accounts: &Accounts, email: &str) -> String {
-    accounts.list().into_iter().find(|one| one.email == email).unwrap().slot
+    accounts.list(Order::Name).into_iter().find(|one| one.email == email).unwrap().slot
 }
 
 /// `a@` signed in first and `b@` added to it, so `b@` is on screen.
@@ -97,7 +97,7 @@ fn a_computer_with_one_account_finds_it_where_it_was() {
 fn an_added_account_takes_the_screen_and_the_other_rests() {
     let computer = Computer::default();
     let accounts = two(&computer);
-    let listed = accounts.list();
+    let listed = accounts.list(Order::Name);
     let shown: Vec<_> = listed.iter().map(|one| (one.email.as_str(), one.open)).collect();
     assert_eq!(shown, [("a@proton.me", false), ("b@proton.me", true)]);
     assert!(accounts.resting()[0].1.is_resting());
@@ -140,11 +140,28 @@ fn an_account_being_added_is_not_kept_until_it_is_signed_in() {
     assert_eq!(open_slot(&computer.start()), FIRST);
     let back = accounts.stop_adding().unwrap();
     assert!(Arc::ptr_eq(&back, &accounts.open()) && !accounts.is_adding());
-    assert_eq!(accounts.list().len(), 1);
+    assert_eq!(accounts.list(Order::Name).len(), 1);
     // The answer to the sign-in comes only now.
     sign_in_as(&added, "b@proton.me");
     assert!(computer.stores.lock().iter().all(|(slot, store)| slot == FIRST || store.load().is_none()));
     assert!(accounts.stop_adding().is_none());
+}
+
+#[test]
+fn no_more_accounts_are_added_than_there_may_be() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    for at in 3..=MOST {
+        assert!(!accounts.is_full());
+        sign_in_as(&accounts.add().unwrap(), &format!("{at}@proton.me"));
+        runtime().block_on(accounts.signed_in());
+    }
+    let open = open_slot(&accounts);
+    assert!(accounts.is_full() && accounts.add().is_none() && !accounts.is_adding());
+    assert_eq!((accounts.list(Order::Name).len(), open_slot(&accounts)), (MOST, open));
+    // One goes, and there is room again.
+    accounts.ended(FIRST);
+    assert!(!accounts.is_full() && accounts.add().is_some());
 }
 
 #[test]
@@ -155,7 +172,7 @@ fn signed_in_twice_an_account_is_listed_once() {
     let again = accounts.add().unwrap();
     sign_in_as(&again, "a@proton.me");
     runtime().block_on(accounts.signed_in());
-    let listed: Vec<_> = accounts.list().into_iter().map(|one| one.email).collect();
+    let listed: Vec<_> = accounts.list(Order::Name).into_iter().map(|one| one.email).collect();
     assert_eq!(listed, ["a@proton.me", "b@proton.me"]);
     assert_ne!(open_slot(&accounts), older);
     assert!(computer.stored(&older).is_none());
@@ -182,7 +199,7 @@ fn the_account_to_go_back_to_may_end_while_another_is_added() {
     assert_eq!(computer.known().unwrap(), Known::default(), "the one left is kept, and the one being added is not");
     let back = accounts.stop_adding().unwrap();
     assert_eq!(back.who().unwrap().email, "a@proton.me");
-    assert_eq!(accounts.list().len(), 1);
+    assert_eq!(accounts.list(Order::Name).len(), 1);
 }
 
 #[test]
@@ -193,7 +210,7 @@ fn with_no_account_left_the_one_being_added_is_the_only_one() {
     accounts.add().unwrap();
     accounts.ended(FIRST);
     assert!(!accounts.is_adding() && accounts.stop_adding().is_none());
-    assert_eq!(accounts.list().len(), 1);
+    assert_eq!(accounts.list(Order::Name).len(), 1);
 }
 
 #[test]
@@ -215,7 +232,7 @@ fn a_resting_account_that_ends_leaves_the_screen_alone() {
     let open = open_slot(&accounts);
     assert!(accounts.ended(FIRST).is_none());
     assert_eq!(open_slot(&accounts), open);
-    assert_eq!(accounts.list().len(), 1);
+    assert_eq!(accounts.list(Order::Name).len(), 1);
 }
 
 #[test]
@@ -264,7 +281,7 @@ fn the_others_take_up_what_is_kept_once_one_is_open() {
     drop(two(&computer));
     let accounts = computer.start();
     sign_in_as(&accounts.open(), "b@proton.me");
-    assert_eq!(accounts.list().iter().filter(|one| one.email.is_empty()).count(), 1);
+    assert_eq!(accounts.list(Order::Name).iter().filter(|one| one.email.is_empty()).count(), 1);
     accounts.take_up_others();
     assert_eq!(slot_of(&accounts, "a@proton.me"), FIRST);
     assert!(accounts.resting()[0].1.is_resting());
@@ -296,17 +313,28 @@ fn a_list_that_cannot_be_read_is_never_written_over() {
 fn only_slots_made_here_are_taken_from_the_list() {
     let made = "0123456789abcdef".to_string();
     let read = |open: &str, beside: &[&str]| {
-        Known { open: open.into(), beside: beside.iter().map(ToString::to_string).collect() }.checked()
+        Known { open: open.into(), beside: beside.iter().map(ToString::to_string).collect(), pinned: vec![] }.checked()
     };
     let hostile = ["../../etc", "", "0123456789ABCDEF", "0123456789abcde", "0123456789abcdefa", "0123456789abcde/"];
     assert_eq!(read(FIRST, &hostile), Known::default());
     assert_eq!(read("../x", &[]), Known::default());
-    assert_eq!(read("../x", &[&made]), Known { open: made.clone(), beside: vec![] });
-    assert_eq!(read(&made, &[&made, FIRST, FIRST]), Known { open: made, beside: vec![FIRST.into()] });
+    assert_eq!(read("../x", &[&made]), Known { open: made.clone(), beside: vec![], pinned: vec![] });
+    assert_eq!(read(&made, &[&made, FIRST, FIRST]), Known { open: made, beside: vec![FIRST.into()], pinned: vec![] });
 }
 
 #[test]
 fn the_first_account_keeps_its_names_and_the_others_get_their_own() {
     assert_eq!(name_for(FIRST, "session"), "session");
     assert_eq!(name_for("0123456789abcdef", "session"), "session-0123456789abcdef");
+}
+
+/// A pin is a slot read from the same place, so it is looked at as closely.
+#[test]
+fn a_pin_of_no_account_or_a_second_one_is_passed_over() {
+    let made = "0123456789abcdef".to_string();
+    let pinned = [FIRST, "../x", &made, FIRST, "fedcba9876543210"].map(String::from).to_vec();
+    let known = Known { open: made.clone(), beside: vec![FIRST.into()], pinned }.checked();
+    assert_eq!(known.pinned, [FIRST.to_string(), made]);
+    let older: Known = serde_json::from_str(r#"{"open": "first", "beside": []}"#).unwrap();
+    assert!(older.pinned.is_empty());
 }

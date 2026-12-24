@@ -5397,3 +5397,91 @@ msgstr "Zurück zum anderen Konto"
 msgctxt "App"
 msgid "Proton ended the session of one of your accounts. Add the account again to sign in."
 msgstr "Proton hat die Sitzung eines deiner Konten beendet. Füge das Konto erneut hinzu, um dich anzumelden."
+
+msgctxt "AccountWords"
+msgid "Accounts"
+msgstr "Konten"
+
+msgctxt "AccountWords"
+msgid "The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."
+msgstr "Das Menü unter deinem Bild zeigt die angehefteten Konten und, bis fünf, die nächsten in dieser Reihenfolge."
+
+msgctxt "AccountWords"
+msgid "Accounts that are not pinned"
+msgstr "Nicht angeheftete Konten"
+
+msgctxt "AccountWords"
+msgid "Latest first"
+msgstr "Zuletzt genutzt"
+
+msgctxt "AccountWords"
+msgid "By name"
+msgstr "Nach Name"
+
+msgctxt "AccountWords"
+msgid "Unread first"
+msgstr "Ungelesene zuerst"
+
+msgctxt "AccountWords"
+msgid "Name or address"
+msgstr "Name oder Adresse"
+
+msgctxt "AccountWords"
+msgid "No account found."
+msgstr "Kein Konto gefunden."
+
+msgctxt "AccountWords"
+msgid "Sign out of selected ({{count}})"
+msgstr "Von ausgewählten abmelden ({{count}})"
+
+msgctxt "AccountWords"
+msgid "Add account"
+msgstr "Konto hinzufügen"
+
+msgctxt "AccountWords"
+msgid "Sign out?"
+msgstr "Abmelden?"
+
+msgctxt "AccountWords"
+msgid "The sessions end, and mail saved for them on this computer is erased."
+msgstr "Die Sitzungen enden, und die auf diesem Computer dafür gespeicherten E-Mails werden gelöscht."
+
+msgctxt "AccountWords"
+msgid "Up to 10 accounts can be signed in at once. Sign out of one to add another."
+msgstr "Es können bis zu 10 Konten gleichzeitig angemeldet sein. Melden Sie eines ab, um ein weiteres hinzuzufügen."
+
+msgctxt "AccountWords"
+msgid "and {{count}} more"
+msgstr "und {{count}} weitere"
+
+msgctxt "AccountRow"
+msgid "Your account"
+msgstr "Dein Konto"
+
+msgctxt "AccountRow"
+msgid "On screen"
+msgstr "Geöffnet"
+
+msgctxt "AccountRow"
+msgid "Move up"
+msgstr "Nach oben"
+
+msgctxt "AccountRow"
+msgid "Move down"
+msgstr "Nach unten"
+
+msgctxt "AccountRow"
+msgid "Unpin"
+msgstr "Lösen"
+
+msgctxt "AccountRow"
+msgid "Pin"
+msgstr "Anheften"
+
+msgctxt "AccountRow"
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgctxt "AccountPanel"
+msgid "Show the rest"
+msgstr "Weitere anzeigen"
