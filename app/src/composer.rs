@@ -423,13 +423,11 @@ fn discard(service: &Arc<Service>, confirmed: bool) {
     }
     let service = service.clone();
     tokio::spawn(async move {
-        let mut gone = None;
-        if let Some(id) = id
-            && service.delete_permanently(std::slice::from_ref(&id), "drafts").await.is_ok()
-        {
-            gone = Some(id);
-        }
-        leaving::for_good(&service, gone, 0);
+        let deleted = match &id {
+            Some(id) => service.delete_permanently(std::slice::from_ref(id), "drafts").await.is_ok(),
+            None => false,
+        };
+        leaving::for_good(&service, id.filter(|_| deleted), 0);
     });
 }
 
