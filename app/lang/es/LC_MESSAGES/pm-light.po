@@ -5487,20 +5487,20 @@ msgid "The earlier version of PM Light is still open"
 msgstr "La versión anterior de PM Light sigue abierta"
 
 msgctxt "AccountWords"
-msgid "Quit it, from its tray icon too, and choose Try again. This version then takes over your sign-in, mail and settings."
-msgstr "Ciérrela, también desde su icono en la bandeja, y elija «Reintentar». Esta versión recuperará entonces su sesión, su correo y sus ajustes."
+msgid "Quit it, from its tray icon too, and then go on here. This version takes over your sign-in, mail and settings."
+msgstr "Ciérrela, también desde su icono en la bandeja, y luego continúe aquí. Esta versión recuperará su sesión, su correo y sus ajustes."
 
 msgctxt "AccountWords"
 msgid "Try again"
 msgstr "Reintentar"
 
 msgctxt "AccountWords"
-msgid "Your sign-in could not be taken over"
-msgstr "No se pudo recuperar su sesión"
+msgid "Start anew without your sign-in?"
+msgstr "¿Empezar de nuevo sin su sesión?"
 
 msgctxt "AccountWords"
-msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. To try once more, quit and open the app again. Or start anew: what the earlier version kept is deleted, and you sign in again."
-msgstr "La aplicación guarda ahora sus datos con un nombre nuevo, y el sistema no entregó lo que guardó la versión anterior. Para intentarlo otra vez, salga de la aplicación y vuelva a abrirla. O empiece de nuevo: se elimina lo que guardó la versión anterior y vuelve a iniciar sesión."
+msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. If you go on, that is deleted and you sign in again. To try once more instead, cancel and open the app again."
+msgstr "La aplicación guarda ahora sus datos con un nombre nuevo, y el sistema no entregó lo que guardó la versión anterior. Si continúa, eso se elimina y vuelve a iniciar sesión. Para intentarlo otra vez, cancele y vuelva a abrir la aplicación."
 
 msgctxt "AccountWords"
 msgid "Start anew"

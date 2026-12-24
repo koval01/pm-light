@@ -5487,20 +5487,20 @@ msgid "The earlier version of PM Light is still open"
 msgstr "以前のバージョンの PM Light がまだ開いています"
 
 msgctxt "AccountWords"
-msgid "Quit it, from its tray icon too, and choose Try again. This version then takes over your sign-in, mail and settings."
-msgstr "トレイのアイコンからも終了し、「再試行」を選んでください。このバージョンがサインイン、メール、設定を引き継ぎます。"
+msgid "Quit it, from its tray icon too, and then go on here. This version takes over your sign-in, mail and settings."
+msgstr "トレイのアイコンからも終了してから、ここで続けてください。このバージョンがサインイン、メール、設定を引き継ぎます。"
 
 msgctxt "AccountWords"
 msgid "Try again"
 msgstr "再試行"
 
 msgctxt "AccountWords"
-msgid "Your sign-in could not be taken over"
-msgstr "サインインを引き継げませんでした"
+msgid "Start anew without your sign-in?"
+msgstr "サインインを引き継がずに最初から始めますか？"
 
 msgctxt "AccountWords"
-msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. To try once more, quit and open the app again. Or start anew: what the earlier version kept is deleted, and you sign in again."
-msgstr "アプリはデータを新しい名前で保存するようになりましたが、以前のバージョンが保存したものをシステムから受け取れませんでした。もう一度試すには、アプリを終了して開き直してください。または最初から始めることもできます。以前のバージョンが保存したものは削除され、もう一度サインインします。"
+msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. If you go on, that is deleted and you sign in again. To try once more instead, cancel and open the app again."
+msgstr "アプリはデータを新しい名前で保存するようになりましたが、以前のバージョンが保存したものをシステムから受け取れませんでした。続けると、それは削除され、もう一度サインインします。引き継ぎをもう一度試すには、キャンセルしてアプリを開き直してください。"
 
 msgctxt "AccountWords"
 msgid "Start anew"

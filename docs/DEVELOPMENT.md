@@ -294,11 +294,11 @@ screen, and it never touches the real Keychain entries.
 ## Known pitfalls
 
 - **A new identifier.** Changed alone, it leaves every person signed out, with their mail and settings under a name
-  nothing reads. `moving.rs` takes all of it over at the first start: every secret is read before the first change, none
-  is deleted before its copy was read back, and the former folder of data goes last, as it is what says that something
-  is left. The count of wrong app passwords goes before any session. macOS asks about each former secret, as the build
-  that made it is another, asks anew whether the app may show notifications, and forgets a choice of it as the program
-  for `mailto:`.
+  nothing reads. `moving.rs` takes all of it over at the first start: every secret is read before the first change,
+  none is deleted before its copy was read back, and the former folder of data goes last, as it is what says that
+  something is left. macOS reads an entry to delete it, and so asks: the former journal's key is left there. The count
+  of wrong app passwords goes before any session. macOS asks about each former secret, as the build that made it is
+  another, asks anew whether the app may show notifications, and forgets a choice of it as the program for `mailto:`.
 - **WebKitGTK's sandbox.** It is taken only before a context's first process, and an incognito webview's context is
   made inside wry, hence `vendor/wry/PATCHED.md`. Turned on later, or on a system that refuses it, WebKitGTK ends the
   program instead of answering with an error: `webviews/confined.rs` tries it first. It does not go together with

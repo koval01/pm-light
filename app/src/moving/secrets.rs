@@ -82,10 +82,18 @@ pub fn write(store: &impl Store, kept: &[(String, Secret)]) -> Answer<()> {
     done
 }
 
-/// Deletes what was taken over, and the journal's key. False when a secret is still there. The last one goes first and
+/// The journal's key, which opens nothing once the former journals are gone. On macOS it stays: deleting an entry there
+/// reads it first, so the system would ask about it, and the start would wait on a question that matters to no one.
+#[cfg(not(target_os = "macos"))]
+fn delete_journal_key(store: &impl Store) {
+    let _ = store.delete(FORMER, session::JOURNAL_KEY);
+}
+
+/// Deletes what was taken over. False when a secret is still there. The last one goes first and
 /// nothing after a refusal, so that the list of accounts is there as long as one of their sessions is.
 pub fn delete(store: &impl Store, kept: &[(String, Secret)]) -> bool {
-    let _ = store.delete(FORMER, session::JOURNAL_KEY);
+    #[cfg(not(target_os = "macos"))]
+    delete_journal_key(store);
     let done = kept.iter().rev().try_for_each(|(name, _)| store.delete(FORMER, name));
     if let Err(what) = done {
         log::warn!("a former secret could not be deleted: {what}");
@@ -93,9 +101,11 @@ pub fn delete(store: &impl Store, kept: &[(String, Secret)]) -> bool {
     done.is_ok()
 }
 
-/// Deletes what is there without reading it, which the store may refuse.
+/// Deletes what is there, whether or not it can be read.
 pub fn forget(store: &impl Store) {
-    let names = [session::ACCOUNT, session::ACCOUNTS, session::ATTEMPTS, session::UNLOCK_KEY, session::JOURNAL_KEY];
+    #[cfg(not(target_os = "macos"))]
+    delete_journal_key(store);
+    let names = [session::ACCOUNT, session::ACCOUNTS, session::ATTEMPTS, session::UNLOCK_KEY];
     for name in names {
         if let Err(what) = store.delete(FORMER, name) {
             log::warn!("a former secret could not be deleted: {what}");

@@ -25,10 +25,10 @@ export global AccountWords {
         if key == "privacy.coverRecovery" { return @tr("Cover recovery contacts"); }
         if key == "privacy.coverPayment" { return @tr("Cover payment methods"); }
         if key == "moving.runningTitle" { return @tr("The earlier version of PM Light is still open"); }
-        if key == "moving.runningText" { return @tr("Quit it, from its tray icon too, and choose Try again. This version then takes over your sign-in, mail and settings."); }
+        if key == "moving.runningText" { return @tr("Quit it, from its tray icon too, and then go on here. This version takes over your sign-in, mail and settings."); }
         if key == "moving.tryAgain" { return @tr("Try again"); }
-        if key == "moving.refusedTitle" { return @tr("Your sign-in could not be taken over"); }
-        if key == "moving.refusedText" { return @tr("The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. To try once more, quit and open the app again. Or start anew: what the earlier version kept is deleted, and you sign in again."); }
+        if key == "moving.refusedTitle" { return @tr("Start anew without your sign-in?"); }
+        if key == "moving.refusedText" { return @tr("The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. If you go on, that is deleted and you sign in again. To try once more instead, cancel and open the app again."); }
         if key == "moving.anew" { return @tr("Start anew"); }
         if key == "moving.quit" { return @tr("Quit"); }
         return ProofWords.text(key);

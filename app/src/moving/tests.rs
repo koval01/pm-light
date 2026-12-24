@@ -43,6 +43,15 @@ impl Shelf {
     }
 }
 
+/// What is left under the former name, but for the journal's key, which stays on macOS alone.
+fn left_of(shelf: &Shelf) -> Vec<String> {
+    let mut names: Vec<String> = shelf.under(FORMER).into_iter().map(|(name, _)| name).collect();
+    let before = names.len();
+    names.retain(|name| name != "journal-key-native");
+    assert_eq!(names.len() < before, cfg!(target_os = "macos"), "the journal's key");
+    names
+}
+
 impl Store for Shelf {
     fn read(&self, service: &str, name: &str) -> Result<Option<Zeroizing<Vec<u8>>>, &'static str> {
         self.call()?;
@@ -151,7 +160,7 @@ fn everything_goes_over_and_nothing_stays() {
     assert_eq!(take_over(&home.folders(), &shelf), Ok(()));
     home.has_moved();
     assert_eq!(shelf.under(IDENTIFIER), everything());
-    assert_eq!(shelf.under(FORMER), []);
+    assert_eq!(left_of(&shelf), Vec::<String>::new());
 }
 
 /// The store stops for good after each possible call, as when the program is ended there. What was kept is then always
@@ -224,7 +233,7 @@ fn what_is_under_the_present_name_stays() {
     assert_eq!(home.read("data", "mail/letters").as_deref(), Some("newer mail"));
     assert_eq!(home.read("data", "tor/guards").as_deref(), Some("guards"));
     assert!(shelf.under(IDENTIFIER).contains(&("session".to_string(), "newer session".to_string())));
-    assert_eq!(shelf.under(FORMER), []);
+    assert_eq!(left_of(&shelf), Vec::<String>::new());
     assert!(!home.folders().are_left());
 }
 
@@ -275,8 +284,11 @@ fn starting_anew_deletes_the_sign_in_and_keeps_the_settings() {
     start_anew(&home.folders(), &shelf);
     home.has_moved();
     assert_eq!(shelf.under(IDENTIFIER), []);
-    let left: Vec<String> = shelf.under(FORMER).into_iter().map(|(name, _)| name).collect();
-    assert_eq!(left, [format!("session-{SLOT}")], "without the list, which it does not read, it knows the first alone");
+    assert_eq!(
+        left_of(&shelf),
+        [format!("session-{SLOT}")],
+        "without the list, which it does not read, it knows the first alone"
+    );
 }
 
 #[test]

@@ -5491,20 +5491,20 @@ msgid "The earlier version of PM Light is still open"
 msgstr "Прежняя версия PM Light ещё открыта"
 
 msgctxt "AccountWords"
-msgid "Quit it, from its tray icon too, and choose Try again. This version then takes over your sign-in, mail and settings."
-msgstr "Завершите её, в том числе через значок в трее, и нажмите «Повторить». Эта версия возьмёт из неё вход, почту и настройки."
+msgid "Quit it, from its tray icon too, and then go on here. This version takes over your sign-in, mail and settings."
+msgstr "Завершите её, в том числе через значок в трее, а затем продолжите здесь. Эта версия возьмёт из неё вход, почту и настройки."
 
 msgctxt "AccountWords"
 msgid "Try again"
 msgstr "Повторить"
 
 msgctxt "AccountWords"
-msgid "Your sign-in could not be taken over"
-msgstr "Не удалось перенести вход"
+msgid "Start anew without your sign-in?"
+msgstr "Начать заново, без сохранённого входа?"
 
 msgctxt "AccountWords"
-msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. To try once more, quit and open the app again. Or start anew: what the earlier version kept is deleted, and you sign in again."
-msgstr "Теперь приложение хранит данные под новым именем, а система не отдала то, что сохранила прежняя версия. Чтобы попробовать ещё раз, завершите приложение и откройте его снова. Или начните заново: сохранённое прежней версией будет удалено, и нужно будет войти ещё раз."
+msgid "The app now keeps its data under a new name, and the system did not hand over what the earlier version kept. If you go on, that is deleted and you sign in again. To try once more instead, cancel and open the app again."
+msgstr "Теперь приложение хранит данные под новым именем, а система не отдала то, что сохранила прежняя версия. Если продолжить, это будет удалено, и нужно будет войти ещё раз. Чтобы вместо этого попробовать снова, откажитесь и откройте приложение ещё раз."
 
 msgctxt "AccountWords"
 msgid "Start anew"
