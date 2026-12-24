@@ -4,7 +4,7 @@ use std::{
     cell::{Cell, RefCell},
     collections::BTreeMap,
     fs,
-    path::{Path, PathBuf},
+    path::PathBuf,
     sync::atomic::{AtomicUsize, Ordering},
 };
 use zeroize::Zeroizing;
@@ -302,7 +302,7 @@ fn even_a_store_that_never_answers_can_be_left() {
 #[cfg(unix)]
 #[test]
 fn a_folder_that_cannot_be_moved_stops_it_before_any_secret() {
-    use std::os::unix::fs::PermissionsExt as _;
+    use std::{os::unix::fs::PermissionsExt as _, path::Path};
     let rights = |path: &Path, mode| fs::set_permissions(path, fs::Permissions::from_mode(mode)).unwrap();
     let (home, shelf) = (Home::new(), shelf());
     let former = home.0.join("config").join(FORMER);
