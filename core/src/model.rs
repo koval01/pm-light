@@ -8,6 +8,8 @@ mod protection;
 pub use protection::*;
 mod account;
 pub use account::*;
+mod unsubscribe;
+pub use unsubscribe::*;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Folder {
@@ -117,23 +119,9 @@ pub struct MessageMeta {
     /// When Proton deletes it by itself, in seconds, and 0 when it stays.
     #[serde(default)]
     pub expires: u64,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
-pub struct MailtoUnsubscribe {
-    pub to: Vec<String>,
-    pub subject: String,
-    pub body: String,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct UnsubscribeMethods {
-    pub one_click: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub url: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub mailto: Option<MailtoUnsubscribe>,
+    /// Proton's server lets a picture stand for the sender. Without its word there are only letters.
+    #[serde(default)]
+    pub sender_picture: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]

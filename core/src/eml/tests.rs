@@ -23,6 +23,7 @@ fn message(html: bool) -> Message {
             conversation_id: "c".into(),
             messages: 0,
             expires: 0,
+            sender_picture: false,
         },
         address_id: "a".into(),
         size: 0,

@@ -137,8 +137,12 @@ impl Service {
     }
 
     /// The logo of the company behind an address, from Proton itself: no third party learns who
-    /// writes to this person. Nothing is asked if the account turned sender images off.
-    pub async fn sender_logo(&self, email: &str, dark: bool) -> Option<String> {
+    /// writes to this person. Nothing is asked if the account turned sender images off, nor for a sender the server
+    /// did not mark (`MessageMeta::sender_picture`): the domain alone would give anyone at proton.me Proton's own logo.
+    pub async fn sender_logo(&self, email: &str, marked: bool, dark: bool) -> Option<String> {
+        if !marked {
+            return None;
+        }
         let domain = Self::logo_domain(email)?;
         let mode = if dark { "dark" } else { "light" };
         let key = format!("{mode}/{domain}");

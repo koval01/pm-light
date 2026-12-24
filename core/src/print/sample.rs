@@ -52,6 +52,7 @@ fn message() -> Message {
             conversation_id: "sample".into(),
             messages: 0,
             expires: 0,
+            sender_picture: false,
         },
         address_id: String::new(),
         size: u64::try_from(body.len()).unwrap_or(0),

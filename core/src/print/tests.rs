@@ -198,6 +198,7 @@ pub fn sample() -> Message {
             conversation_id: "c".into(),
             messages: 0,
             expires: 0,
+            sender_picture: false,
         },
         address_id: String::new(),
         size: 10,

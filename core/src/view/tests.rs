@@ -18,6 +18,7 @@ pub(super) fn row(id: &str) -> MessageMeta {
         conversation_id: format!("c{id}"),
         messages: 0,
         expires: 0,
+        sender_picture: false,
     }
 }
 
