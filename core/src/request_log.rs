@@ -65,6 +65,31 @@ pub struct RequestSummary {
     pub turned_down: Vec<(String, usize)>,
 }
 
+impl RequestSummary {
+    /// Several accounts as one: each asks for itself, so the busiest minute is that of the busiest account.
+    pub fn of_all(accounts: impl Iterator<Item = Self>) -> Self {
+        let mut all = Self::default();
+        for one in accounts {
+            all.total += one.total;
+            all.refused += one.refused;
+            all.most_in_a_minute = all.most_in_a_minute.max(one.most_in_a_minute);
+            all.most_pictures_in_a_minute = all.most_pictures_in_a_minute.max(one.most_pictures_in_a_minute);
+            all.by_kind = added(all.by_kind, one.by_kind);
+            all.repeats = added(all.repeats, one.repeats);
+            all.turned_down = added(all.turned_down, one.turned_down);
+        }
+        all
+    }
+}
+
+fn added(to: Vec<(String, usize)>, more: Vec<(String, usize)>) -> Vec<(String, usize)> {
+    let mut counts = BTreeMap::new();
+    for (kind, count) in to.into_iter().chain(more) {
+        *counts.entry(kind).or_default() += count;
+    }
+    sorted(counts)
+}
+
 impl Default for RequestLog {
     fn default() -> Self {
         Self::new()

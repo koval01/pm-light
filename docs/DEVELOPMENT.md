@@ -267,24 +267,29 @@ Russian and German. The app and `scripts/photograph-tour.sh` take turns through 
 `--import` fills the inbox with made-up letters through Proton's import call (`core/src/import.rs`), so the check
 always has mail to open: a thread, a reply, a long letter, attachments, an inline picture, Cyrillic, remote images.
 
-`.github/workflows/long-run.yml` drives the app for an hour on every system, by hand and weekly: the app at random by
-a seed (`soak.rs`), and on Linux real clicks and keys at random places of its window as well. The window is also
+`.github/workflows/long-run.yml` drives the app for an hour on every system, by hand and weekly: the app at random by a
+seed (`soak.rs`), and on Linux real clicks and keys at random places of its window as well. The window is also
 minimised, put away, brought back and put over the whole screen, switches are turned, the other engine draws a mail, the
 interface changes its language and the search builder and the print dialog open, now at a person's pace, now faster than
-anyone clicks, and in rushes of forty through the mail and the folders. It fails on a window that stays dead for ten seconds, on a peak of memory far over the
-usual, on a processor kept busy in the two minutes the app is left alone at the end (`soak/watch.rs`), on memory that
-keeps growing, on a flood of requests, with the pictures of mail counted apart, and on requests repeated within a
-second (`scripts/soak-report.py`). A change the check refused and the app asks for again is no repeat: the account never
-changed, so a conversation marked read stays unread, and the app marks it again when it comes back to it. Every connection of the app and its webviews' processes is seen by the system itself
-and judged (`scripts/connections.py`): by strace on Linux, directly and through Tor, by tcpdump on macOS, which names the
-process of each packet, and by the kernel's own events on Windows (`scripts/system-watch.py`). A last job puts every
-system side by side in one report on the run's page (`scripts/long-run-report.py`). The journal names each action
-before it is taken. A crash in native code leaves no record of its own, and the app forbids a dump of its memory: started
-by hand with the tracer `gdb`, the run on Linux has gdb attached as root in place of strace, which writes the stack of a
-fatal signal, names and lines with no argument's value, to `crash.txt`, with the libraries' places in memory and Ubuntu's symbols
-of GTK and GLib, the very builds installed, taken from Launchpad for the names inside them. In every check, this one, the account check and its tour, the core refuses every request
-but a read, and the app refuses what would wait on a person or leave the window (`checks.rs`): nothing of the account
-changes, whatever is clicked.
+anyone clicks, and in rushes of forty through the mail and the folders. Two accounts are signed in, the second handed
+over with `scripts/live-session.sh <identifier> second` from a test build of its own: one rests while the other is on
+screen, and they take turns (`soak/accounts.rs`). The run fails when an account is lost, when a mail of one is listed in
+the other, and when the one at rest is asked for more or less than its unread mail once a minute. It fails on a window
+that stays dead for ten seconds, on a peak of memory far over the usual, on a processor kept busy in the two minutes the
+app is left alone at the end (`soak/watch.rs`), on memory that keeps growing, on a flood of requests, with the pictures
+of mail counted apart, and on requests repeated within a second (`scripts/soak-report.py`). A change the check refused
+and the app asks for again is no repeat: the account never changed, so a conversation marked read stays unread, and the
+app marks it again when it comes back to it. Every connection of the app and its webviews' processes is seen by the
+system itself and judged (`scripts/connections.py`): by strace on Linux, directly and through Tor, by tcpdump on macOS,
+which names the process of each packet, and by the kernel's own events on Windows (`scripts/system-watch.py`). A last
+job puts every system side by side in one report on the run's page (`scripts/long-run-report.py`). The journal names
+each action before it is taken. A crash in native code leaves no record of its own, and the app forbids a dump of its
+memory: started by hand with the tracer `gdb`, the run on Linux has gdb attached as root in place of strace, which
+writes the stack of a fatal signal, names and lines with no argument's value, to `crash.txt`, with the libraries' places
+in memory and Ubuntu's symbols of GTK and GLib, the very builds installed, taken from Launchpad for the names inside
+them. In every check, this one, the account check and its tour, the core refuses every request but a read, and the app
+refuses what would wait on a person or leave the window (`checks.rs`): nothing of the account changes, whatever is
+clicked.
 
 ## Test builds
 

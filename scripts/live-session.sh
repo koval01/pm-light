@@ -9,6 +9,11 @@
 #
 #   scripts/live-session.sh org.koval-dev.pm-light-signin-test
 #
+# The long run signs in a second test account beside the first. Its session is handed over the same way, from a test
+# build with yet another identifier:
+#
+#   scripts/live-session.sh org.koval-dev.pm-light-second-test second
+#
 # The renewed tokens reach GitHub through SESSION_WRITER, a fine-grained token for this repository alone that may
 # write its secrets, kept in the same environment. Without it no run begins.
 #
@@ -19,6 +24,11 @@ set -euo pipefail
 
 repo=koval01/pm-light
 service=${1:?the identifier of the test build the session comes from}
+case "${2:-}" in
+    "") secret=LIVE_SESSION ;;
+    second) secret=LIVE_SESSION_SECOND ;;
+    *) echo "the second argument is \"second\" or nothing" >&2; exit 1 ;;
+esac
 if [ "$service" = org.koval-dev.pm-light ]; then
     echo "that is the app's own session: CI would sign the app out at its first renewal" >&2
     exit 1
@@ -38,9 +48,9 @@ if grep -q '"sealed"' <<< "$session"; then
     echo "this session is sealed with the app password: the check could not open it" >&2
     exit 1
 fi
-printf '%s' "$session" | gh secret set LIVE_SESSION --env live-account --repo "$repo"
+printf '%s' "$session" | gh secret set "$secret" --env live-account --repo "$repo"
 unset session
-echo "the session is in GitHub. Do not open that test build again: it and CI would sign each other out"
+echo "the session is in GitHub as $secret. Do not open that test build again: it and CI would sign each other out"
 if ! grep -q '^SESSION_WRITER' <<< "$(gh secret list --env live-account --repo "$repo")"; then
     echo "SESSION_WRITER is missing, so no run would begin. Make a fine-grained token for $repo alone, with write"
     echo "access to its secrets and environments, then:"

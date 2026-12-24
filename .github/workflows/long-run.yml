@@ -15,11 +15,13 @@
 # - the last job puts every system side by side in one report, on the run's page and as a file
 #   (scripts/long-run-report.py).
 #
+# - a second account rests beside the first, and the two take turns on screen: neither may be lost, one at rest is
+#   asked for its unread mail alone, and no mail of one may be listed in the other (app/src/soak/accounts.rs);
 # - beside it, WebKitGTK alone is shown a link it may not follow, and pressed on it by a real pointer, to see what it
 #   sends over the network (scripts/link-preconnect.py): a mail's links are no different.
 #
-# Nothing of the account changes: a check refuses every request but a read, and refuses what would wait on a person.
-# Only the session's own tokens are renewed, once, by the first job, as in live.yml.
+# Nothing of the accounts changes: a check refuses every request but a read, and refuses what would wait on a person.
+# Only the two sessions' own tokens are renewed, once, by the first job, as in live.yml.
 # Started by hand, and once a week. The logs and the report hold numbers, owners and paths without ids only.
 name: Long run
 
@@ -115,6 +117,24 @@ jobs:
           [ -s "$renewed" ] || { echo "no renewed session to hand back"; exit 1; }
           gh secret set LIVE_SESSION --env live-account --repo "$REPOSITORY" < "$renewed"
           echo "the renewed session is in GitHub, for the jobs that follow"
+      # The second account, which rests beside the first and takes turns with it. The first is handed back already, so
+      # that a failure here does not lose it.
+      - name: Renew the second session
+        env:
+          LIVE_SESSION: ${{ secrets.LIVE_SESSION_SECOND }}
+        run: |
+          : "${LIVE_SESSION:?no second session: hand it over with scripts/live-session.sh <identifier> second}"
+          RENEWED_SESSION="$RUNNER_TEMP/renewed-second" target/debug/examples/renew_session
+      - name: Hand the second back
+        env:
+          GH_TOKEN: ${{ secrets.SESSION_WRITER }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          renewed="$RUNNER_TEMP/renewed-second"
+          trap 'rm -f "$renewed"' EXIT
+          [ -s "$renewed" ] || { echo "no renewed session to hand back"; exit 1; }
+          gh secret set LIVE_SESSION_SECOND --env live-account --repo "$REPOSITORY" < "$renewed"
+          echo "the second renewed session is in GitHub, for the jobs that follow"
 
   linux:
     name: Linux, ${{ matrix.way }}, every connection traced
@@ -161,6 +181,7 @@ jobs:
       - name: Drive it
         env:
           LIVE_SESSION: ${{ secrets.LIVE_SESSION }}
+          LIVE_SESSION_SECOND: ${{ secrets.LIVE_SESSION_SECOND }}
           WAY: ${{ matrix.way }}
         run: |
           # shellcheck disable=SC2016 # expanded by the inner shell, inside its own D-Bus session
@@ -168,7 +189,7 @@ jobs:
             set -e
             printf "\n" | gnome-keyring-daemon --unlock --components=secrets >/dev/null
             scripts/seed-session.sh
-            unset LIVE_SESSION
+            unset LIVE_SESSION LIVE_SESSION_SECOND
             note="$PWD/target/debug/account"
             Xvfb :99 -screen 0 1440x900x24 -nolisten tcp > /dev/null 2>&1 &
             export DISPLAY=:99
@@ -267,7 +288,7 @@ jobs:
               || { echo "::error::a clicked link in a mail reached its address"; exit 1; }'
       - name: Memory and requests
         if: ${{ !cancelled() }}
-        run: python3 -I scripts/soak-report.py target/debug/account.soak --json target/debug/soak.json
+        run: python3 -I scripts/soak-report.py target/debug/account.soak --accounts 2 --json target/debug/soak.json
       - name: Every connection
         if: ${{ !cancelled() && env.TRACER == 'strace' }}
         env:
@@ -346,9 +367,10 @@ jobs:
         shell: bash
         env:
           LIVE_SESSION: ${{ secrets.LIVE_SESSION }}
+          LIVE_SESSION_SECOND: ${{ secrets.LIVE_SESSION_SECOND }}
         run: |
           scripts/seed-session.sh
-          unset LIVE_SESSION
+          unset LIVE_SESSION LIVE_SESSION_SECOND
           note="$PWD/target/debug/account"
           seed=$(date +%s)
           echo "seed $seed"
@@ -432,7 +454,7 @@ jobs:
         run: |
           pressure=()
           [ "$RUNNER_OS" = macOS ] && pressure=(--pressure)
-          python3 -I scripts/soak-report.py target/debug/account.soak "${pressure[@]}" --json target/debug/soak.json
+          python3 -I scripts/soak-report.py target/debug/account.soak --accounts 2 "${pressure[@]}" --json target/debug/soak.json
       - name: Every connection
         if: ${{ !cancelled() }}
         shell: bash

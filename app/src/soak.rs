@@ -15,17 +15,23 @@
 //! paths without ids only. CI judges them (`scripts/soak-report.sh`). Nothing of the account changes: a check refuses
 //! every request but a read (`checks`). `--soak-tor` takes the way through Tor, for CI to see that nothing passes it.
 //!
+//! With two accounts signed in, one rests beside the other, and they take turns on screen (`accounts.rs`).
+//!
 //! `--soak-pressure`: once the run is over, CI puts the system under memory pressure and says so with
 //! `<file>.pressed`; the memory is then measured again and added to `<file>.soak`. What WebKit and the heaps give back
 //! then was a cache that the system takes back when it needs to; what stays is held.
 
+mod accounts;
 mod actions;
+mod report;
 mod watch;
 
 use crate::{App, memory};
+use accounts::AccountsWatch;
 use actions::{Action, RUSHED, WEIGHTS, perform, put_away};
-use pm_light_core::{Service, model::MessageMeta, request_log::RequestLog};
+use pm_light_core::{Service, model::MessageMeta};
 use rand::{RngExt, SeedableRng, rngs::StdRng, seq::IndexedRandom};
+use report::report;
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 use std::{
     cell::RefCell,
@@ -85,7 +91,7 @@ struct Soak {
     not_back: u64,
     /// The last actions taken, the latest first: the journal names them when the window is found minimised.
     last: [Option<Action>; 3],
-    requests: Arc<RequestLog>,
+    accounts: AccountsWatch,
     note: PathBuf,
     /// Something open that the next action puts away first: a letter, settings, a preview, the palette, contacts.
     open: Option<Action>,
@@ -112,7 +118,6 @@ pub fn start(app: &App, note: PathBuf, minutes: u64) {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_secs())
     });
     log::info!("the long run: {minutes} minutes, seed {seed}, {} mails", rows.len());
-    let requests = service.record_requests();
     let soak = Soak {
         service,
         app: app.as_weak(),
@@ -126,7 +131,7 @@ pub fn start(app: &App, note: PathBuf, minutes: u64) {
         watch: Watch::start(),
         not_back: 0,
         last: [None; 3],
-        requests,
+        accounts: AccountsWatch::start(),
         note,
         open: None,
         rush: 0,
@@ -166,7 +171,8 @@ fn measure() {
             let parts = memory::settled_parts().unwrap_or(memory::Parts { megabytes: 0, own_megabytes: 0, processes: 0 });
             soak.memory.push(parts);
             soak.watch.minute();
-            let asked = soak.requests.summary().total;
+            soak.accounts.minute();
+            let asked = soak.accounts.requests().total;
             log::info!(
                 "the long run: minute {}, {} MB, {} MB of it the program's own, in {} processes, {asked} requests so far",
                 soak.memory.len(),
@@ -208,8 +214,9 @@ fn act() {
                 last_names(&soak.last)
             );
         }
+        soak.accounts.look(&app);
         soak.last = [Some(action), soak.last[0], soak.last[1]];
-        Some((soak.service.clone(), app, soak.rows.clone(), soak.open.take(), action, pick))
+        Some((accounts::on_screen(&soak.service), app, soak.rows.clone(), soak.open.take(), action, pick))
     });
     let Some((service, app, rows, open, action, pick)) = chosen else {
         finish();
@@ -218,6 +225,7 @@ fn act() {
     if let Some(open) = open {
         put_away(&app, open);
     }
+    accounts::leave_the_sign_in(&app);
     // What was done last is what the journal shows before a crash that the app could not record.
     log::debug!("the long run: {action:?}");
     let left_open = perform(&service, &app, &rows, action, pick);
@@ -233,46 +241,6 @@ fn act() {
 fn last_names(last: &[Option<Action>]) -> String {
     let names: Vec<&str> = last.iter().flatten().map(|action| action.name()).collect();
     if names.is_empty() { "nothing".to_owned() } else { names.join(", ") }
-}
-
-/// What `<file>.soak` holds: numbers, and paths without ids.
-fn report(soak: &Soak) -> String {
-    let mut text = String::new();
-    let minutes = soak.started.elapsed().as_secs() / 60;
-    let _ = writeln!(text, "minutes={minutes}\nseed={}", soak.seed);
-    for (action, count) in &soak.taken {
-        let _ = writeln!(text, "action {}={count}", action.name());
-    }
-    let _ = writeln!(text, "found minimised={}", soak.not_back);
-    let _ = writeln!(text, "memory MB={}", joined(&soak.memory, |parts| parts.megabytes.to_string()));
-    // The program's own part, and how many processes the figure adds up: a leak in the program grows the first, a
-    // webview that is never let go the second.
-    let _ = writeln!(text, "own memory MB={}", joined(&soak.memory, |parts| parts.own_megabytes.to_string()));
-    let _ = writeln!(text, "processes={}", joined(&soak.memory, |parts| parts.processes.to_string()));
-    let summary = soak.requests.summary();
-    let _ = writeln!(
-        text,
-        "requests={}\nrefused={}\nmost in a minute={}\nmost pictures in a minute={}\nturned away at the door to nowhere={}",
-        summary.total,
-        summary.refused,
-        summary.most_in_a_minute,
-        summary.most_pictures_in_a_minute,
-        crate::nowhere::turned_away()
-    );
-    for (kind, count) in &summary.by_kind {
-        let _ = writeln!(text, "asked {kind}={count}");
-    }
-    for (kind, count) in &summary.repeats {
-        let _ = writeln!(text, "repeated {kind}={count}");
-    }
-    for (kind, count) in &summary.turned_down {
-        let _ = writeln!(text, "answered {kind}={count}");
-    }
-    text
-}
-
-fn joined(memory: &[memory::Parts], figure: impl Fn(&memory::Parts) -> String) -> String {
-    memory.iter().map(figure).collect::<Vec<_>>().join(",")
 }
 
 fn finish() {
