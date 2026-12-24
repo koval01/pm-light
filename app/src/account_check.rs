@@ -14,7 +14,10 @@ use slint::{ComponentHandle, Weak};
 use std::{
     cell::{Cell, RefCell},
     path::PathBuf,
-    sync::{Arc, OnceLock},
+    sync::{
+        Arc, OnceLock,
+        atomic::{AtomicBool, Ordering},
+    },
     time::Duration,
 };
 
@@ -26,6 +29,7 @@ const PATIENCE_THROUGH_TOR: Duration = Duration::from_secs(300);
 /// Rows read to count the inbox by: enough to tell an empty inbox from a full one.
 const ROWS: u64 = 50;
 
+static BEGUN: AtomicBool = AtomicBool::new(false);
 static ASKED: OnceLock<Option<PathBuf>> = OnceLock::new();
 
 thread_local! {
@@ -108,7 +112,8 @@ pub fn begin() {
 
 /// The mailbox is open: the inbox is read, and its first mail drawn.
 pub fn mailbox_opened(service: &Arc<Service>, app: &Weak<App>, folders: usize) {
-    if !asked() {
+    // Once: another account opened during the long run is no new check.
+    if !asked() || BEGUN.swap(true, Ordering::SeqCst) {
         return;
     }
     let _ = app.upgrade_in_event_loop(|_| reached("reading the inbox"));

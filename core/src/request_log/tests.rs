@@ -176,3 +176,19 @@ fn a_change_a_check_refused_is_no_repeat_when_asked_again() {
     assert_eq!(log.note(ms(800), "PUT", read, None, false), Some(ms(200)));
     assert_eq!(log.summary().repeats, [("PUT /mail/v4/conversations/read".to_string(), 1)]);
 }
+
+#[test]
+fn several_accounts_are_added_up_and_no_request_of_one_repeats_anothers() {
+    let count = |at: f64| asked(at, "GET", "/mail/v4/messages/count");
+    let one = summarize(&[count(0.0), count(0.5), asked(1.0, "GET", "/core/v4/images")]);
+    let mut other = summarize(&[count(0.0), asked(2.0, "PUT", "/mail/v4/messages/read")]);
+    other.turned_down = vec![("401 GET /mail/v4/messages/count".to_string(), 1)];
+    let all = RequestSummary::of_all([one, other].into_iter());
+    let named = |kind: &str, count: usize| (kind.to_string(), count);
+    assert_eq!((all.total, all.refused), (5, 1));
+    assert_eq!((all.most_in_a_minute, all.most_pictures_in_a_minute), (2, 1));
+    assert_eq!(all.by_kind.first(), Some(&named("GET /mail/v4/messages/count", 3)));
+    assert_eq!(all.by_kind.len(), 3);
+    assert_eq!(all.repeats, [named("GET /mail/v4/messages/count", 1)]);
+    assert_eq!(all.turned_down, [named("401 GET /mail/v4/messages/count", 1)]);
+}

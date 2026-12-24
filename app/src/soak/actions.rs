@@ -1,11 +1,12 @@
 //! What the long run does, each as a person would, and how it is put away again.
 
-use crate::{
-    App, Settings, Theme, composer, contacts, look, palette, preferences, print_dialog, search, settings, view,
-};
+mod window;
+
+use crate::{App, Settings, composer, contacts, palette, print_dialog, search, settings, view};
 use pm_light_core::{Service, model::MessageMeta};
-use slint::{ComponentHandle, LogicalSize, Model};
+use slint::{ComponentHandle, Model};
 use std::sync::Arc;
+use window::with_window;
 
 const FOLDERS: [&str; 10] =
     ["inbox", "starred", "drafts", "scheduled", "snoozed", "sent", "archive", "spam", "trash", "all"];
@@ -61,12 +62,14 @@ pub enum Action {
     Print,
     /// The window over the whole screen.
     FullScreen,
+    /// Another account takes the window, where there are several (`accounts.rs`).
+    Account,
     /// A burst of `RUSHED` actions, one after another faster than anyone clicks (`soak.rs`).
     Rush,
 }
 
 /// How often each is chosen, against the others: what is done most with a mail client comes up most.
-pub const WEIGHTS: [(Action, u32); 27] = [
+pub const WEIGHTS: [(Action, u32); 28] = [
     (Action::OpenMail, 12),
     (Action::Step, 8),
     (Action::Scroll, 6),
@@ -93,6 +96,7 @@ pub const WEIGHTS: [(Action, u32); 27] = [
     (Action::Builder, 2),
     (Action::Print, 2),
     (Action::FullScreen, 1),
+    (Action::Account, 1),
     (Action::Rush, 2),
 ];
 
@@ -125,6 +129,7 @@ impl Action {
             Self::Builder => "Builder",
             Self::Print => "Print",
             Self::FullScreen => "FullScreen",
+            Self::Account => "Account",
             Self::Rush => "Rush",
         }
     }
@@ -227,47 +232,9 @@ pub fn perform(service: &Arc<Service>, app: &App, rows: &[MessageMeta], action: 
         Action::Language | Action::Builder | Action::Print => {
             return elsewhere(service, app, action, pick);
         }
+        Action::Account => super::accounts::switch(app, pick),
         // `soak.rs` takes the burst on from here.
         Action::Rush => {}
-    }
-    false
-}
-
-/// What changes the window itself: its look, its size and where it is.
-fn with_window(app: &App, action: Action, pick: u64) -> bool {
-    let window = app.window();
-    match action {
-        Action::Look => {
-            let theme = app.global::<Theme>();
-            theme.set_choice(i32::try_from(pick % 3).unwrap_or(0));
-            theme.set_palette(i32::try_from((pick / 3) % 6).unwrap_or(0));
-        }
-        Action::Zoom => {
-            let zoom = look::ZOOMS.get(usize::try_from(pick % 5).unwrap_or(1)).copied().unwrap_or(100);
-            preferences::change(|chosen| chosen.zoom = zoom);
-            look::apply_zoom(app);
-        }
-        Action::Resize => {
-            let width = 900.0 + crate::numbers::float_of(usize::try_from(pick % 700).unwrap_or(0));
-            let height = 580.0 + crate::numbers::float_of(usize::try_from((pick / 700) % 420).unwrap_or(0));
-            window.set_maximized(false);
-            window.set_size(LogicalSize::new(width, height));
-        }
-        Action::Maximise => window.set_maximized(!window.is_maximized()),
-        Action::Minimise => {
-            window.set_minimized(true);
-            return true;
-        }
-        // As closing it into the tray does, and the tray or the Dock brings it back.
-        Action::Hide => {
-            drop(app.hide());
-            return true;
-        }
-        Action::FullScreen => {
-            window.set_fullscreen(true);
-            return true;
-        }
-        _ => {}
     }
     false
 }
