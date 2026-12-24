@@ -29,6 +29,7 @@ fn every_action_can_be_chosen() {
         Action::Builder,
         Action::Print,
         Action::FullScreen,
+        Action::Account,
         Action::Rush,
     ];
     for action in all {

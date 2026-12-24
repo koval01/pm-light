@@ -172,6 +172,14 @@ def request_rows(systems):
                   "Answered with an error", "Turned away at the door to nowhere"], rows)
 
 
+def account_rows(systems):
+    keys = ["accounts", "accounts at the end", "account switches", "mails of another account", "minutes at rest",
+            "asked at rest", "most at rest in a minute"]
+    rows = [[system.name] + [shown(system.figure(key)) for key in keys] for system in systems]
+    return table(["System", "At the start", "At the end", "Another took the window", "Mail of another listed",
+                  "Whole minutes at rest", "Requests in them", "Most in one"], rows)
+
+
 def network(system):
     lines = [f"**{system.name}**, watched by {WATCHED.get(system.key, 'the system')}.", ""]
     if system.watch:
@@ -222,6 +230,8 @@ def report(folder):
     lines += window_rows(systems)
     lines += ["## What was done", ""] + action_rows(systems)
     lines += ["## What was asked of Proton", ""] + request_rows(systems)
+    lines += ["## The accounts", "", "One on screen, the others at rest, asked only how much unread mail they have.", ""]
+    lines += account_rows(systems)
     lines += ["## The network", "", "Every place the app and its web engine's processes reached, as the system saw it, "
               "and whom each address belongs to. Directly the app may reach Proton and Quad9 only; through Tor, "
               "Tor's relays only; and it looks up no name through the system.", ""]
@@ -251,7 +261,10 @@ def self_test():
                            "highest memory Print": "180", "processor ms": "6000,12000", "quiet processor ms": "300",
                            "minimised processor ms": "100", "waits asked": "900", "waits most ms": "30",
                            "waits longest ms": "400", "longest wait Language": "400", "action Rush": "12",
-                           "action Print": "9", "requests": "800", "answered 422 GET /x": "2"},
+                           "action Print": "9", "requests": "800", "answered 422 GET /x": "2",
+                           "accounts": "2", "accounts at the end": "2", "account switches": "21",
+                           "mails of another account": "0", "minutes at rest": "33", "asked at rest": "34",
+                           "most at rest in a minute": "3"},
                 "warnings": [], "problems": []}
         reached = {"way": "direct", "rows": [{"owner": "AS62371 PROTON", "verdict": "allowed", "addresses": 2,
                                               "ports": [443]}], "problems": []}
@@ -268,6 +281,7 @@ def self_test():
             ("the actions added up", "| **in all** | 21 |" in text),
             ("the owner reached", "AS62371 PROTON | allowed | 2 | 443" in text),
             ("the system's own view", "5 processes of the app reach 3 places" in text),
+            ("the accounts", "| macOS | 2 | 2 | 21 | 0 | 33 | 34 | 3 |" in text),
             ("a chart of memory", "xychart-beta" in text and "line [90, 92" in text),
             ("the growth", "+4 MB" in text),
         ]:

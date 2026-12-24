@@ -5,9 +5,11 @@ change between, errors Proton answered, and connections of the app's pages stopp
 figures and stops the run on what is clearly wrong; what is only worth a look becomes a warning on the run's page.
 Numbers and paths without ids only.
 
-    python3 -I scripts/soak-report.py <file>.soak [--pressure] [--json <file>]
+    python3 -I scripts/soak-report.py <file>.soak [--accounts <n>] [--pressure] [--json <file>]
     python3 -I scripts/soak-report.py --self-test
 
+`--accounts`: how many accounts were signed in. With several, one that was lost, mail of one listed in another, or an
+account at rest asked for more or less than its unread mail once a minute, fails the run (app/src/soak/accounts.rs).
 `--pressure`: the run was to measure again after the system's memory pressure, and a report without it fails.
 `--json`: the figures, the warnings and the problems, for the report of the whole run (long-run-report.py).
 """
@@ -51,6 +53,11 @@ REPEATS_FAILURE_PER_THOUSAND = 40
 # when it took a conversation's id for a message's. A mail Proton deleted between the list and the click is the rare
 # honest case.
 MAIL_REFUSED_FAILURE = 5
+# An account at rest is asked once a minute how much unread mail it has, and once more for what is new. Two of its checks
+# may fall into one minute as the run counts them.
+AT_REST_FAILURE = 4
+# Minutes an account must have been at rest from end to end before the checks missing from them mean anything.
+AT_REST_MINUTES = 5
 ONE_MAIL = re.compile(r"4\d\d GET /mail/v4/(messages|conversations)/\{id\}")
 
 
@@ -173,6 +180,30 @@ def judge_repeats(values, problems, warnings):
         warnings.append(said)
 
 
+def judge_accounts(values, expected, problems):
+    if expected < 2:
+        return
+    figure = lambda key: int(values.get(key, ["0"])[0])
+    started, kept, switches = figure("accounts"), figure("accounts at the end"), figure("account switches")
+    minutes, asked, most = figure("minutes at rest"), figure("asked at rest"), figure("most at rest in a minute")
+    print(f"accounts: {started} at the start, {kept} at the end, {switches} times another took the window")
+    print(f"an account at rest: {asked} requests in {minutes} whole minutes, {most} in the busiest")
+    if started != expected:
+        problems.append(f"the run was to have {expected} accounts and began with {started}")
+    if kept < started:
+        problems.append(f"{started - kept} accounts were lost during the run")
+    if not switches:
+        problems.append("no other account ever took the window")
+    if figure("mails of another account"):
+        problems.append(f"{figure('mails of another account')} times a mail of one account was listed in another")
+    if most > AT_REST_FAILURE:
+        problems.append(f"{most} requests in one minute for an account at rest")
+    if minutes < AT_REST_MINUTES:
+        problems.append(f"no account was at rest long enough to judge: {minutes} minutes")
+    elif asked * 2 < minutes:
+        problems.append(f"an account at rest was asked for its mail {asked} times in {minutes} minutes")
+
+
 def self_test():
     good = {
         "memory MB": "60,62,61,60", "peak memory MB": "80,95,70,66", "highest memory OpenMail": "95",
@@ -208,6 +239,28 @@ def self_test():
     assert judged(action_Step="2000", repeated_GET_x="100", repeated_PUT_y="20") == (1, 0)
     assert judged(repeated_GET_x="1") == (1, 0)
     assert judged(action_Step="4500") == (0, 0)
+
+    two = {"accounts": "2", "accounts at the end": "2", "account switches": "20", "mails of another account": "0",
+           "minutes at rest": "30", "asked at rest": "31", "most at rest in a minute": "2"}
+
+    def accounts(expected=2, **changed):
+        problems = []
+        found = two | {key.replace("_", " "): value for key, value in changed.items()}
+        judge_accounts({key: [value] for key, value in found.items()}, expected, problems)
+        return len(problems)
+
+    assert accounts() == 0
+    assert accounts(accounts="1", accounts_at_the_end="1") == 1
+    assert accounts(accounts_at_the_end="1") == 1
+    assert accounts(account_switches="0") == 1
+    assert accounts(mails_of_another_account="1") == 1
+    assert accounts(most_at_rest_in_a_minute="5") == 1
+    assert accounts(asked_at_rest="14") == 1
+    assert accounts(minutes_at_rest="4", asked_at_rest="4") == 1
+    assert accounts(expected=1, account_switches="0") == 0
+    nothing = []
+    judge_accounts({}, 2, nothing)
+    assert nothing
     print("self-test passed")
     return 0
 
@@ -216,6 +269,7 @@ def main():
     if "--self-test" in sys.argv:
         return self_test()
     values, lines = read(sys.argv[1])
+    expected = int(sys.argv[sys.argv.index("--accounts") + 1]) if "--accounts" in sys.argv[:-1] else 1
     written = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv[:-1] else None
     print("\n".join(lines))
     problems, warnings = [], []
@@ -229,6 +283,7 @@ def main():
     judge_peaks(values, problems, warnings)
     judge_waits(values, problems, warnings)
     judge_window(values, problems)
+    judge_accounts(values, expected, problems)
     judge_processor(values, problems, warnings)
     processes = figures(values, "processes")
     if len(processes) >= 8:
