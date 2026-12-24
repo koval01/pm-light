@@ -26,5 +26,5 @@ if [ "$(uname -s)" = Darwin ]; then
     unset password
     echo "the session is in a keychain of the run's own"
 else
-    cargo run --locked -q -p proton-mail-light --example seed_session
+    cargo run --locked -q -p pm-light --example seed_session
 fi

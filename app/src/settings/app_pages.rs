@@ -7,7 +7,7 @@ use super::{
 };
 use crate::{App, keyboard, look, palette, preferences, startup, tray};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     journal,
     model::{Latency, TimeSetting, TimeSettings},
     timing,

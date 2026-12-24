@@ -9,7 +9,7 @@ use crate::{
 };
 use futures::{StreamExt, stream};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     Service, file_kind,
     model::{Address, Counts, Folder, Message, MessageMeta},
     service::Stage,

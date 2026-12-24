@@ -26,7 +26,7 @@ impl Dark {
 
 /// Settles how the mail now opened is drawn: dark in a dark window if it sets no colour, or as it was made.
 pub fn settle(app: &App, html: &str) {
-    app.set_page_dark(app.global::<Theme>().get_dark() && !proton_core::html::colours::sets_colours(html));
+    app.set_page_dark(app.global::<Theme>().get_dark() && !pm_light_core::html::colours::sets_colours(html));
 }
 
 /// The colours for the mail on screen, if it is drawn dark.

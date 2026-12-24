@@ -26,7 +26,7 @@ for its traces, in `scripts/check.sh` and in CI for every build that is released
 Build the app from source with the `proofs` feature:
 
 ```bash
-cargo build --profile native --locked -p proton-mail-light --features proofs
+cargo build --profile native --locked -p pm-light --features proofs
 ```
 
 The program is then `target/native/pm-light` (`pm-light.exe` on Windows). It shares its settings and session with the

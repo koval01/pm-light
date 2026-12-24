@@ -4,7 +4,7 @@
 use super::Ctx;
 pub use crate::SettingsRow;
 use crate::{CodeLine, CodePiece, SettingsSection};
-use proton_core::{
+use pm_light_core::{
     sieve::highlight::{self, TokenKind},
     timing,
 };
@@ -268,7 +268,7 @@ pub fn moment(milliseconds: u64) -> String {
 
 /// To the millisecond, for the journal.
 pub fn precise_moment(milliseconds: u64) -> String {
-    proton_core::timing::precise_text(i64::try_from(milliseconds).unwrap_or(0))
+    pm_light_core::timing::precise_text(i64::try_from(milliseconds).unwrap_or(0))
 }
 
 pub fn day(milliseconds: u64) -> String {

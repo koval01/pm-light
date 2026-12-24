@@ -58,7 +58,7 @@ docker run --rm \
         rustup target add x86_64-pc-windows-gnu >/dev/null 2>&1
         step "Linux: tests" cargo test --workspace
         echo "== Linux: start"
-        if cargo build -p proton-mail-light > /tmp/start-build.log 2>&1; then
+        if cargo build -p pm-light > /tmp/start-build.log 2>&1; then
             # As in linux-packages.sh: what xvfb-run answers may be about its own folder, not the program.
             PML_JOURNAL_ECHO=1 RUST_BACKTRACE=1 xvfb-run -a -s "-screen 0 1440x900x24" sh -c \
                 "timeout 30 /target/debug/pm-light --check-picture=/tmp/picture.png --check-window; echo \$? > /tmp/ended" \
@@ -73,7 +73,7 @@ docker run --rm \
         else
             grep -E "^error|collect2|by signal" /tmp/start-build.log | head -20; echo "-- failed to build"; failed=1
         fi
-        step "Linux: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs -- -D warnings
-        step "Windows: clippy" cargo clippy --workspace --all-targets --features proton-mail-light/proofs --target x86_64-pc-windows-gnu -- -D warnings
+        step "Linux: clippy" cargo clippy --workspace --all-targets --features pm-light/proofs -- -D warnings
+        step "Windows: clippy" cargo clippy --workspace --all-targets --features pm-light/proofs --target x86_64-pc-windows-gnu -- -D warnings
         exit $failed
     '

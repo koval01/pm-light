@@ -172,12 +172,12 @@ pub fn other_windows(sample: &Sample, font: &SharedString, shoot: &mut impl FnMu
     search.set_from(from.into());
     search.set_after(after.into());
     search.set_has_attachment(true);
-    let form = proton_core::search::Form {
+    let form = pm_light_core::search::Form {
         words: words.clone(),
         from: from.clone(),
         after: after.clone(),
         has_attachment: true,
-        ..proton_core::search::Form::default()
+        ..pm_light_core::search::Form::default()
     };
     search.set_preview(form.text().into());
     search.show().expect("shown");

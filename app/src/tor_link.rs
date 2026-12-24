@@ -8,7 +8,7 @@
 //! the DNS server or Proton: a way is chosen once for each start, so a yes then starts the app again through Tor.
 
 use crate::{App, Auth, accounts::choose_way, auth, guard, preferences, settings};
-use proton_core::{
+use pm_light_core::{
     Service,
     accounts::Accounts,
     client::Way,
@@ -223,7 +223,7 @@ pub fn renewing() -> bool {
 
 /// New circuits for everything from now on, the open connections cut, and Proton reached over the new circuit at
 /// once, so that the window shows it. Done when that request has come back, either way.
-pub async fn new_circuits(service: Arc<Service>) -> proton_core::error::Result<()> {
+pub async fn new_circuits(service: Arc<Service>) -> pm_light_core::error::Result<()> {
     let Some(tor) = tor() else { return Ok(()) };
     if RENEWING.swap(true, Ordering::Relaxed) {
         return Ok(());

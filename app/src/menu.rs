@@ -104,7 +104,7 @@ pub fn install(app: &App) {
         name: Some("PM Light".to_string()),
         version: Some(env!("CARGO_PKG_VERSION").to_string()),
         authors: Some(vec!["Yaroslav Koval".to_string()]),
-        website: Some(proton_core::REPOSITORY.to_string()),
+        website: Some(pm_light_core::REPOSITORY.to_string()),
         comments: Some("Unofficial client. Not affiliated with Proton AG.".to_string()),
         ..Default::default()
     };

@@ -1,6 +1,6 @@
 use super::{SHOWN, initials, list, split, unread_text};
 use crate::AccountCard;
-use proton_core::{
+use pm_light_core::{
     PROTON_API, Service, SessionStore,
     accounts::{Accounts, Keeper, Known, Listed},
 };
@@ -25,7 +25,7 @@ impl SessionStore for Nothing {
 struct Two;
 
 impl Keeper for Two {
-    fn load(&self) -> proton_core::Result<Option<Known>> {
+    fn load(&self) -> pm_light_core::Result<Option<Known>> {
         Ok(Some(Known { open: "0123456789abcdef".into(), beside: vec!["first".into()], pinned: vec![] }))
     }
     fn save(&self, _: &Known) {}

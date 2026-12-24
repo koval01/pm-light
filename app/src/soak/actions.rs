@@ -3,7 +3,7 @@
 use crate::{
     App, Settings, Theme, composer, contacts, look, palette, preferences, print_dialog, search, settings, view,
 };
-use proton_core::{Service, model::MessageMeta};
+use pm_light_core::{Service, model::MessageMeta};
 use slint::{ComponentHandle, LogicalSize, Model};
 use std::sync::Arc;
 

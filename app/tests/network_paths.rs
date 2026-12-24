@@ -304,7 +304,7 @@ fn hosts_are_read_from_code_and_not_from_comments() {
 
 #[test]
 fn the_guide_names_every_dns_server_with_its_addresses() {
-    use proton_core::dns::server::{CLOUDFLARE, GOOGLE, OPENDNS, QUAD9};
+    use pm_light_core::dns::server::{CLOUDFLARE, GOOGLE, OPENDNS, QUAD9};
     let guide = guide();
     for service in [&QUAD9, &CLOUDFLARE, &GOOGLE, &OPENDNS] {
         let row = guide.lines().find(|line| line.contains(&format!("`{}`", service.host))).expect("a row of its own");

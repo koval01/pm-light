@@ -1,12 +1,12 @@
 //! Read-only look at the real account through the session the app saved. It sends only GET requests,
 //! never refreshes the tokens, keeps nothing, and prints numbers and statuses: no subjects, addresses,
-//! bodies or secrets. Run it with `cargo run -p proton-mail-light --example live_check`.
+//! bodies or secrets. Run it with `cargo run -p pm-light --example live_check`.
 //!
 //! The session comes from the keychain, or from `LIVE_SESSION` when that is set, as in CI. With `LIVE_SESSION` its
 //! output is public: errors are then named by their kind, never by their text.
 
 use keyring::Entry;
-use proton_core::{AuthStep, PROTON_API, Service, SessionStore, model::ListOptions};
+use pm_light_core::{AuthStep, PROTON_API, Service, SessionStore, model::ListOptions};
 use std::io::Write as _;
 use std::{sync::Arc, time::Instant};
 
@@ -40,7 +40,7 @@ fn saved_session() -> Result<String, String> {
 }
 
 /// An error as the output may show it: its kind when the output is public, its text on the owner's own machine.
-fn shown(error: &proton_core::Error) -> String {
+fn shown(error: &pm_light_core::Error) -> String {
     if std::env::var_os("LIVE_SESSION").is_some() { error.kind().to_string() } else { error.to_string() }
 }
 

@@ -5,7 +5,7 @@ use jiff::{
     civil::{Date, DateTime, Time},
     fmt::strtime,
 };
-use proton_core::{
+use pm_light_core::{
     calendar::{DAY_FORMAT, Picking, week_in_order},
     timing::{self, FIELD_FORMAT},
 };

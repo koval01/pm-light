@@ -67,7 +67,7 @@ else
             mkdir -p /work && cd /work
             cp -r /source/Cargo.toml /source/Cargo.lock /source/rust-toolchain.toml /source/LICENSE /source/NOTICE \
                 /source/.cargo /source/core /source/app /source/vendor /source/scripts /source/packaging .
-            cargo build --locked -p proton-mail-light > /tmp/build.log 2>&1 || { grep -E "^error" /tmp/build.log | head; exit 1; }
+            cargo build --locked -p pm-light > /tmp/build.log 2>&1 || { grep -E "^error" /tmp/build.log | head; exit 1; }
             echo "-- linked libraries:"; ldd /target/debug/pm-light | sed "s/ (0x.*//" | sort
             scripts/pack-linux.sh 0.0.0-check /target/debug/pm-light /packed pm-light-check'
 fi

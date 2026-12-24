@@ -141,7 +141,7 @@ fn wanted_language() -> String {
 
 pub fn apply_language() {
     let language = language();
-    proton_core::timing::set_language(&language);
+    pm_light_core::timing::set_language(&language);
     let _ = slint::select_bundled_translation(&language);
 }
 

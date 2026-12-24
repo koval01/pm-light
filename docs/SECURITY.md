@@ -276,7 +276,7 @@ source and with the key in use, every day (`scripts/proton-keys.py`), and a diff
 owner by mail. A key new in Bridge is the early warning. The onion site is not in that check.
 
 When it fails: compare with Bridge's source by hand, in the browser, take its list into `PROTON_PINS`, see the live
-tests pass (`cargo test -p proton-core live_ -- --ignored`), and make a release. Never take a key from a server's
+tests pass (`cargo test -p pm-light-core live_ -- --ignored`), and make a release. Never take a key from a server's
 answer alone, as someone in between could have given it, and never add a way to connect without the check: whoever is
 in between would be the one to set it off.
 

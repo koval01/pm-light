@@ -2,7 +2,7 @@
 //! which opens the inbox at that category as Proton's own tab does, filters and the open mail let go.
 
 use crate::{App, CategoryTab, actions, mail_view, view};
-use proton_core::{accounts::Accounts, categories, model::Counts};
+use pm_light_core::{accounts::Accounts, categories, model::Counts};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::rc::Rc;
 

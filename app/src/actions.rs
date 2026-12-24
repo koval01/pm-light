@@ -3,7 +3,7 @@
 
 use crate::{App, Auth, composer, preview, reader, tray, view};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     Service,
     accounts::Accounts,
     compose::ComposeMode,
@@ -73,7 +73,7 @@ pub fn toast(code: i32) {
 /// is a fixed word for the journal, never anything taken from the mail.
 fn spawn<F>(what: &'static str, work: F)
 where
-    F: Future<Output = proton_core::Result<()>> + Send + 'static,
+    F: Future<Output = pm_light_core::Result<()>> + Send + 'static,
 {
     log::info!("{what}");
     tokio::spawn(async move {

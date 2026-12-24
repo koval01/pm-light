@@ -10,7 +10,7 @@ use super::{
     rows::{self, entry, ghost, note, plain, section},
 };
 use crate::{SettingsRow, preview};
-use proton_core::REPOSITORY;
+use pm_light_core::REPOSITORY;
 
 /// The license and its additional terms, as the repository holds them.
 pub const NOTICE: &str = include_str!("../../../NOTICE");
@@ -129,7 +129,7 @@ pub fn heard(ctx: &Ctx, id: &str) {
         "about-notices" => match liblzma::decode_all(NOTICES) {
             Ok(texts) => preview::show_text(&app, "THIRD-PARTY-LICENSES.txt", texts),
             Err(error) => {
-                let error = proton_core::error::Error::from(error);
+                let error = pm_light_core::error::Error::from(error);
                 log::error!("the license texts of the components did not open: {}", error.kind());
                 ctx.fail(&ctx.say("errors.internal"));
             }

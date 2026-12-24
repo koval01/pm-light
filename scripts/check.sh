@@ -28,9 +28,9 @@ cargo fmt --check
 echo "== lints"
 cargo clippy --workspace --all-targets --locked -- -D warnings
 # The part a build has only when it asks for it (docs/PROOFS.md): checked every time, so that it never goes stale.
-cargo clippy --workspace --all-targets --features proton-mail-light/proofs --locked -- -D warnings
+cargo clippy --workspace --all-targets --features pm-light/proofs --locked -- -D warnings
 # The ways in that only the fuzz targets build.
-cargo clippy -p proton-core --features fuzzing --lib --locked -- -D warnings
+cargo clippy -p pm-light-core --features fuzzing --lib --locked -- -D warnings
 
 echo "== tests"
 cargo test --workspace --locked
@@ -38,7 +38,7 @@ cargo test --workspace --locked
 program="${CARGO_TARGET_DIR:-target}/debug/pm-light"
 [ -f "$program" ] || program="$program.exe"
 python3 -I scripts/left-out.py "$program"
-cargo test -p proton-core -p proton-mail-light --lib --bins --test screens --features proton-mail-light/proofs --locked
+cargo test -p pm-light-core -p pm-light --lib --bins --test screens --features pm-light/proofs --locked
 python3 -I scripts/connections.py --self-test
 python3 -I scripts/flatpak-sources.py --self-test
 python3 -I scripts/prune-target.py --self-test

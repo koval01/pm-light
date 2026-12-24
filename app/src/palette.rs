@@ -5,7 +5,7 @@ use crate::{
     App, CommandRow, PaletteWindow, Words, actions, auth, contacts, look, modal, preferences, print_dialog, settings,
     view,
 };
-use proton_core::{
+use pm_light_core::{
     Service,
     keymap::{self, Action, Shortcut},
     ranking,

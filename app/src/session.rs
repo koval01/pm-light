@@ -1,7 +1,7 @@
 //! The session lives in the system keychain, never in a file on disk.
 
 use keyring::{Entry, Error};
-use proton_core::{
+use pm_light_core::{
     SessionStore,
     accounts::{Keeper, Known, name_for},
     journal::{self, JournalKey, KEY_BYTES},
@@ -82,14 +82,14 @@ impl SessionStore for Keychain {
 struct AccountList;
 
 impl Keeper for AccountList {
-    fn load(&self) -> proton_core::Result<Option<Known>> {
+    fn load(&self) -> pm_light_core::Result<Option<Known>> {
         let read = Entry::new(SERVICE, ACCOUNTS).and_then(|entry| entry.get_password());
         match read {
-            Ok(text) => serde_json::from_str(&text).map(Some).map_err(proton_core::Error::other_from),
+            Ok(text) => serde_json::from_str(&text).map(Some).map_err(pm_light_core::Error::other_from),
             Err(Error::NoEntry) => Ok(None),
             Err(error) => {
                 log::error!("the list of accounts could not be read: {}", kind(&error));
-                Err(proton_core::Error::other(kind(&error)))
+                Err(pm_light_core::Error::other(kind(&error)))
             }
         }
     }

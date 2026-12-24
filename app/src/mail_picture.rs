@@ -6,7 +6,7 @@
 
 use crate::webviews::{Held, Keeper, PageScriptsOff as _, Remedy, Tries};
 use crate::{App, actions, preferences, print_dialog, print_view, settings::say, toasts};
-use proton_core::{
+use pm_light_core::{
     PrintScope, Service,
     print::{PrintDocument, PrintOptions},
 };

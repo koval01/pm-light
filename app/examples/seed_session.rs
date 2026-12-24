@@ -1,6 +1,6 @@
 //! Puts the session in `LIVE_SESSION` where the app keeps one, in the system's own store: the keychain, Windows'
 //! credentials or the Secret Service. For CI's account check, on a machine that is thrown away after the run.
-//! Prints nothing of the session. Run it with `cargo run -p proton-mail-light --example seed_session`.
+//! Prints nothing of the session. Run it with `cargo run -p pm-light --example seed_session`.
 
 use keyring::Entry;
 use std::io::Write as _;

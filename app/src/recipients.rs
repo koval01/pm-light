@@ -2,7 +2,7 @@
 //! typed into one, and it is removed as a whole. The window only draws what this keeps.
 
 use crate::{Chip, ChipLine, ChipLines, ContactHint};
-use proton_core::{
+use pm_light_core::{
     compose::{domain_of, is_valid_address, suggestions, typed_recipients},
     model::ContactEmail,
 };

@@ -9,7 +9,7 @@ mod cards;
 use super::{Ctx, rows};
 use crate::{App, Check, CheckCard, CheckFact};
 use cards::{Card, Chosen, Sorted};
-use proton_core::{
+use pm_light_core::{
     error::Error,
     proofs::{seal, signed},
     service::proofs::SheetReport,
@@ -130,7 +130,7 @@ fn choose(ctx: &Ctx) {
             return;
         }
     };
-    let names: Vec<String> = files.iter().map(|file| proton_core::safety::shown_line(&file.name, 80)).collect();
+    let names: Vec<String> = files.iter().map(|file| pm_light_core::safety::shown_line(&file.name, 80)).collect();
     log::info!("signature check: {} files chosen", files.len());
     match cards::sort(files) {
         Sorted::Scans(scans) => {

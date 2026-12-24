@@ -4,10 +4,10 @@
 //! it came from would be signed out.
 //!
 //! Its output is public: it says only whether the renewal took, and errors by their kind.
-//! Run it with `cargo run -p proton-core --example renew_session`.
+//! Run it with `cargo run -p pm-light-core --example renew_session`.
 
 use parking_lot::Mutex;
-use proton_core::{AuthStep, PROTON_API, Service, SessionStore};
+use pm_light_core::{AuthStep, PROTON_API, Service, SessionStore};
 use std::{io::Write as _, process::ExitCode, sync::Arc};
 use zeroize::Zeroizing;
 

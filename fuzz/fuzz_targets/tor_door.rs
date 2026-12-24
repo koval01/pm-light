@@ -5,5 +5,5 @@ use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|input: (bool, &[u8])| {
     let (with_passwords, bytes) = input;
-    proton_core::fuzzing::tor_door(bytes, with_passwords);
+    pm_light_core::fuzzing::tor_door(bytes, with_passwords);
 });

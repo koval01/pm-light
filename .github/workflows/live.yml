@@ -42,7 +42,7 @@ jobs:
           cache-on-failure: true
       # Built with no secret in reach: a build script of any crate could read the environment.
       - name: Build
-        run: cargo build --locked -p proton-core --example renew_session
+        run: cargo build --locked -p pm-light-core --example renew_session
       - name: Renew the session
         env:
           LIVE_SESSION: ${{ secrets.LIVE_SESSION }}
@@ -88,12 +88,12 @@ jobs:
           cache-on-failure: true
 
       - name: Build
-        run: cargo build --locked -p proton-mail-light --bins --examples
+        run: cargo build --locked -p pm-light --bins --examples
 
       - name: Read the account
         env:
           LIVE_SESSION: ${{ secrets.LIVE_SESSION }}
-        run: cargo run --locked -q -p proton-mail-light --example live_check
+        run: cargo run --locked -q -p pm-light --example live_check
 
       - name: Open it in the app (macOS, Windows)
         if: runner.os != 'Linux'

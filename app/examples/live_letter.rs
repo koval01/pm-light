@@ -3,10 +3,10 @@
 //!
 //! It runs only on the account named in `LIVE_ACCOUNT`, and writes to nobody else: with another session saved, or a
 //! recipient that is not that account, it stops before anything is sent. The session is borrowed as in `live_check`,
-//! and the output holds numbers and yes or no. `LIVE_ACCOUNT=... cargo run -p proton-mail-light --example live_letter`
+//! and the output holds numbers and yes or no. `LIVE_ACCOUNT=... cargo run -p pm-light --example live_letter`
 
 use keyring::Entry;
-use proton_core::{
+use pm_light_core::{
     AuthStep, PROTON_API, Service, SessionStore,
     compose::{self, ComposeState, SendOptions},
     crypto::SignatureStatus,
@@ -146,7 +146,7 @@ async fn run() -> Result<usize, String> {
     report.check("the picture is shown in the text", message.safe_body.contains(PICTURE));
     report.check("the text points at the picture by cid", message.body.contains("src=\"cid:"));
     report.check("Cc names the copy", message.cc.iter().any(|one| one.email == cc));
-    let named = |list: &[proton_core::model::Address]| list.iter().any(|one| one.email == bcc);
+    let named = |list: &[pm_light_core::model::Address]| list.iter().any(|one| one.email == bcc);
     report.check("To and Cc do not name Bcc", !named(&message.cc) && !named(&message.meta.to));
     let listed: Vec<_> = message.attachments.iter().filter(|file| !file.inline).collect();
     report.check("the file taken out did not arrive", !listed.iter().any(|file| file.name == "taken-out.txt"));

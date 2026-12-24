@@ -1,4 +1,4 @@
-//! The window. Everything below it is `proton-core`.
+//! The window. Everything below it is `pm-light-core`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 // Proving that a future may move between threads walks its whole nesting, and the deepest of ours (a printout of mail,
@@ -83,7 +83,7 @@ mod webviews;
 mod window_check;
 mod window_place;
 
-use proton_core::{REPOSITORY, accounts::Accounts};
+use pm_light_core::{REPOSITORY, accounts::Accounts};
 use view::{apply_filters, close_mail, list_title, open_info, open_mail, show_images};
 
 /// The window as Slint generates it. That code is not ours to hold to our lints, so they stop at
@@ -225,7 +225,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = App::new()?;
     look::apply_language();
     look::apply(&app);
-    proton_core::timing::set_zone(&preferences::get().time_zone);
+    pm_light_core::timing::set_zone(&preferences::get().time_zone);
     dress(&app);
     let accounts = accounts::begin(&app);
     if account_check::asked() {

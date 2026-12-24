@@ -3,7 +3,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::vault::{self, Attempts, Envelope, KEY_BYTES};
+use pm_light_core::vault::{self, Attempts, Envelope, KEY_BYTES};
 
 fuzz_target!(|input: (&[u8], u64)| {
     let (saved, now) = input;

@@ -6,7 +6,7 @@
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use image::{RgbImage, codecs::jpeg::JpegEncoder};
-use proton_core::page::{Fonts, Page, STACK, Sight};
+use pm_light_core::page::{Fonts, Page, STACK, Sight};
 use std::{
     fmt::Write as _,
     sync::{

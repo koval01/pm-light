@@ -10,7 +10,7 @@ use crate::{
 use editor::{run_in_page, script_text};
 use files::{add_paths, show_files};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     Error, Service,
     compose::{self, ComposeLabels, ComposeMode, ComposeState, SendOptions},
     html,

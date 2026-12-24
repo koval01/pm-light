@@ -24,10 +24,10 @@ How the app is built and why. The client is unofficial and not affiliated with P
 ## Layout
 
 ```text
-core/      proton-core: everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning,
+core/      pm-light-core: everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning,
            composing, sending, the local store, the journal, printing.
            proofs.rs: codes on printouts, scans and signed files, only in a build that asks for it (PROOFS.md).
-app/       proton-mail-light: the window, tray, menu, Keychain, sync, notifications, files, links, app lock.
+app/       pm-light: the window, tray, menu, Keychain, sync, notifications, files, links, app lock.
 app/ui/    Slint screens, icons, the logo, the dust.
 app/lang/  translations of the interface, as gettext files.
 vendor/    patched copies of softbuffer and i-slint-backend-winit, see their PATCHED.md.
@@ -50,7 +50,7 @@ docs/      this, the protocol, security, and what has not been seen working yet.
 ## Words
 
 `app/ui/say.slint` holds every text of the interface in English, by key, and Rust asks for text through it. The other
-languages are `app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/proton-mail-light.po`, which Slint compiles in. A new key goes into
+languages are `app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/pm-light.po`, which Slint compiles in. A new key goes into
 `say.slint` and both files. `app/tests/words.rs` fails on a text with no translation, an empty one, placeholders that
 differ, and a key the code asks for that does not exist. `app/tests/english_only.rs` keeps every other file English.
 
@@ -102,7 +102,7 @@ The logo is drawn from `app/ui/logo/source` by `scripts/logo.sh`, which also mak
 
 ## Building and signing
 
-`cargo build --profile native -p proton-mail-light` builds the program, and `scripts/bundle-macos.sh` puts it into
+`cargo build --profile native -p pm-light` builds the program, and `scripts/bundle-macos.sh` puts it into
 `target/native/PM Light.app` and signs it. macOS takes the menu bar's name and the Dock icon from the bundle, so
 a bare binary shows its file name and no icon.
 

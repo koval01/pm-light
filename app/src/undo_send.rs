@@ -3,7 +3,7 @@
 
 use crate::{App, composer, view::failed_toast};
 use parking_lot::Mutex;
-use proton_core::{Service, accounts::Accounts};
+use pm_light_core::{Service, accounts::Accounts};
 use slint::ComponentHandle;
 use std::sync::Arc;
 

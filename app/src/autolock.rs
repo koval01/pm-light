@@ -5,7 +5,7 @@
 
 use crate::{App, auth, preferences};
 use parking_lot::Mutex;
-use proton_core::accounts::Accounts;
+use pm_light_core::accounts::Accounts;
 use slint::Weak;
 use std::time::{Duration, Instant};
 

@@ -3,7 +3,7 @@
 //! this computer. The settings change it later.
 
 use crate::{App, preferences, tray};
-use proton_core::{Service, accounts::Accounts};
+use pm_light_core::{Service, accounts::Accounts};
 use slint::{ComponentHandle, Timer};
 use std::{sync::Arc, time::Duration};
 

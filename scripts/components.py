@@ -19,7 +19,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "app" / "components"
-APP = "proton-mail-light"
+APP = "pm-light"
 SYSTEMS = [("m", "aarch64-apple-darwin"), ("m", "x86_64-apple-darwin"), ("w", "x86_64-pc-windows-msvc"),
            ("l", "x86_64-unknown-linux-gnu")]
 NOTICE_FILE = re.compile(r"^(licen[cs]e|copying|notice|copyright|authors)([-._].*)?$", re.IGNORECASE)

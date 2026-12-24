@@ -3,7 +3,7 @@
 
 use super::{DRAFT, FAILED_FILES, OPEN, touched};
 use crate::{FileRow, view};
-use proton_core::{
+use pm_light_core::{
     compose::ComposeState,
     file_kind,
     model::{Message, OutgoingFile, SavedDraft},

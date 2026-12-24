@@ -2,7 +2,7 @@
 //! and the window has no other use for it.
 
 use crate::{App, ContactRow, ContactsWindow, actions, composer, modal, view};
-use proton_core::{Service, compose::is_valid_address, model::ContactEmail, ranking};
+use pm_light_core::{Service, compose::is_valid_address, model::ContactEmail, ranking};
 use slint::{Color, ComponentHandle, ModelRc, SharedString, Timer, VecModel};
 use std::{cell::RefCell, rc::Rc, sync::Arc, time::Duration};
 

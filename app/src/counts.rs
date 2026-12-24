@@ -2,7 +2,7 @@
 //! on its tab. They all come from one answer of Proton's, and are drawn together from it.
 
 use crate::{App, CategoryTab, FolderRow, categories};
-use proton_core::model::Counts;
+use pm_light_core::model::Counts;
 use slint::Model;
 
 /// The unread mail of what the list shows: the open tab's where the inbox is shown by category, for the folder's own

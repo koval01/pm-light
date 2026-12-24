@@ -75,9 +75,9 @@ jobs:
         shell: bash
         run: |
           if [ "$OUT" = target/native ]; then
-            cargo build --profile native --locked -p proton-mail-light
+            cargo build --profile native --locked -p pm-light
           else
-            cargo build --locked -p proton-mail-light
+            cargo build --locked -p pm-light
           fi
           # The program that is packed and released, read for anything of the part releases leave out.
           python3 -I scripts/left-out.py "$OUT/pm-light"
@@ -158,7 +158,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $tests = cargo test --locked -p proton-mail-light --bin pm-light --no-run --message-format=json |
+          $tests = cargo test --locked -p pm-light --bin pm-light --no-run --message-format=json |
             ConvertFrom-Json | Where-Object { $_.executable } | Select-Object -Last 1 -ExpandProperty executable
           scripts/check-msix.ps1 $env:OUT $tests
 

@@ -1,5 +1,5 @@
 use super::{Card, Chosen, Job, Sorted, failure_key, sheet_cards, signed_cards, sort};
-use proton_core::{
+use pm_light_core::{
     proofs::{
         seal::SealedMail,
         signed::{self, Failure},
@@ -96,7 +96,7 @@ fn a_name_that_tries_tricks_is_shown_as_one_plain_line() {
     assert_eq!(jobs[0].name, "evils7p.exe .p7m");
 }
 
-fn answers(jobs: &[Job]) -> Vec<proton_core::service::proofs::SignedAnswer> {
+fn answers(jobs: &[Job]) -> Vec<pm_light_core::service::proofs::SignedAnswer> {
     jobs.iter().map(|job| signed::check(&job.signature, job.content.as_deref())).collect()
 }
 

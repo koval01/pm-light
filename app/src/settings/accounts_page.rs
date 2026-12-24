@@ -10,7 +10,7 @@ use crate::{
     private_details::{Private, covered},
 };
 use parking_lot::Mutex;
-use proton_core::accounts::{Listed, Move};
+use pm_light_core::accounts::{Listed, Move};
 use slint::ComponentHandle;
 
 const SEARCH: &str = "accounts-search";

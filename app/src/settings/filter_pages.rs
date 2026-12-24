@@ -6,7 +6,7 @@ use super::{
 };
 use crate::tray;
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     model::{FilterDraft, Folder, MailFilter, SenderList, SenderRule},
     sieve::SimpleFilter,
 };

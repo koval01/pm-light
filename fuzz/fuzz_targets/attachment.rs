@@ -2,7 +2,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::{file_kind, image_metadata::without_metadata};
+use pm_light_core::{file_kind, image_metadata::without_metadata};
 
 fuzz_target!(|input: (&str, &str, &[u8])| {
     let (name, mime, data) = input;

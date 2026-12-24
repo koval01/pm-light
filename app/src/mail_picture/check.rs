@@ -11,7 +11,7 @@
 
 use super::{Purpose, draw, for_a_picture, options, stage, system};
 use crate::{App, modal, print_dialog};
-use proton_core::print::sample_document;
+use pm_light_core::print::sample_document;
 use std::{
     cell::{Cell, RefCell},
     io::{Cursor, Write as _},

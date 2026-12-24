@@ -12,7 +12,7 @@ use super::{
 };
 use crate::{SettingsSection, private_details::Private, private_details::covered};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     Error,
     model::{Account, RecoveryPhrase, RecoveryStatus, UserChoices},
     print::qr_pixels,

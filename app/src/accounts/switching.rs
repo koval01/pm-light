@@ -3,7 +3,7 @@
 
 use super::{ACCOUNTS, on_screen};
 use crate::{App, account_panel, actions, auth, composer, counts, toasts, undo_send};
-use proton_core::{Service, accounts::Accounts, client::Ending};
+use pm_light_core::{Service, accounts::Accounts, client::Ending};
 use slint::{ComponentHandle, Weak};
 use std::sync::Arc;
 

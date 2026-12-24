@@ -9,7 +9,7 @@
 //! only.
 
 use crate::{App, mail_picture, print_dialog};
-use proton_core::{PrintScope, Service, model::ListOptions};
+use pm_light_core::{PrintScope, Service, model::ListOptions};
 use slint::{ComponentHandle, Weak};
 use std::{
     cell::{Cell, RefCell},

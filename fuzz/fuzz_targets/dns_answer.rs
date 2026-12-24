@@ -4,5 +4,5 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|bytes: &[u8]| {
-    proton_core::fuzzing::dns_answer(bytes);
+    pm_light_core::fuzzing::dns_answer(bytes);
 });

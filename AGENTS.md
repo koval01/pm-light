@@ -130,10 +130,10 @@ broken code, a bug found becomes a test before its fix, and no test is deleted o
 
 ## Layout
 
-- `core` (`proton-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning, composing,
+- `core` (`pm-light-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning, composing,
   sending, the local store, the journal, printing, seals. The entry point is `service.rs`, with one file per area in
   `service/`. The mailbox lives in `view.rs`. Cryptography lives only in `crypto.rs`: key objects never leave that file.
-- `app` (`proton-mail-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
+- `app` (`pm-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
   process protection (`protection.rs`), panic containment (`guard.rs`). Screens are in `app/ui`, preferences in
   `app/src/preferences.rs`.
 - `vendor`: patched `softbuffer` and `i-slint-backend-winit`, each with a `PATCHED.md`.
@@ -170,7 +170,7 @@ any change to the dependencies run `scripts/components.py`: `app/tests/component
 ## Words
 
 `app/ui/say.slint` holds each interface text in English, by key. A new key goes into it and into both
-`app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/proton-mail-light.po`, braces doubled where Rust fills a value in. `app/tests/words.rs`
+`app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/pm-light.po`, braces doubled where Rust fills a value in. `app/tests/words.rs`
 fails on a missing or empty translation, placeholders that differ, and a key the code asks for that does not exist.
 
 ## Journal and failures
@@ -191,7 +191,7 @@ fails on a missing or empty translation, placeholders that differ, and a key the
 ```bash
 scripts/check.sh                                     # dependencies, lints, tests: before every build
 scripts/bundle-macos.sh                              # check, build and bundle in target/native, signed
-cargo run -p proton-mail-light                       # the app, built for debugging
+cargo run -p pm-light                                # the app, built for debugging
 scripts/platforms.sh                                 # Linux tests and lints, Windows lints, in Docker
 scripts/attacks.sh                                   # hostile input, in Docker only
 scripts/mutants.sh                                   # whether the tests notice guarding code broken, in Docker
@@ -224,7 +224,7 @@ with `gh api -X POST repos/koval01/pm-light/rulesets --input .github/rulesets/ma
 - First prove the check catches the error: put the bug back and see it fail.
 - Every change to the window is looked at at its smallest size, 900 by 580, and at full screen.
 - `app/tests/screens.rs` draws the main screens headless and compares them with `app/tests/screens/*.png`. A change
-  meant to be seen is written with `UPDATE_SCREENS=1 cargo test -p proton-mail-light --test screens`, and the new
+  meant to be seen is written with `UPDATE_SCREENS=1 cargo test -p pm-light --test screens`, and the new
   pictures are looked at before they are committed. A failure leaves the picture and its difference in
   `target/screens/`. A new screen or mode gets a picture there.
 - Mail and previews are drawn by WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.
@@ -248,7 +248,7 @@ A build pointed at a local server opens a real window on the maintainer's screen
 ## Live checks
 
 The maintainer allowed checks through the app's session. They live in `app/examples` and run with
-`cargo run -p proton-mail-light --example <name>`:
+`cargo run -p pm-light --example <name>`:
 
 - `live_check`: read-only, its output holds only numbers and statuses.
 - `live_send`: sends mail, the recipient comes from `LIVE_SEND_TO`. Mail may be sent only to the address the maintainer
@@ -281,9 +281,9 @@ lesson.
   beside the line that it is not affiliated with Proton AG. No Proton logo, product icon, purple, fonts or artwork,
   and nothing that would let a person take the app for Proton's. A new name is checked first: TMview and USPTO for
   live marks on software (classes 9 and 42), then GitHub and crates.io.
-- The internal names (`org.koval-dev.proton-mail-light`, the crates `proton-core` and `proton-mail-light`, the `.po`
-  files) stay from before the rename: they hold the Keychain entry, folders and settings of installed copies. The
-  program is `pm-light`, so its log targets are `pm_light::`, which `journal.rs` keeps beside `proton_`.
+- The identifier `org.koval-dev.proton-mail-light` is the one name left from before the rename: it holds the Keychain
+  entry, folders and settings of installed copies. The journal keeps the records of `pm_light` and `pm_light_core`
+  alone, beside Tor's (`journal.rs`).
 
 ## Code and design
 

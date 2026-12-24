@@ -103,7 +103,7 @@ run "test -x /cargo/bin/cargo-mutants || cargo install --locked --quiet cargo-mu
     chown -R $(id -u):$(id -g) /cargo /work"
 
 files="${FILES[*]/#/--file }"
-run "cd /work/src && CARGO_NET_OFFLINE=true cargo mutants -p proton-core --features proofs $files ${limits[*]:-} --in-place \
+run "cd /work/src && CARGO_NET_OFFLINE=true cargo mutants -p pm-light-core --features proofs $files ${limits[*]:-} --in-place \
     --no-shuffle --timeout 120 --output /out -- --lib" --network none --cap-drop ALL --security-opt no-new-privileges \
     --user "$(id -u):$(id -g)" ||
     status=$?

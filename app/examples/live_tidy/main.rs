@@ -3,7 +3,7 @@
 //! Proton to spam, so that a stranger who reads the address off a picture cannot put words into the next one.
 //!
 //! Only for that account. It sends nothing and never refreshes the tokens. Run it with
-//! `cargo run -p proton-mail-light --example live_tidy`, which only counts and sets the filter; `-- --delete` also
+//! `cargo run -p pm-light --example live_tidy`, which only counts and sets the filter; `-- --delete` also
 //! deletes, `-- --sample-draft` saves a draft with no recipient for the checks to draw, and `-- --import` puts the
 //! set of `corpus.rs` into the inbox through Proton's import, unless it is there already: mail that arrived from no one,
 //! and went to no one. macOS asks before it lets the session out of the keychain.
@@ -11,7 +11,7 @@
 mod corpus;
 
 use keyring::Entry;
-use proton_core::{
+use pm_light_core::{
     AuthStep, PROTON_API, Service, SessionStore,
     compose::{ComposeMode, ComposeState},
     model::{FilterDraft, ListOptions},

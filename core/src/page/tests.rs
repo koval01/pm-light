@@ -142,7 +142,7 @@ fn whole_counts_round_up_within_bounds() {
 
 /// What scrolling costs: a screen of a long letter painted at one place after another down the page.
 #[test]
-#[ignore = "a measurement: cargo test --release -p proton-core --lib page::tests::scrolling_cost -- --ignored --nocapture"]
+#[ignore = "a measurement: cargo test --release -p pm-light-core --lib page::tests::scrolling_cost -- --ignored --nocapture"]
 fn scrolling_cost() {
     let paragraph = "<p>The report shows steady growth across every region while costs stayed flat, and the team shipped four releases on time despite the move to a new office in spring. <a href=\"https://example.com/\">A link</a> and <b>bold words</b> follow.</p>";
     let mut page = Page::open(

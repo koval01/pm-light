@@ -2,7 +2,7 @@
 //! written by an older build keeps what it has.
 
 use parking_lot::Mutex;
-use proton_core::print::PrintOptions;
+use pm_light_core::print::PrintOptions;
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf, sync::LazyLock};
 
@@ -36,7 +36,7 @@ pub struct Preferences {
     pub language: String,
     /// Whether everything goes through Tor. `None` until the person has been asked, at the first start.
     pub tor: Option<TorChoice>,
-    /// Whom names are asked of when the way is direct: an id of `proton_core::dns::server::IDS`.
+    /// Whom names are asked of when the way is direct: an id of `pm_light_core::dns::server::IDS`.
     pub dns: String,
     /// The person's own DNS server, as typed; kept while another is in use.
     pub dns_own: String,
@@ -71,7 +71,7 @@ pub struct Preferences {
 #[serde(rename_all = "camelCase", default)]
 pub struct TorChoice {
     pub on: bool,
-    pub route: proton_core::tor::Route,
+    pub route: pm_light_core::tor::Route,
 }
 
 impl Default for Preferences {

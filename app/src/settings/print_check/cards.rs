@@ -1,7 +1,7 @@
 //! What the page shows, put together from what the core found, apart from the window so that tests can read it.
 //! Every text comes through `say`, by key; names from files and certificates are shown as one line each.
 
-use proton_core::{
+use pm_light_core::{
     proofs::{
         seal::SealedMail,
         signed::{self, Failure, Holder, Report, Unsupported, Verdict, Vouched},

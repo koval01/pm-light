@@ -11,7 +11,7 @@
 //! one with it minimised: what the processor does then, it does for no one.
 //!
 //! Every minute the memory the app takes is written down, and at the end `<file>.soak` holds the minutes, the actions
-//! taken, the memory of each minute, and every request to Proton summed up by `proton_core::request_log`: numbers and
+//! taken, the memory of each minute, and every request to Proton summed up by `pm_light_core::request_log`: numbers and
 //! paths without ids only. CI judges them (`scripts/soak-report.sh`). Nothing of the account changes: a check refuses
 //! every request but a read (`checks`). `--soak-tor` takes the way through Tor, for CI to see that nothing passes it.
 //!
@@ -24,7 +24,7 @@ mod watch;
 
 use crate::{App, memory};
 use actions::{Action, RUSHED, WEIGHTS, perform, put_away};
-use proton_core::{Service, model::MessageMeta, request_log::RequestLog};
+use pm_light_core::{Service, model::MessageMeta, request_log::RequestLog};
 use rand::{RngExt, SeedableRng, rngs::StdRng, seq::IndexedRandom};
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 use std::{

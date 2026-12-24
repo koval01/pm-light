@@ -3,7 +3,7 @@
 //! Their mail and keys are not in this process, and nothing else is asked for them.
 
 use crate::{App, account_panel, counts, notifications};
-use proton_core::{accounts::Accounts, error::Error};
+use pm_light_core::{accounts::Accounts, error::Error};
 use slint::Weak;
 use std::{
     sync::atomic::{AtomicBool, AtomicU64, Ordering},

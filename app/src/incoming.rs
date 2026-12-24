@@ -4,7 +4,7 @@
 
 use crate::{actions, composer};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     compose,
     mailto::{self, Mailto},
 };

@@ -45,7 +45,7 @@ scripts/mutants.sh     # whether the tests notice guarding code broken, in Docke
 - Every change comes with tests: the normal path, the edges, hostile input and failure. Prove a new test by breaking
   the code and watching it fail.
 - A change to the window is looked at at 900 by 580 and at full screen. If it is meant to be seen, write the screen
-  pictures anew with `UPDATE_SCREENS=1 cargo test -p proton-mail-light --test screens`, look at them, and commit them.
+  pictures anew with `UPDATE_SCREENS=1 cargo test -p pm-light --test screens`, look at them, and commit them.
 - A new interface text goes into `app/ui/say.slint` and every `app/lang` file.
 - A new dependency means running `scripts/components.py`.
 - A new call to Proton's API is checked against Proton's own sources and recorded in `docs/PROTOCOL.md`; a change to

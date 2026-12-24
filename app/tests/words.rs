@@ -65,7 +65,7 @@ fn said() -> String {
 
 /// Context and English to translation, for one language.
 fn translations(language: &str) -> HashMap<Key, String> {
-    let path = app().join("lang").join(language).join("LC_MESSAGES/proton-mail-light.po");
+    let path = app().join("lang").join(language).join("LC_MESSAGES/pm-light.po");
     let text = fs::read_to_string(path).expect("a language file");
     let mut found = HashMap::new();
     for block in text.split("\n\n") {
@@ -176,7 +176,7 @@ fn keys_that_share_english_mean_the_same() {
 #[test]
 fn every_text_is_translated_once() {
     for language in LANGUAGES {
-        let path = app().join("lang").join(language).join("LC_MESSAGES/proton-mail-light.po");
+        let path = app().join("lang").join(language).join("LC_MESSAGES/pm-light.po");
         let text = fs::read_to_string(path).expect("a language file");
         let mut seen = HashSet::new();
         let mut twice = Vec::new();

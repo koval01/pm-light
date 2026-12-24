@@ -1,7 +1,7 @@
 //! The order and names of Proton's own settings, so that nothing has to be learned twice.
 
 use crate::TabRow;
-use proton_core::ranking;
+use pm_light_core::ranking;
 
 pub struct Tab {
     pub id: &'static str,

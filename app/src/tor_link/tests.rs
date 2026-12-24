@@ -1,6 +1,6 @@
 use super::{Words, line};
 use crate::preferences::{Preferences, TorChoice};
-use proton_core::tor::{Route, TorState, TorStatus};
+use pm_light_core::tor::{Route, TorState, TorStatus};
 
 fn words() -> Words {
     Words {
@@ -68,9 +68,9 @@ fn an_unknown_route_in_a_file_is_not_taken_for_tor_off() {
 
 #[test]
 fn a_relay_is_shown_by_country_and_address() {
-    let hop = proton_core::tor::Hop { country: "DE".to_string(), address: "192.0.2.7".to_string() };
+    let hop = pm_light_core::tor::Hop { country: "DE".to_string(), address: "192.0.2.7".to_string() };
     assert_eq!(super::hop_text(&hop), "DE · 192.0.2.7");
-    let unknown = proton_core::tor::Hop { country: "??".to_string(), address: String::new() };
+    let unknown = pm_light_core::tor::Hop { country: "??".to_string(), address: String::new() };
     assert_eq!(super::hop_text(&unknown), "??");
 }
 
