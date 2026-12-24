@@ -306,8 +306,9 @@ screen, and it never touches the real Keychain entries.
 - **WebKitGTK's memory.** Its own limit for a page's process is the computer's memory, up to three gigabytes, and it
   frees nothing before a third of that. `webviews/contexts.rs` gives it 250 MB, looked at every second, through
   `vendor/wry/PATCHED.md`. The cache model for viewing documents (`CacheModel::DocumentViewer`), which reads like the
-  remedy, held more in the same measurement: 785 MB against 521. A `WebContext` kept with no page keeps WebKitGTK's
-  network process alive: on Linux none is kept, and the picture check's `engine_left=0` holds it to that.
+  remedy, held more in the same measurement: 785 MB against 521. A `WebContext` with a folder,
+  kept after the last page, keeps WebKitGTK's network process alive (one without a folder does not): on Linux none is
+  kept, and the picture check's `engine_left=0` holds it to that.
 - **Verification page.** Proton's `frame-ancestors` forbids an iframe, and that is respected. The page runs at the top of
   a native child webview (`verify.rs`) and reports only by navigating to `pm-light-verify://`. Navigation
   checks also see frames on macOS.

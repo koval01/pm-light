@@ -7,7 +7,7 @@
 //! sit beside a mail.
 //!
 //! On Linux none of the two is used. Every webview is incognito, and so has a context of its own there, which goes with
-//! it. One kept beside it would hold WebKitGTK's network process alive to the end of the program.
+//! it. One with a folder, kept beside it, would hold WebKitGTK's network process alive to the end of the program.
 
 #[cfg(not(target_os = "linux"))]
 pub use kept::{PAGES, PROTON, with_context};
