@@ -47,8 +47,8 @@ pub struct AccountsWatch {
 
 impl AccountsWatch {
     pub fn start() -> Self {
-        let all = accounts::kept().map(pm_light_core::accounts::Accounts::all).unwrap_or_default();
-        let on_screen = all.first().map(|(slot, _)| slot.clone()).unwrap_or_default();
+        let all = accounts::kept().map_or_default(pm_light_core::accounts::Accounts::all);
+        let on_screen = all.first().map_or_default(|(slot, _)| slot.clone());
         log::info!("the long run: {} accounts", all.len());
         let logs = all.into_iter().map(|(slot, service)| (slot, service.record_requests())).collect();
         Self::of(logs, on_screen)
