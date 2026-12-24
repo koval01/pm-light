@@ -141,8 +141,16 @@ What this client defends against, how, and what it does not. It records the find
   an account answers after another took the window is dropped. Every account takes the one way to Proton chosen at the
   start, through Tor or not, those added later too. The others are asked for their counts of unread mail, five
   of them once a minute, the pinned before those used last, and the rest once in ten, and once after a start for the settings those counts
-  depend on: that needs no keys. A notification still says only how many. With several accounts it also names the
-  person's own address, which the lock screen may show.
+  depend on: that needs no keys. With several accounts a notification also names the person's own address, which the
+  lock screen may show.
+
+- **Notifications** name the sender and the subject of new mail, as Proton's client does, and never its text. Proton can
+  read both itself, so an account beside the one on screen is asked for them without its keys. The price: a locked screen
+  may show them, and the system keeps the notifications it showed outside the app's encryption. A switch in Settings,
+  Application, leaves only the number, and nothing is asked then. While the app is locked no mail is asked about at all.
+  What a stranger wrote is made one short line with nothing invisible or reordering in it (`safety::shown_line`), and its
+  tags are escaped on Linux, whose desktops read them in a notification. More than three letters at once, and mail that was
+  only marked unread somewhere else, are told of by number.
 
 - **The journal** holds what the app did, never who or what about: no addresses, subjects, file names, tokens, ids,
   server messages or panic messages. Each record is sealed with XChaCha20-Poly1305 under a random key in the Keychain,

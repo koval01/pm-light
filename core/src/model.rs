@@ -8,6 +8,8 @@ mod protection;
 pub use protection::*;
 mod account;
 pub use account::*;
+mod arrivals;
+pub use arrivals::*;
 mod unsubscribe;
 pub use unsubscribe::*;
 
@@ -469,6 +471,6 @@ pub struct SavedDraft {
 #[serde(rename_all = "camelCase")]
 pub struct MailChange {
     pub counts: Counts,
-    pub new_mail: u64,
+    pub new_mail: NewMail,
     pub unread: u64,
 }

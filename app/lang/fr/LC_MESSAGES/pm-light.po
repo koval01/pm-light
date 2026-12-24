@@ -3747,6 +3747,14 @@ msgid "When the window is in the background. Message text never appears in them.
 msgstr "Quand la fenêtre est en arrière-plan. Le texte des messages n’y apparaît jamais."
 
 msgctxt "Say"
+msgid "Sender and subject in notifications"
+msgstr "Expéditeur et objet dans les notifications"
+
+msgctxt "Say"
+msgid "They may be readable on a locked screen. Turned off, a notification only says how many messages came."
+msgstr "Ils peuvent être lisibles sur un écran verrouillé. Désactivé, une notification indique seulement combien de messages sont arrivés."
+
+msgctxt "Say"
 msgid "Reading"
 msgstr "Lecture"
 

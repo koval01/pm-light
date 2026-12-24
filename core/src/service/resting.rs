@@ -2,7 +2,8 @@
 //! which Proton is asked for its counts. Each account has a `Service` of its own, so that an answer meant for one can
 //! never land in another.
 
-use super::{AtomicBool, LockState, Mutex, Ordering, Result, Service, api, saved::Who};
+use super::{AtomicBool, LockState, Mutex, Ordering, Result, Service, mailbox::counting::new_since, saved::Who};
+use crate::model::NewMail;
 use std::sync::atomic::AtomicU64;
 
 /// What an account is while its keys are not open.
@@ -55,7 +56,7 @@ impl Service {
 
     /// Unread in the inbox, by the last count.
     pub fn unread(&self) -> Option<u64> {
-        self.last_counts.lock().as_ref().map(|counts| counts.get("inbox").map_or(0, |inbox| inbox.unread))
+        self.last_counts.lock().as_ref().map(|counted| counted.counts.get("inbox").map_or(0, |inbox| inbox.unread))
     }
 
     /// Another account takes the screen. Mail and keys go from this process, the tokens and the counts stay, and
@@ -94,9 +95,9 @@ impl Service {
         self.rest.tokens_alone() && self.key_secret.lock().is_none()
     }
 
-    /// Asks Proton for the counts of an account not on screen, which needs no keys. Gives how much mail came since the
-    /// last time, or `None` when the account does not rest, or no longer did when the answer came.
-    pub async fn check_beside(&self) -> Result<Option<u64>> {
+    /// Asks Proton for the counts of an account not on screen, which needs no keys. Gives what came since the last
+    /// time, or `None` when the account does not rest, or no longer did when the answer came.
+    pub async fn check_beside(&self) -> Result<Option<NewMail>> {
         let since = self.rest.let_go.load(Ordering::SeqCst);
         if !self.is_resting() {
             return Ok(None);
@@ -113,7 +114,7 @@ impl Service {
         if !self.is_resting() || !self.rest.still(since) {
             return Ok(None);
         }
-        let new_mail = before.map_or(0, |before| api::new_mail_count(&before, &after));
+        let new_mail = new_since(before.as_ref(), &after.counts);
         *self.last_counts.lock() = Some(after);
         Ok(Some(new_mail))
     }

@@ -61,7 +61,8 @@ fn a_file_of_an_older_build_keeps_what_it_has() {
     let preferences = parse(r#"{"autoLockMinutes": 15}"#);
     assert_eq!(preferences.auto_lock_minutes, 15);
     assert_eq!(preferences.mail_text, 1);
-    assert!(preferences.notifications);
+    assert!(preferences.notifications && preferences.notification_details);
+    assert!(!parse(r#"{"notificationDetails": false}"#).notification_details);
 }
 
 #[test]

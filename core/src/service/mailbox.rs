@@ -10,7 +10,8 @@ use super::{
 use crate::{crypto::SignatureStatus, html::placed::Placed, view::StoredList};
 use std::path::Path;
 
-mod counting;
+mod arrivals;
+pub(super) mod counting;
 mod opening;
 
 /// Never grouped, as `ALWAYS_MESSAGE_LABELS` in Proton's client.

@@ -1,6 +1,8 @@
 //! What belongs to this computer: how the app looks, starts and talks. Appearance, time, the app, the mail cache, the
 //! connection, the journal, the keyboard and About.
 
+mod notices;
+
 use super::{
     Ctx,
     rows::{self, ghost, hint, keys, note, plain, record, section, segmented, swatches, switch},
@@ -236,16 +238,7 @@ fn choose_zone(ctx: &Ctx, app: &App) {
 
 pub fn application(ctx: &Ctx) {
     let chosen = preferences::get();
-    let mut first = vec![switch(
-        "notifications",
-        &ctx.say("settings.notifications"),
-        &ctx.say("settings.notificationsHint"),
-        chosen.notifications,
-    )];
-    if chosen.notifications && crate::notifications::refused_by_the_system() {
-        first.push(note(&ctx.say("settings.notificationsRefused")));
-        first.push(ghost("system-notifications", &ctx.say("settings.notificationsOpen"), true));
-    }
+    let mut first = notices::rows(|key| ctx.say(key), &chosen, crate::notifications::refused_by_the_system());
     first.push(switch(
         "autostart",
         &ctx.say("settings.autostart"),
@@ -403,10 +396,7 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
         "week" => change_time(ctx, &app, TimeSetting::WeekStart, &words(ctx, &WEEK_DAYS)),
         "zone" => choose_zone(ctx, &app),
         "system-notifications" => crate::outside::open_notification_settings(),
-        "notifications" => {
-            preferences::change(|preferences| preferences.notifications = value == 1);
-            application(ctx);
-        }
+        id if notices::heard(id, value == 1) => application(ctx),
         #[cfg(target_os = "linux")]
         "autostart" if crate::sandbox::name().is_some() => {
             let reason = ctx.say("settings.autostartHint");

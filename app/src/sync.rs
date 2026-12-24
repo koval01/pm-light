@@ -80,11 +80,12 @@ async fn check(service: Arc<Service>, app: Weak<App>) {
         }
         Ok(Some(change)) => {
             report_link(&app, Link::Online);
-            log::debug!("mail changed: {} new, {} unread", change.new_mail, change.unread);
+            log::debug!("mail changed: {} new, {} unread", change.new_mail.count, change.unread);
+            let asked = service.clone();
             let _ = app.upgrade_in_event_loop(move |app| {
                 counts::show(&app, &change.counts);
-                if change.new_mail > 0 {
-                    notifications::announce(&app, change.new_mail);
+                if change.new_mail.count > 0 {
+                    notifications::announce(&app, asked, change.new_mail);
                 }
             });
             service.view_reload().await;
