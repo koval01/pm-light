@@ -10,14 +10,14 @@ A fixed vulnerability is always listed, with its advisory.
 
 - Settings, About: the version stands with its build and system, and a button copies them, as for a bug report (#146).
 - Several accounts: the panel under the picture at the top right lists them, adds one more and switches to another. A
-  letter being written is kept as a draft first. Up to ten can be signed in at once. One app password locks all of
+  letter being written is kept as a draft first. Up to twelve can be signed in at once. One app password locks all of
   them, and signing out concerns only the account on screen (#116).
-- The account panel lists the pinned accounts and, up to five, those used last. "Show the rest" leads to a page of all
-  accounts in Settings, where they are found by name or address, pinned, put in order, and signed out, several at once
-  (#116).
-- With several accounts, the others are asked how much unread mail they have: the pinned and the five used last once a
-  minute, the rest once in ten minutes. The count on the Dock, the taskbar and the tray is the sum of all, and a
-  notification says which account it is about. Pressing it opens that account (#116).
+- The account panel lists up to five more accounts, the pinned first and marked, then those used last. "Show the
+  rest" leads to a page of all accounts in Settings, where they are found by name or address, pinned, put in order, and
+  signed out, several at once (#116).
+- With several accounts, the others are asked how much unread mail they have: five of them once a minute, the pinned
+  before those used last, and the rest once in ten minutes. The count on the Dock, the taskbar and the
+  tray is the sum of all, and a notification says which account it is about. Pressing it opens that account (#116).
 - The app asks once whether your addresses and the IP addresses of your sign-ins stay covered on screen, instead of
   covering them unasked. Settings, Application, has a switch for each kind: account addresses, sign-ins, recovery
   contacts and payment methods. After an update everything stays as it was until you answer.
@@ -32,6 +32,11 @@ A fixed vulnerability is always listed, with its advisory.
 ### Fixed
 
 - The search in the settings finds each setting by its name. It knew only some of them, and "tray" found nothing (#145).
+- After the app was locked in a folder other than the inbox, the inbox opened under that folder's name and with its
+  buttons: after the trash, the one that deletes for good.
+- After the settings or the account panel were closed, Escape left the letter open and the other keys did nothing until a
+  letter was clicked. Escape also closes a letter when the account's keyboard shortcuts are off.
+- A letter opened as a draft and then sent was shown as that draft, with the draft's time, until it was read anew.
 
 ### Security
 

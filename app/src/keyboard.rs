@@ -113,6 +113,11 @@ fn run(service: &Arc<Service>, app: &App, weak: &Weak<App>, action: Action) {
     }
 }
 
+/// Whether a key is listened to. Escape closes the mail even with the account's shortcuts off.
+fn heeds(key: &str, allowed: bool) -> bool {
+    allowed || key == "Escape"
+}
+
 pub fn allow(on: bool) {
     ALLOWED.store(on, Ordering::Relaxed);
 }
@@ -141,7 +146,7 @@ pub fn connect(accounts: &'static Accounts, app: &App) {
             return true;
         }
         // The mail is not on screen, and a key would act on a selection nobody can see.
-        if !ALLOWED.load(Ordering::Relaxed) || app.global::<Settings>().get_open() {
+        if !heeds(&key, ALLOWED.load(Ordering::Relaxed)) || app.global::<Settings>().get_open() {
             return false;
         }
         let action = READER.with_borrow_mut(|reader| reader.read(&key));
@@ -151,3 +156,6 @@ pub fn connect(accounts: &'static Accounts, app: &App) {
         action.is_some()
     });
 }
+
+#[cfg(test)]
+mod tests;

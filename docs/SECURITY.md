@@ -139,8 +139,8 @@ What this client defends against, how, and what it does not. It records the find
   random names only. One that cannot be read is never written over: no account is added then, so none is lost.
   In the window, everything asks for the account on screen at the moment it is used (`app/src/accounts.rs`), and what
   an account answers after another took the window is dropped. Every account takes the one way to Proton chosen at the
-  start, through Tor or not, those added later too. The others are asked for their counts of unread mail, the pinned
-  and the five used last once a minute and the rest once in ten, and once after a start for the settings those counts
+  start, through Tor or not, those added later too. The others are asked for their counts of unread mail, five
+  of them once a minute, the pinned before those used last, and the rest once in ten, and once after a start for the settings those counts
   depend on: that needs no keys. A notification still says only how many. With several accounts it also names the
   person's own address, which the lock screen may show.
 

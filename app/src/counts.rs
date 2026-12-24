@@ -3,7 +3,7 @@
 
 use crate::{App, CategoryTab, FolderRow, categories};
 use pm_light_core::model::Counts;
-use slint::Model;
+use slint::{Model, ModelRc, SharedString};
 
 /// The unread mail of what the list shows: the open tab's where the inbox is shown by category, for the folder's own
 /// count above a tab with nothing unread looked as if mail were missing.
@@ -32,9 +32,22 @@ pub fn show_total(app: &App) {
     crate::tray::show_unread(app, here.saturating_add(crate::accounts::unread_beside()));
 }
 
-/// The mailbox went from the window, and its count with it.
+/// The mailbox went from the window, and with it its count and the place in it.
 pub fn forget(app: &App) {
     show_inbox_unread(app, 0);
+    begin_at_the_inbox(app);
+}
+
+/// Where every mailbox opens. With the folder left from the one before, the inbox stood under its name, and the buttons
+/// over the mail were that folder's: in the trash, one that deletes for good.
+fn begin_at_the_inbox(app: &App) {
+    app.set_folder_id(crate::auth::FIRST_FOLDER.into());
+    app.set_folder_title(SharedString::new());
+    app.set_category(SharedString::new());
+    app.set_category_tabs(ModelRc::default());
+    app.set_only_unread(false);
+    app.set_only_files(false);
+    app.set_folder_unread(0);
 }
 
 /// Every count the window shows, and the Dock and the tray with them: a count taken by the list itself, after a mail

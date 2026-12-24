@@ -71,11 +71,11 @@ impl Service {
         Ok((id, sender, material))
     }
 
-    /// Files are let go only when everything they were for has been done: until then it can be tried again.
-    fn forget_staged(&self, mail: &Outgoing) {
-        let mut staged = self.staged.lock();
+    /// The letter as last read goes, and its files, now that all they were for is done: until then it can be tried again.
+    fn forget_staged(&self, mail: &Outgoing, id: &str) {
+        self.forget_message(id);
         for file in &mail.files {
-            staged.remove(&file.staged_id);
+            self.staged.lock().remove(&file.staged_id);
         }
     }
 
@@ -144,8 +144,7 @@ impl Service {
         let mail = compose::draft_outgoing(state);
         let (id, sender, _) = self.store_draft(&mail).await?;
         let (_, attachments) = self.upload(&mail, &id, &sender).await?;
-        self.forget_staged(&mail);
-        self.forget_message(&id);
+        self.forget_staged(&mail, &id);
         Ok(SavedDraft { id, attachments })
     }
 
@@ -308,12 +307,13 @@ impl Service {
             crate::mapping::put(&mut body, "ExpiresIn", json!(expires));
         }
         self.client.act_with(Method::POST, &format!("/mail/v4/messages/{id}"), body).await?;
-        self.forget_staged(mail);
+        self.forget_staged(mail, &id);
         Ok(id)
     }
 
     pub async fn cancel_send(&self, id: &str) -> Result<()> {
-        self.client.act(Method::POST, &format!("/mail/v4/messages/{id}/cancel_send")).await
+        let taken_back = self.client.act(Method::POST, &format!("/mail/v4/messages/{id}/cancel_send")).await;
+        taken_back.inspect(|()| self.forget_message(id))
     }
 }
 

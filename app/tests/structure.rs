@@ -13,7 +13,7 @@ const MOST_LINES: usize = 300;
 /// Files that were past `MOST_LINES` when the rule came, each at most as long as it was then: they may only shrink, and
 /// leave this list once they are short enough.
 const STILL_LONG: &[(&str, usize)] = &[
-    ("app/ui/app.slint", 3473),
+    ("app/ui/app.slint", 3463),
     ("app/src/view.rs", 1254),
     ("app/ui/settings.slint", 1179),
     ("app/src/composer.rs", 821),

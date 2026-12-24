@@ -1,0 +1,16 @@
+// Two texts over each other, so that one fades into the other when the state changes.
+
+import { Theme } from "base.slint";
+
+export component Fading {
+    in property <string> idle;
+    in property <string> busy;
+    in property <bool> working;
+    in property <color> tint: Theme.muted;
+    in property <length> size: 12px;
+    private property <float> shown: root.working ? 1 : 0;
+    animate shown { duration: 260ms; easing: ease-in-out; }
+    min-height: 16px;
+    Text { x: 0; width: 100%; text: root.idle; color: root.tint; font-size: root.size; opacity: 1 - root.shown; overflow: elide; vertical-alignment: center; }
+    Text { x: 0; width: 100%; text: root.busy; color: Theme.accent; font-size: root.size; opacity: root.shown; overflow: elide; vertical-alignment: center; }
+}

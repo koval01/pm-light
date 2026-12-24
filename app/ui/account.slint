@@ -12,6 +12,7 @@ export struct OtherAccount {
     name: string,
     email: string,
     unread: string,
+    pinned: bool,
 }
 
 export struct AccountCard {
@@ -118,6 +119,13 @@ component OtherRow {
                 clicked => { root.clicked(); }
             }
         }
+        if root.account.pinned: Icon {
+            y: (parent.height - self.height) / 2;
+            width: 13px;
+            height: 13px;
+            source: @image-url("icons/pin.svg");
+            tint: Theme.muted;
+        }
         if root.account.unread != "": Text {
             text: root.account.unread;
             color: Theme.accent;
@@ -195,36 +203,33 @@ export component AccountPanel {
                     }
                 }
             }
-            if root.card.loaded: VerticalLayout {
+            // The lines have their height before their words come, so that nothing under them moves.
+            VerticalLayout {
                 spacing: 6px;
                 Text {
-                    text: root.card.plan;
+                    text: root.card.loaded ? root.card.plan : " ";
                     color: Theme.foreground;
                     font-size: 13px;
                     overflow: elide;
+                    if !root.card.loaded: Rectangle { x: 0; width: 60%; height: 12px; border-radius: 6px; background: Theme.skeleton; }
                 }
-                if root.card.storage != "": Rectangle {
+                if !root.card.loaded || root.card.storage != "": Rectangle {
                     height: 6px;
                     border-radius: 3px;
-                    background: Theme.field;
-                    Rectangle {
+                    background: root.card.loaded ? Theme.field : Theme.skeleton;
+                    if root.card.loaded: Rectangle {
                         x: 0;
                         width: parent.width * max(0, min(1, root.card.share));
                         border-radius: 3px;
                         background: root.card.share > 0.9 ? Theme.danger : Theme.accent;
                     }
                 }
-                if root.card.storage != "": Text {
-                    text: root.card.storage;
+                if !root.card.loaded || root.card.storage != "": Text {
+                    text: root.card.loaded ? root.card.storage : " ";
                     color: Theme.muted;
                     font-size: 12px;
                     overflow: elide;
                 }
-            }
-            if !root.card.loaded: VerticalLayout {
-                spacing: 8px;
-                Rectangle { height: 12px; width: 60%; border-radius: 6px; background: Theme.skeleton; }
-                Rectangle { height: 6px; border-radius: 3px; background: Theme.skeleton; }
             }
             Rectangle { height: 1px; background: Theme.border; }
             VerticalLayout {

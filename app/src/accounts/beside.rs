@@ -1,6 +1,6 @@
-//! The accounts not on screen: Proton is asked how much unread mail they have, once a minute for the pinned and those
-//! used last, and once in ten for the others (`Accounts::to_check`), and new mail is announced under the account's address.
-//! Their mail and keys are not in this process, and nothing else is asked for them.
+//! The accounts not on screen: Proton is asked how much unread mail they have, once a minute for five, the
+//! pinned before those used last, and once in ten for the others (`Accounts::to_check`), and new mail is announced under
+//! the account's address. Their mail and keys are not in this process, and nothing else is asked for them.
 
 use crate::{App, account_panel, counts, notifications};
 use pm_light_core::{accounts::Accounts, error::Error};

@@ -5403,8 +5403,8 @@ msgid "Accounts"
 msgstr "Аккаунты"
 
 msgctxt "AccountWords"
-msgid "The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."
-msgstr "В панели под вашей картинкой видны закреплённые аккаунты и следующие в этом порядке, всего до пяти."
+msgid "The panel under your picture lists up to five more accounts: the pinned first, then the next ones in this order."
+msgstr "В панели под вашей картинкой видно ещё до пяти аккаунтов: сначала закреплённые, потом следующие в этом порядке."
 
 msgctxt "AccountWords"
 msgid "Accounts that are not pinned"
@@ -5447,8 +5447,8 @@ msgid "The sessions end, and mail saved for them on this computer is erased."
 msgstr "Сеансы завершатся, а сохранённая на этом компьютере почта этих аккаунтов будет стёрта."
 
 msgctxt "AccountWords"
-msgid "Up to 10 accounts can be signed in at once. Sign out of one to add another."
-msgstr "Одновременно можно войти не больше чем в 10 аккаунтов. Чтобы добавить ещё один, выйдите из какого-нибудь."
+msgid "Up to 12 accounts can be signed in at once. Sign out of one to add another."
+msgstr "Одновременно можно войти не больше чем в 12 аккаунтов. Чтобы добавить ещё один, выйдите из какого-нибудь."
 
 msgctxt "AccountWords"
 msgid "and {{count}} more"

@@ -3,6 +3,7 @@
 
 import { ListView, ScrollView } from "std-widgets.slint";
 import { FileIcons, Theme, Icon, IconButton, Logo } from "base.slint";
+import { Fading } from "fading.slint";
 import { Auth, AuthScreen } from "auth.slint";
 import { JournalWindow } from "journal.slint";
 import { DnsWindow } from "dns.slint";
@@ -174,20 +175,6 @@ export global Menus {
     out property <string> window: @tr("Window");
     out property <string> minimize: @tr("Minimize");
     out property <string> zoom: @tr("Zoom");
-}
-
-// Two texts over each other, so that one fades into the other when the state changes.
-component Fading {
-    in property <string> idle;
-    in property <string> busy;
-    in property <bool> working;
-    in property <color> tint: Theme.muted;
-    in property <length> size: 12px;
-    private property <float> shown: root.working ? 1 : 0;
-    animate shown { duration: 260ms; easing: ease-in-out; }
-    min-height: 16px;
-    Text { x: 0; width: 100%; text: root.idle; color: root.tint; font-size: root.size; opacity: 1 - root.shown; overflow: elide; vertical-alignment: center; }
-    Text { x: 0; width: 100%; text: root.busy; color: Theme.accent; font-size: root.size; opacity: root.shown; overflow: elide; vertical-alignment: center; }
 }
 
 // A line of addresses: each copies itself on a click, and what does not fit is in the details.
@@ -733,6 +720,7 @@ export component App inherits Window {
     private property <length> caret-x;
     private property <bool> caret-on: true;
     private property <bool> query-coloured: query.text != "" && query-pieces.preferred-width < query.width - 4px;
+    public function keys-to-mail() { keys.focus(); }
     public function caret-to-end() {
         query.focus();
         query.set-selection-offsets(1000000, 1000000);
@@ -960,6 +948,9 @@ export component App inherits Window {
     background: Theme.window;
     default-font-family: Theme.font;
 
+    // What lies over the mail takes the keys, and they are lost with it unless they are taken back.
+    property <bool> covered: Auth.step > 0 || Settings.open || Covering.asking || root.account-open || root.asking-list-style || root.tour-step > 0;
+    changed covered => { if !self.covered { root.keys-to-mail(); } }
     forward-focus: keys;
     keys := FocusScope {
         width: 0px;

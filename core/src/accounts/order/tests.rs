@@ -140,7 +140,7 @@ fn of_many_accounts_the_near_ones_are_asked_after_always_and_each_other_in_one_r
     accounts.pin(&slot(1), true);
     accounts.pin(&slot(2), true);
     assert_eq!(checked(&accounts, 0).len(), 30);
-    let near: BTreeSet<String> = slots(&[1, 2, 30, 29, 28, 27, 26]).into_iter().collect();
+    let near: BTreeSet<String> = slots(&[1, 2, 30, 29, 28]).into_iter().collect();
     let mut others: Vec<String> = Vec::new();
     for round in 1..=10 {
         let asked = checked(&accounts, round);
@@ -149,5 +149,19 @@ fn of_many_accounts_the_near_ones_are_asked_after_always_and_each_other_in_one_r
         others.extend(asked.difference(&near).cloned());
     }
     others.sort();
-    assert_eq!(others, (3..26).map(slot).collect::<Vec<_>>());
+    assert_eq!(others, (3..28).map(slot).collect::<Vec<_>>());
+}
+
+#[test]
+fn of_many_pinned_accounts_the_first_five_are_asked_after_in_every_round() {
+    let (_, accounts) = several(12);
+    for number in 1..=7 {
+        accounts.pin(&slot(number), true);
+    }
+    let near: BTreeSet<String> = slots(&[1, 2, 3, 4, 5]).into_iter().collect();
+    for round in 1..=10 {
+        let asked = checked(&accounts, round);
+        assert!(near.is_subset(&asked));
+        assert_eq!(asked.contains(&slot(6)), round == 5, "the sixth has a round of its own");
+    }
 }

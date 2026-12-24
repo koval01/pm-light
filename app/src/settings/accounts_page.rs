@@ -6,12 +6,12 @@ use super::{
     rows::{SettingsRow, button, entry, field, note, plain, section, segmented},
 };
 use crate::{
-    Settings, account_panel, accounts, actions, auth, preferences,
+    Settings, SettingsSection, account_panel, accounts, actions, auth, preferences,
     private_details::{Private, covered},
 };
 use parking_lot::Mutex;
 use pm_light_core::accounts::{Listed, Move};
-use slint::ComponentHandle;
+use slint::{ComponentHandle, Model as _, ModelRc};
 
 const SEARCH: &str = "accounts-search";
 const ORDER: &str = "accounts-order";
@@ -71,6 +71,15 @@ fn action_rows(ctx: &Ctx) -> Vec<SettingsRow> {
     let count = CHOSEN.lock().len();
     let text = ctx.say_with("accounts.out", &[("count", &count.to_string())]);
     vec![SettingsRow { second: ctx.say("accounts.add").into(), ..button(OUT, &text, count > 0) }]
+}
+
+/// The order now chosen, lit where it stands: the field beside it keeps its text and the keyboard.
+fn light(sections: &ModelRc<SettingsSection>, order: i32) {
+    for section in sections.iter() {
+        for (index, row) in section.rows.iter().enumerate().filter(|(_, row)| row.id == ORDER) {
+            section.rows.set_row_data(index, SettingsRow { selected: order, ..row });
+        }
+    }
 }
 
 /// The rows alone: the field that is searched in keeps its text and the keyboard.
@@ -178,6 +187,9 @@ pub fn heard(ctx: &Ctx, id: &str, part: i32, value: i32) {
             preferences::change(|preferences| preferences.account_order = u8::try_from(value).unwrap_or(0));
             log::info!("the accounts are listed in order {value}");
             ctx.replace(LIST, list_rows(ctx));
+            if let Some(app) = ctx.app.upgrade() {
+                light(&app.global::<Settings>().get_sections(), value);
+            }
         }
         OUT if part == 0 => {
             let chosen = CHOSEN.lock().clone();

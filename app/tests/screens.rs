@@ -644,7 +644,7 @@ fn accounts_page(app: &App) {
     let head = vec![
         SettingsRow {
             detail:
-                "The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."
+                "The panel under your picture lists up to five more accounts: the pinned first, then the next ones in this order."
                     .into(),
             ..row(4)
         },
@@ -687,6 +687,7 @@ fn several_accounts(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
         name: name.into(),
         email: email.into(),
         unread: unread.into(),
+        pinned: !initials.is_empty() && initials < "D",
     };
     let mut card = app.get_account_card();
     card.others = model(vec![
