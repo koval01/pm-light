@@ -202,6 +202,7 @@ pub const GROUPS: [(&str, &[Tab]); 4] = [
                 "monitor",
                 &[
                     "settings.notifications",
+                    "settings.notificationDetails",
                     "settings.autostart",
                     "cache.title",
                     "cache.keep",

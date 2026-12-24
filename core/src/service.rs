@@ -34,10 +34,10 @@ use crate::{
     html, mapping as api,
     mime::{MimeAttachment, parse_mime},
     model::{
-        Account, AccountSession, Attachment, AuthLogEntry, AutoReply, Billing, ContactEmail, Counts, FilterDraft,
-        Folder, Habits, Latency, ListOptions, MailFilter, MailProtection, MailSettings, Message, MessageChanges,
-        MessageMeta, Organization, Outgoing, OwnAddress, Referrals, SavedDraft, SmtpToken, Storage, TimeSetting,
-        TimeSettings, UserChoices,
+        Account, AccountSession, Attachment, AuthLogEntry, AutoReply, Billing, ContactEmail, FilterDraft, Folder,
+        Habits, Latency, ListOptions, MailFilter, MailProtection, MailSettings, Message, MessageChanges, MessageMeta,
+        Organization, Outgoing, OwnAddress, Referrals, SavedDraft, SmtpToken, Storage, TimeSetting, TimeSettings,
+        UserChoices,
     },
     safety,
     send::{self, PasswordProtection, PublicKeyRow, Recipient, Uploaded},
@@ -183,7 +183,7 @@ pub struct Service {
     lists_read: Mutex<lists_read::ListsRead>,
     logos: Mutex<HashMap<String, Option<String>>>,
     staged: Mutex<HashMap<String, Vec<u8>>>,
-    last_counts: Mutex<Option<Counts>>,
+    last_counts: Mutex<Option<mailbox::counting::Counted>>,
     lock: Mutex<LockState>,
     attempts: Mutex<Option<vault::Attempts>>,
     /// One password at a time: guesses sent side by side would all get past the freeze.

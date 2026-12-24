@@ -1,6 +1,7 @@
 //! The accounts not on screen: Proton is asked how much unread mail they have, once a minute for five, the
 //! pinned before those used last, and once in ten for the others (`Accounts::to_check`), and new mail is announced under
-//! the account's address. Their mail and keys are not in this process, and nothing else is asked for them.
+//! the account's address. Their mail and keys are not in this process. Of new mail, its senders and
+//! subjects are asked for too, unless notifications are not to name them; nothing else is.
 
 use crate::{App, account_panel, counts, notifications};
 use pm_light_core::{accounts::Accounts, error::Error};
@@ -39,10 +40,11 @@ pub async fn check(accounts: &'static Accounts, app: Weak<App>) {
     let Some(_turn) = Turn::take() else { return };
     for (slot, service) in accounts.to_check(ROUND.fetch_add(1, Ordering::SeqCst)) {
         match service.check_beside().await {
-            Ok(Some(new_mail)) if new_mail > 0 => {
+            Ok(Some(new_mail)) if new_mail.count > 0 => {
                 let email = service.who().unwrap_or_default().email;
                 let _ = app.upgrade_in_event_loop(move |app| {
-                    notifications::announce_beside(&app, new_mail, notifications::Whose { slot, email });
+                    let whose = notifications::Whose { slot, email };
+                    notifications::announce_beside(&app, service, new_mail, whose);
                 });
             }
             Ok(_) | Err(Error::SessionEnded | Error::Cancelled) => {}

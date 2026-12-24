@@ -3747,6 +3747,14 @@ msgid "When the window is in the background. Message text never appears in them.
 msgstr "ウィンドウがバックグラウンドにあるときに通知します。通知にメールの本文が表示されることはありません。"
 
 msgctxt "Say"
+msgid "Sender and subject in notifications"
+msgstr "通知に差出人と件名を表示"
+
+msgctxt "Say"
+msgid "They may be readable on a locked screen. Turned off, a notification only says how many messages came."
+msgstr "ロック画面でも読める場合があります。オフにすると、通知には届いたメールの件数だけが表示されます。"
+
+msgctxt "Say"
 msgid "Reading"
 msgstr "閲覧"
 
