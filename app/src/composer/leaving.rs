@@ -1,8 +1,9 @@
 //! Leaving a letter: closing keeps it, and so does another account taking the window.
 
 use super::{DRAFT, OPEN, SAVING, finish, finish_typing, save};
-use crate::{actions, toasts};
+use crate::{App, actions, toasts, view};
 use pm_light_core::Service;
+use slint::ComponentHandle as _;
 use std::sync::Arc;
 
 /// Keeps what was written: closing is not throwing away.
@@ -49,4 +50,22 @@ pub fn put_away(service: &Arc<Service>, then: impl FnOnce() + Send + 'static) {
         }
         let _ = slint::invoke_from_event_loop(then);
     });
+}
+
+/// The letter `id` went out or was thrown away.
+pub(super) fn for_good(service: &Arc<Service>, id: Option<String>, notice: i32) {
+    let service = service.clone();
+    let _ = slint::invoke_from_event_loop(move || {
+        if let Some((app, id)) = actions::main_window().zip(id) {
+            stop_reading(&service, &app, &id);
+        }
+    });
+    finish(notice);
+}
+
+/// A draft that is no more leaves the pane beside the list too, where it would still offer to be edited.
+pub fn stop_reading(service: &Arc<Service>, app: &App, id: &str) {
+    if view::current_id().as_deref() == Some(id) {
+        view::close_mail(service, &app.as_weak());
+    }
 }

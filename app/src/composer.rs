@@ -385,13 +385,14 @@ fn send(service: &Arc<Service>) {
         };
         match service.send_composed(&state, options).await {
             Ok(id) if delay > 0 && !scheduled => {
-                finish(0);
+                leaving::for_good(&service, Some(id.clone()), 0);
                 crate::undo_send::offer(id, delay);
             }
-            Ok(_) => {
+            Ok(id) => {
                 let what = if scheduled { "scheduled" } else { "sent" };
                 log::info!("a message was {what} in {} ms", started.elapsed().as_millis());
-                finish(if scheduled { crate::toasts::SCHEDULED } else { crate::toasts::SENT });
+                let notice = if scheduled { crate::toasts::SCHEDULED } else { crate::toasts::SENT };
+                leaving::for_good(&service, Some(id), notice);
             }
             Err(error) => {
                 log::warn!("a message was not sent: {}", error.kind());
@@ -422,10 +423,11 @@ fn discard(service: &Arc<Service>, confirmed: bool) {
     }
     let service = service.clone();
     tokio::spawn(async move {
-        if let Some(id) = id {
-            let _ = service.delete_permanently(&[id], "drafts").await;
-        }
-        finish(0);
+        let deleted = match &id {
+            Some(id) => service.delete_permanently(std::slice::from_ref(id), "drafts").await.is_ok(),
+            None => false,
+        };
+        leaving::for_good(&service, id.filter(|_| deleted), 0);
     });
 }
 

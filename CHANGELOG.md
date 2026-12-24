@@ -37,6 +37,7 @@ A fixed vulnerability is always listed, with its advisory.
 - After the settings or the account panel were closed, Escape left the letter open and the other keys did nothing until a
   letter was clicked. Escape also closes a letter when the account's keyboard shortcuts are off.
 - A letter opened as a draft and then sent was shown as that draft, with the draft's time, until it was read anew.
+- A draft open beside the list stayed there after it was sent or thrown away, and could still be edited.
 
 ### Security
 
