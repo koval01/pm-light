@@ -9,11 +9,11 @@ affiliated with Proton AG.
 
 - **Sign-in:** the app lock (setting, opening and freezing), the waiting screen on a real outage, Proton's check opening
   on the first try.
-- **Several accounts:** adding a second one, switching with a letter open, going back from the sign-in, signing one out,
-  and locking all of them; the counts of the others, their sum on the icons, and a notification that opens its account
-  when it is pressed; the page of accounts: pinning, moving, searching, and signing out of several at once; all ten
-  accounts there may be, with what Proton says to being asked after so many and how much memory they take. Only the core
-  and the drawn screens were tested; two real accounts are needed.
+- **Several accounts:** switching with a letter open, going back from the sign-in, and locking all of them; the sum of
+  the counts on the icons, and a notification that opens its account when it is pressed; on the page of accounts, moving
+  the pinned, searching, and signing out of several at once; all twelve accounts there may be, with what Proton says to
+  being asked after so many and how much memory they take. The rest was seen with two real accounts on macOS on
+  2026-12-24.
 - **Taking over from a version up to 0.5** under the new identifier: the system's questions about the former secrets on
   macOS, the two questions when the earlier version is open or the store refuses, starting with the system afterwards.
 - **Private details:** the question whether they are covered, after a first sign-in and after an update, and its four

@@ -1,4 +1,6 @@
 use super::*;
+use slint::VecModel;
+use std::rc::Rc;
 
 fn one(slot: &str, name: &str, email: &str) -> Listed {
     Listed { slot: slot.into(), name: name.into(), email: email.into(), ..Listed::default() }
@@ -60,4 +62,21 @@ fn a_second_press_takes_the_choice_back() {
     choose("b");
     choose("a");
     assert_eq!(*CHOSEN.lock(), ["b"]);
+}
+
+/// The list was put in the new order, and the old one stayed lit above it.
+#[test]
+fn the_order_chosen_is_the_one_lit() {
+    let orders = ["recent", "name", "unread"].map(str::to_string).to_vec();
+    let search = SettingsRow { value: "ann".into(), ..field(SEARCH, "", "") };
+    let sections = ModelRc::from(Rc::new(VecModel::from(vec![
+        plain(vec![note("about"), segmented(ORDER, "", orders, 0), search]),
+        section(LIST, "", "", vec![row(&one("a", "Ann Example", "ann@example.com"), false)]),
+    ])));
+    light(&sections, 2);
+    let rows = sections.row_data(0).expect("the first section").rows;
+    assert_eq!(rows.iter().map(|row| row.selected).collect::<Vec<_>>(), [0, 2, 0]);
+    assert_eq!(rows.row_data(2).expect("the search").value, "ann", "what is searched for stays");
+    let list = sections.row_data(1).expect("the list").rows;
+    assert_eq!(list.row_data(0).expect("an account").selected, 0);
 }

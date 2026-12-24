@@ -30,7 +30,7 @@ pub fn dress(service: &Service, app: &App) {
 /// What the panel asks for with an account's slot after it.
 const SWITCH: &str = "switch:";
 
-/// So many accounts stand beside the one on screen. All pinned ones do, however many they are.
+/// So many accounts stand beside the one on screen, the pinned before the others.
 const SHOWN: usize = 5;
 
 /// The order the person chose for the accounts that are not pinned.
@@ -53,8 +53,7 @@ pub fn unread_text(unread: u64) -> String {
 /// The accounts the panel lists, and those it leaves to the page of all.
 fn split(listed: Vec<Listed>) -> (Vec<Listed>, Vec<Listed>) {
     let mut shown: Vec<Listed> = listed.into_iter().filter(|one| !one.open).collect();
-    let pinned = shown.iter().filter(|one| one.pinned).count();
-    let rest = shown.split_off(shown.len().min(pinned.max(SHOWN)));
+    let rest = shown.split_off(shown.len().min(SHOWN));
     (shown, rest)
 }
 
@@ -76,6 +75,7 @@ fn others(shown: Vec<Listed>) -> ModelRc<OtherAccount> {
             name: one.name.into(),
             email: one.email.into(),
             unread: unread_text(one.unread.unwrap_or(0)).into(),
+            pinned: one.pinned,
         })
         .collect();
     ModelRc::from(Rc::new(VecModel::from(rows)))

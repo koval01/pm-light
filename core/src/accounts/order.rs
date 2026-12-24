@@ -23,7 +23,7 @@ pub enum Move {
     Down,
 }
 
-/// So many of the accounts used last are asked after their mail as often as the pinned.
+/// So many are asked after their mail in every round: the pinned first, then those used last.
 const NEAR: usize = 5;
 /// Each of the others is asked in one round of so many, a round a minute.
 const ROUNDS: u64 = 10;
@@ -80,23 +80,23 @@ impl Accounts {
         self.keep();
     }
 
-    /// The resting accounts to ask after in a round: the pinned and those used last in each, and of the others a
-    /// part, so that many accounts do not mean as many questions at once. The first round, 0, asks after all.
+    /// The resting accounts to ask after in a round: the near ones in each, and of the others a part, so that many
+    /// accounts do not mean as many questions at once. The first round, 0, asks after all.
     pub fn to_check(&self, round: u64) -> Vec<(String, Arc<Service>)> {
         let (beside, pinned) = {
             let seats = self.seats.lock();
             (seats.beside.clone(), seats.pinned.clone())
         };
-        let (mut chosen, others): (Vec<Seat>, Vec<Seat>) =
-            beside.into_iter().rev().partition(|seat| pinned.contains(&seat.slot));
-        let turn = (0..ROUNDS).cycle();
-        let due = others
+        let mut seats: Vec<Seat> = beside.into_iter().rev().collect();
+        // As in `list`: the sort keeps those that are not pinned as they were.
+        seats.sort_by_key(|seat| pinned.iter().position(|slot| *slot == seat.slot).unwrap_or(pinned.len()));
+        seats
             .into_iter()
-            .zip(turn)
+            .zip((0..ROUNDS).cycle())
             .enumerate()
-            .filter(|(at, (_, turn))| round == 0 || *at < NEAR || *turn == round % ROUNDS);
-        chosen.extend(due.map(|(_, (seat, _))| seat));
-        chosen.into_iter().map(|seat| (seat.slot, seat.service)).collect()
+            .filter(|(at, (_, turn))| round == 0 || *at < NEAR || *turn == round % ROUNDS)
+            .map(|(_, (seat, _))| (seat.slot, seat.service))
+            .collect()
     }
 }
 

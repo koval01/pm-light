@@ -5,7 +5,7 @@ import { ProofWords } from "@proofs/words.slint";
 export global AccountWords {
     public pure function text(key: string) -> string {
         if key == "tabs.accounts" { return @tr("Accounts"); }
-        if key == "accounts.about" { return @tr("The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."); }
+        if key == "accounts.about" { return @tr("The panel under your picture lists up to five more accounts: the pinned first, then the next ones in this order."); }
         if key == "accounts.order" { return @tr("Accounts that are not pinned"); }
         if key == "accounts.recent" { return @tr("Latest first"); }
         if key == "accounts.byName" { return @tr("By name"); }
@@ -17,7 +17,7 @@ export global AccountWords {
         if key == "accounts.outTitle" { return @tr("Sign out?"); }
         if key == "accounts.outText" { return @tr("The sessions end, and mail saved for them on this computer is erased."); }
         if key == "accounts.more" { return @tr("and {{count}} more"); }
-        if key == "accounts.full" { return @tr("Up to 10 accounts can be signed in at once. Sign out of one to add another."); }
+        if key == "accounts.full" { return @tr("Up to 12 accounts can be signed in at once. Sign out of one to add another."); }
         if key == "privacy.coverAbout" { return @tr("What is covered shows when you point at it. For a screen others can see."); }
         if key == "privacy.coverAccounts" { return @tr("Cover account addresses"); }
         if key == "privacy.coverSignIns" { return @tr("Cover IP addresses"); }

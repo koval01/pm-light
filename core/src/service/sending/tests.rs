@@ -681,6 +681,27 @@ fn a_letter_is_taken_back_at_the_server_or_the_person_is_told() {
     assert!(cancelled().is_err(), "too late is said, not hidden");
 }
 
+/// Opened as a draft, the letter was kept as one, and came up as that draft again once it was in the inbox. Taken back,
+/// it is a draft again, not the letter that went.
+#[test]
+fn a_letter_is_read_anew_once_it_went_or_was_taken_back() {
+    let post = post();
+    let id = post.save(&letter("x")).unwrap().id;
+    let read = || {
+        let mut message = crate::service::tests::a_message();
+        message.meta.id.clone_from(&id);
+        post.service.keep_message(Arc::new(message));
+        assert!(post.service.kept_message(&id).is_some());
+    };
+    read();
+    post.send(&ComposeState { draft_id: Some(id.clone()), ..letter("x") }, SendOptions::default()).unwrap();
+    assert!(post.service.kept_message(&id).is_none(), "the draft of a letter that went");
+    read();
+    let (service, sent) = (post.service.clone(), id.clone());
+    finishes(async move { service.cancel_send(&sent).await }).unwrap();
+    assert!(post.service.kept_message(&id).is_none(), "the letter that was taken back");
+}
+
 /// A DNS server on this machine, which knows one domain that takes mail and one that says it takes none.
 #[test]
 fn a_domain_is_asked_whether_it_takes_mail() {

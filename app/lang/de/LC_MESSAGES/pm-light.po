@@ -5403,8 +5403,8 @@ msgid "Accounts"
 msgstr "Konten"
 
 msgctxt "AccountWords"
-msgid "The panel under your picture lists the pinned accounts and, up to five, the next ones in this order."
-msgstr "Das Menü unter deinem Bild zeigt die angehefteten Konten und, bis fünf, die nächsten in dieser Reihenfolge."
+msgid "The panel under your picture lists up to five more accounts: the pinned first, then the next ones in this order."
+msgstr "Das Menü unter deinem Bild zeigt bis zu fünf weitere Konten: zuerst die angehefteten, dann die nächsten in dieser Reihenfolge."
 
 msgctxt "AccountWords"
 msgid "Accounts that are not pinned"
@@ -5447,8 +5447,8 @@ msgid "The sessions end, and mail saved for them on this computer is erased."
 msgstr "Die Sitzungen enden, und die auf diesem Computer dafür gespeicherten E-Mails werden gelöscht."
 
 msgctxt "AccountWords"
-msgid "Up to 10 accounts can be signed in at once. Sign out of one to add another."
-msgstr "Es können bis zu 10 Konten gleichzeitig angemeldet sein. Melden Sie eines ab, um ein weiteres hinzuzufügen."
+msgid "Up to 12 accounts can be signed in at once. Sign out of one to add another."
+msgstr "Es können bis zu 12 Konten gleichzeitig angemeldet sein. Melden Sie eines ab, um ein weiteres hinzuzufügen."
 
 msgctxt "AccountWords"
 msgid "and {{count}} more"

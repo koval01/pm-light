@@ -12,7 +12,7 @@ pub use slots::{FIRST, Keeper, Known, name_for};
 use std::{collections::HashSet, sync::Arc};
 
 /// As many as are signed in at once: each asks Proton for its mail and takes memory. `accounts.full` names the number.
-pub const MOST: usize = 10;
+pub const MOST: usize = 12;
 
 /// Makes the service of a slot, with its store, its folder of mail and the way to Proton.
 pub type Maker = Box<dyn Fn(&str) -> Arc<Service> + Send + Sync>;
