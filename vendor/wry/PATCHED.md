@@ -1,9 +1,10 @@
 # wry 0.57.4, patched
 
-The crate as published on crates.io, without its examples and its CI files. Three changes,
+The crate as published on crates.io, without its examples and its CI files. Four changes,
 each marked `PATCHED`: the window of a webview on X11, in `src/webkitgtk/mod.rs`, `create_gtk_window`, below; and
 `cfg(macos_12_unavailable)`, which `build.rs` sets, added to the configurations `Cargo.toml` declares, since without it
-every build warned of an unexpected one; and `sandbox_web_processes`, in `src/webkitgtk/web_context.rs`, at the end.
+every build warned of an unexpected one; and `sandbox_web_processes` and
+`limit_web_processes`, in `src/webkitgtk/web_context.rs`, at the end.
 
 On X11 wry puts each webview in a window of its own inside ours: an X window it makes, which GDK knows only as a
 foreign one, under a `GtkWindow` that wry made a toplevel. GTK gives a toplevel's icon to its `GdkWindow` again
@@ -27,3 +28,10 @@ and takes that only before a context's first process: later it ends the program.
 made inside wry and has its process before the caller gets the webview, so nothing outside could turn it on.
 `wry::sandbox_web_processes()` turns it on for every context made after the call. `app/src/webviews/confined.rs` calls
 it, once a trial says the system allows such a sandbox. Drop this patch once wry lets the caller do the same.
+
+The memory a page's process is meant to live within (`WebKitMemoryPressureSettings`) is taken only while a context is
+built, and so is out of the caller's reach in the same way. WebKitGTK's own limit is the computer's memory, three
+gigabytes at most, looked at every thirty seconds, and it frees what it can spare only from a third of that on: stepping
+through thirty mails with a large picture each left 535 MB held. `wry::limit_web_processes()` sets the limit for every
+ephemeral context made after the call, looked at every second. `app/src/webviews/contexts.rs` calls it. Drop this patch
+once wry lets the caller do the same.

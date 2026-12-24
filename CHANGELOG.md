@@ -33,6 +33,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- On Linux, WebKitGTK held several hundred megabytes after stepping through mail drawn by the system's engine, and one of
+  its processes outlived its last page. It now lives within a limit, and ends with its last page.
 - The search in the settings finds each setting by its name. It knew only some of them, and "tray" found nothing (#145).
 - After the app was locked in a folder other than the inbox, the inbox opened under that folder's name and with its
   buttons: after the trash, the one that deletes for good.

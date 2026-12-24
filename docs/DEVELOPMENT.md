@@ -303,6 +303,11 @@ screen, and it never touches the real Keychain entries.
   made inside wry, hence `vendor/wry/PATCHED.md`. Turned on later, or on a system that refuses it, WebKitGTK ends the
   program instead of answering with an error: `webviews/confined.rs` tries it first. It does not go together with
   Landlock, under which nothing may mount: WebKitGTK's sandbox then fails, and the program with it.
+- **WebKitGTK's memory.** Its own limit for a page's process is the computer's memory, up to three gigabytes, and it
+  frees nothing before a third of that. `webviews/contexts.rs` gives it 250 MB, looked at every second, through
+  `vendor/wry/PATCHED.md`. The cache model for viewing documents (`CacheModel::DocumentViewer`), which reads like the
+  remedy, held more in the same measurement: 785 MB against 521. A `WebContext` kept with no page keeps WebKitGTK's
+  network process alive: on Linux none is kept, and the picture check's `engine_left=0` holds it to that.
 - **Verification page.** Proton's `frame-ancestors` forbids an iframe, and that is respected. The page runs at the top of
   a native child webview (`verify.rs`) and reports only by navigating to `pm-light-verify://`. Navigation
   checks also see frames on macOS.
