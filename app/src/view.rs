@@ -1046,8 +1046,8 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: &str) {
             return;
         };
         // Known logos come straight away. One that has to be fetched follows the mail.
-        let asked =
-            tokio::time::timeout(LOGO_WAIT, logos::picture_of(&service, &logos::Who::wrote(&message.meta))).await;
+        let who = logos::Who::wrote_opened(&service, &message.meta, &row);
+        let asked = tokio::time::timeout(LOGO_WAIT, logos::picture_of(&service, &who)).await;
         let hide = service.mail_settings().await.map_or(true, |settings| settings.hide_remote_images);
         if !open_if_current(&row, Some(message.clone())) {
             return; // the person has already moved on

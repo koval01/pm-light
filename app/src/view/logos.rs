@@ -37,6 +37,11 @@ impl Who {
     pub(super) fn wrote(meta: &MessageMeta) -> Self {
         Self { address: meta.from.email.clone(), has_logo: meta.sender_picture }
     }
+
+    /// The sender of a mail opened from the row `id`.
+    pub(super) fn wrote_opened(service: &Service, mail: &MessageMeta, id: &str) -> Self {
+        Self { has_logo: service.may_have_logo(mail, id), ..Self::wrote(mail) }
+    }
 }
 
 /// A row's place in the list, its id and its sender.
@@ -121,7 +126,7 @@ pub(super) fn ask(service: &Arc<Service>, app: &Weak<App>, wanted: Vec<Wanted>) 
 
 /// For an open mail whose picture was not there in time.
 pub(super) async fn logo_after(service: &Arc<Service>, app: &Weak<App>, message: &Message, id: &str) {
-    let logo = picture_of(service, &Who::wrote(&message.meta)).await;
+    let logo = picture_of(service, &Who::wrote_opened(service, &message.meta, id)).await;
     let side = pixels_for(READER_AVATAR);
     let made = tokio::task::spawn_blocking(move || {
         logo.as_deref().and_then(logo_of).and_then(|logo| picture_pixels(logo, side))

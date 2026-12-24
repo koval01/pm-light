@@ -1116,6 +1116,26 @@ fn a_sender_without_the_servers_mark_has_no_logo_asked_for() {
     assert!(server.seen.lock().iter().any(|path| path.contains("images/logo")), "the check itself sees no question");
 }
 
+/// A mail read before the mark was known showed initials, though its row had the logo.
+#[test]
+fn a_mail_kept_from_before_goes_by_the_mark_of_its_row() {
+    let (service, _) = mailbox_at("http://127.0.0.1:9");
+    let kept = (*a_kept_message("kept")).clone().meta;
+    let row = |id: &str, email: &str, sender_picture: bool| {
+        let from = crate::model::Address { name: None, email: email.into() };
+        crate::model::MessageMeta { id: id.into(), from, sender_picture, ..kept.clone() }
+    };
+    let own = kept.from.email.to_uppercase();
+    let rows = vec![row("marked", &own, true), row("unmarked", &own, false), row("other", "b@other.example", true)];
+    let mark = service.view.lock().open("inbox");
+    assert!(service.view.lock().loaded(mark, rows));
+    assert!(service.may_have_logo(&kept, "marked"));
+    assert!(!service.may_have_logo(&kept, "unmarked"));
+    assert!(!service.may_have_logo(&kept, "other"), "another sender's mark was taken");
+    assert!(!service.may_have_logo(&kept, "no such row"));
+    assert!(service.may_have_logo(&row("new", &own, true), "unmarked"), "the mail's own mark was not enough");
+}
+
 /// Windows keeps a credential of 2560 bytes at most, and the keychain crate writes text there as
 /// UTF-16. A session longer than that is refused, and the sign-in would not survive a restart.
 #[test]
