@@ -83,6 +83,48 @@ fn an_odd_body_cannot_panic_the_split() {
     }
 }
 
+struct Headless;
+
+impl slint::platform::Platform for Headless {
+    fn create_window_adapter(&self) -> Result<Rc<dyn slint::platform::WindowAdapter>, slint::PlatformError> {
+        use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+        Ok(MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer))
+    }
+}
+
+struct Nothing;
+
+impl pm_light_core::SessionStore for Nothing {
+    fn load(&self) -> Option<String> {
+        None
+    }
+    fn save(&self, _: &str) {}
+    fn clear(&self) {}
+    fn load_attempts(&self) -> Option<String> {
+        None
+    }
+    fn save_attempts(&self, _: &str) {}
+    fn clear_attempts(&self) {}
+}
+
+/// A draft read beside the list and then sent stayed there, and still offered to be edited.
+fn a_draft_that_went_leaves_the_pane() {
+    slint::platform::set_platform(Box::new(Headless)).expect("one platform for this test");
+    let app = App::new().expect("the window");
+    let service = Service::undecided(pm_light_core::PROTON_API, Arc::new(Nothing), Box::new(|_| {}));
+    let runtime = tokio::runtime::Builder::new_current_thread().build().expect("a runtime");
+    let _inside = runtime.enter();
+    let went = |open: &str| {
+        *CURRENT.lock() = Some(open.into());
+        app.set_has_mail(true);
+        crate::composer::leaving::stop_reading(&service, &app, "draft");
+        (app.get_has_mail(), current_id())
+    };
+    assert_eq!(went("draft"), (false, None), "the draft that went is still open");
+    assert_eq!(went("another"), (true, Some("another".into())), "another mail was closed");
+    let_go_of_mail();
+}
+
 /// A mail on its way shows only while its row is still the current one, and a mail let go stays gone. The only test
 /// that touches the open row, which is the program's own.
 #[test]
@@ -94,4 +136,5 @@ fn a_mail_arriving_for_a_row_left_or_let_go_is_not_shown() {
     assert_eq!(current_id(), None);
     assert!(!open_if_current("row", None), "a mail let go came back");
     assert_eq!(open_message_id(), None);
+    a_draft_that_went_leaves_the_pane();
 }
