@@ -29,8 +29,8 @@ export global Theme {
     in property <bool> compact;
     // Reader below the list. It needs the height, so narrow windows keep the columns.
     in property <bool> rows;
-    // Addresses and other private details are shown at once, without being pointed at first.
-    in property <bool> reveal-private;
+    // The accounts' addresses stay covered until pointed at. The settings say so of each of their rows.
+    in property <bool> cover-accounts: true;
     in property <float> mail-text: 1;
     // The logo made for this window's exact pixels, which a vector drawn at this size cannot match.
     in property <image> logo;

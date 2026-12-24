@@ -101,8 +101,8 @@ pub fn fact(title: &str, value: &str) -> SettingsRow {
 }
 
 /// The same, with the value out of sight until pointed at.
-pub fn hidden_fact(title: &str, value: &str) -> SettingsRow {
-    SettingsRow { hidden: true, ..fact(title, value) }
+pub fn hidden_fact(title: &str, value: &str, hidden: bool) -> SettingsRow {
+    SettingsRow { hidden, ..fact(title, value) }
 }
 
 pub fn entry(id: &str, title: &str, detail: &str) -> SettingsRow {

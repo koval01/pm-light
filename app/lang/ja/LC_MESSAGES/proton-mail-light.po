@@ -4550,13 +4550,29 @@ msgctxt "Say"
 msgid "Privacy on screen"
 msgstr "画面上のプライバシー"
 
-msgctxt "Say"
-msgid "Cover private details"
-msgstr "個人情報を隠す"
+msgctxt "AccountWords"
+msgid "What is covered shows when you point at it. For a screen others can see."
+msgstr "隠した情報は、ポインターを合わせると表示されます。ほかの人に画面が見える場合のための設定です。"
 
-msgctxt "Say"
-msgid "Addresses, IP addresses and the like stay covered until you point at them, for a screen others can see."
-msgstr "ほかの人に画面が見える場合のために、メールアドレスやIPアドレスなどを、ポインターを合わせるまで隠します。"
+msgctxt "AccountWords"
+msgid "Cover account addresses"
+msgstr "アカウントのアドレスを隠す"
+
+msgctxt "AccountWords"
+msgid "Cover IP addresses"
+msgstr "IPアドレスを隠す"
+
+msgctxt "AccountWords"
+msgid "With the place and the device, in the sign-in log."
+msgstr "ログイン記録の場所とデバイスも含みます。"
+
+msgctxt "AccountWords"
+msgid "Cover recovery contacts"
+msgstr "復旧用の連絡先を隠す"
+
+msgctxt "AccountWords"
+msgid "Cover payment methods"
+msgstr "支払い方法を隠す"
 
 msgctxt "Say"
 msgid "Off"
@@ -4833,6 +4849,26 @@ msgstr "下へスクロールすると古いメールが表示されます。ペ
 msgctxt "ListChoice"
 msgid "You can change this at any time in Settings, under Appearance."
 msgstr "設定の「外観」でいつでも変更できます。"
+
+msgctxt "Question"
+msgid "Cover addresses on screen?"
+msgstr "画面上のアドレスを隠しますか？"
+
+msgctxt "Question"
+msgid "Your email addresses and the IP addresses of your sign-ins can stay covered until you point at them, for a screen others can see. Recovery contacts and payment methods are covered either way."
+msgstr "ほかの人に画面が見える場合のために、メールアドレスとログイン時のIPアドレスを、ポインターを合わせるまで隠せます。復旧用の連絡先と支払い方法は、どちらを選んでも隠れます。"
+
+msgctxt "Question"
+msgid "Show"
+msgstr "表示する"
+
+msgctxt "Question"
+msgid "Cover"
+msgstr "隠す"
+
+msgctxt "Question"
+msgid "You can change this at any time in Settings, under Application."
+msgstr "設定の「アプリ」でいつでも変更できます。"
 
 msgctxt "App"
 msgid "Picture of the mail copied"

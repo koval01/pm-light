@@ -1,0 +1,15 @@
+// The words of several accounts and of what is covered on screen, for `Say`: say.slint is too long to add to.
+
+import { ProofWords } from "@proofs/words.slint";
+
+export global AccountWords {
+    public pure function text(key: string) -> string {
+        if key == "privacy.coverAbout" { return @tr("What is covered shows when you point at it. For a screen others can see."); }
+        if key == "privacy.coverAccounts" { return @tr("Cover account addresses"); }
+        if key == "privacy.coverSignIns" { return @tr("Cover IP addresses"); }
+        if key == "privacy.coverSignInsHint" { return @tr("With the place and the device, in the sign-in log."); }
+        if key == "privacy.coverRecovery" { return @tr("Cover recovery contacts"); }
+        if key == "privacy.coverPayment" { return @tr("Cover payment methods"); }
+        return ProofWords.text(key);
+    }
+}

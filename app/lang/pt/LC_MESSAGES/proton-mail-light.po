@@ -4550,13 +4550,29 @@ msgctxt "Say"
 msgid "Privacy on screen"
 msgstr "Privacidade na tela"
 
-msgctxt "Say"
-msgid "Cover private details"
-msgstr "Encobrir dados privados"
+msgctxt "AccountWords"
+msgid "What is covered shows when you point at it. For a screen others can see."
+msgstr "O que está encoberto aparece quando você aponta para ele. Para telas que outras pessoas podem ver."
 
-msgctxt "Say"
-msgid "Addresses, IP addresses and the like stay covered until you point at them, for a screen others can see."
-msgstr "Endereços, endereços IP e similares ficam encobertos até você apontar para eles, para telas que outras pessoas podem ver."
+msgctxt "AccountWords"
+msgid "Cover account addresses"
+msgstr "Encobrir endereços das contas"
+
+msgctxt "AccountWords"
+msgid "Cover IP addresses"
+msgstr "Encobrir endereços IP"
+
+msgctxt "AccountWords"
+msgid "With the place and the device, in the sign-in log."
+msgstr "Com o local e o dispositivo, no registro de acessos."
+
+msgctxt "AccountWords"
+msgid "Cover recovery contacts"
+msgstr "Encobrir contatos de recuperação"
+
+msgctxt "AccountWords"
+msgid "Cover payment methods"
+msgstr "Encobrir formas de pagamento"
 
 msgctxt "Say"
 msgid "Off"
@@ -4833,6 +4849,26 @@ msgstr "E-mails mais antigos aparecem conforme você rola para baixo, sem págin
 msgctxt "ListChoice"
 msgid "You can change this at any time in Settings, under Appearance."
 msgstr "Você pode alterar isso a qualquer momento em Configurações, na seção Aparência."
+
+msgctxt "Question"
+msgid "Cover addresses on screen?"
+msgstr "Encobrir endereços na tela?"
+
+msgctxt "Question"
+msgid "Your email addresses and the IP addresses of your sign-ins can stay covered until you point at them, for a screen others can see. Recovery contacts and payment methods are covered either way."
+msgstr "Seus endereços de e-mail e os endereços IP dos seus acessos podem ficar encobertos até você apontar para eles, para telas que outras pessoas podem ver. Contatos de recuperação e formas de pagamento ficam encobertos nos dois casos."
+
+msgctxt "Question"
+msgid "Show"
+msgstr "Mostrar"
+
+msgctxt "Question"
+msgid "Cover"
+msgstr "Encobrir"
+
+msgctxt "Question"
+msgid "You can change this at any time in Settings, under Application."
+msgstr "Você pode alterar isso a qualquer momento em Configurações, na seção Aplicativo."
 
 msgctxt "App"
 msgid "Picture of the mail copied"

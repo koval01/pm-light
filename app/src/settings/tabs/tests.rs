@@ -65,12 +65,20 @@ fn named<'a>(code: &'a str, known: &str) -> Vec<&'a str> {
     names
 }
 
+/// The files of the interface's words, one after another. Those of the proofs' page are apart, for a build without them
+/// has none.
+fn words() -> String {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
+    let files = ["say.slint", "account_words.slint", "proofs/words.slint"];
+    files.map(|file| fs::read_to_string(folder.join(file)).unwrap()).concat()
+}
+
 /// A page is drawn only once it is opened, and many ask Proton first, so the search goes by the lists above. A setting
 /// left out of them could not be found by its own name, as "Stay in the tray" could not (#145).
 #[test]
 fn every_setting_is_found_by_its_name() {
     let app = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let known = fs::read_to_string(app.join("ui/say.slint")).unwrap();
+    let known = words();
     let mut seen = 0;
     let mut missing = Vec::new();
     for entry in fs::read_dir(app.join("src/settings")).unwrap() {
@@ -101,10 +109,7 @@ fn in_english(known: &str, key: &str) -> String {
 
 #[test]
 fn the_word_tray_finds_the_setting_that_has_it() {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR"));
-    // The words of the proofs' page are apart, for a build without them has none.
-    let known = ["ui/say.slint", "ui/proofs/words.slint"].map(|file| fs::read_to_string(folder.join(file)).unwrap());
-    let known = known.concat();
+    let known = words();
     for typed in ["tray", "Tray ", "stay in the tray"] {
         let rows = shown(&|key| in_english(&known, key), typed);
         assert_eq!(rows.iter().map(|row| row.id.as_str()).collect::<Vec<_>>(), ["appearance"], "{typed}");

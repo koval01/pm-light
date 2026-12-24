@@ -16,6 +16,7 @@ mod mail_pages;
 mod print_check;
 mod program_pages;
 pub mod rows;
+mod sign_in_log;
 pub mod tabs;
 mod tor_page;
 

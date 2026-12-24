@@ -51,6 +51,7 @@ mod preferences;
 mod preview;
 mod print_dialog;
 mod print_view;
+mod private_details;
 mod program;
 mod protection;
 mod reader;
@@ -253,6 +254,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     dns_window::connect(&app);
     tour::connect(&app);
     list_style::connect(accounts, &app);
+    private_details::connect(&app);
     incoming::listen();
     let weak = app.as_weak();
     app.on_open_tor_settings(move || {

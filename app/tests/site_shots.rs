@@ -122,6 +122,8 @@ fn compare(language: &str, name: &str, actual: &RgbaImage) -> Option<String> {
 fn speak(app: &App, language: &str) -> Sample {
     slint::select_bundled_translation(language).expect("a language of the app");
     app.global::<Theme>().set_other_font(font(language));
+    // As a first start shows them.
+    app.global::<Theme>().set_cover_accounts(false);
     Sample::read(language)
 }
 

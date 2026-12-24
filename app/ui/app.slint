@@ -16,6 +16,7 @@ import { MenuLine, MenuWindow } from "menu.slint";
 import { AccountCard, AccountPanel } from "account.slint";
 import { Tour, TourSpot } from "tour.slint";
 import { ListChoice, Pager } from "list_pages.slint";
+import { CoverQuestion, Covering } from "cover_question.slint";
 import { Categories, CategoryTab, CategoryTabs } from "categories.slint";
 import { PreviewWindow } from "preview.slint";
 import { Notices } from "notice.slint";
@@ -146,7 +147,7 @@ export struct ContactHint {
 
 // With the `proofs` feature alone there is anything in it (build.rs).
 export * from "@proofs/data.slint";
-export { Auth, Categories, MenuLine, MenuWindow, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
+export { Auth, Categories, Covering, MenuLine, MenuWindow, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
 
 // What the menu bar says. The menu is the system's, so its words travel through Rust.
 export global Menus {
@@ -2369,12 +2370,10 @@ export component App inherits Window {
         y: 0;
         width: root.width;
         height: root.height;
-        chosen(pages) => {
-            root.asking-list-style = false;
-            root.list-style-chosen(pages);
-        }
+        chosen(pages) => { root.list-style-chosen(pages); }
     }
 
+    CoverQuestion { width: 100%; height: 100%; }
     if root.account-open: AccountPanel {
         x: 0;
         y: 0;

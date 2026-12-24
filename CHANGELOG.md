@@ -15,6 +15,9 @@ A fixed vulnerability is always listed, with its advisory.
 - With several accounts, the others are asked once a minute how much unread mail they have. The count on the Dock, the
   taskbar and the tray is the sum of all, and a notification says which account it is about. Pressing it
   opens that account (#116).
+- The app asks once whether your addresses and the IP addresses of your sign-ins stay covered on screen, instead of
+  covering them unasked. Settings, Application, has a switch for each kind: account addresses, sign-ins, recovery
+  contacts and payment methods. After an update everything stays as it was until you answer.
 
 ### Fixed
 

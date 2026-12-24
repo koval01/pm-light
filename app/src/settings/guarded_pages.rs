@@ -10,7 +10,7 @@ use super::{
         strong, switch,
     },
 };
-use crate::SettingsSection;
+use crate::{SettingsSection, private_details::Private, private_details::covered};
 use parking_lot::Mutex;
 use proton_core::{
     Error,
@@ -152,7 +152,8 @@ fn way_back(
             },
         ];
     }
-    let mut row = if value.is_empty() { fact(&ctx.say(label), &shown) } else { hidden_fact(&ctx.say(label), &shown) };
+    let hidden = !value.is_empty() && covered(Private::Recovery);
+    let mut row = hidden_fact(&ctx.say(label), &shown, hidden);
     row.id = format!("edit:{id}").into();
     row.button = ctx.say("recovery.change").into();
     let mut lines = vec![row];
@@ -179,9 +180,8 @@ pub fn recovery(ctx: &Ctx) {
             status.phone_reset,
             editing,
         ));
-        if !status.email.is_empty() || !status.phone.is_empty() {
-            lines.push(hint(&ctx.say("privacy.hoverContacts")));
-        }
+        let known = !(status.email.is_empty() && status.phone.is_empty());
+        lines.extend((known && covered(Private::Recovery)).then(|| hint(&ctx.say("privacy.hoverContacts"))));
         let phrase = match status.phrase {
             RecoveryPhrase::Off => "recovery.phraseOff",
             RecoveryPhrase::Missing => "recovery.phraseMissing",
@@ -257,8 +257,8 @@ fn draw_protection(ctx: &Ctx, account: &Account, choices: &UserChoices) {
     if account.recovery_email.is_empty() {
         lines.push(fact(&ctx.say("security.recovery"), &ctx.say("security.recoveryNone")));
     } else {
-        lines.push(hidden_fact(&ctx.say("security.recovery"), &account.recovery_email));
-        lines.push(hint(&ctx.say("privacy.hoverContacts")));
+        lines.push(hidden_fact(&ctx.say("security.recovery"), &account.recovery_email, covered(Private::Recovery)));
+        lines.extend(covered(Private::Recovery).then(|| hint(&ctx.say("privacy.hoverContacts"))));
     }
     if choices.sentinel_offered {
         lines.push(switch("sentinel", &ctx.say("sentinel.title"), &ctx.say("sentinel.hint"), choices.sentinel));

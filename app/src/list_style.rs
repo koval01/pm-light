@@ -61,12 +61,17 @@ fn go(service: &Arc<Service>, page: u64) {
 }
 
 pub fn connect(accounts: &'static Accounts, app: &App) {
+    let weak = app.as_weak();
     app.on_list_style_chosen(move |pages| {
         crate::mail_view::covered(false);
         preferences::change(|preferences| preferences.list_pages = Some(pages));
         log::info!("the list is shown {}", if pages { "in pages" } else { "as one list" });
         let service = accounts.open();
         tokio::spawn(async move { service.view_paged(pages).await });
+        if let Some(app) = weak.upgrade() {
+            app.set_asking_list_style(false);
+            crate::private_details::offer(&app);
+        }
     });
     app.on_go_to_page(move |page| go(&accounts.open(), u64::try_from(page).unwrap_or(0)));
     let weak = app.as_weak();
