@@ -439,7 +439,7 @@ pub fn heard(ctx: &Ctx, tab: &str, id: &str, value: i32) {
             }
             preferences::change(|preferences| preferences.gravatar = on);
             log::info!("Gravatar pictures: {}", if on { "on" } else { "off" });
-            crate::view::forget_pictures();
+            crate::view::logos::forget_pictures();
             // The rows already shown look for their pictures again, as a refresh does.
             app.invoke_reload();
             application(ctx);

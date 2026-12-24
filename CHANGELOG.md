@@ -38,9 +38,13 @@ A fixed vulnerability is always listed, with its advisory.
   letter was clicked. Escape also closes a letter when the account's keyboard shortcuts are off.
 - A letter opened as a draft and then sent was shown as that draft, with the draft's time, until it was read anew.
 - A draft open beside the list stayed there after it was sent or thrown away, and could still be edited.
+- A new mail in the list could now and then keep its sender's initials though the sender has a logo.
 
 ### Security
 
+- Proton's logo stood beside everyone who writes from an address at proton.me, as if Proton had written. A sender's logo
+  is now shown only where Proton's server allows one for that sender, as in its web client. Others have their initials,
+  and no logo is asked for.
 - On Linux a mail, an attachment's preview and the editor are drawn in WebKitGTK's own sandbox, which sees none of the
   person's files. It was off, though `docs/SECURITY.md` spoke of sandboxed processes. The `.deb` brings the AppArmor
   profile Ubuntu asks for; where the system allows no such sandbox, pages are drawn as before.

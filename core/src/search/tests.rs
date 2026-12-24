@@ -17,6 +17,7 @@ fn row(subject: &str, from: &str, files: u64) -> MessageMeta {
         conversation_id: String::new(),
         messages: 0,
         expires: 0,
+        sender_picture: false,
     }
 }
 

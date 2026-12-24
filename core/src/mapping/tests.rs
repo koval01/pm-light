@@ -5,7 +5,7 @@ fn meta(labels: &[&str]) -> ApiMessageMeta {
     ApiMessageMeta {
         id: "m".into(),
         subject: "S".into(),
-        sender: ApiAddr { name: Some(String::new()), address: "a@x.io".into(), is_proton: 0 },
+        sender: ApiAddr { name: Some(String::new()), address: "a@x.io".into(), is_proton: 0, display_sender_image: 0 },
         time: 5,
         unread: 1,
         label_ids: labels.iter().map(std::string::ToString::to_string).collect(),
@@ -663,4 +663,24 @@ fn the_time_proton_deletes_a_mail_is_read() {
     .unwrap();
     assert_eq!(conversation_row(&conversation, "trash").expires, 1_765_000_000);
     assert_eq!(conversation_row(&conversation, "inbox").expires, 0);
+}
+
+/// Asked for by the domain alone, Proton's own logo stood beside anyone with an address at proton.me.
+#[test]
+fn a_picture_stands_for_a_sender_only_when_the_server_says_so() {
+    let mail = |sender: serde_json::Value| {
+        to_meta(&serde_json::from_value(serde_json::json!({"ID": "m", "Sender": sender})).unwrap(), None)
+    };
+    let row = |senders: serde_json::Value| {
+        conversation_row(&serde_json::from_value(serde_json::json!({"ID": "c", "Senders": senders})).unwrap(), "inbox")
+    };
+    let marked = serde_json::json!({"Address": "news@shop.example", "DisplaySenderImage": 1});
+    let refused = serde_json::json!({"Address": "ann@proton.me", "DisplaySenderImage": 0});
+    let silent = serde_json::json!({"Address": "ann@proton.me"});
+    assert!(mail(marked.clone()).sender_picture);
+    assert!(!mail(refused.clone()).sender_picture && !mail(silent.clone()).sender_picture);
+    // A conversation goes by its first sender, whose address the picture is found by.
+    assert!(row(serde_json::json!([marked, refused])).sender_picture);
+    assert!(!row(serde_json::json!([refused, marked])).sender_picture);
+    assert!(!row(serde_json::json!([silent])).sender_picture && !row(serde_json::json!([])).sender_picture);
 }

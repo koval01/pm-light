@@ -3,7 +3,7 @@ use crate::mapping::ApiAddr;
 
 fn mail(address: &str) -> ApiMessageMeta {
     ApiMessageMeta {
-        sender: ApiAddr { name: Some("Proton".into()), address: address.into(), is_proton: 1 },
+        sender: ApiAddr { name: Some("Proton".into()), address: address.into(), is_proton: 1, display_sender_image: 0 },
         flags: RECEIVED,
         label_ids: vec!["0".into(), "5".into()],
         ..ApiMessageMeta::default()

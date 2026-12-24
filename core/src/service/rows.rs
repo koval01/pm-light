@@ -2,6 +2,7 @@
 //! which only the view can tell while the row is in it.
 
 use super::{Arc, Error, Message, Result, Service, api};
+use crate::model::MessageMeta;
 
 /// A row as the view held it when asked: whether it was there at all, and the folder it was shown in when it is a
 /// conversation's, which chooses its message.
@@ -61,5 +62,12 @@ impl Service {
 
     pub fn has_row(&self, id: &str) -> bool {
         self.view.lock().row(id).is_some()
+    }
+
+    /// Whether a logo may stand for the sender of a mail opened from the row `id`. One kept on disk from before the
+    /// server's mark was read has none, while its row, listed since, does.
+    pub fn may_have_logo(&self, mail: &MessageMeta, id: &str) -> bool {
+        let same = |row: &MessageMeta| row.from.email.eq_ignore_ascii_case(&mail.from.email);
+        mail.sender_picture || self.view.lock().row(id).is_some_and(|row| row.sender_picture && same(row))
     }
 }

@@ -633,6 +633,7 @@ pub(super) fn a_kept_message(id: &str) -> Arc<Message> {
             conversation_id: String::new(),
             messages: 0,
             expires: 0,
+            sender_picture: false,
         },
         address_id: String::new(),
         size: 0,
@@ -1087,10 +1088,10 @@ fn a_logo_is_asked_for_by_domain_once_and_never_for_nonsense() {
     });
     let (service, _) = mailbox_at(&server.base);
     let working = runtime();
-    assert_eq!(working.block_on(service.sender_logo("a@PayPal.de", false)), None);
-    assert_eq!(working.block_on(service.sender_logo("b@paypal.de", false)), None);
-    assert_eq!(working.block_on(service.sender_logo("not an address", false)), None);
-    assert_eq!(working.block_on(service.sender_logo("x@evil/../path", false)), None);
+    assert_eq!(working.block_on(service.sender_logo("a@PayPal.de", true, false)), None);
+    assert_eq!(working.block_on(service.sender_logo("b@paypal.de", true, false)), None);
+    assert_eq!(working.block_on(service.sender_logo("not an address", true, false)), None);
+    assert_eq!(working.block_on(service.sender_logo("x@evil/../path", true, false)), None);
     let logos: Vec<String> = server.seen.lock().iter().filter(|path| path.contains("images/logo")).cloned().collect();
     assert_eq!(logos.len(), 1);
     assert!(logos[0].contains("Domain=paypal.de") && !logos[0].contains("%40"));
@@ -1100,8 +1101,39 @@ fn a_logo_is_asked_for_by_domain_once_and_never_for_nonsense() {
 fn sender_images_turned_off_means_nothing_is_asked() {
     let server = serve(|_, _| Some((200, r#"{"Code":1000,"MailSettings":{"HideSenderImages":1}}"#)));
     let (service, _) = mailbox_at(&server.base);
-    assert_eq!(runtime().block_on(service.sender_logo("a@paypal.de", false)), None);
+    assert_eq!(runtime().block_on(service.sender_logo("a@paypal.de", true, false)), None);
     assert!(server.seen.lock().iter().all(|path| !path.contains("images/logo")));
+}
+
+/// Anyone with an address at proton.me would have Proton's own logo, and look like Proton.
+#[test]
+fn a_sender_without_the_servers_mark_has_no_logo_asked_for() {
+    let server = serve(|_, _| Some((200, r#"{"Code":1000,"MailSettings":{}}"#)));
+    let (service, _) = mailbox_at(&server.base);
+    assert_eq!(runtime().block_on(service.sender_logo("ann@proton.me", false, false)), None);
+    assert!(server.seen.lock().is_empty(), "something was asked for");
+    runtime().block_on(service.sender_logo("ann@proton.me", true, false));
+    assert!(server.seen.lock().iter().any(|path| path.contains("images/logo")), "the check itself sees no question");
+}
+
+/// A mail read before the mark was known showed initials, though its row had the logo.
+#[test]
+fn a_mail_kept_from_before_goes_by_the_mark_of_its_row() {
+    let (service, _) = mailbox_at("http://127.0.0.1:9");
+    let kept = (*a_kept_message("kept")).clone().meta;
+    let row = |id: &str, email: &str, sender_picture: bool| {
+        let from = crate::model::Address { name: None, email: email.into() };
+        crate::model::MessageMeta { id: id.into(), from, sender_picture, ..kept.clone() }
+    };
+    let own = kept.from.email.to_uppercase();
+    let rows = vec![row("marked", &own, true), row("unmarked", &own, false), row("other", "b@other.example", true)];
+    let mark = service.view.lock().open("inbox");
+    assert!(service.view.lock().loaded(mark, rows));
+    assert!(service.may_have_logo(&kept, "marked"));
+    assert!(!service.may_have_logo(&kept, "unmarked"));
+    assert!(!service.may_have_logo(&kept, "other"), "another sender's mark was taken");
+    assert!(!service.may_have_logo(&kept, "no such row"));
+    assert!(service.may_have_logo(&row("new", &own, true), "unmarked"), "the mail's own mark was not enough");
 }
 
 /// Windows keeps a credential of 2560 bytes at most, and the keychain crate writes text there as

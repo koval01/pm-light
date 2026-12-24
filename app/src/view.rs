@@ -4,10 +4,9 @@
 use crate::{
     App, BodyLine, FileRow, FolderRow, HeaderRow, InfoGroup, InfoItem, InfoWindow, MailRow, actions, contacts, counts,
     mail_view, modal, numbers, palette,
-    pictures::{Logo, logo_of, picture_pixels, thumbnail_pixels},
+    pictures::{logo_of, picture_pixels, thumbnail_pixels},
     reader, search,
 };
-use futures::{StreamExt, stream};
 use parking_lot::Mutex;
 use pm_light_core::{
     Service, file_kind,
@@ -16,10 +15,7 @@ use pm_light_core::{
     timing,
     view::{Filters, ViewUpdate},
 };
-use slint::{
-    Color, ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, Timer, TimerMode,
-    VecModel, Weak,
-};
+use slint::{Color, ComponentHandle, Image, Model, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
 use std::{
     cell::{Cell, RefCell},
     collections::{HashMap, HashSet},
@@ -35,16 +31,9 @@ use std::{
 const LOGO_WAIT: Duration = Duration::from_millis(40);
 const TRACKERS_KEPT: usize = 256;
 const TINTS: [u32; 7] = [0x0043_77bb, 0x002c_4f7c, 0x002f_8f9d, 0x006b_6fc9, 0x00b5_577f, 0x00b9_8235, 0x003f_8f6b];
-/// Past this the list has logos for what anyone will see before scrolling on.
-const LOGOS_AT_ONCE: usize = 40;
 const STEP_SETTLES: Duration = Duration::from_millis(180);
-const LOGO_SEARCH: usize = 64;
-/// Senders repeat, so one picture serves all their rows. This is enough for several screens of them.
-const PICTURES_KEPT: usize = 256;
 /// The envelope's flight to the logo, in `app.slint`, with a frame to spare.
 const LANDING: Duration = Duration::from_millis(560);
-const LOGOS_TOGETHER: usize = 6;
-const ROW_AVATAR: f32 = 34.0;
 const READER_AVATAR: f32 = 38.0;
 pub const OPAQUE: u32 = 0xff00_0000;
 /// A folder when the account keeps folders without colours. Labels always have theirs.
@@ -61,7 +50,7 @@ static STARTED: OnceLock<Instant> = OnceLock::new();
 struct Row {
     id: String,
     sender: String,
-    address: String,
+    from: logos::Who,
     subject: String,
     date: String,
     group: i32,
@@ -100,7 +89,7 @@ fn row(meta: &MessageMeta) -> Row {
         id: meta.id.clone(),
         initials: initials(&sender),
         tint: tint(&sender),
-        address: meta.from.email.clone(),
+        from: logos::Who::wrote(meta),
         sender,
         // Spaces before a subject push it out of line with the rest, and say nothing.
         subject: meta.subject.trim().to_string(),
@@ -162,26 +151,6 @@ fn with_headings(rows: Vec<Row>, mut last: i32) -> Vec<MailRow> {
 const THUMBNAIL_POINTS: f32 = 34.0;
 const THUMBNAILS_AT_ONCE: usize = 24;
 
-/// The pixels of a sender's logo for a row, kept by address: the same sender comes back often.
-fn row_pixels(address: &str, logo: Logo) -> Option<SharedPixelBuffer<Rgba8Pixel>> {
-    let side = pixels_for(ROW_AVATAR);
-    let key = format!("{side}/{address}");
-    let known = ROW_PIXELS.lock().get(&key).cloned();
-    if known.is_some() {
-        return known;
-    }
-    // Made with the lock free: other rows' logos are made at the same time.
-    let made = picture_pixels(logo, side)?;
-    let mut kept = ROW_PIXELS.lock();
-    if kept.len() >= PICTURES_KEPT {
-        kept.clear();
-    }
-    kept.insert(key, made.clone());
-    drop(kept);
-    Some(made)
-}
-
-static ROW_PIXELS: LazyLock<Mutex<HashMap<String, SharedPixelBuffer<Rgba8Pixel>>>> = LazyLock::new(Mutex::default);
 /// The window's scale, as the bits of an `f32`, for sizing pictures away from its thread.
 static SCALE: AtomicU32 = AtomicU32::new(0x4000_0000);
 
@@ -221,71 +190,15 @@ async fn thumbnails_after(service: &Arc<Service>, app: &Weak<App>, message: &Mes
     }
 }
 
-/// Where a row should be: searching a long list for each logo would stall the window's thread.
-fn row_near(rows: &ModelRc<MailRow>, id: &SharedString, index: usize) -> Option<(usize, MailRow)> {
-    let first = index.saturating_sub(LOGO_SEARCH);
-    let last = (index + LOGO_SEARCH).min(rows.row_count());
-    (first..last).find_map(|at| rows.row_data(at).filter(|row| row.id == *id).map(|row| (at, row)))
-}
-
-/// A sender's picture: the logo Proton knows for the domain, or, when the person allowed it, their Gravatar.
-async fn picture_of(service: &Service, address: &str) -> Option<String> {
-    let logo = service.sender_logo(address, false).await;
-    if logo.is_some() || !crate::preferences::get().gravatar {
-        return logo;
-    }
-    service.sender_gravatar(address).await
-}
-
-/// The pictures made so far, let go when where they come from changes.
-pub fn forget_pictures() {
-    ROW_PIXELS.lock().clear();
-}
-
-fn logos_for(service: &Arc<Service>, app: &Weak<App>, rows: &[Row], base: usize) {
-    let wanted: Vec<(usize, String, String)> = rows
-        .iter()
-        .take(LOGOS_AT_ONCE)
-        .enumerate()
-        .map(|(at, row)| (base + at, row.id.clone(), row.address.clone()))
-        .collect();
-    let (service, app) = (service.clone(), app.clone());
-    tokio::spawn(stream::iter(wanted).for_each_concurrent(LOGOS_TOGETHER, move |(index, id, address)| {
-        let (service, app) = (service.clone(), app.clone());
-        async move {
-            let logo = picture_of(&service, &address).await;
-            let made = tokio::task::spawn_blocking(move || {
-                logo.as_deref().and_then(logo_of).and_then(|logo| row_pixels(&address, logo))
-            })
-            .await;
-            let pixels = made.ok().flatten();
-            let id = SharedString::from(id);
-            let _ = app.upgrade_in_event_loop(move |app| {
-                let rows = app.get_rows();
-                if let Some((at, mut row)) = row_near(&rows, &id, index) {
-                    if let Some(pixels) = pixels {
-                        row.logo = Image::from_rgba8(pixels);
-                        row.has_logo = true;
-                    }
-                    row.logo_pending = false;
-                    rows.set_row_data(at, row);
-                }
-            });
-        }
-    }));
-}
-
 pub fn publish(service: &Arc<Service>, app: &Weak<App>, update: &ViewUpdate) {
     let whole: Option<Vec<Row>> = update.rows.as_ref().map(|rows| rows.iter().map(row).collect());
-    if let Some(rows) = &whole {
-        logos_for(service, app, rows, 0);
-    }
+    let mut pictures = whole.as_ref().map_or_else(Vec::new, |rows| logos::wanted(rows, 0));
     let added: Vec<Row> = update.added.iter().map(row).collect();
     let page_starts = update
         .rows
         .as_ref()
         .map_or_else(|| usize::try_from(update.total).unwrap_or(0).saturating_sub(added.len()), Vec::len);
-    logos_for(service, app, &added, page_starts);
+    pictures.extend(logos::wanted(&added, page_starts));
     let updated = update.updated_at.map(|at| timing::hour_text(i64::try_from(at).unwrap_or(0)));
     let changed: Vec<(String, bool, bool, Vec<String>)> =
         update.changed.iter().map(|meta| (meta.id.clone(), meta.unread, meta.starred, meta.labels.clone())).collect();
@@ -327,7 +240,7 @@ pub fn publish(service: &Arc<Service>, app: &Weak<App>, update: &ViewUpdate) {
                 app.get_rows().iter().filter(|row| row.has_logo).map(|row| (row.id.clone(), row.logo)).collect();
             let current = CURRENT.lock().clone().unwrap_or_default();
             let mut shown = with_headings(rows, 0);
-            shown.iter_mut().take(LOGOS_AT_ONCE).for_each(|row| row.logo_pending = true);
+            shown.iter_mut().take(logos::LOGOS_AT_ONCE).for_each(|row| row.logo_pending = true);
             for row in &mut shown {
                 row.selected = row.id == current;
                 row.fresh = fresh.contains(row.id.as_str());
@@ -362,6 +275,7 @@ pub fn publish(service: &Arc<Service>, app: &Weak<App>, update: &ViewUpdate) {
             }
             LAST_GROUP.set(last);
         }
+        logos::ask(&service, &weak, pictures);
     });
 }
 
@@ -475,6 +389,7 @@ pub fn failed(app: &Weak<App>) {
     });
 }
 
+pub mod logos;
 pub mod pictures;
 pub use pictures::show_images;
 
@@ -932,7 +847,7 @@ pub fn forget_mailbox(app: &App) {
     LABELS.lock().clear();
     FOLDERS.lock().clear();
     KEYWORD.with_borrow_mut(String::clear);
-    ROW_PIXELS.lock().clear();
+    logos::forget_pictures();
     app.set_has_mail(false);
     app.set_opening(false);
     app.set_rows(ModelRc::default());
@@ -1131,7 +1046,8 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: &str) {
             return;
         };
         // Known logos come straight away. One that has to be fetched follows the mail.
-        let asked = tokio::time::timeout(LOGO_WAIT, picture_of(&service, &message.meta.from.email)).await;
+        let who = logos::Who::wrote_opened(&service, &message.meta, &row);
+        let asked = tokio::time::timeout(LOGO_WAIT, logos::picture_of(&service, &who)).await;
         let hide = service.mail_settings().await.map_or(true, |settings| settings.hide_remote_images);
         if !open_if_current(&row, Some(message.clone())) {
             return; // the person has already moved on
@@ -1183,27 +1099,11 @@ pub fn open_mail(service: &Arc<Service>, app: &Weak<App>, id: &str) {
             read_ahead(&conversation, &app, &row_shown);
         });
         if timed_out {
-            logo_after(&service, &app, &message, &row).await;
+            logos::logo_after(&service, &app, &message, &row).await;
         }
         thumbnails_after(&service, &app, &message, &row).await;
         if known.is_none() {
             trackers_after(&service, &app, &message, &row).await;
-        }
-    });
-}
-
-async fn logo_after(service: &Arc<Service>, app: &Weak<App>, message: &Message, id: &str) {
-    let logo = picture_of(service, &message.meta.from.email).await;
-    let side = pixels_for(READER_AVATAR);
-    let made = tokio::task::spawn_blocking(move || {
-        logo.as_deref().and_then(logo_of).and_then(|logo| picture_pixels(logo, side))
-    });
-    let Some(pixels) = made.await.ok().flatten() else { return };
-    let id = id.to_string();
-    let _ = app.upgrade_in_event_loop(move |app| {
-        if CURRENT.lock().as_deref() == Some(id.as_str()) {
-            app.set_sender_has_logo(true);
-            app.set_sender_logo(Image::from_rgba8(pixels));
         }
     });
 }

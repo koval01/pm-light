@@ -101,6 +101,7 @@ extra traffic.
 | `NextMessageOnMove`                                                                                        | Web        | fixed                                             |
 | PGP/MIME: body and attachments from MIME                                                                   | Web        | fixed                                             |
 | Remote images: `GET /core/v4/images?Url=&DryRun=0`                                                         | Web        | fixed                                             |
+| A sender's logo: `GET /core/v4/images/logo?Domain=`, only when `Sender.DisplaySenderImage` is 1            | Web        | matches                                           |
 | Gravatar, when turned on: the same, for `www.gravatar.com/avatar/<sha256>?s=128&d=404`                     | This app   | opt-in                                            |
 | `Total` of a list reply: the folder with its filters, for the number of pages (`elementQuery.ts`)          | Web        | matches                                           |
 | Inline images by `content-id`                                                                              | Web        | matches                                           |
