@@ -107,8 +107,8 @@ Building takes [Rust](https://rustup.rs); the version is pinned in `rust-toolcha
 the WebKitGTK and GTK development packages are needed too (see `.github/workflows/build.yml`).
 
 ```bash
-cargo run -p proton-mail-light                       # the app, built for debugging
-cargo build --profile native -p proton-mail-light    # the app as it is released, in target/native
+cargo run -p pm-light                                # the app, built for debugging
+cargo build --profile native -p pm-light             # the app as it is released, in target/native
 scripts/bundle-macos.sh                              # then the macOS bundle, in target/native
 cargo test --workspace                               # every test
 cargo clippy --workspace --all-targets
@@ -130,10 +130,10 @@ the app from them, as CI does on every push.
 
 ## Layout
 
-- `core` (`proton-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning,
+- `core` (`pm-light-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning,
   composing, sending, the local store. Cryptography: Proton's official crates (`proton-srp`, `proton-rpgp`,
   `proton-crypto-account`).
-- `app` (`proton-mail-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
+- `app` (`pm-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
   process protection. Its screens are in `app/ui`, and translations in `app/lang`.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the choices, and [docs/UNCHECKED.md](docs/UNCHECKED.md) lists what

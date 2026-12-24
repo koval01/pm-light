@@ -1,5 +1,5 @@
 use super::*;
-use proton_core::print::PrintPart;
+use pm_light_core::print::PrintPart;
 
 #[test]
 fn a_document_cannot_end_the_script_it_travels_in() {

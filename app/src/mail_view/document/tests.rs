@@ -50,7 +50,7 @@ fn a_picture_on_a_dark_page_keeps_its_white() {
 /// Drawn by the engine in this program: the paper goes to the pane's end, past the mail's own, and no word is lost.
 #[test]
 fn a_dark_page_is_dark_to_its_end_and_its_words_are_light() {
-    use proton_core::page::{Fonts, Page, Sight};
+    use pm_light_core::page::{Fonts, Page, Sight};
     const CLEAR_DOT: &str = "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
     let drawn = |dark: Option<&Dark>| {
         let mail = format!(r#"<p>words</p><img src="data:image/gif;base64,{CLEAR_DOT}" width="40" height="40">"#);

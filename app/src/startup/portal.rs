@@ -4,7 +4,7 @@
 
 use crate::preferences;
 use ashpd::desktop::background::Background;
-use proton_core::Error;
+use pm_light_core::Error;
 use std::time::Duration;
 
 /// The program as the sandbox knows it.

@@ -5,7 +5,7 @@
 //! engine saying its process ended, runs inside `contain`: a panic there ends only that call.
 
 use crate::{App, Auth, actions, composer};
-use proton_core::{accounts::name_for, journal};
+use pm_light_core::{accounts::name_for, journal};
 use slint::ComponentHandle;
 use std::{
     cell::Cell,
@@ -143,7 +143,7 @@ pub fn install() {
     std::panic::set_hook(Box::new(|info| {
         let place = info.location().map_or_else(String::new, |at| format!("{}:{}", at.file(), at.line()));
         let thread = std::thread::current().name().unwrap_or("unnamed").to_string();
-        log::error!(target: "proton_panic", "panic on {thread} at {place}");
+        log::error!(target: "pm_light::panic", "panic on {thread} at {place}");
         log::logger().flush();
         if ends_the_program(&thread, CONTAINED.get()) {
             start_again();
@@ -167,7 +167,7 @@ pub fn tor_dir() -> Option<PathBuf> {
 }
 
 /// Mail on disk, in a folder of the account's own, sealed with a key that lives in its session. Signing out erases it.
-pub fn use_mail_store(slot: &str, service: &proton_core::Service) {
+pub fn use_mail_store(slot: &str, service: &pm_light_core::Service) {
     if let Some(dir) = data_dir() {
         let mail = dir.join(name_for(slot, MAIL_FOLDER));
         let kept = crate::preferences::get().mail_on_disk.then(|| mail.clone());

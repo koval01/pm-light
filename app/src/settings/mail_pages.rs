@@ -8,7 +8,7 @@ use super::{
 };
 use crate::{SettingsSection, actions, auth, moment_picker, tray};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     Error, Service,
     mapping::{FONT_FACES, FONT_SIZES},
     model::{AutoReply, Folder, Forwarding, ForwardingState, MailSettings},

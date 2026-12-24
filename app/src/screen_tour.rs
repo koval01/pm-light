@@ -10,7 +10,7 @@
 //! a letter opened here is put away unsaved. The account itself cannot change in a check (`checks`).
 
 use crate::{App, Settings, Theme, composer, look, preferences, settings, view};
-use proton_core::{Service, model::MessageMeta};
+use pm_light_core::{Service, model::MessageMeta};
 use slint::{ComponentHandle, LogicalSize, Timer, Weak, winit_030::WinitWindowAccessor};
 use std::{
     cell::RefCell,
@@ -68,7 +68,7 @@ impl Step {
     fn word(&self) -> String {
         match self {
             Self::Mail(index) => format!("mail-{}", index + 1),
-            Self::Category(id) => format!("category-{}", proton_core::categories::name_of(id).unwrap_or("other")),
+            Self::Category(id) => format!("category-{}", pm_light_core::categories::name_of(id).unwrap_or("other")),
             Self::Folder(folder) => format!("folder-{folder}"),
             Self::Search(_) => "search".into(),
             Self::Letter(mode) => format!("letter-{mode}"),
@@ -288,7 +288,7 @@ fn show(service: &Arc<Service>, app: &App, rows: &[MessageMeta], step: &Step) {
             look::apply_zoom(app);
         }
         Step::Language(language) => {
-            proton_core::timing::set_language(language);
+            pm_light_core::timing::set_language(language);
             let _ = slint::select_bundled_translation(language);
         }
     }

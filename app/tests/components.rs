@@ -6,7 +6,7 @@
 
 use std::{collections::BTreeSet, fs, path::Path};
 
-const OWN: [&str; 2] = ["proton-core", "proton-mail-light"];
+const OWN: [&str; 2] = ["pm-light-core", "pm-light"];
 
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("the project")
@@ -94,7 +94,7 @@ fn every_component_has_its_texts() {
 
 #[test]
 fn the_check_sees_a_change_of_version_a_new_crate_and_a_gone_one() {
-    let lock = "[[package]]\nname = \"a\"\nversion = \"1.0.0\"\n\n[[package]]\nname = \"b\"\nversion = \"2.0.0\"\n\n[[package]]\nname = \"proton-core\"\nversion = \"0.1.0\"\n";
+    let lock = "[[package]]\nname = \"a\"\nversion = \"1.0.0\"\n\n[[package]]\nname = \"b\"\nversion = \"2.0.0\"\n\n[[package]]\nname = \"pm-light-core\"\nversion = \"0.1.0\"\n";
     let locked = locked(lock);
     assert_eq!(locked.len(), 2);
     let (same, problems) = accounted("a\t1.0.0\tMIT\t\tm\n", "b 2.0.0\n");

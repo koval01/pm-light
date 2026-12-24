@@ -8,7 +8,7 @@ use super::{
 };
 use crate::{actions, tray};
 use parking_lot::Mutex;
-use proton_core::model::{Member, MemberState, Organization, Referrals, ReferredState, SmtpToken};
+use pm_light_core::model::{Member, MemberState, Organization, Referrals, ReferredState, SmtpToken};
 
 const ANDROID: &str = "https://play.google.com/store/apps/details?id=ch.protonmail.android";
 const IOS: &str = "https://apps.apple.com/app/apple-store/id979659905";

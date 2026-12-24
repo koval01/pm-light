@@ -49,7 +49,7 @@ fn the_picture_holds_the_mail_and_nothing_for_paper() {
     assert!(!chosen.check_code && !chosen.seal);
     assert!(!chosen.hole_mark && !chosen.technical && !chosen.history);
     assert!(!chosen.new_sheet_each);
-    assert_eq!(chosen.fold_marks, proton_core::print::FoldMarks::None);
+    assert_eq!(chosen.fold_marks, pm_light_core::print::FoldMarks::None);
 }
 
 #[test]

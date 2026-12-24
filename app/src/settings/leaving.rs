@@ -2,7 +2,7 @@
 
 use super::{Ctx, GENERATION, guarded_pages, mail_pages, program_pages};
 use crate::{App, Settings, view};
-use proton_core::Service;
+use pm_light_core::Service;
 use slint::{ComponentHandle, ModelRc};
 use std::sync::Arc;
 

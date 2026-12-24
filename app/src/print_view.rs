@@ -3,7 +3,7 @@
 
 use crate::App;
 use crate::webviews::{Held, Keeper, PageScriptsOff as _, Remedy, Tries};
-use proton_core::print::PrintDocument;
+use pm_light_core::print::PrintDocument;
 use slint::{ComponentHandle, Timer, TimerMode};
 use std::{
     cell::{Cell, RefCell},

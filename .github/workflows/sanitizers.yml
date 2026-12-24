@@ -54,7 +54,7 @@ jobs:
           ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:detect_stack_use_after_return=1:detect_odr_violation=1:fast_unwind_on_malloc=0
           # What Stylo leaks on purpose, and nothing else: each file says why.
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan.supp
-        run: cargo +nightly test --locked -Zbuild-std -p proton-core --features proofs --lib --target x86_64-unknown-linux-gnu
+        run: cargo +nightly test --locked -Zbuild-std -p pm-light-core --features proofs --lib --target x86_64-unknown-linux-gnu
 
   app:
     name: App's unsafe calls under AddressSanitizer on ${{ matrix.os }}
@@ -104,7 +104,7 @@ jobs:
               --config 'profile.dev.package.tor-keymgr.rustflags=["-Cllvm-args=-asan-globals=0"]' \
               --config 'profile.dev.package.tor-hsclient.rustflags=["-Cllvm-args=-asan-globals=0"]'
           fi
-          cargo +nightly test "$@" --locked -p proton-mail-light --bins --test zoom --target "$TARGET"
+          cargo +nightly test "$@" --locked -p pm-light --bins --test zoom --target "$TARGET"
 
   # The hostile mail, HTML, CSS and files, which never run on a machine of a person: built with network, then run
   # in a container with none, a read-only file system, no capabilities and hard limits (scripts/attacks.sh).
@@ -157,6 +157,6 @@ jobs:
           MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-tree-borrows
           MODULE: ${{ matrix.module }}
         run: |
-          cargo +nightly miri test --locked -p proton-core --lib -- "$MODULE::" \
+          cargo +nightly miri test --locked -p pm-light-core --lib -- "$MODULE::" \
             --skip mime::tests::a_flood_of_parts_is_cut_off \
             --skip mime::tests::nesting_past_the_limit_stops_instead_of_overflowing_the_stack

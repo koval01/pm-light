@@ -22,7 +22,7 @@ pub mod tabs;
 mod tor_page;
 
 use crate::{App, Say, Settings, SettingsRow, SettingsSection, mail_view};
-use proton_core::{Service, accounts::Accounts, error::Error};
+use pm_light_core::{Service, accounts::Accounts, error::Error};
 use slint::{ComponentHandle, Model, ModelRc, VecModel, Weak};
 use std::{cell::Cell, future::Future, rc::Rc, sync::Arc};
 
@@ -352,8 +352,8 @@ fn go(ctx: &Ctx, id: &str) {
 pub fn account_lines(
     service: &Arc<Service>,
     app: &App,
-    account: &proton_core::model::Account,
-    storage: Option<&proton_core::model::Storage>,
+    account: &pm_light_core::model::Account,
+    storage: Option<&pm_light_core::model::Storage>,
 ) -> (String, String) {
     let ctx = Ctx { service: service.clone(), app: app.as_weak() };
     let space = storage.map_or_default(|storage| account_pages::storage_text(&ctx, storage));

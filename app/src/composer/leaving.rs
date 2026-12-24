@@ -2,7 +2,7 @@
 
 use super::{DRAFT, OPEN, SAVING, finish, finish_typing, save};
 use crate::{actions, toasts};
-use proton_core::Service;
+use pm_light_core::Service;
 use std::sync::Arc;
 
 /// Keeps what was written: closing is not throwing away.

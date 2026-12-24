@@ -7,7 +7,7 @@ use super::{
     rows::{note, plain, section, switch},
 };
 use crate::{SettingsRow, mail_view, view};
-use proton_core::categories::{Categories, PRIMARY};
+use pm_light_core::categories::{Categories, PRIMARY};
 use slint::ComponentHandle;
 
 const VIEW: &str = "categoryView";
@@ -84,7 +84,7 @@ pub fn heard(ctx: &Ctx, id: &str, value: i32) {
         let category = category.to_string();
         let allowed = category_rows(ctx, &ctx.service.categories()).iter().any(|row| row.id == id && row.enabled);
         if allowed {
-            log::info!("the category {} {}", proton_core::categories::name_of(&category).unwrap_or("unknown"), on);
+            log::info!("the category {} {}", pm_light_core::categories::name_of(&category).unwrap_or("unknown"), on);
             ctx.act(async move { service.show_category(&category, on).await }, changed);
         }
     }

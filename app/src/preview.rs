@@ -4,7 +4,7 @@
 
 use crate::webviews::{Held, Keeper, PageScriptsOff as _, Remedy, Tries};
 use crate::{App, PreviewWindow, Say, actions, look, mail_view, modal};
-use proton_core::{
+use pm_light_core::{
     Service,
     crypto::SignatureStatus,
     file_kind::{self, Examined, Shown, Warning},

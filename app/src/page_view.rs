@@ -1,6 +1,6 @@
 //! The mail's page drawn by Blitz inside the window, when the preferences choose it over the system's web view.
 //!
-//! A thread of its own holds the page: Blitz lays out and paints there, on the stack `proton_core::page` asks for,
+//! A thread of its own holds the page: Blitz lays out and paints there, on the stack `pm_light_core::page` asks for,
 //! and a panic in it ends only that thread. The window shows tiles of the page around what is in sight and moves them
 //! as the page scrolls (`band.rs`): painting a screen takes tens of milliseconds, far more than a frame, so the tiles
 //! the page goes towards are painted before they are reached. What changes the whole picture, a new page, a new width
@@ -8,7 +8,7 @@
 //! over the mail are the toolkit's own, as the page is, and need nothing done.
 
 use crate::{App, actions, look, numbers, preferences};
-use proton_core::page::{Cursor, STACK, Sight};
+use pm_light_core::page::{Cursor, STACK, Sight};
 use slint::{ComponentHandle, Rgb8Pixel, SharedPixelBuffer, Weak};
 use std::{
     cell::{Cell, RefCell},
@@ -248,7 +248,7 @@ fn heard(told: Told) {
 fn show_as_text(app: &App) {
     use slint::{ModelRc, VecModel};
     let Some(message) = crate::view::OPEN.lock().clone() else { return };
-    let text = proton_core::text::to_text(&message.safe_body);
+    let text = pm_light_core::text::to_text(&message.safe_body);
     let lines: Vec<crate::BodyLine> = crate::view::lines_of(&text)
         .into_iter()
         .map(|(text, link)| crate::BodyLine { text: text.into(), link: link.into() })
@@ -297,8 +297,8 @@ fn moved(app: &App) {
 
 /// The reader's page around a cleaned mail, with what Blitz needs written out for it.
 fn page_of(number: u64, html: &str, dark: Option<&crate::mail_view::Dark>) -> String {
-    let hinted = proton_core::html::hints::hints(html);
-    let style = format!("{}{}", proton_core::page::READER_STYLE, hinted.style);
+    let hinted = pm_light_core::html::hints::hints(html);
+    let style = format!("{}{}", pm_light_core::page::READER_STYLE, hinted.style);
     crate::mail_view::document(number, &hinted.html, &style, dark)
 }
 

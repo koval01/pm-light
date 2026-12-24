@@ -41,7 +41,7 @@ pub fn heard(ctx: &Ctx, id: &str, value: i32) {
     match id {
         "tor" => change_tor(ctx, |choice| choice.on = value == 1),
         "tor-route" => change_tor(ctx, |choice| {
-            choice.route = if value == 1 { proton_core::tor::Route::Exit } else { proton_core::tor::Route::Onion };
+            choice.route = if value == 1 { pm_light_core::tor::Route::Exit } else { pm_light_core::tor::Route::Onion };
         }),
         "tor-new" => renew_circuits(ctx),
         "open-connection" => super::open_tab(ctx, "connection"),
@@ -54,7 +54,7 @@ pub fn heard(ctx: &Ctx, id: &str, value: i32) {
 fn rows_of(ctx: &Ctx, app: &App) -> Vec<crate::SettingsRow> {
     let choice = preferences::get().tor.unwrap_or_default();
     let routes = vec![ctx.say("connection.torOnion"), ctx.say("connection.torExit")];
-    let route = usize::from(choice.route == proton_core::tor::Route::Exit);
+    let route = usize::from(choice.route == pm_light_core::tor::Route::Exit);
     let mut lines = vec![
         switch("tor", &ctx.say("connection.tor"), &ctx.say("connection.torHint"), choice.on),
         segmented("tor-route", &ctx.say("connection.torRoute"), routes, route),
@@ -71,11 +71,11 @@ fn rows_of(ctx: &Ctx, app: &App) -> Vec<crate::SettingsRow> {
 
 /// The circuit to Proton as a line from the person down to Proton, each relay with what it sees, its country and
 /// its address, as Tor Browser shows them. Only once Proton has been reached: before that there is no circuit.
-fn circuit_rows(ctx: &Ctx, route: proton_core::tor::Route) -> Vec<crate::SettingsRow> {
+fn circuit_rows(ctx: &Ctx, route: pm_light_core::tor::Route) -> Vec<crate::SettingsRow> {
     use rows::{Rail, hop};
     let hops = tor_link::tor().map_or_default(|tor| tor.status().hops);
     let Some(last) = hops.len().checked_sub(1) else { return Vec::new() };
-    let onion = route == proton_core::tor::Route::Onion;
+    let onion = route == pm_light_core::tor::Route::Onion;
     let mut lines = vec![hop(
         &ctx.say("connection.torYou"),
         &ctx.say("connection.torYouDetail"),

@@ -2,7 +2,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::{html::clean_link, mailto};
+use pm_light_core::{html::clean_link, mailto};
 
 fuzz_target!(|link: &str| {
     let _ = clean_link(link);

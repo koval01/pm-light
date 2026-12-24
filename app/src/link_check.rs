@@ -28,7 +28,7 @@ pub fn page(port: u16) -> String {
         let _ = write!(words, "a link to a port that counts ");
     }
     let raw = format!("<p><a href=\"http://127.0.0.1:{port}/link-check\">{words}</a></p>");
-    proton_core::html::protect(&raw).html
+    pm_light_core::html::protect(&raw).html
 }
 
 /// The mail's body on the window, in the window's own pixels: left, top, width and height.

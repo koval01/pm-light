@@ -1,5 +1,5 @@
 use super::{COMPONENTS, Component, LICENSE, NOTICE, NOTICES, components, matching};
-use proton_core::REPOSITORY;
+use pm_light_core::REPOSITORY;
 
 #[test]
 fn the_license_is_the_agpl_from_the_repository() {

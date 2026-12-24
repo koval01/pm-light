@@ -2,7 +2,7 @@
 //! text, and asks for a search only once the text makes sense and the person has paused.
 
 use crate::{App, SearchBuilder, SearchHint, SearchSpan, actions, modal, moment_picker, view};
-use proton_core::{
+use pm_light_core::{
     Service,
     accounts::Accounts,
     search::{self, Form, Part, Problem},

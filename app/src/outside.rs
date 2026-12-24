@@ -24,7 +24,7 @@ pub fn open_notification_settings() {
 }
 
 pub fn open_link(url: &str) {
-    let Some(parsed) = proton_core::safety::openable(url) else {
+    let Some(parsed) = pm_light_core::safety::openable(url) else {
         log::info!("a link was not opened: not a web or mail address");
         return;
     };

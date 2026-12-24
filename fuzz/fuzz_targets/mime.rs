@@ -3,7 +3,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::{
+use pm_light_core::{
     details::details_of,
     import::pgp_mime,
     mime::{decode_encoded_words, parse_mime},

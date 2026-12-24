@@ -5,7 +5,7 @@
 //! (`.github/workflows/live.yml`), and the journal says the same.
 
 use crate::{App, memory, view};
-use proton_core::{Service, model::MessageMeta};
+use pm_light_core::{Service, model::MessageMeta};
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 use std::{cell::RefCell, fmt::Write as _, path::PathBuf, sync::Arc, time::Duration};
 

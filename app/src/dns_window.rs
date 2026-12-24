@@ -2,7 +2,7 @@
 //! screen. A choice restarts the app: one start asks one server, and nothing changes it but the person.
 
 use crate::{App, Auth, DnsWindow, actions, auth, guard, look, modal, preferences, settings, tor_link};
-use proton_core::dns::server::{IDS, Own, Server, Unusable};
+use pm_light_core::dns::server::{IDS, Own, Server, Unusable};
 use slint::{ComponentHandle, LogicalSize, SharedString, Timer, winit_030::WinitWindowAccessor};
 use std::{cell::RefCell, time::Duration};
 

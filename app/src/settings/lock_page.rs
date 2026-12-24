@@ -6,7 +6,7 @@ use super::{
     rows::{ghost, note, secret, section, segmented, switch},
 };
 use crate::{SettingsSection, preferences, session};
-use proton_core::error::Error;
+use pm_light_core::error::Error;
 use zeroize::Zeroizing;
 
 const AUTO_LOCK: [u64; 5] = [0, 1, 5, 15, 60];

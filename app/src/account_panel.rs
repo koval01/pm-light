@@ -2,7 +2,7 @@
 //! be done with the account from here. The picture shows the account's initials.
 
 use crate::{AccountCard, App, OtherAccount, accounts as here, auth, settings};
-use proton_core::{
+use pm_light_core::{
     Service,
     accounts::{Accounts, Listed, Order},
 };

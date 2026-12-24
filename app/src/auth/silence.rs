@@ -2,7 +2,7 @@
 //! their network keeps the app from finding Proton at all, or from Proton alone. The sign-in itself is never repeated.
 
 use super::{ERROR_NETWORK, ERROR_NO_DNS, ERROR_NO_TOR, ERROR_UNTRUSTED};
-use proton_core::{
+use pm_light_core::{
     Service,
     error::{Error, Result},
 };

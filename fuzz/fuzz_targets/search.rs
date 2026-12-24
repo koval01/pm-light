@@ -2,7 +2,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::search::{begin_and_end, hints, parse};
+use pm_light_core::search::{begin_and_end, hints, parse};
 
 fuzz_target!(|input: &str| {
     let parsed = parse(input);

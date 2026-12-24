@@ -9,7 +9,7 @@ use crate::{
     App, Auth, accounts, actions, composer, counts, guard, incoming, keyboard, preview, session, settings, sync,
     verify, view,
 };
-use proton_core::{
+use pm_light_core::{
     AuthStep, Service,
     accounts::Accounts,
     client::Ending,
@@ -114,7 +114,7 @@ fn show_error(app: &App, error: &Error, silent: Option<i32>) {
 fn act(
     service: &Arc<Service>,
     app: &App,
-    step: impl Future<Output = proton_core::error::Result<AuthStep>> + Send + 'static,
+    step: impl Future<Output = pm_light_core::error::Result<AuthStep>> + Send + 'static,
 ) {
     let auth = app.global::<Auth>();
     auth.set_busy(true);
@@ -128,14 +128,19 @@ fn act(
     });
 }
 
-async fn who_was_silent(service: &Service, answer: &proton_core::error::Result<AuthStep>) -> Option<i32> {
+async fn who_was_silent(service: &Service, answer: &pm_light_core::error::Result<AuthStep>) -> Option<i32> {
     match answer {
         Ok(_) => None,
         Err(error) => silence::behind(service, error).await,
     }
 }
 
-fn go_on(service: &Arc<Service>, weak: &Weak<App>, answer: proton_core::error::Result<AuthStep>, silent: Option<i32>) {
+fn go_on(
+    service: &Arc<Service>,
+    weak: &Weak<App>,
+    answer: pm_light_core::error::Result<AuthStep>,
+    silent: Option<i32>,
+) {
     let (service, again) = (service.clone(), weak.clone());
     let _ = weak.upgrade_in_event_loop(move |app| match answer {
         _ if !accounts::on_screen(&service) => log::info!("an account answered after another took the window"),
@@ -412,8 +417,8 @@ pub fn connect(accounts: &'static Accounts, app: &App) {
         }
     });
     verification::connect(accounts, app);
-    auth.on_repository_requested(|| crate::outside::open_link(proton_core::REPOSITORY));
-    auth.on_releases_requested(|| crate::outside::open_link(&format!("{}/releases", proton_core::REPOSITORY)));
+    auth.on_repository_requested(|| crate::outside::open_link(pm_light_core::REPOSITORY));
+    auth.on_releases_requested(|| crate::outside::open_link(&format!("{}/releases", pm_light_core::REPOSITORY)));
     crate::account_panel::connect(accounts, app);
 }
 

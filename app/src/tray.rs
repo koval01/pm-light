@@ -4,7 +4,7 @@
 
 use crate::{App, actions, mail_picture, menu, palette, popup::Entry, print_dialog, view};
 use image::ImageFormat;
-use proton_core::timing::SnoozeChoice;
+use pm_light_core::timing::SnoozeChoice;
 use slint::{ComponentHandle, Weak};
 use std::cell::RefCell;
 #[cfg(any(target_os = "macos", target_os = "windows"))]

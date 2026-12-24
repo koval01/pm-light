@@ -822,7 +822,7 @@ fn journal_window(window: &MinimalSoftwareWindow) -> Vec<String> {
     let mut problems = Vec::new();
     let journal = JournalWindow::new().expect("the journal");
     let lines: Vec<String> = (0..60)
-        .map(|n| format!("09:13:{n:02}.120 warn proton_core::dns: Quad9 -> A mail-api.proton.me: no answer, network"))
+        .map(|n| format!("09:13:{n:02}.120 warn pm_light_core::dns: Quad9 -> A mail-api.proton.me: no answer, network"))
         .collect();
     journal.set_text(lines.join("\n").into());
     journal.show().expect("shown");

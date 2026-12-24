@@ -8,7 +8,7 @@ use crate::{
     SettingsSection,
     private_details::{Private, covered},
 };
-use proton_core::model::AuthLogEntry;
+use pm_light_core::model::AuthLogEntry;
 
 /// The events people meet most. The rest show the server's own description.
 fn log_label(ctx: &Ctx, entry: &AuthLogEntry) -> String {

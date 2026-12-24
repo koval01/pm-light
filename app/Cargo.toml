@@ -1,5 +1,5 @@
 [package]
-name = "proton-mail-light"
+name = "pm-light"
 version = "0.5.0"
 description = "PM Light, an unofficial client for Proton Mail. Not affiliated with Proton AG."
 authors = ["Yaroslav Koval"]
@@ -23,11 +23,11 @@ liblzma = { version = "0.4", features = ["static"] }
 
 [features]
 # Checking printed mail and signed files, and the codes put on a printout for it (core/src/proofs.rs, docs/PROOFS.md).
-proofs = ["proton-core/proofs"]
+proofs = ["pm-light-core/proofs"]
 
 [dependencies]
 liblzma = { version = "0.4", features = ["static"] }
-proton-core = { path = "../core" }
+pm-light-core = { path = "../core" }
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 base64 = "0.23"
 jiff = { version = "1.0.3", default-features = false, features = ["std"] }

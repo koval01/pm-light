@@ -3,7 +3,7 @@
 
 use super::OPEN;
 use crate::{App, mail_view};
-use proton_core::service::Service;
+use pm_light_core::service::Service;
 use slint::{ComponentHandle as _, Timer, TimerMode, Weak};
 use std::{cell::RefCell, sync::Arc, time::Duration};
 use tokio::task::AbortHandle;

@@ -2,7 +2,7 @@
 
 use super::{LAID_OUT, STEP_CREDENTIALS, STEP_VERIFY, apply, show_error, show_step, who_was_silent};
 use crate::{App, Auth, accounts, verify};
-use proton_core::{Service, accounts::Accounts};
+use pm_light_core::{Service, accounts::Accounts};
 use slint::{ComponentHandle, Timer, Weak};
 use std::sync::Arc;
 

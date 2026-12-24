@@ -1,7 +1,7 @@
 //! The page's own thread: it lays the mail out, paints the tiles asked for, and answers where the pointer is.
 
 use super::{Ask, Band, Tiles, Told, latest, room, tell};
-use proton_core::page::{Cursor, Fonts, Page, TALLEST_BAND};
+use pm_light_core::page::{Cursor, Fonts, Page, TALLEST_BAND};
 use std::sync::mpsc;
 
 /// Takes the window's asks until it lets the thread go.

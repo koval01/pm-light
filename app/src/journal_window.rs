@@ -2,7 +2,7 @@
 //! stands at a locked app need not learn what it did.
 
 use crate::{App, Auth, JournalWindow, actions, auth, look, modal};
-use proton_core::{
+use pm_light_core::{
     journal::{self, Record},
     timing,
 };

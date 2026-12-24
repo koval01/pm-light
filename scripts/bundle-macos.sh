@@ -5,7 +5,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 "$root/scripts/check.sh"
-cargo build --profile native --locked -p proton-mail-light --manifest-path "$root/Cargo.toml"
+cargo build --profile native --locked -p pm-light --manifest-path "$root/Cargo.toml"
 
 target="$root/target/native"
 

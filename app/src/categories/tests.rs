@@ -1,5 +1,5 @@
 use super::*;
-use proton_core::{
+use pm_light_core::{
     categories::{Categories, from_labels},
     model::Count,
 };

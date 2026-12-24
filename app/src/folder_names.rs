@@ -4,7 +4,7 @@ use crate::{
     App, NameWindow, actions, auth, look, modal,
     settings::{self, Ctx},
 };
-use proton_core::{Service, accounts::Accounts, model::Folder};
+use pm_light_core::{Service, accounts::Accounts, model::Folder};
 use slint::{ComponentHandle, Timer, Weak};
 use std::{cell::RefCell, future::Future, sync::Arc, time::Duration};
 
@@ -41,7 +41,7 @@ fn window() -> Option<NameWindow> {
     OPEN.with_borrow(|open| open.as_ref().map(|open| open.window.clone_strong()))
 }
 
-fn finish(service: &Arc<Service>, app: &Weak<App>, answer: proton_core::error::Result<()>) {
+fn finish(service: &Arc<Service>, app: &Weak<App>, answer: pm_light_core::error::Result<()>) {
     let (service, app, ctx) = (service.clone(), app.clone(), Ctx { service: service.clone(), app: app.clone() });
     let weak = app.clone();
     let _ = app.upgrade_in_event_loop(move |_| match answer {

@@ -197,13 +197,13 @@ fn long_text_is_cut_between_characters() {
 
 #[test]
 fn areas_are_short_and_third_parties_stay_out() {
-    assert_eq!(area_of("proton_core::service::sign_in"), "service::sign_in");
+    assert_eq!(area_of("pm_light_core::service::sign_in"), "service::sign_in");
     assert_eq!(area_of("pm_light::sync"), "sync");
     assert_eq!(area_of("pm_light::settings::about_page"), "settings::about_page");
-    assert_eq!(area_of("proton_page"), "page");
+    assert_eq!(area_of("pm_light::page"), "page");
     assert_eq!(area_of("pm_light"), "app");
     let logger = Logger { queue: sync_channel(1).0 };
-    assert!(logger.enabled(&Metadata::builder().target("proton_core::client").build()));
+    assert!(logger.enabled(&Metadata::builder().target("pm_light_core::client").build()));
     assert!(!logger.enabled(&Metadata::builder().target("hyper::proto").build()));
 }
 
@@ -216,6 +216,9 @@ fn the_programs_own_records_are_kept() {
     assert!(logger.enabled(&Metadata::builder().target("pm_light::sync").build()));
     assert!(!logger.enabled(&Metadata::builder().target("pm_lighting::x").build()));
     assert!(!logger.enabled(&Metadata::builder().target("pm_lightx").build()));
+    assert!(!logger.enabled(&Metadata::builder().target("pm_light_cores::x").build()));
+    // Proton's own crates hold keys: what they log is not ours to keep.
+    assert!(!logger.enabled(&Metadata::builder().target("proton_crypto_account::keys").build()));
 }
 
 #[test]
@@ -227,7 +230,7 @@ fn tors_life_is_kept_without_its_noise() {
     assert!(logger.enabled(&at("arti_client::client", log::Level::Error)));
     assert!(!logger.enabled(&at("tor_proto::channel", log::Level::Debug)));
     assert!(!logger.enabled(&at("tor_circmgr", log::Level::Trace)));
-    assert!(logger.enabled(&at("proton_core::tor", log::Level::Debug)));
+    assert!(logger.enabled(&at("pm_light_core::tor", log::Level::Debug)));
     assert!(!logger.enabled(&at("rustls::client", log::Level::Error)));
     assert!(!logger.enabled(&at("torment::x", log::Level::Info)));
     assert_eq!(area_of("tor_dirmgr::bootstrap"), "tor_dirmgr");

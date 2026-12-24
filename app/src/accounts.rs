@@ -5,7 +5,7 @@ pub mod beside;
 pub mod switching;
 
 use crate::{App, account_check, guard, session};
-use proton_core::{
+use pm_light_core::{
     PROTON_API, Result, Service,
     accounts::{Accounts, Order},
     client::Way,

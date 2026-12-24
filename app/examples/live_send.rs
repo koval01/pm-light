@@ -1,9 +1,9 @@
 //! Sends test mail through the session the app saved, then waits for it to come back. Only the one
 //! address the account's owner allowed may receive it, named in `LIVE_SEND_TO` so that it stays out of
-//! the repository. Run it with `LIVE_SEND_TO=... cargo run -p proton-mail-light --example live_send`.
+//! the repository. Run it with `LIVE_SEND_TO=... cargo run -p pm-light --example live_send`.
 
 use keyring::Entry;
-use proton_core::{
+use pm_light_core::{
     AuthStep, PROTON_API, Service, SessionStore,
     model::{ListOptions, Outgoing, OutgoingFile},
 };
@@ -91,7 +91,7 @@ async fn run() -> Result<(), String> {
 
     let protected_subject = format!("PM Light protected test {stamp}");
     let mut protected = outgoing(&protected_subject, &allowed);
-    protected.password = Some(format!("proton-mail-light-{stamp}"));
+    protected.password = Some(format!("pm-light-{stamp}"));
     protected.password_hint = Some("test".into());
     protected.expires_in = Some(24 * 3600);
     say(&format!("password, 24h expiry: sent {}", !send(&service, &protected, &allowed).await?.is_empty()));

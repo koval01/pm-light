@@ -3,7 +3,7 @@
 
 use crate::{App, accounts::beside, actions, autolock, counts, notifications};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     Service,
     accounts::Accounts,
     error::{Error, Link},

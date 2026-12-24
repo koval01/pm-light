@@ -8,7 +8,7 @@ use crate::{
     ComposeWindow, actions,
     webviews::{Held, Keeper, OnePage, Remedy, Tries},
 };
-use proton_core::{Service, compose::ComposeState, text};
+use pm_light_core::{Service, compose::ComposeState, text};
 use slint::ComponentHandle;
 use std::{
     cell::{Cell, RefCell},
@@ -68,7 +68,7 @@ pub(super) fn page_for(state: &ComposeState, right_to_left: bool, dark: bool) ->
 fn page(area: &str, dark: bool) -> String {
     let mut bytes = [0; 16];
     rand::fill(&mut bytes);
-    let nonce = proton_core::hex(&bytes);
+    let nonce = pm_light_core::hex(&bytes);
     let (paper, ink) = if dark { ("#1b1c1f", "#f2f3f5") } else { ("#ffffff", "#17181c") };
     format!(
         r#"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="x-dns-prefetch-control" content="off"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><style>html,body{{height:100%;margin:0;overscroll-behavior:none}}body{{background:{paper};color:{ink};font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}}#area{{box-sizing:border-box;min-height:100%;padding:14px 20px;outline:none;overflow-wrap:break-word}}#area [style]{{background-color:transparent!important;color:inherit!important}}img{{max-width:100%;height:auto}}blockquote{{margin:8px 0;padding-left:12px;border-left:2px solid #8884}}textarea#area{{display:block;width:100%;height:100%;border:0;resize:none;background:transparent;color:inherit;font:inherit}}</style></head><body>{area}<script nonce="{nonce}">{SCRIPT}</script></body></html>"#

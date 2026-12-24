@@ -115,10 +115,10 @@ left unchecked:
 
 ## Layout
 
-- `core` (`proton-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning, composing,
+- `core` (`pm-light-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning, composing,
   sending, the local store, the journal, printing, seals. The entry point is `service.rs`, with one file per area in
   `service/`. The mailbox lives in `view.rs`. Cryptography lives only in `crypto.rs`: key objects never leave that file.
-- `app` (`proton-mail-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
+- `app` (`pm-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
   process protection (`protection.rs`), panic containment (`guard.rs`). Screens are in `app/ui`, preferences in
   `app/src/preferences.rs`.
 - `vendor`: patched `softbuffer` and `i-slint-backend-winit`, each with a `PATCHED.md`.
@@ -156,7 +156,7 @@ any change to the dependencies run `scripts/components.py`: `app/tests/component
 
 `app/ui/say.slint` holds each interface text in English, by key. The words of the proofs are in
 `app/ui/proofs/words.slint`, under the context `ProofWords`. A new key goes into one of the two and into
-every `app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/proton-mail-light.po`, braces doubled where Rust fills a value in. `app/tests/words.rs`
+every `app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/pm-light.po`, braces doubled where Rust fills a value in. `app/tests/words.rs`
 fails on a missing or empty translation, placeholders that differ, and a key the code asks for that does not exist.
 
 ## Journal and failures
@@ -175,10 +175,10 @@ fails on a missing or empty translation, placeholders that differ, and a key the
 ## Commands
 
 ```bash
-cargo run -p proton-mail-light --features proofs      # with printed codes and the check of signatures (PROOFS.md)
+cargo run -p pm-light --features proofs               # with printed codes and the check of signatures (PROOFS.md)
 scripts/check.sh                                     # dependencies, lints, tests: before every build
 scripts/bundle-macos.sh                              # check, build and bundle in target/native, signed
-cargo run -p proton-mail-light                       # the app, built for debugging
+cargo run -p pm-light                                # the app, built for debugging
 scripts/platforms.sh                                 # Linux tests and lints, Windows lints, in Docker
 scripts/attacks.sh                                   # hostile input, in Docker only
 scripts/mutants.sh                                   # whether the tests notice guarding code broken, in Docker
@@ -212,7 +212,7 @@ that job holds the token, in the `cloudflare-pages` environment, which takes it 
 Cloudflare Pages and nothing else. `_headers` sets the page policy for Cloudflare and keeps the project's
 `pm-light.pages.dev` address out of search. Each page shows the window in its own language, in pictures the app draws
 headless into `site/shots/<language>/` from the made-up mail in `site/sample/<language>.json`: after a change to the
-window, write them anew with `UPDATE_SITE=1 cargo test -p proton-mail-light --test site_shots` and look at every one
+window, write them anew with `UPDATE_SITE=1 cargo test -p pm-light --test site_shots` and look at every one
 before committing them.
 
 ## Checking
@@ -226,7 +226,7 @@ before committing them.
 - `app/tests/screens.rs` draws the main screens headless, from the smallest window to 4K and at one to two pixels to
   a point, and compares them with `app/tests/screens/*.png` on macOS; on Windows and Linux it writes them to
   `target/screens/`, which CI keeps. A change
-  meant to be seen is written with `UPDATE_SCREENS=1 cargo test -p proton-mail-light --test screens`, and the new
+  meant to be seen is written with `UPDATE_SCREENS=1 cargo test -p pm-light --test screens`, and the new
   pictures are looked at before they are committed. A failure leaves the picture and its difference in
   `target/screens/`. A new screen or mode gets a picture there.
 - Mail and previews are drawn by WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.
@@ -312,7 +312,7 @@ screen, and it never touches the real Keychain entries.
   firewall reading the server's name; "what came is not TLS" is a block page; "its issuer is not trusted" or "not one
   of Proton's" is someone in the middle. Of plain DNS, answers passed over mean that someone answers in its place.
 - **TLS pins.** `core/src/tls.rs` accepts only Proton's keys. "Cannot reach Proton" on a working network may mean they
-  changed: compare with `TrustedAPIPins` in proton-bridge, and check with `cargo test -p proton-core live_ -- --ignored`.
+  changed: compare with `TrustedAPIPins` in proton-bridge, and check with `cargo test -p pm-light-core live_ -- --ignored`.
 - **Printing.** `core/src/print.rs` builds the document, and a webview out of sight paginates it, each mail inside two
   nested shadow roots so that its `:host` rule reaches nothing else. WebKit ignores `@page size`, repeats neither
   `position: fixed` nor table headers on later sheets, and draws 1 CSS mm as 1.07 mm on paper. Never put a CSS filter on
@@ -489,9 +489,8 @@ screen, and it never touches the real Keychain entries.
   beside the line that it is not affiliated with Proton AG. No Proton logo, product icon, purple, fonts or artwork,
   and nothing that would let a person take the app for Proton's. A new name is checked first: TMview and USPTO for
   live marks on software (classes 9 and 42), then GitHub and crates.io.
-- The internal names (`org.koval-dev.proton-mail-light`, the crates, the translation files) stay from before the
-  rename to PM Light: they hold the Keychain entry, the folders and the settings of every copy already installed, and
-  no person sees them.
+- The identifier `org.koval-dev.proton-mail-light` is the one name left from before the rename to PM Light: it holds
+  the Keychain entry, the folders and the settings of every copy already installed, and no person sees it.
 
 ## Code and design
 

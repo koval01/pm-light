@@ -4,7 +4,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::{
+use pm_light_core::{
     html::protect,
     page::{Fonts, Page, STACK, Sight},
 };

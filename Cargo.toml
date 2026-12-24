@@ -84,10 +84,10 @@ strip = "symbols"
 # The app's own code stops at a number that overflows rather than go on with a wrong one: `guard.rs` contains the stop.
 # Dependencies keep their speed, and are tried with the check on in every test and by the fuzzers.
 # Measured: cleaning a long mail takes 1.6% longer, drawing it no longer than before.
-[profile.release.package.proton-core]
+[profile.release.package.pm-light-core]
 overflow-checks = true
 
-[profile.release.package.proton-mail-light]
+[profile.release.package.pm-light]
 overflow-checks = true
 
 # The tray's menu crate fails to link under fat LTO. Thin LTO costs about 3.5 MB of binary.

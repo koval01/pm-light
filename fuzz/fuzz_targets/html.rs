@@ -2,10 +2,10 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use proton_core::html::{
+use pm_light_core::html::{
     clean_css, clean_signature, colours::sets_colours, for_editor, hints::hints, protect, without_embedded,
 };
-use proton_core::text::to_text;
+use pm_light_core::text::to_text;
 
 fuzz_target!(|html: &str| {
     let _ = protect(html);

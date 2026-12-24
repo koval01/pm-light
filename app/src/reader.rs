@@ -2,7 +2,7 @@
 //! sender asks of the reader. The body itself is `view.rs` and `mail_view.rs`.
 
 use crate::{App, PersonRow, ThreadRow, actions, composer, view};
-use proton_core::{
+use pm_light_core::{
     Service, compose,
     crypto::SignatureStatus,
     model::{Address, Message, MessageMeta},

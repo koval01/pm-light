@@ -1,5 +1,5 @@
 use super::*;
-use proton_core::{compose, model::Attachment};
+use pm_light_core::{compose, model::Attachment};
 
 fn file(id: &str) -> OutgoingFile {
     OutgoingFile { name: id.into(), mime: String::new(), size: 1, staged_id: id.into() }

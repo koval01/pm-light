@@ -9,7 +9,7 @@ use super::{
 use crate::private_details::{Private, covered};
 use crate::{SettingsRow, SettingsSection, actions, auth};
 use parking_lot::Mutex;
-use proton_core::{
+use pm_light_core::{
     domain_check::LiveCheck,
     mapping::NEWS,
     model::{Account, AccountSession, AuthLogEntry, Billing, InvoiceState, Storage, UserChoices},

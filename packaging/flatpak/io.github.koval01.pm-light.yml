@@ -69,7 +69,7 @@ modules:
       # Of the crates in a git repository, when there is one, only those Cargo.lock names stay: cargo-sources.json put
       # this file in each.
       - for crate in ../cargo/git/*/*/Cargo.toml; do test -e "$crate" || continue; folder=$(dirname "$crate"); test -f "$folder/.cargo-checksum.json" || rm -r "$folder"; done
-      - cargo build --locked --profile "$PROFILE" -p proton-mail-light --bin pm-light
+      - cargo build --locked --profile "$PROFILE" -p pm-light --bin pm-light
       - install -Dm755 "target/$(test "$PROFILE" = dev && echo debug || echo "$PROFILE")/pm-light" /app/bin/pm-light
       - install -Dm644 packaging/linux/pm-light.desktop -t /app/share/applications
       - install -Dm644 packaging/flatpak/io.github.koval01.pm-light.metainfo.xml -t /app/share/metainfo

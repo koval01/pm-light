@@ -98,7 +98,7 @@ jobs:
           cache-on-failure: true
       # Built with no secret in reach: a build script of any crate could read the environment.
       - name: Build
-        run: cargo build --locked -p proton-core --example renew_session
+        run: cargo build --locked -p pm-light-core --example renew_session
       - name: Renew the session
         env:
           LIVE_SESSION: ${{ secrets.LIVE_SESSION }}
@@ -157,7 +157,7 @@ jobs:
         with:
           cache-on-failure: true
       - name: Build
-        run: cargo build --locked -p proton-mail-light --bins --examples
+        run: cargo build --locked -p pm-light --bins --examples
       - name: Drive it
         env:
           LIVE_SESSION: ${{ secrets.LIVE_SESSION }}
@@ -315,7 +315,7 @@ jobs:
         with:
           cache-on-failure: true
       - name: Build
-        run: cargo build --locked -p proton-mail-light --bins --examples
+        run: cargo build --locked -p pm-light --bins --examples
       # The system's own view of the network, started before the app and stopped after it (scripts/system-watch.py).
       # On macOS tcpdump names the process of every packet, and the process another acts for: a name the system's
       # resolver looks up for the app is the app's. Outgoing SYNs and UDP, and apart from them the SYN-ACKs that say

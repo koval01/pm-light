@@ -1,8 +1,8 @@
-//! What keys do in the main window. `proton_core::keymap` says which key means what, and this does
+//! What keys do in the main window. `pm_light_core::keymap` says which key means what, and this does
 //! it, the same way the matching button does.
 
 use crate::{App, Settings, contacts, mail_view, palette, settings, tray, view};
-use proton_core::{
+use pm_light_core::{
     Service,
     accounts::Accounts,
     keymap::{Action, KeyReader},

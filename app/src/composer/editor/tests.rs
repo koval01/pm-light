@@ -1,5 +1,5 @@
 use super::*;
-use proton_core::compose;
+use pm_light_core::compose;
 
 fn state(body: &str, plain: bool) -> ComposeState {
     ComposeState { body: body.into(), plain, ..compose::compose_prepared(&[], "", "") }

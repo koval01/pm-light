@@ -4,7 +4,7 @@
 //! one painted is kept while it is near.
 
 use super::logical;
-use proton_core::page::TALLEST_BAND;
+use pm_light_core::page::TALLEST_BAND;
 
 /// Rows of the page, in the screen's pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

@@ -9,7 +9,7 @@ use crate::{
     },
     view,
 };
-use proton_core::{
+use pm_light_core::{
     PrintScope, Service,
     print::{FoldMarks, PrintDocument, PrintLabels, PrintOptions, test_sheet},
 };
@@ -188,14 +188,14 @@ fn set_busy(busy: bool) {
     });
 }
 
-fn show_problem(error: &proton_core::Error) {
+fn show_problem(error: &pm_light_core::Error) {
     let Some(app) = actions::main_window() else { return };
     let text = match error {
-        proton_core::Error::TooManyToPrint { limit } => {
+        pm_light_core::Error::TooManyToPrint { limit } => {
             say(&app, "print.tooMany").replace("{limit}", &limit.to_string())
         }
         #[cfg(feature = "proofs")]
-        proton_core::Error::TooLongToSeal => say(&app, "print.tooLongToSeal"),
+        pm_light_core::Error::TooLongToSeal => say(&app, "print.tooLongToSeal"),
         other => other.to_string(),
     };
     OPEN.with_borrow(|open| {

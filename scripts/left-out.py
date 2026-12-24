@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORDS = "app/ui/proofs/words.slint"
-TRANSLATIONS = "app/lang/*/LC_MESSAGES/proton-mail-light.po"
+TRANSLATIONS = "app/lang/*/LC_MESSAGES/pm-light.po"
 SHORTEST = 16
 
 
