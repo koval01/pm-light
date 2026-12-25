@@ -45,6 +45,7 @@
  "get": "Télécharger",
  "gett": "Les programmes pour macOS (Apple Silicon), Windows 10 22H2 et 11, et Linux (x64) sont sur GitHub, avec leurs sommes de contrôle et la preuve du lieu de leur compilation.",
  "unsigned": "Ils ne sont signés ni par Apple ni par Microsoft : le système avertit donc au premier lancement. Le README explique que faire. Vous pouvez aussi compiler vous-même le même code.",
+ "signing": "Politique de signature du code",
  "faq": "Questions",
  "q1": "Est-ce une app officielle de Proton ?",
  "a1": "Non. C’est un projet indépendant de Yaroslav Koval, qui dit ouvertement à Proton qu’il n’est pas un client officiel.",

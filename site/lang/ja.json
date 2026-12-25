@@ -45,6 +45,7 @@
  "get": "ダウンロード",
  "gett": "macOS（Apple Silicon）、Windows 10 22H2と11、Linux（x64）用のプログラムを、チェックサムとビルド元の証明とともにGitHubで公開しています。",
  "unsigned": "AppleやMicrosoftの署名はないため、初回起動時にシステムが警告します。対処方法はREADMEにあります。同じコードを自分でビルドすることもできます。",
+ "signing": "コード署名ポリシー",
  "faq": "よくある質問",
  "q1": "Protonの公式アプリですか？",
  "a1": "いいえ。Yaroslav Kovalによる独立したプロジェクトで、公式クライアントではないことをProtonに明示しています。",

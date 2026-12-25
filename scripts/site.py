@@ -237,6 +237,7 @@ def page(code, texts):
 <p>{words["gett"]}</p>
 <p>{words["unsigned"]}</p>
 <p><a class="button strong" href="{CODE}/releases">{words["download"]}</a> <a class="button" href="{CODE}#downloads">README</a></p>
+<p><a href="{CODE}#code-signing-policy">{words["signing"]}</a></p>
 <h2>{words["faq"]}</h2>
 <dl>
 {questions}

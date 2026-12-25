@@ -109,6 +109,9 @@ jobs:
           [README](https://github.com/koval01/pm-light#downloads). Compare a download with `SHA256SUMS`, or check
           where it was built with `gh attestation verify <file> --repo koval01/pm-light`, before running it.
 
+          No program here is signed for Windows yet: see the
+          [code signing policy](https://github.com/koval01/pm-light#code-signing-policy).
+
           The `.msix` is what the Microsoft Store is given. It is not signed, so Windows does not install it.
           NOTES
           flags=(--repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md --generate-notes --verify-tag)

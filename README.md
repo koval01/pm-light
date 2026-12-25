@@ -95,6 +95,21 @@ this repository's own workflow built the file.
 gh attestation verify <file> --repo koval01/pm-light
 ```
 
+### Code signing policy
+
+No release is signed for Windows yet. The project is applying to the SignPath Foundation, which signs open-source
+programs. If it is accepted, this applies: free code signing provided by [SignPath.io](https://signpath.io), certificate
+by [SignPath Foundation](https://signpath.org). Windows will then name SignPath Foundation as the publisher, and this
+section will say from which version on.
+
+- **What would be signed:** only PM Light's own Windows program, built by this repository's GitHub Actions from a
+  tagged commit of the public source.
+- **Committer and reviewer:** [Yaroslav Koval](https://github.com/koval01). Changes proposed by anyone else are reviewed
+  before they are merged.
+- **Approver:** [Yaroslav Koval](https://github.com/koval01), who would approve the signing of each release by hand.
+- **Privacy:** the app has no telemetry and no server of its own. What it sends, and to whom, is in the
+  [privacy policy](https://pm.koval-dev.org/privacy/).
+
 ### Better: build it yourself
 
 If you know your way around a terminal, build the app from source, as [below](#running): it is strongly recommended.
