@@ -46,6 +46,7 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- Lines thinner than a pixel, as some mails have on sharp screens, are drawn wherever they fall. About half were lost.
 - On Linux the app kept much of the memory it had finished with: after a run through mails of photographs 190 MB stayed,
   where 9 to 25 do now. What a closed editor leaves in the system's own libraries goes back too.
 - On Linux the memory shown in the footer counted code read from the disk, which the system drops when it needs the room.

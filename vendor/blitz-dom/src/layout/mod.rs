@@ -33,6 +33,7 @@ pub(crate) mod replaced;
 pub(crate) mod table;
 pub(crate) mod table_borders;
 pub(crate) mod table_columns;
+mod thin_lines;
 #[cfg(feature = "writing-mode")]
 pub(crate) mod writing_mode;
 
@@ -888,7 +889,10 @@ impl RoundTree for LayoutPassState<'_> {
     }
 
     fn set_final_layout(&mut self, node_id: NodeId, layout: &Layout) {
-        *self.node_from_id_mut(node_id).final_layout_mut() = *layout;
+        // PATCHED: a line thinner than a pixel is kept, where rounding lost it at about every other place.
+        let mut layout = *layout;
+        thin_lines::keep(self.node_from_id(node_id), &mut layout);
+        *self.node_from_id_mut(node_id).final_layout_mut() = layout;
         self.clamp_node_scroll_offset(dom_node_id(node_id));
     }
 
