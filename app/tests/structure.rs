@@ -62,7 +62,6 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/proofs/seal.rs", 326),
     ("core/src/service/sending.rs", 321),
     ("app/src/screen_tour.rs", 319),
-    ("app/src/print_dialog.rs", 308),
     ("app/src/palette.rs", 307),
 ];
 

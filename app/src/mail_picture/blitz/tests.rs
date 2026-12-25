@@ -93,3 +93,15 @@ fn the_line_under_the_heading_is_drawn_wherever_it_falls() {
         assert_eq!(line, Some(2), "{above} points down");
     }
 }
+
+/// A mail of plain text came out as its heading alone.
+#[test]
+fn a_mail_of_plain_text_is_drawn_with_its_lines() {
+    let height = |text: &str| {
+        let html = format!(r#"<div class="print-body"><div style="white-space:pre-wrap">{text}</div></div>"#);
+        let (picture, _) = picture(&prepared("", &html));
+        rows_of(&picture, [0, 0, 0]).map(|(first, last)| last - first)
+    };
+    let (one, three) = (height("line").expect("ink"), height("line\n\nline").expect("ink"));
+    assert!(three > one + 40, "its empty line is kept: {one} and {three}");
+}

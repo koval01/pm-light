@@ -1,7 +1,10 @@
 //! Gathers what is to be printed: one message, a thread, or several of either.
 
 use super::{Arc, Deserialize, Error, Message, Result, Service, StreamExt, TryStreamExt, Value, encoded, stream};
-use crate::print::{self, Codes, PrintDocument, PrintItem, PrintLabels, PrintOptions};
+use crate::{
+    print::{self, Codes, PrintDocument, PrintItem, PrintLabels, PrintOptions},
+    text::escape,
+};
 
 /// A person printing more than this should export instead, and a mailbox must not be decrypted
 /// and laid out by accident.
@@ -9,14 +12,22 @@ const MOST_MESSAGES: usize = 100;
 const PRINT_CONCURRENCY: usize = 4;
 /// `MAILBOX_LABEL_IDS.ALL_MAIL`.
 const ALL_MAIL: &str = "5";
+const LINES_KEPT: &str = "white-space:pre-wrap;overflow-wrap:anywhere";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+/// What to print. A mail is named by whoever shows it: which one is open in a conversation, its row does not say.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum PrintScope {
-    Message,
-    Thread,
+    /// The message of this id.
+    Message(String),
+    /// Every message of the conversation of this id.
+    Thread(String),
     Selected,
     SelectedThreads,
+}
+
+const fn too_many(messages: usize) -> Result<()> {
+    if messages > MOST_MESSAGES { Err(Error::TooManyToPrint { limit: MOST_MESSAGES }) } else { Ok(()) }
 }
 
 impl Service {
@@ -31,25 +42,27 @@ impl Service {
     }
 
     async fn print_ids(&self, scope: PrintScope) -> Result<Vec<String>> {
-        let (selected, targets) = {
-            let view = self.view.lock();
-            (view.selected().map(str::to_string), view.targets())
-        };
-        let conversations = |ids: &[String]| {
-            let view = self.view.lock();
-            let mut found: Vec<String> =
-                ids.iter().filter_map(|id| view.row(id).map(|row| row.conversation_id.clone())).collect();
-            found.dedup();
-            found
-        };
+        let targets = self.view.lock().targets();
         match scope {
-            PrintScope::Message => match selected {
-                Some(row) => Ok(vec![self.message_of_row(&row).await?]),
-                None => Ok(Vec::new()),
-            },
-            PrintScope::Selected => Ok(targets),
-            PrintScope::Thread => self.thread_ids(conversations(&selected.into_iter().collect::<Vec<_>>())).await,
-            PrintScope::SelectedThreads => self.thread_ids(conversations(&targets)).await,
+            PrintScope::Message(id) => Ok(vec![id]),
+            PrintScope::Thread(conversation) => self.thread_ids(vec![conversation]).await,
+            PrintScope::Selected => {
+                // Settled before the first question: the person may leave the folder meanwhile.
+                let rows: Vec<_> = targets.iter().map(|id| self.row_opens(id)).collect();
+                let mut ids = Vec::with_capacity(rows.len());
+                for row in rows {
+                    ids.push(self.message_of(row).await?);
+                }
+                Ok(ids)
+            }
+            PrintScope::SelectedThreads => {
+                let mut conversations: Vec<String> = {
+                    let view = self.view.lock();
+                    targets.iter().filter_map(|id| view.row(id).map(|row| row.conversation_id.clone())).collect()
+                };
+                conversations.dedup();
+                self.thread_ids(conversations).await
+            }
         }
     }
 
@@ -66,6 +79,11 @@ impl Service {
     }
 
     async fn print_body(&self, message: &Message, images: bool) -> String {
+        // A mail of plain text has no HTML: its own text is what is shown. The picture of a mail does not take the
+        // printout's styles, so what keeps its lines stands with it.
+        if !message.html {
+            return format!(r#"<div style="{LINES_KEPT}">{}</div>"#, escape(&message.body));
+        }
         let urls: Vec<String> = message.protection.images.iter().map(|image| image.url.clone()).collect();
         if images && !urls.is_empty() {
             self.with_remote_images(&message.safe_body, urls).await
@@ -88,9 +106,7 @@ impl Service {
         labels: &PrintLabels,
     ) -> Result<PrintDocument> {
         let ids = self.print_ids(scope).await?;
-        if ids.len() > MOST_MESSAGES {
-            return Err(Error::TooManyToPrint { limit: MOST_MESSAGES });
-        }
+        too_many(ids.len())?;
         log::info!("preparing {} messages to print", ids.len());
         let (images, history) = (options.images, options.history);
         let gather = ids.into_iter().map(|id| async move {
