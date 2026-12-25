@@ -57,12 +57,13 @@ What this client defends against, how, and what it does not. It records the find
   that signs a SHA-1 digest) signs that rather than the file, and is not checked. The test files are written and signed
   by `scripts/signed-pdf-fixtures.py` with OpenSSL, and Poppler's `pdfsig` agrees with each answer.
 - **Attachment previews** go by the file's bytes, never by what its sender says (`file_kind.rs`). A program is never shown,
-  whatever its name, and a file whose bytes differ from its name says so. What is shown is served by a protocol of its own
-  that has this one file and nothing else, with the type that was found, `nosniff` and a policy that loads only from itself.
-  Scripts are off, no navigation leaves it, nothing is kept on disk, and the engine goes when the sheet closes. Pictures,
-  video, sound and PDF are decoded inside the web engine's processes, not in this program: sandboxed ones on macOS and
-  Windows, and on Linux where the system allows it (below). Thumbnails are the exception:
-  they are decoded here by the `image` crate, memory-safe Rust on a worker, after the size check. This is no virus scanner:
+  whatever its name, and a file whose bytes differ from its name says so. Text is drawn by the
+  window as letters and nothing else. Pictures and thumbnails are decoded here by the `image` crate, memory-safe Rust
+  on a worker, after their size was checked by the header: 16 MB and 50 million pixels at most. A video, a sound, a PDF
+  and an SVG are left to a web engine's processes, not this program: sandboxed ones on macOS and Windows, and on Linux
+  where the system allows it (below). They are served by a protocol of its own that has this one file and nothing else,
+  with the type that was found, `nosniff` and a policy that loads only from itself. Scripts are off, no navigation
+  leaves it, nothing is kept on disk, and the engine goes when the sheet closes. This is no virus scanner:
   a file that passes is only a file that was recognised, and saving it and opening it elsewhere is not protected by this.
 - **Image metadata** leaves a picture attached from disk when the account asks, by `image_metadata.rs`. It goes by the
   file's first bytes and cuts the file by allowlist: JPEG segments, PNG and WebP chunks, and anything after the end. A file

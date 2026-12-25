@@ -3,11 +3,12 @@
 //! Before it is downloaded there are only its name and the type its sender gave, which are good for an icon and
 //! nothing else. After that its bytes decide whether it is shown at all, and how: a sender's word never reaches a
 //! viewer. This is no virus scanner. It keeps programs out of the viewer and says when a file is not what it
-//! claims. What keeps a hostile picture or video from doing harm is that it is drawn only inside a web engine's own
-//! sandboxed process, with scripts and the network off.
+//! claims. What keeps a hostile picture from doing harm is that its size is checked by its header and that it is decoded in
+//! memory-safe code. A video, a sound, a PDF or an SVG is drawn only inside a web engine's own sandboxed process, with
+//! scripts and the network off.
 
 use crate::safety;
-use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, imageops::FilterType};
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, RgbaImage, imageops::FilterType};
 use serde::Serialize;
 use std::io::Cursor;
 
@@ -192,16 +193,28 @@ fn format_of(mime: &str) -> Option<ImageFormat> {
     ImageFormat::from_mime_type(mime)
 }
 
+/// The way up it was taken. For bytes whose size was checked by their header.
+fn decoded(mime: &str, data: &[u8]) -> Option<DynamicImage> {
+    let mut reader = ImageReader::with_format(Cursor::new(data), format_of(mime)?).into_decoder().ok()?;
+    let orientation = reader.orientation().ok()?;
+    let mut picture = DynamicImage::from_decoder(reader).ok()?;
+    picture.apply_orientation(orientation);
+    Some(picture)
+}
+
+/// The points of a picture found to be of the type `mime`, the first of one that moves. Nothing for an SVG, which is
+/// drawn elsewhere, or for one too large to decode.
+#[must_use]
+pub fn picture(mime: &str, data: &[u8]) -> Option<RgbaImage> {
+    safety::is_displayable_image(mime, data).then(|| decoded(mime, data)).flatten().map(DynamicImage::into_rgba8)
+}
+
 /// A PNG small enough to sit on a file's row, the way up the picture was taken. Decoded here, in
 /// memory-safe code on a worker, and only after its size has been checked by its header.
 #[must_use]
 pub fn thumbnail(name: &str, mime: &str, data: &[u8]) -> Option<Vec<u8>> {
     let Some(Shown::Picture(found)) = examine(name, mime, data).shown else { return None };
-    let format = format_of(found)?;
-    let mut reader = ImageReader::with_format(Cursor::new(data), format).into_decoder().ok()?;
-    let orientation = reader.orientation().ok()?;
-    let mut picture = DynamicImage::from_decoder(reader).ok()?;
-    picture.apply_orientation(orientation);
+    let picture = decoded(found, data)?;
     let small = picture.resize_to_fill(THUMBNAIL_SIDE, THUMBNAIL_SIDE, FilterType::Triangle);
     let mut encoded = Cursor::new(Vec::new());
     small.to_rgba8().write_to(&mut encoded, ImageFormat::Png).ok()?;

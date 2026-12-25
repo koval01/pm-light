@@ -1,6 +1,7 @@
-// A look at an attachment, in a sheet over the main window. A webview fills everything below the
-// heading, down to the sheet's edge.
+// A look at an attachment, in a sheet over the main window. A picture or text is drawn here; for the rest a webview
+// fills everything below the heading, down to the sheet's edge.
 
+import { ListView } from "std-widgets.slint";
 import { Theme, IconButton } from "base.slint";
 import { Say } from "say.slint";
 import { SmallButton } from "settings.slint";
@@ -8,12 +9,18 @@ import { SmallButton } from "settings.slint";
 export component PreviewWindow inherits Window {
     in property <string> name;
     in property <bool> own-close;
-    // 0 on its way, 1 drawn by the webview, 2 not shown.
+    // 0 on its way, 1 drawn, 2 not shown.
     in property <int> state;
     // A file that is not shown can still be saved.
     in property <bool> arrived;
     // What was found out about the file, shown whether it is drawn or not.
     in property <string> problem;
+    // A picture, made for the size it is drawn at.
+    in property <image> picture;
+    in property <length> picture-width;
+    in property <length> picture-height;
+    // Text, in pieces of which only those in sight are laid out.
+    in property <[string]> text;
     out property <length> page-x: page.absolute-position.x;
     out property <length> page-y: page.absolute-position.y;
     out property <length> page-width: page.width;
@@ -34,9 +41,8 @@ export component PreviewWindow inherits Window {
     background: Theme.panel;
     default-font-family: Theme.font;
 
+    // Around everything, so that Escape reaches it from the text too.
     keys := FocusScope {
-        width: 0;
-        height: 0;
         key-pressed(event) => {
             if event.text == Key.Escape {
                 root.dismissed();
@@ -44,56 +50,80 @@ export component PreviewWindow inherits Window {
             }
             return reject;
         }
-    }
-    VerticalLayout {
-        HorizontalLayout {
-            height: 60px;
-            vertical-stretch: 0;
-            padding-left: 16px;
-            padding-right: 12px;
-            padding-top: 14px;
-            padding-bottom: 14px;
-            spacing: 10px;
-            Text {
-                horizontal-stretch: 1;
-                text: root.name;
-                color: Theme.foreground;
-                font-size: 15px;
-                font-weight: 600;
-                overflow: elide;
-                vertical-alignment: center;
+        VerticalLayout {
+            HorizontalLayout {
+                height: 60px;
+                vertical-stretch: 0;
+                padding-left: 16px;
+                padding-right: 12px;
+                padding-top: 14px;
+                padding-bottom: 14px;
+                spacing: 10px;
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.name;
+                    color: Theme.foreground;
+                    font-size: 15px;
+                    font-weight: 600;
+                    overflow: elide;
+                    vertical-alignment: center;
+                }
+                SmallButton {
+                    text: Say.text("reader.download");
+                    icon: @image-url("icons/download.svg");
+                    has-icon: true;
+                    enabled: root.arrived;
+                    clicked => { root.save(); }
+                }
+                if root.own-close: IconButton {
+                    icon: @image-url("icons/x.svg");
+                    clicked => { root.dismissed(); }
+                }
             }
-            SmallButton {
-                text: Say.text("reader.download");
-                icon: @image-url("icons/download.svg");
-                has-icon: true;
-                enabled: root.arrived;
-                clicked => { root.save(); }
+            if root.problem != "": Rectangle {
+                height: warning.preferred-height + 16px;
+                vertical-stretch: 0;
+                background: Theme.field;
+                warning := Text {
+                    x: 16px;
+                    width: parent.width - 32px;
+                    text: root.problem;
+                    color: Theme.danger;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
             }
-            if root.own-close: IconButton {
-                icon: @image-url("icons/x.svg");
-                clicked => { root.dismissed(); }
-            }
-        }
-        if root.problem != "": Rectangle {
-            height: warning.preferred-height + 16px;
-            vertical-stretch: 0;
-            background: Theme.field;
-            warning := Text {
-                x: 16px;
-                width: parent.width - 32px;
-                text: root.problem;
-                color: Theme.danger;
-                font-size: 12px;
-                wrap: word-wrap;
-            }
-        }
-        page := Rectangle {
-            vertical-stretch: 1;
-            if root.state == 0: Text {
-                text: Say.text("common.loading");
-                color: Theme.muted;
-                font-size: 13px;
+            page := Rectangle {
+                vertical-stretch: 1;
+                if root.state == 0: Text {
+                    text: Say.text("common.loading");
+                    color: Theme.muted;
+                    font-size: 13px;
+                }
+                if root.state == 1 && root.picture-width > 0: Image {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: root.picture-width;
+                    height: root.picture-height;
+                    source: root.picture;
+                }
+                if root.state == 1 && root.text.length > 0: ListView {
+                    for piece in root.text: Rectangle {
+                        height: field.preferred-height;
+                        field := TextInput {
+                            x: 16px;
+                            width: parent.width - 32px;
+                            height: self.preferred-height;
+                            text: piece;
+                            read-only: true;
+                            single-line: false;
+                            wrap: word-wrap;
+                            color: Theme.foreground;
+                            font-family: Theme.mono;
+                            font-size: 13px;
+                        }
+                    }
+                }
             }
         }
     }

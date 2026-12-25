@@ -10,9 +10,9 @@ How the app is built and why. The client is unofficial and not affiliated with P
 - The app is under the AGPL-3.0 with additional terms in `NOTICE`. The About page shows the license, the author, the
   repository and every component with its version and license, read from the repository at build time.
 - Everything is Rust. There is no JavaScript or TypeScript in the project and no Node in the build.
-- A system webview draws only what is HTML: an HTML mail, the composer's editor, an attachment preview, a printout and
-  Proton's verification page. Each is a child webview of its own, and the program hands each the few lines of script
-  it needs. A mail has scripts off; nothing in any of them reaches the program's state.
+- A system webview draws only what is HTML: an HTML mail, the composer's editor, a preview of a PDF, a video, a sound
+  or an SVG, a printout and Proton's verification page. Each is a child webview of its own, and the program hands each
+  the few lines of script it needs. A mail has scripts off; nothing in any of them reaches the program's state.
 - An HTML mail's webview starts with the list and stays, hidden and emptied between mails: WebKit takes about a second
   to start. A text mail never needs it.
 - A webview whose engine's process ends comes back by itself, with what it showed: its owner keeps the content, and

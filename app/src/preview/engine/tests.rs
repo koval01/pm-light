@@ -13,12 +13,6 @@ fn asked(path: &str, range: Option<&str>) -> Response<Cow<'static, [u8]>> {
 }
 
 #[test]
-fn text_cannot_become_a_tag() {
-    let content = content_of(&Shown::Text, b"<script>alert(1)</script>").unwrap();
-    assert!(!content.contains("<script>") && content.contains("&lt;script&gt;"));
-}
-
-#[test]
 fn a_range_is_read_as_a_browser_writes_it() {
     assert_eq!(byte_range(Some("bytes=0-1"), 10), Some((0, 1)));
     assert_eq!(byte_range(Some("bytes=4-"), 10), Some((4, 9)));
