@@ -102,6 +102,13 @@ needs, with a one-entry `Exif` block when the photo is turned, and anything afte
 list of chunks. Files attached from disk go through this; a picture pasted into the editor and files carried over in a
 forward do not.
 
+## Attachments drawn in the window
+
+Pictures and text are shown without a web engine since `preview/picture.rs` and `preview/text.rs`. Drawn headless on
+macOS only: a real file opened from a mail, the picture made anew after the sheet was resized, and selecting and copying
+text have not been seen in a build running. A selection ends with its piece in a text past 128 KB. An SVG, a PDF,
+videos and sounds still go to the engine.
+
 ## Embedded pictures
 
 Pictures in `<img>` are held back on the page alone, and the stored mail keeps them. A background picture in a style is not

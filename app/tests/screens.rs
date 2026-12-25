@@ -857,6 +857,40 @@ fn dns_window(window: &MinimalSoftwareWindow) -> Vec<String> {
     problems
 }
 
+/// The viewer of attachments with a text and with a picture, which it draws itself.
+fn preview_window(window: &MinimalSoftwareWindow) -> Vec<String> {
+    let mut problems = Vec::new();
+    let preview = PreviewWindow::new().expect("the viewer");
+    slint::select_bundled_translation("en").expect("English");
+    preview.set_name("notes.txt".into());
+    preview.set_arrived(true);
+    preview.set_state(1);
+    let lines: Vec<String> = (1..60)
+        .map(|n| {
+            format!("{n}\tA line of a text file, <b>shown</b> as it was written. \u{442}\u{435}\u{43a}\u{441}\u{442}")
+        })
+        .collect();
+    preview.set_text(model(vec![lines.join("\n").into(), "The next piece.".into()]));
+    preview.show().expect("shown");
+    problems.extend(compare("preview-text", &draw_scaled(window, 860, 640, 1.0)));
+    problems.extend(compare("preview-text-smallest", &draw_scaled(window, 420, 320, 1.0)));
+    preview.set_text(model(Vec::new()));
+    preview.set_name("a picture.png".into());
+    preview.set_problem("This file is not what its name says. Be careful with it.".into());
+    let mut points = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(300, 200);
+    for (at, point) in points.make_mut_slice().iter_mut().enumerate() {
+        let shade = u8::try_from(at % 300 * 255 / 300).unwrap();
+        *point = slint::Rgba8Pixel { r: 47, g: 98, b: shade, a: 255 };
+    }
+    preview.set_picture(slint::Image::from_rgba8(points));
+    preview.set_picture_width(300.0);
+    preview.set_picture_height(200.0);
+    problems.extend(compare("preview-picture", &draw_scaled(window, 860, 640, 1.0)));
+    problems.extend(compare("preview-picture-smallest", &draw_scaled(window, 420, 320, 1.0)));
+    preview.hide().expect("hidden");
+    problems
+}
+
 /// The window's own menu on Linux: plain with a rule, with ticks, and a long list scrolled to its end.
 fn menu_window(window: &MinimalSoftwareWindow) -> Vec<String> {
     use slint::platform::{Key, WindowEvent};
@@ -1073,6 +1107,7 @@ fn the_window_looks_as_it_did() {
     app.hide().expect("hidden");
     problems.extend(journal_window(&window));
     problems.extend(dns_window(&window));
+    problems.extend(preview_window(&window));
     problems.extend(menu_window(&window));
 
     assert!(problems.is_empty(), "{problems:#?}");
