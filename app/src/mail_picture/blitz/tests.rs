@@ -80,3 +80,16 @@ fn the_sample_mail_is_drawn_with_its_picture() {
     let blue = picture.pixels().filter(|pixel| pixel.0 == [0x2f, 0x62, 0xdc, 255]).count();
     assert!(!cut && blue >= 128 * 128, "{blue} pixels of its blue square");
 }
+
+/// On Windows, whose letters are of another height, the line under the heading was not drawn.
+#[test]
+fn the_line_under_the_heading_is_drawn_wherever_it_falls() {
+    let fit = sample_document(&options(true), &PrintLabels::default()).fit;
+    for tenth in 0..20 {
+        let above = 40.0 + f64::from(tenth) / 10.0;
+        let head = format!(r#"<div class="print-head"><div style="height:{above}px"></div><hr></div>"#);
+        let (picture, _) = picture(&PrintDocument { fit: fit.clone(), ..prepared(&head, "") });
+        let line = rows_of(&picture, [0x88, 0x88, 0x88]).map(|(first, last)| last - first + 1);
+        assert_eq!(line, Some(2), "{above} points down");
+    }
+}

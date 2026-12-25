@@ -16,8 +16,9 @@ use std::io::Cursor;
 const BAND: u32 = 2_048;
 /// The window a mail measures itself by, in points, where it asks for a share of one (`vh`).
 const PANE: f64 = 800.0;
-/// The heading stands as far from the edge as the mail does (`mail_view::document`).
-const HEAD_STYLE: &str = "html{background:#fff}body{margin:0;padding:20px 22px 0;color:#000;font:14px system-ui,sans-serif;overflow-wrap:break-word}";
+/// The heading stands as far from the edge as the mail does (`mail_view::document`). Its line is a quarter of a
+/// millimetre on paper, and Blitz drops one thinner than a pixel at every other place it may fall.
+const HEAD_STYLE: &str = "html{background:#fff}body{margin:0;padding:20px 22px 0;color:#000;font:14px system-ui,sans-serif;overflow-wrap:break-word}.print-head hr{border-top-width:1px}";
 
 /// Draws the first mail of `prepared` and hands it to `then` on the window's thread: nothing when Blitz does not take
 /// the mail or fails on it. False when no thread could be had, and `then` is never called.
