@@ -2276,6 +2276,13 @@ export component App inherits Window {
         animate opacity { duration: 260ms; }
         visible: self.opacity > 0;
         TouchArea { enabled: !root.ready; }
+        SplashQuote {
+            x: (parent.width - self.width) / 2;
+            y: parent.height - self.height - 36px;
+            width: min(460px, parent.width - 48px);
+            height: self.preferred-height;
+            which: root.splash-quote;
+        }
         VerticalLayout {
             alignment: center;
             spacing: 22px;
@@ -2309,15 +2316,6 @@ export component App inherits Window {
                 }
             }
         }
-    }
-
-    if splash.opacity > 0: SplashQuote {
-        x: (root.width - self.width) / 2;
-        y: root.height - self.height - 36px;
-        width: min(460px, root.width - 48px);
-        height: self.preferred-height;
-        opacity: splash.opacity;
-        which: root.splash-quote;
     }
 
     // One envelope: it seals on the splash, then flies to its place as the app's logo.
