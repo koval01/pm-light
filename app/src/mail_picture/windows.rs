@@ -2,7 +2,7 @@
 //! as PNG and as a device-independent bitmap, for the programs that read only that. Windows' own menu for sharing is
 //! not used yet.
 
-use super::dib;
+use super::pixels::{dib, png_of_devtools};
 use crate::App;
 use clipboard_win::{Clipboard, formats::CF_DIB, raw, register_format};
 use std::path::Path;
@@ -30,7 +30,7 @@ pub fn capture(view: &WebView, width: f64, height: f64, then: impl FnOnce(Option
         if let Some(code) = result.as_ref().err().map(|error| error.code().0) {
             log::warn!("DevTools did not draw the page: {code:#010x}");
         }
-        let png = result.ok().and_then(|()| super::png_of_devtools(&answer));
+        let png = result.ok().and_then(|()| png_of_devtools(&answer));
         log::debug!("DevTools answered with {} bytes, a picture: {}", answer.len(), png.is_some());
         then(png);
         Ok(())

@@ -254,8 +254,9 @@ window instead of a native view above it.
 - **What goes away.** Panels and the tour draw over the mail like anything else, so `covered`, `freeze` and `thaw`
   are not needed; the rounded corner in drafts is a Slint clip; X11 sizing, `BadWindow`, WebView2's 2 MB limit and
   WebKit's link preconnect do not arise; the reader's fit script, the last JavaScript there, goes.
-- **The mail picture** can draw with Blitz into PNG directly. Its header (sender, subject, date) is then a document of
-  its own, laid above the mail's, since without shadow roots a mail's `<style>` would reach it.
+- **The mail picture** is drawn by Blitz into PNG directly (`app/src/mail_picture/blitz.rs`). Its header (sender,
+  subject, date) is a document of its own, laid above the mail's, since without shadow roots a mail's `<style>` would
+  reach it. A mail Blitz refuses, and every mail when the system's web view is chosen, is drawn by the web view.
 - **Screen readers.** The app's Slint window is built without its `accessibility` feature (no `accesskit` in
   `Cargo.lock`), so today the WebKit page is the only part a screen reader reaches. As a picture, the mail would be
   lost to them. Blitz builds an AccessKit tree, but Slint takes no foreign tree; a bridge would turn Blitz's text

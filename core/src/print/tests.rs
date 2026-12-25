@@ -170,7 +170,10 @@ fn marks_go_on_every_message_only_when_each_starts_a_sheet() {
 fn the_codes_go_beside_the_heading_and_after_the_mail() {
     let m = sample();
     let item = |codes| PrintItem { message: &m, body: "<p>mail</p>".into(), earlier: None, codes };
-    let html = |codes| document(&[item(codes)], &plain(), &labels()).parts.remove(0).html;
+    let html = |codes| {
+        let part = document(&[item(codes)], &plain(), &labels()).parts.remove(0);
+        part.head + &part.html
+    };
     let bare = html(Codes::default());
     assert!(!bare.contains("<svg") && !bare.contains("seal-sheet"), "no code is printed unasked");
     let coded = html(Codes { beside_heading: "<i>near</i>".into(), last_sheets: "<i>last</i>".into() });
@@ -219,13 +222,4 @@ pub fn sample() -> Message {
         official: Some(false),
         protected_subject: None,
     }
-}
-
-#[test]
-fn a_code_on_screen_has_its_quiet_zone_and_dark_modules() {
-    let (pixels, side) = qr_pixels("otpauth://totp/a?secret=B", 4).unwrap();
-    assert_eq!(pixels.len(), (side * side * 4) as usize);
-    assert_eq!(&pixels[..4], &[255, 255, 255, 255]);
-    assert!(pixels.as_chunks::<4>().0.iter().any(|pixel| pixel[0] == 0));
-    assert!(pixels.as_chunks::<4>().0.iter().all(|pixel| pixel[3] == 255));
 }

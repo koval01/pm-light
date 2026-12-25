@@ -9,10 +9,13 @@
 //! person might in Task Manager: the picture must come back by itself. The note says so with `revived=true`. On Linux
 //! it also says whether the processes were in WebKitGTK's sandbox, with `confined=`, and how many of the engine's
 //! processes are left once its last page is gone, with `engine_left=`: none, or their memory is held for nothing.
+//!
+//! Last, Blitz draws the mail, as it does for most people: into `<file>.blitz.png`, its size in the note as
+//! `blitz_width=` and `blitz_height=`, or `blitz=failed`.
 
-use super::{Purpose, draw, for_a_picture, options, stage, system};
+use super::{Picture, Purpose, blitz, draw, for_a_picture, options, stage, system};
 use crate::{App, modal, print_dialog};
-use pm_light_core::print::sample_document;
+use pm_light_core::print::{PrintDocument, sample_document};
 use std::{
     cell::{Cell, RefCell},
     io::{Cursor, Write as _},
@@ -70,15 +73,56 @@ pub fn run_if_asked(app: &App) {
     });
 }
 
+fn sample(app: &App) -> PrintDocument {
+    for_a_picture(sample_document(&options(true), &print_dialog::labels(app)))
+}
+
 fn draw_sample(app: &App) {
-    let prepared = sample_document(&options(true), &print_dialog::labels(app));
-    draw(app, for_a_picture(prepared), Purpose::Check);
+    draw(app, sample(app), Purpose::Check);
+}
+
+/// The path with `more` at its end.
+fn beside(path: PathBuf, more: &str) -> PathBuf {
+    let mut name = path.into_os_string();
+    name.push(more);
+    PathBuf::from(name)
 }
 
 fn note_of(path: PathBuf) -> PathBuf {
-    let mut note = path.into_os_string();
-    note.push(".txt");
-    PathBuf::from(note)
+    beside(path, ".txt")
+}
+
+/// The third round: the same mail by Blitz.
+fn draw_by_blitz(path: PathBuf) {
+    let Some(app) = crate::actions::main_window() else { return };
+    let note = path.clone();
+    let begun = blitz::draw(sample(&app), move |drawn| {
+        let written = drawn
+            .as_ref()
+            .is_some_and(|picture| std::fs::write(beside(path.clone(), ".blitz.png"), &picture.png).is_ok());
+        log::info!("the check's mail drawn by Blitz: {written}");
+        add_to_note(path, &by_blitz(drawn.as_ref().filter(|_| written)));
+    });
+    if !begun {
+        add_to_note(note, &by_blitz(None));
+    }
+}
+
+/// What the note adds of Blitz's picture.
+#[must_use]
+fn by_blitz(drawn: Option<&Picture>) -> String {
+    drawn.map_or_else(
+        || "blitz=failed\n".to_string(),
+        |picture| {
+            let (width, height) = size_of(&picture.png);
+            format!("blitz_width={width}\nblitz_height={height}\n")
+        },
+    )
+}
+
+fn size_of(png: &[u8]) -> (u32, u32) {
+    let reader = image::ImageReader::new(Cursor::new(png)).with_guessed_format().ok();
+    reader.and_then(|reader| reader.into_dimensions().ok()).unwrap_or((0, 0))
 }
 
 /// Adds lines to the note, after what the first picture wrote.
@@ -128,11 +172,7 @@ pub fn page_loaded() {
 /// What `<file>.txt` holds.
 #[must_use]
 pub fn report(png: &[u8], cut: bool, copied: bool) -> String {
-    let size = image::ImageReader::new(Cursor::new(png))
-        .with_guessed_format()
-        .ok()
-        .and_then(|reader| reader.into_dimensions().ok());
-    let (width, height) = size.unwrap_or((0, 0));
+    let (width, height) = size_of(png);
     format!("width={width}\nheight={height}\nbytes={}\ncut={cut}\ncopied={copied}\n", png.len())
 }
 
@@ -142,6 +182,7 @@ pub fn finish(png: &[u8], cut: bool) {
         let Some(path) = WRITE_TO.take() else { return };
         log::info!("the mail picture came back after its engine was ended: {} KB", png.len() / 1024);
         add_to_note(path.clone(), &revived(png, ended));
+        draw_by_blitz(path.clone());
         #[cfg(target_os = "linux")]
         slint::Timer::single_shot(ENGINE_ENDS, move || {
             // The program itself is counted too.
@@ -164,11 +205,7 @@ pub fn finish(png: &[u8], cut: bool) {
 /// What the note adds once the picture came back.
 #[must_use]
 pub fn revived(png: &[u8], ended: usize) -> String {
-    let width = image::ImageReader::new(Cursor::new(png))
-        .with_guessed_format()
-        .ok()
-        .and_then(|reader| reader.into_dimensions().ok())
-        .map_or(0, |(width, _)| width);
+    let (width, _) = size_of(png);
     format!("revived=true\nrevived_width={width}\nprocesses_ended={ended}\n")
 }
 

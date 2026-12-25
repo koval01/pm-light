@@ -59,6 +59,7 @@ affiliated with Proton AG.
   not yet seen: CI draws a made-up mail with `--check-picture`. On Linux it was drawn (720 by 1929) and copied under a
   virtual screen in Docker, by `scripts/platforms.sh`; mail itself has not been opened there. Sharing exists only on
   macOS: Windows' own share sheet is not used yet. On macOS, pasting into Telegram and WhatsApp has not been tried.
+  Since Blitz draws the picture, only the made-up mail has been looked at, not a real one copied from the menu.
 
 ## Account settings not followed yet
 
