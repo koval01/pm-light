@@ -12,7 +12,8 @@ use crate::{
 const ROOM_TO_WRITE: &str = "\n\n\n\n";
 const QUOTE: &str = "> ";
 
-fn text_of(m: &Message) -> String {
+/// A mail as text, whichever way it was written.
+pub fn text_of(m: &Message) -> String {
     if m.html { to_text(&m.safe_body) } else { m.body.replace("\r\n", "\n") }
 }
 

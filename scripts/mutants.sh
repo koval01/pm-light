@@ -12,7 +12,8 @@
 # no capabilities and the source read-only. What it finds is in target/mutants.
 set -euo pipefail
 
-# Code that refuses something a stranger sent, or keeps a secret. A new file that guards something is added here.
+# Code that refuses something a stranger sent, or keeps a secret, and what says which mail is printed or saved. A new
+# file that guards something is added here.
 FILES=(
     core/src/safety.rs
     core/src/file_kind.rs
@@ -35,6 +36,8 @@ FILES=(
     core/src/accounts/slots.rs
     core/src/service/resting.rs
     core/src/service/saved.rs
+    core/src/service/print.rs
+    core/src/eml.rs
     core/src/dns.rs
     core/src/dns/server.rs
     core/src/dns/plain.rs

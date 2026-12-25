@@ -39,6 +39,10 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- Printing and "Copy as a picture" take the mail that is open. In a conversation they took the one its row in the list
+  opens, usually the newest.
+- A mail of plain text is printed, and copied as a picture, with its text. Only its heading came out.
+- Conversations chosen in the list are printed. Proton was asked for a message by the conversation's number and refused.
 - On Linux the app kept much of the memory it had finished with: after a run through mails of photographs 190 MB stayed,
   where 9 to 25 do now. What a closed editor leaves in the system's own libraries goes back too.
 - On Linux the memory shown in the footer counted code read from the disk, which the system drops when it needs the room.
