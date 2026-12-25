@@ -12,7 +12,7 @@ use std::fmt::Write as _;
 /// 2026-01-15 10:30 UTC, in milliseconds, as a message's date is.
 const SENT: u64 = 1_768_473_000_000;
 /// A blue square, as a picture written into the mail: one that needs nothing from outside.
-const SQUARE: &str = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMmY2MmRjIi8+PC9zdmc+";
+const SQUARE: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAT0lEQVR42u3PQQkAAAgEsGtkJ3Mbxgi+hcEKLNXzWgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQELgugwdFLwKUhoAAAAABJRU5ErkJggg==";
 
 fn body() -> String {
     let mut rows = String::new();

@@ -203,9 +203,10 @@ What this client defends against, how, and what it does not. It records the find
   - `app/tests/network_paths.rs` names every way out of the program and the one file it may live in. A new one fails
     the build until it is routed and listed.
 - **A picture of a mail.** Copying a mail as a picture, or sharing it, takes it out of Proton's encryption: the
-  person is told so once, before the first. It is drawn as printing draws it, in a webview out of sight with scripts
-  off and a policy that lets in nothing but the document's own data, and with remote pictures only when the reader
-  shows them. A shared picture is written as `mail.png`, a name that tells nothing of the mail, into the cache folder
+  person is told so once, before the first. It is drawn by Blitz, within the reader's limits, and its heading is a
+  page of its own, which the mail's styles cannot reach. A mail Blitz refuses, or any mail when the system's engine is
+  chosen, is drawn as printing draws it, in a webview out of sight with scripts off and a policy that lets in nothing
+  but the document's own data. Remote pictures are in it only when the reader shows them. A shared picture is written as `mail.png`, a name that tells nothing of the mail, into the cache folder
   that quitting empties. Nothing of it goes to the journal but its size. `--check-picture=<file>`, for CI, draws a
   made-up mail the same way and writes it to that file; it puts it on the system's clipboard on Windows and Linux,
   and on a pasteboard of its own on macOS.

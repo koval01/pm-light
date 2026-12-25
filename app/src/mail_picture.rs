@@ -1,25 +1,21 @@
 //! A picture of the open mail, whole: its sender, subject and date over its body, laid out as for printing and drawn
-//! by a webview out of sight. It goes to the clipboard, to paste into a chat, or to the system's menu for sharing. A
+//! by Blitz (`blitz.rs`), or by a webview out of sight (`engine.rs`) when the preferences choose the system's engine or
+//! Blitz does not take the mail. It goes to the clipboard, to paste into a chat, or to the system's menu for sharing. A
 //! picture leaves Proton's encryption, and the person is told so once, before the first.
 //!
 //! Pictures from the sender's server are in it only when they are shown in the reader.
 
-use crate::webviews::{Held, Keeper, PageScriptsOff as _, Remedy, Tries};
-use crate::{App, actions, preferences, print_dialog, print_view, settings::say, toasts};
+use crate::{App, actions, page_view, preferences, print_dialog, settings::say, toasts};
 use pm_light_core::{
     PrintScope, Service,
     print::{PrintDocument, PrintOptions},
 };
-use slint::{ComponentHandle, Timer};
-use std::{
-    cell::{Cell, RefCell},
-    path::PathBuf,
-    sync::Arc,
-    time::{Duration, Instant},
-};
-use wry::{PageLoadEvent, Rect, dpi::LogicalPosition};
+use slint::ComponentHandle;
+use std::{cell::Cell, path::PathBuf, sync::Arc};
 
+mod blitz;
 pub mod check;
+mod engine;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
@@ -32,6 +28,7 @@ use windows as system;
 mod linux;
 #[cfg(target_os = "linux")]
 use linux as system;
+mod pixels;
 
 /// About the width of a phone held sideways: a chat shows the picture without shrinking its text much.
 pub const WIDTH: f64 = 720.0;
@@ -39,14 +36,9 @@ pub const WIDTH: f64 = 720.0;
 /// megabytes.
 pub const TALLEST: f64 = 16_000.0;
 /// Pixels to a point, for sharp text on any screen it is looked at. WebKitGTK draws at the screen's own.
-#[cfg(any(not(target_os = "linux"), test))]
 pub const SCALE: f64 = 2.0;
 /// Pixels a picture may have, about 100 MB while it is made: a tall mail is drawn less fine than `SCALE`.
-#[cfg(any(not(target_os = "linux"), test))]
 const MOST_PIXELS: f64 = 25_000_000.0;
-/// For the pictures in the mail to be decoded once the page has its size.
-const SETTLES: Duration = Duration::from_millis(250);
-const MEASURE: &str = "Math.ceil(document.documentElement.scrollHeight)";
 /// Paper's margins, where the holes and folds go, are not wanted round a picture: a chat adds its own.
 const PICTURE_STYLE: &str = ".print-part{padding:20px 24px}";
 /// The name a shared picture has. Nothing of the mail is in it: the file may be seen by the app it goes to.
@@ -70,19 +62,11 @@ pub struct Picture {
 }
 
 thread_local! {
-    static VIEW: RefCell<Option<Held>> = const { RefCell::new(None) };
     /// How far the picture has come, for the journal and for a check that stops on the way.
     static STAGE: Cell<&'static str> = const { Cell::new("not begun") };
-    /// What the picture is drawn from and for, until it is delivered: what to start again with if the engine ends.
-    static JOB: RefCell<Option<(PrintDocument, Purpose)>> = const { RefCell::new(None) };
-    /// Numbers the webviews made, so that what a page that went still reports cannot act on the next one.
-    static MADE: Cell<u64> = const { Cell::new(0) };
-    /// Numbers the pictures asked for: the engine's ends are counted for one at a time.
+    /// Numbers the pictures asked for: what comes of an earlier one is let go, and the engine's ends are counted for one.
     static ASKED: Cell<u64> = const { Cell::new(0) };
-    static TRIES: RefCell<Tries> = const { RefCell::new(Tries::new()) };
 }
-
-static KEEPER: Keeper = Keeper { what: "the mail picture", ended: engine_ended };
 
 /// The stage the picture has reached, to the journal.
 fn reached(stage: &'static str) {
@@ -102,16 +86,7 @@ pub const fn can_share() -> bool {
     system::CAN_SHARE
 }
 
-/// The height the page is drawn at, from what it measured, and whether that cuts it. Nonsense is one line.
-#[must_use]
-pub fn drawn_height(measured: &str) -> (f64, bool) {
-    let height =
-        measured.trim().trim_matches('"').parse::<f64>().ok().filter(|height| height.is_finite() && *height >= 1.0);
-    height.map_or((1.0, false), |height| (height.min(TALLEST), height > TALLEST))
-}
-
 /// Pixels to a point for a page of this size: `SCALE`, or less for a tall one, never under one.
-#[cfg(any(not(target_os = "linux"), test))]
 #[must_use]
 pub fn scale_for(width: f64, height: f64) -> f64 {
     let area = width * height;
@@ -144,102 +119,14 @@ pub fn draw_for_check(app: &App, prepared: PrintDocument) {
     draw(app, for_a_picture(prepared), Purpose::Account);
 }
 
-/// The picture in an answer of `DevTools`, `{"data": "<base64 PNG>"}`. Nothing for anything else.
-#[cfg(any(target_os = "windows", test))]
-#[must_use]
-pub fn png_of_devtools(answer: &str) -> Option<Vec<u8>> {
-    use base64::Engine as _;
-
-    let answer: serde_json::Value = serde_json::from_str(answer).ok()?;
-    let png = base64::engine::general_purpose::STANDARD.decode(answer.get("data")?.as_str()?).ok()?;
-    png.starts_with(b"\x89PNG").then_some(png)
-}
-
-/// A device-independent bitmap, as Windows' clipboard takes one: a 40-byte header, then rows of blue, green, red and
-/// a spare byte, from the bottom row up.
-#[cfg(any(target_os = "windows", test))]
-#[must_use]
-pub fn dib(picture: &image::RgbaImage) -> Vec<u8> {
-    let (width, height) = picture.dimensions();
-    let mut out = Vec::with_capacity(40 + picture.as_raw().len());
-    out.extend_from_slice(&40_u32.to_le_bytes());
-    out.extend_from_slice(&i32::try_from(width).unwrap_or(0).to_le_bytes());
-    out.extend_from_slice(&i32::try_from(height).unwrap_or(0).to_le_bytes());
-    out.extend_from_slice(&1_u16.to_le_bytes());
-    out.extend_from_slice(&32_u16.to_le_bytes());
-    // `BI_RGB`, then the size, which may be 0 for it, the resolution and the palette, all unused.
-    out.extend_from_slice(&[0; 24]);
-    for row in picture.rows().rev() {
-        for pixel in row {
-            let [red, green, blue, _] = pixel.0;
-            out.extend_from_slice(&[blue, green, red, 0]);
-        }
-    }
-    out
-}
-
-/// How many rows of a full document drawn `pixels_wide` across keep it within `points_high` points of a page
-/// `points_wide` across: WebKitGTK draws the whole document, past where the picture is cut.
-#[cfg(any(target_os = "linux", test))]
-#[must_use]
-pub fn kept_rows(rows: i32, pixels_wide: i32, points_wide: f64, points_high: f64) -> i32 {
-    if pixels_wide <= 0 || points_wide.is_nan() || points_wide <= 0.0 || !points_high.is_finite() {
-        return rows;
-    }
-    let wanted = (points_high * f64::from(pixels_wide) / points_wide).ceil();
-    if wanted >= f64::from(rows) { rows } else { format!("{:.0}", wanted.max(1.0)).parse().unwrap_or(rows) }
-}
-
-/// Cairo's `ARGB32`, premultiplied, in the machine's order (blue first on every system the app runs on), as plain
-/// RGBA. Nothing when the sizes do not fit the data.
-#[cfg(any(target_os = "linux", test))]
-#[must_use]
-pub fn rgba_of_argb32(data: &[u8], width: i32, height: i32, stride: i32) -> Option<image::RgbaImage> {
-    let (width, height, stride) =
-        (u32::try_from(width).ok()?, u32::try_from(height).ok()?, usize::try_from(stride).ok()?);
-    let row_bytes = usize::try_from(width).ok()?.checked_mul(4)?;
-    if width == 0 || height == 0 || stride < row_bytes {
-        return None;
-    }
-    let mut picture = image::RgbaImage::new(width, height);
-    for (y, row) in picture.rows_mut().enumerate() {
-        let start = y.checked_mul(stride)?;
-        let source = data.get(start..start.checked_add(row_bytes)?)?;
-        let (quads, _) = source.as_chunks::<4>();
-        for (pixel, [blue, green, red, alpha]) in row.zip(quads) {
-            let straight = |channel: u8| {
-                if *alpha == 0 {
-                    0
-                } else {
-                    u8::try_from((u16::from(channel) * 255 + u16::from(*alpha) / 2) / u16::from(*alpha)).unwrap_or(255)
-                }
-            };
-            pixel.0 = [straight(*red), straight(*green), straight(*blue), *alpha];
-        }
-    }
-    Some(picture)
-}
-
 fn folder() -> Option<PathBuf> {
     // Inside the cache folder that quitting empties.
     Some(dirs::cache_dir()?.join(crate::guard::IDENTIFIER).join("shared"))
 }
 
-/// Where the page is drawn. An engine that draws a hidden page gets it at the window's corner, hidden; one that does
-/// not gets it shown, past the window's left edge, where the window clips it away.
-fn out_of_sight() -> LogicalPosition<f64> {
-    if system::DRAWS_HIDDEN { LogicalPosition::new(0.0, 0.0) } else { LogicalPosition::new(-(WIDTH + 64.0), 0.0) }
-}
-
-/// The page's place, `height` tall, where no one sees it.
-fn area(height: f64) -> Rect {
-    let at = out_of_sight();
-    crate::webviews::area("the mail picture", at.x, at.y, WIDTH, height)
-}
-
 pub fn go_away() {
-    drop(JOB.take());
-    drop(VIEW.take());
+    ASKED.set(ASKED.get() + 1);
+    engine::go_away();
 }
 
 /// Told once: the picture is the mail, readable by whoever gets it.
@@ -298,145 +185,30 @@ fn failed(what: &str) {
     actions::toast(toasts::FAILED);
 }
 
+/// By Blitz when it draws the reader's mail, and by the system's engine otherwise or when Blitz has none. The check's own
+/// mail always goes to the engine: it is what the check is of, and it asks for Blitz's drawing by itself.
 fn draw(app: &App, prepared: PrintDocument, purpose: Purpose) {
     go_away();
-    ASKED.set(ASKED.get() + 1);
-    make(app, prepared, purpose);
-}
-
-/// The engine behind the page ended before the picture was delivered: it is drawn again from the start in a new
-/// webview, a few times at most, and then fails as any picture that could not be drawn.
-fn engine_ended(_remedy: Remedy) {
-    let Some((prepared, purpose)) = JOB.with_borrow(Clone::clone) else { return };
-    if !TRIES.with_borrow_mut(|tries| tries.again(ASKED.get(), Instant::now())) {
-        crate::webviews::given_up(&KEEPER);
-        failed("the engine ended");
-        return;
+    if purpose == Purpose::Check || !page_view::chosen() {
+        return engine::make(app, prepared, purpose);
     }
-    let Some(app) = actions::main_window() else { return };
-    drop(VIEW.take());
-    reached("drawn again");
-    make(&app, prepared, purpose);
-}
-
-fn make(app: &App, prepared: PrintDocument, purpose: Purpose) {
-    let made = MADE.get() + 1;
-    MADE.set(made);
-    JOB.set(Some((prepared.clone(), purpose)));
-    reached("making the page");
-    let weak = app.as_weak();
-    let built = crate::webviews::page(&KEEPER, |builder| {
-        crate::switches::keep_to_drawing(builder)
-            .page_scripts_off()
-            .with_navigation_handler(|url| print_view::own_page(&url))
-            .with_on_page_load_handler(move |event, _| {
-                if matches!(event, PageLoadEvent::Finished) {
-                    let (weak, prepared) = (weak.clone(), prepared.clone());
-                    let _ = slint::invoke_from_event_loop(move || {
-                        if weak.upgrade().is_some() && MADE.get() == made {
-                            reached("page loaded");
-                            if purpose == Purpose::Check {
-                                check::page_loaded();
-                            }
-                            place(&prepared, purpose, made);
-                        }
-                    });
-                }
-            })
-            .with_html(print_view::page())
-            .with_incognito(true)
-            .with_bounds(area(1.0))
-            .with_visible(!system::DRAWS_HIDDEN)
-            .build_as_child(&app.window().window_handle())
-    });
-    match built {
-        Ok(view) => {
-            crate::webviews::scripts_settled(&view);
-            #[cfg(target_os = "linux")]
-            if purpose == Purpose::Check {
-                crate::webviews::icon_again(&view);
-            }
-            VIEW.set(Some(view));
-            reached("page made");
-        }
-        Err(error) => {
-            log::warn!("no webview for the mail picture: {}", crate::webviews::failure(&error));
-            failed("no webview");
-        }
-    }
-}
-
-fn place(prepared: &PrintDocument, purpose: Purpose, made: u64) {
-    let Some(script) = print_view::placing(prepared) else { return failed("no script") };
-    VIEW.with_borrow(|view| {
-        let Some(view) = view else { return };
-        let done = view.evaluate_script_with_callback(&script, move |_| {
-            let _ = slint::invoke_from_event_loop(move || {
-                if MADE.get() == made {
-                    reached("mail placed");
-                    measure(purpose, made);
-                }
-            });
-        });
-        if done.is_err() {
-            failed("not placed");
-        }
-    });
-}
-
-fn measure(purpose: Purpose, made: u64) {
-    VIEW.with_borrow(|view| {
-        let Some(view) = view else { return };
-        let done = view.evaluate_script_with_callback(MEASURE, move |measured| {
-            let (height, cut) = drawn_height(&measured);
-            let _ = slint::invoke_from_event_loop(move || {
-                if MADE.get() == made {
-                    reached("measured");
-                    log::debug!("the mail picture is {height:.0} points high");
-                    sized(height, cut, purpose, made);
-                }
-            });
-        });
-        if done.is_err() {
-            failed("not measured");
-        }
-    });
-}
-
-fn sized(height: f64, cut: bool, purpose: Purpose, made: u64) {
-    VIEW.with_borrow(|view| {
-        if let Some(view) = view {
-            crate::webviews::place_at(view, area(height));
-        }
-    });
-    Timer::single_shot(SETTLES, move || {
-        if MADE.get() != made {
+    let (asked, weak, spare) = (ASKED.get(), app.as_weak(), prepared.clone());
+    reached("drawing by Blitz");
+    let begun = blitz::draw(prepared, move |drawn| {
+        if ASKED.get() != asked {
             return;
         }
-        reached("drawing asked for");
-        let asked = VIEW.with_borrow(|view| {
-            view.as_ref().is_some_and(|view| {
-                system::capture(view, WIDTH, height, move |png| {
-                    // The webview goes on a later turn of the event loop, never inside its own callback: WebView2
-                    // is still in the call that brought the picture.
-                    let _ = slint::invoke_from_event_loop(move || {
-                        if MADE.get() != made {
-                            return;
-                        }
-                        reached("drawn");
-                        go_away();
-                        match png {
-                            Some(png) => deliver(&Picture { png, cut }, purpose),
-                            None => failed("not drawn"),
-                        }
-                    });
-                })
-            })
-        });
-        if !asked {
-            failed("no capture");
+        if let Some(picture) = drawn {
+            reached("drawn");
+            deliver(&picture, purpose);
+        } else if let Some(app) = weak.upgrade() {
+            log::info!("the mail picture goes to the system's engine");
+            engine::make(&app, spare, purpose);
         }
     });
+    if !begun {
+        failed("no thread");
+    }
 }
 
 fn deliver(picture: &Picture, purpose: Purpose) {

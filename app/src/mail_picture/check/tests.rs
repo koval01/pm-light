@@ -39,3 +39,11 @@ fn a_picture_that_came_back_says_so_with_its_width() {
     assert_eq!(revived(&png, 3), "revived=true\nrevived_width=9\nprocesses_ended=3\n");
     assert_eq!(revived(b"not a picture", 1), "revived=true\nrevived_width=0\nprocesses_ended=1\n");
 }
+
+#[test]
+fn the_note_says_what_blitz_drew() {
+    let mut png = Vec::new();
+    image::RgbaImage::new(7, 2).write_to(&mut Cursor::new(&mut png), image::ImageFormat::Png).unwrap_or_default();
+    assert_eq!(by_blitz(Some(&Picture { png, cut: false })), "blitz_width=7\nblitz_height=2\n");
+    assert_eq!(by_blitz(None), "blitz=failed\n");
+}

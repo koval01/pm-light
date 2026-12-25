@@ -1,7 +1,7 @@
 //! WebKitGTK draws the whole document into a cairo surface, and the GTK clipboard takes it as a picture. There is no
 //! one menu for sharing on Linux.
 
-use super::{kept_rows, rgba_of_argb32};
+use super::pixels::{kept_rows, rgba_of_argb32};
 use crate::App;
 use gtk::{
     cairo::ImageSurface,

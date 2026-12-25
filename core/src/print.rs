@@ -8,7 +8,6 @@ use crate::{
     model::{Address, Message},
     text::escape,
 };
-use qrcode::{EcLevel, QrCode};
 use serde::{Deserialize, Serialize};
 use std::fmt::Write;
 
@@ -147,6 +146,8 @@ pub struct Codes {
 pub struct PrintPart {
     /// Sits outside the mail's shadow root: the marks must not be reached by a mail's styles.
     pub marks: String,
+    /// The sender, the subject and the rest above the mail, written here and not by the mail.
+    pub head: String,
     pub html: String,
 }
 
@@ -301,40 +302,13 @@ fn fit(options: &PrintOptions) -> String {
     )
 }
 
-/// A code as pixels for the screen, with its quiet zone: black on white, four bytes each.
-#[must_use]
-pub fn qr_pixels(text: &str, module: u32) -> Option<(Vec<u8>, u32)> {
-    const QUIET_MODULES: u32 = 4;
-    let code = QrCode::with_error_correction_level(text, EcLevel::M).ok()?;
-    let width = u32::try_from(code.width()).ok()?;
-    let side = (width + QUIET_MODULES * 2) * module;
-    let colors = code.to_colors();
-    let mut pixels = vec![255_u8; (side * side * 4) as usize];
-    for (at, pixel) in pixels.as_chunks_mut::<4>().0.iter_mut().enumerate() {
-        let at = u32::try_from(at).ok()?;
-        let (x, y) = ((at % side) / module, (at / side) / module);
-        let inside = x >= QUIET_MODULES && y >= QUIET_MODULES && x < width + QUIET_MODULES && y < width + QUIET_MODULES;
-        if inside {
-            let place = ((y - QUIET_MODULES) * width + (x - QUIET_MODULES)) as usize;
-            if colors.get(place).is_some_and(|color| *color == qrcode::Color::Dark) {
-                pixel[..3].fill(0);
-            }
-        }
-    }
-    Some((pixels, side))
-}
-
 #[must_use]
 pub fn document(items: &[PrintItem<'_>], options: &PrintOptions, labels: &PrintLabels) -> PrintDocument {
     let parts = items.iter().enumerate().map(|(index, item)| PrintPart {
         // A folded letter is held by its first sheet, and engines differ on repeating anything.
         marks: if index == 0 || options.new_sheet_each { marks(options) } else { String::new() },
-        html: format!(
-            r#"{}<div class="print-body">{}</div>{}"#,
-            heading(item, options, labels),
-            item.body,
-            item.codes.last_sheets
-        ),
+        head: heading(item, options, labels),
+        html: format!(r#"<div class="print-body">{}</div>{}"#, item.body, item.codes.last_sheets),
     });
     PrintDocument { style: style(options), fit: fit(options), parts: parts.collect() }
 }
@@ -355,10 +329,12 @@ pub fn test_sheet(options: &PrintOptions, labels: &PrintLabels) -> PrintDocument
     ticks.push_str(&marks(options));
     let html = format!("<h1>{}</h1><p>{}</p>", escape(&labels.test_title), escape(&labels.test_text));
     let style = format!("{}.tick{{position:absolute;left:9mm;font:7pt system-ui,sans-serif}}", style(options));
-    PrintDocument { style, fit: fit(options), parts: vec![PrintPart { marks: ticks, html }] }
+    PrintDocument { style, fit: fit(options), parts: vec![PrintPart { marks: ticks, head: String::new(), html }] }
 }
 
+mod qr;
 mod sample;
+pub use qr::qr_pixels;
 pub use sample::sample_document;
 
 #[cfg(test)]

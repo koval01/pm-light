@@ -296,7 +296,7 @@ fn moved(app: &App) {
 }
 
 /// The reader's page around a cleaned mail, with what Blitz needs written out for it.
-fn page_of(number: u64, html: &str, dark: Option<&crate::mail_view::Dark>) -> String {
+pub fn page_of(number: u64, html: &str, dark: Option<&crate::mail_view::Dark>) -> String {
     let hinted = pm_light_core::html::hints::hints(html);
     let style = format!("{}{}", pm_light_core::page::READER_STYLE, hinted.style);
     crate::mail_view::document(number, &hinted.html, &style, dark)

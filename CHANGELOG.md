@@ -32,6 +32,8 @@ A fixed vulnerability is always listed, with its advisory.
   sign-in, the mail and the settings of an earlier version, which must be closed. macOS may ask whether PM Light may read
   what the earlier version kept: choose Always Allow. It also asks anew about notifications, and PM Light has to be chosen
   again as the program for mail links. Going back to an earlier version means signing in there anew.
+- Copying or sharing a mail as a picture starts no web engine any more: Blitz draws it inside the app, as it draws the
+  open mail. The system's engine still does it when Settings choose it, or when Blitz does not take a mail.
 
 ### Fixed
 
