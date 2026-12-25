@@ -31,6 +31,9 @@ mail when the preferences choose it over the system's web view (`core/src/page.r
   box; an unknown name counts in digits, as CSS says. An item that shows no mark is counted, and in text written from
   the right the point stands on the left of its number.
 
+- `src/layout/thin_lines.rs`, new, called by `set_final_layout` in `layout/mod.rs`: a border thinner than a pixel keeps
+  one pixel, and its box the room for it. Upstream rounds every edge to whole pixels, which left out a line of half a
+  pixel at about every other place it could stand.
 - `src/node/reduced.rs`, new: a picture is held as its file, and its points are made at the size it is drawn, every
   point counted, when `vendor/blitz-paint` asks. Those the last paint drew stay for the next one, four sizes of each at
   most, and the rest are let go (`let_go_of_undrawn`, in `src/document.rs` for the page). Upstream decodes every picture
