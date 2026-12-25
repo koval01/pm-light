@@ -2,6 +2,8 @@
 
 use super::*;
 
+mod lines;
+
 const WIDE: u32 = 600;
 const RED: [u8; 4] = [255, 0, 0, 255];
 const BLUE: [u8; 4] = [0, 0, 255, 255];
