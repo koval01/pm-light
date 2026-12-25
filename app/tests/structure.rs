@@ -105,8 +105,8 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ("app/src/mail_view/layer.rs", 3, "WebKit's snapshot and AppKit's PNG, which objc2 marks unsafe"),
     (
         "app/src/memory.rs",
-        8,
-        "giving memory back and reading its physical footprint are C calls, and no crate already here wraps them",
+        7,
+        "reading a process's memory and its name are C calls, and no crate already here wraps them",
     ),
     ("app/src/memory/freed.rs", 1, "mimalloc's own call to give memory back, which its crate does not wrap"),
     (
