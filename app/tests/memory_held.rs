@@ -1,8 +1,8 @@
 //! A quick run through mails full of photographs, on the threads the app has, held to a limit of memory. A test of the
 //! page alone passed while the app held 300 MB: the mail was small, and what its threads had freed stayed with the
 //! program. So pictures are gathered here by several tasks, sealed on others, put into a page on a third, as in the app.
-//! On macOS, whose figure is the one a person sees.
-#![cfg(all(target_os = "macos", not(checked_memory)))]
+//! On macOS and Linux, by the count each system's footer shows.
+#![cfg(all(any(target_os = "macos", target_os = "linux"), not(checked_memory)))]
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use image::{RgbImage, codecs::jpeg::JpegEncoder};
@@ -19,6 +19,9 @@ use std::{
 
 #[path = "../src/memory/freed.rs"]
 mod freed;
+#[cfg(target_os = "linux")]
+#[path = "../src/memory/rollup.rs"]
+mod rollup;
 
 const MAILS: usize = 16;
 const PHOTOS: u32 = 12;
@@ -27,6 +30,7 @@ const PHOTOS: u32 = 12;
 const MOST: u64 = 60;
 const LEFT: u64 = 25;
 
+#[cfg(target_os = "macos")]
 fn megabytes() -> Option<u64> {
     let mut usage = std::mem::MaybeUninit::<libc::rusage_info_v0>::uninit();
     let own = i32::try_from(std::process::id()).ok()?;
@@ -35,6 +39,11 @@ fn megabytes() -> Option<u64> {
         (libc::proc_pid_rusage(own, libc::RUSAGE_INFO_V0, usage.as_mut_ptr().cast()) == 0)
             .then(|| usage.assume_init().ri_phys_footprint / (1024 * 1024))
     }
+}
+
+#[cfg(target_os = "linux")]
+fn megabytes() -> Option<u64> {
+    Some(rollup::private_in(&std::fs::read_to_string("/proc/self/smaps_rollup").ok()?)?.held / (1024 * 1024))
 }
 
 /// A picture the size of a photograph, with grain enough to weigh as one.

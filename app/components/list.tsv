@@ -453,7 +453,7 @@ libloading	0.8.9	ISC	https://github.com/nagisa/rust_libloading/	mwl
 liblzma	0.4.9	MIT OR Apache-2.0	https://github.com/portable-network-archive/liblzma-rs	mwl
 liblzma-sys	0.4.9	MIT OR Apache-2.0	https://github.com/portable-network-archive/liblzma-rs	mwl
 libm	0.2.16	MIT	https://github.com/rust-lang/compiler-builtins	mwl
-libmimalloc-sys	0.1.49	MIT	https://github.com/purpleprotocol/mimalloc_rust/tree/master/libmimalloc-sys	wl
+libmimalloc-sys	0.1.49	MIT	https://github.com/purpleprotocol/mimalloc_rust/tree/master/libmimalloc-sys	w
 libseat	0.2.4	MIT	https://github.com/PolyMeilex/libseat-rs	l
 libseat-sys	0.2.0	MIT	https://github.com/PolyMeilex/libseat-rs	l
 libsqlite3-sys	0.40.0	MIT	https://github.com/rusqlite/rusqlite	mwl
@@ -484,7 +484,7 @@ memchr	2.8.3	Unlicense OR MIT	https://github.com/BurntSushi/memchr	mwl
 memmap2	0.9.12	MIT OR Apache-2.0	https://github.com/RazrFalcon/memmap2-rs	mwl
 memoffset	0.9.1	MIT	https://github.com/Gilnaa/memoffset	mwl
 metrics	0.24.6	MIT	https://github.com/metrics-rs/metrics	mwl
-mimalloc	0.1.52	MIT	https://github.com/purpleprotocol/mimalloc_rust	wl
+mimalloc	0.1.52	MIT	https://github.com/purpleprotocol/mimalloc_rust	w
 mime	0.3.17	MIT OR Apache-2.0	https://github.com/hyperium/mime	mwl
 mime_guess	2.0.5	MIT	https://github.com/abonander/mime_guess	mwl
 minimal-lexical	0.2.1	MIT/Apache-2.0	https://github.com/Alexhuszagh/minimal-lexical	mwl
@@ -817,8 +817,8 @@ thiserror	1.0.69	MIT OR Apache-2.0	https://github.com/dtolnay/thiserror	mwl
 thiserror	2.0.21	MIT OR Apache-2.0	https://github.com/dtolnay/thiserror	mwl
 thiserror-impl	1.0.69	MIT OR Apache-2.0	https://github.com/dtolnay/thiserror	mwl
 thiserror-impl	2.0.21	MIT OR Apache-2.0	https://github.com/dtolnay/thiserror	mwl
-tikv-jemalloc-sys	0.8.0+5.4.0-1-g27ab18cd0c6e61b78bd38b900d106509f257fd72	MIT/Apache-2.0	https://github.com/tikv/jemallocator	m
-tikv-jemallocator	0.8.0	MIT/Apache-2.0	https://github.com/tikv/jemallocator	m
+tikv-jemalloc-sys	0.8.0+5.4.0-1-g27ab18cd0c6e61b78bd38b900d106509f257fd72	MIT/Apache-2.0	https://github.com/tikv/jemallocator	ml
+tikv-jemallocator	0.8.0	MIT/Apache-2.0	https://github.com/tikv/jemallocator	ml
 time	0.3.55	MIT OR Apache-2.0	https://github.com/time-rs/time	mwl
 time-core	0.1.9	MIT OR Apache-2.0	https://github.com/time-rs/time	mwl
 time-macros	0.2.32	MIT OR Apache-2.0	https://github.com/time-rs/time	mwl

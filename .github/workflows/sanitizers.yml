@@ -2,7 +2,7 @@
 # every read and write of the core's tests, with LeakSanitizer after them, and of the app's tests on Linux and macOS,
 # which aim at the app's `unsafe` calls into the systems: hostile PDFs, pasteboards, process numbers that do not exist,
 # zoom. Miri runs the core's pure code, where no system call stands in its way, and the hostile mail runs sealed in a
-# container. A build for the sanitizer takes `--cfg checked_memory`, which swaps mimalloc for the system's allocator,
+# container. A build for the sanitizer takes `--cfg checked_memory`, which swaps jemalloc for the system's allocator,
 # whose every block it sees. They need a nightly compiler; the app itself never does.
 name: Sanitizers
 

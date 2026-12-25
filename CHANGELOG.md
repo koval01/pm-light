@@ -39,6 +39,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- On Linux the app kept much of the memory it had finished with: after a run through mails of photographs 190 MB stayed,
+  where 9 to 25 do now. What a closed editor leaves in the system's own libraries goes back too.
 - On Linux the memory shown in the footer counted code read from the disk, which the system drops when it needs the room.
   It now counts what the app holds, as on macOS and Windows.
 - On Linux, WebKitGTK held several hundred megabytes after stepping through mail drawn by the system's engine, and one of
