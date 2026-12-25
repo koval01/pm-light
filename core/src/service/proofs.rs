@@ -93,7 +93,7 @@ impl Service {
             recipients: message.meta.to.iter().chain(&message.cc).map(|to| to.email.clone()).collect(),
             date: message.meta.date,
             subject: message.meta.subject.clone(),
-            text: text_of(&message),
+            text: text_of(message),
             attachments: message.attachments.iter().map(|file| file.name.clone()).collect(),
         };
         let seal = seal::pack(&mail, |text| self.crypto.clearsign(text, &address_id))?;
