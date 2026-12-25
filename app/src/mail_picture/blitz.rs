@@ -38,7 +38,7 @@ fn sight(scale: f64) -> Sight {
 fn pages(prepared: &PrintDocument, fonts: &Fonts) -> Option<Vec<Page>> {
     let part = prepared.parts.first()?;
     let head = format!(
-        r#"<!doctype html><html><head><meta charset="utf-8"><style>{}{HEAD_STYLE}</style></head><body>{}</body></html>"#,
+        r#"<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="x-dns-prefetch-control" content="off"><style>{}{HEAD_STYLE}</style></head><body>{}</body></html>"#,
         prepared.fit, part.head
     );
     let open = |html: &str| {
