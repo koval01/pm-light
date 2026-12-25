@@ -8,16 +8,16 @@ use std::{
 };
 
 // AddressSanitizer sees only the system's allocator: a build for it (`--cfg checked_memory`) leaves both others out.
-#[cfg(all(not(checked_memory), target_os = "macos"))]
+#[cfg(all(not(checked_memory), any(target_os = "macos", target_os = "linux")))]
 #[global_allocator]
 static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
-#[cfg(all(not(checked_memory), not(target_os = "macos")))]
+#[cfg(all(not(checked_memory), target_os = "windows"))]
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// Hands what this thread has freed back to the system, for a thread with nothing left to do.
-#[cfg(all(not(checked_memory), not(target_os = "macos")))]
+#[cfg(all(not(checked_memory), target_os = "windows"))]
 pub fn give_back() {
     unsafe extern "C" {
         /// From `mimalloc`, which the program is linked with.
@@ -30,7 +30,7 @@ pub fn give_back() {
 }
 
 /// jemalloc gives back as it goes, and so does the system's allocator in a build for `AddressSanitizer`.
-#[cfg(any(checked_memory, target_os = "macos"))]
+#[cfg(any(checked_memory, not(target_os = "windows")))]
 pub const fn give_back() {}
 
 /// How long a worker keeps what it has freed, at the least: giving back takes time of its own.

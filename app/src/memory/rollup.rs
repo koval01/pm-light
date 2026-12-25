@@ -20,5 +20,7 @@ pub fn private_in(rollup: &str) -> Option<Private> {
     Some(Private { held: field("Private_Dirty")?, of_files: field("Private_Clean")? })
 }
 
+// By its path: `app/tests/memory_held.rs` takes this file in, and would look for it beside `memory`.
 #[cfg(test)]
+#[path = "rollup/tests.rs"]
 mod tests;

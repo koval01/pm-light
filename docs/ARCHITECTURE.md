@@ -81,10 +81,11 @@ What holds them down:
 - **The window's frames.** Two surfaces are taken in turn and only what changed is drawn: `softbuffer` made a new one
   for every frame and repainted the window whole. See `vendor/softbuffer/PATCHED.md`.
 - **Memory is returned every 10 s**, from the program's heap and the system's. Steadiness comes first.
-- **The allocator** is jemalloc on macOS, set to give back at once what is freed and to share one arena
-  (`.cargo/config.toml`), and mimalloc on Windows and Linux. With mimalloc a quick run through the list showed 300 MB on
+- **The allocator** is jemalloc on macOS and Linux, set to give back at once what is freed and to share one arena
+  (`.cargo/config.toml`), and mimalloc on Windows. With mimalloc a quick run through the list showed 300 MB on
   macOS while the program needed 10 to 35: it keeps blocks of one size in pages of 4 MB, for each thread. The same run
-  stays under 90 MB with jemalloc. `app/tests/memory_held.rs` opens mails of photographs on the threads the app has and
+  stays under 90 MB with jemalloc. On Linux, mails of photographs left 190 MB with mimalloc and 9 to 25 with
+  jemalloc. `app/tests/memory_held.rs` opens mails of photographs on the threads the app has and
   holds them to a limit.
 
 The footer shows the RAM the app takes as the system reports it, `phys_footprint`, with WebKit's processes added. On

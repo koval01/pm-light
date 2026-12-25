@@ -14,6 +14,7 @@ mod freed;
 mod linux;
 #[cfg(any(target_os = "linux", test))]
 mod rollup;
+mod system_heap;
 
 const EVERY: Duration = Duration::from_secs(10);
 const SETTLED: Duration = Duration::from_secs(3);
@@ -23,24 +24,10 @@ thread_local! {
     static TIMER: RefCell<Option<Timer>> = const { RefCell::new(None) };
 }
 
-/// The system's libraries use their own heap, which keeps holes it could return.
-#[cfg(target_os = "macos")]
-fn give_back_system_heap() {
-    unsafe extern "C" {
-        fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize;
-    }
-    // Safety: no zone means all of them, and a goal of zero means as much as there is.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) };
-}
-
-#[cfg(not(target_os = "macos"))]
-const fn give_back_system_heap() {}
-
 /// The figure the footer shows, after the heaps gave back what they could: for the account check's memory rounds.
 pub fn settled_megabytes() -> Option<u64> {
     give_back();
-    give_back_system_heap();
+    system_heap::give_back();
     system::used().map(megabytes)
 }
 
@@ -56,7 +43,7 @@ pub struct Parts {
 /// `settled_megabytes`, taken apart.
 pub fn settled_parts() -> Option<Parts> {
     give_back();
-    give_back_system_heap();
+    system_heap::give_back();
     parts_now()
 }
 
@@ -346,7 +333,7 @@ pub fn start(app: &App) {
     let timer = Timer::default();
     timer.start(TimerMode::Repeated, EVERY, move || {
         give_back();
-        give_back_system_heap();
+        system_heap::give_back();
         if let Some(app) = weak.upgrade().filter(|app| app.window().is_visible()) {
             show(&app);
         }
