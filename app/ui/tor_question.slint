@@ -1,0 +1,91 @@
+// Tor, told about and offered: at a first start, before anything goes out, and again from the sign-in screen, where it
+// shows the way this start took.
+
+import { Theme } from "base.slint";
+import { Segmented } from "settings.slint";
+import { SmallButton } from "buttons.slint";
+
+export component TorQuestion inherits Rectangle {
+    // 0 Tor, 1 directly.
+    in-out property <int> way;
+    // 0 Proton's onion site, 1 an exit relay.
+    in-out property <int> route;
+    // Whether Tor is wanted, and whether by the onion site.
+    callback answered(bool, bool);
+    background: Theme.window;
+    TouchArea { }
+    VerticalLayout {
+        alignment: center;
+        padding-left: max(24px, (root.width - 540px) / 2);
+        padding-right: max(24px, (root.width - 540px) / 2);
+        spacing: 14px;
+        Text {
+            text: @tr("Connect through Tor?");
+            color: Theme.foreground;
+            font-size: 22px;
+            font-weight: 700;
+            wrap: word-wrap;
+        }
+        Text {
+            text: @tr("Tor sends the app's connections through three relays run by volunteers around the world. Proton and your network then cannot see your address, and no one on the way sees both who you are and where you connect.");
+            color: Theme.muted;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+        Segmented {
+            options: [@tr("Use Tor"), @tr("Connect directly")];
+            selected: root.way;
+            chosen(index) => { root.way = index; }
+        }
+        Text {
+            // Three lines, the most either takes in most languages: what is under it then does not move with the choice.
+            min-height: 48px;
+            text: root.way == 0
+                ? @tr("It is slower, and Proton may ask more often that you show you are a person. Links in mail still open in your browser, outside Tor, and the app asks before each one.")
+                : @tr("Proton and your network see your computer's address, as with any website. The connection is encrypted, and Proton's keys are checked, just the same.");
+            color: Theme.muted;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+        // Kept in its place while it does not apply: the button under it does not move.
+        VerticalLayout {
+            visible: root.way == 0;
+            spacing: 14px;
+            Text {
+                text: @tr("Route");
+                color: Theme.foreground;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            Segmented {
+                options: [@tr("Proton's onion site"), @tr("Through an exit relay")];
+                selected: root.route;
+                chosen(index) => { root.route = index; }
+            }
+            Text {
+                min-height: 32px;
+                text: root.route == 0
+                    ? @tr("Recommended. The connection never leaves Tor, and Proton's own onion address proves the other end is Proton.")
+                    : @tr("Leaves Tor at an exit relay for Proton's usual address, where Proton's pinned keys still guard the session.");
+                color: Theme.faint;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+        HorizontalLayout {
+            alignment: start;
+            SmallButton {
+                text: @tr("Continue");
+                ghost: false;
+                large: true;
+                clicked => { root.answered(root.way == 0, root.route == 0); }
+            }
+        }
+        Text {
+            text: @tr("You can change this at any time in Settings, under Connection.");
+            color: Theme.faint;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+    }
+}

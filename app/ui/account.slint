@@ -140,6 +140,8 @@ export component AccountPanel {
     in property <AccountCard> card;
     // "all", "settings", "lock", "sign-out", "add", "close", or the choice of another account.
     callback chosen(string);
+    // The address, to be copied.
+    callback copied(string);
 
     // Anywhere outside the panel closes it.
     TouchArea { clicked => { root.chosen("close"); } }
@@ -185,6 +187,7 @@ export component AccountPanel {
                     }
                 }
                 VerticalLayout {
+                    horizontal-stretch: 1;
                     alignment: center;
                     spacing: 2px;
                     Text {
@@ -200,6 +203,20 @@ export component AccountPanel {
                         text: root.card.email;
                         hidden: Theme.cover-accounts;
                         size: 12px;
+                    }
+                }
+                Rectangle {
+                    y: (parent.height - self.height) / 2;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 8px;
+                    background: copy.has-hover ? Theme.hover : transparent;
+                    accessible-role: button;
+                    accessible-label: @tr("Copy the address");
+                    Icon { width: 16px; height: 16px; source: @image-url("icons/copy.svg"); tint: Theme.muted; }
+                    copy := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.copied(root.card.email); }
                     }
                 }
             }

@@ -92,8 +92,9 @@ export component AuthScreen {
     }
 
     // Where a blocked DNS server or Proton stops a person: at the start of a sign-in, and while waiting for the
-    // network. Another DNS server and Tor are offered there, unless this start already goes through Tor.
+    // network. Tor is offered there, or the way without it, and another DNS server unless this start goes through Tor.
     property <bool> dns-offered: !Auth.through-tor && (Auth.step == 1 || Auth.step == 5);
+    property <bool> tor-offered: Auth.step == 1 || Auth.step == 5;
     // Proton's key did not match: someone is in between, or Proton changed its keys and only an update helps.
     property <bool> releases-offered: (Auth.step == 1 && Auth.error == 2) || (Auth.step == 5 && Auth.waiting-for == 2);
     property <bool> journal-offered: Auth.step == 1 || Auth.step == 2 || Auth.step == 3 || Auth.step == 5;
@@ -333,7 +334,7 @@ export component AuthScreen {
                         text: Say.text("dns.open");
                         clicked => { Auth.dns-requested(); }
                     }
-                    if root.dns-offered: JournalLink {
+                    if root.tor-offered: JournalLink {
                         size: 13px;
                         text: Say.text("tor.open");
                         clicked => { Auth.tor-requested(); }
@@ -373,7 +374,7 @@ export component AuthScreen {
             text: Say.text("dns.open");
             clicked => { Auth.dns-requested(); }
         }
-        if root.dns-offered: JournalLink {
+        if root.tor-offered: JournalLink {
             tint: Theme.faint;
             text: Say.text("tor.open");
             clicked => { Auth.tor-requested(); }

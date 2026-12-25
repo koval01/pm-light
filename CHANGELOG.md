@@ -24,8 +24,13 @@ A fixed vulnerability is always listed, with its advisory.
   covering them unasked. Settings, Application, has a switch for each kind: account addresses, sign-ins, recovery
   contacts and payment methods. After an update everything stays as it was until you answer.
 
+- The address in the account panel has a button that copies it.
+- While the app starts it shows a line on security, by one of six authors, another at each start.
+
 ### Changed
 
+- The question about Tor shows what is chosen, Tor or a direct connection, and the route through Tor only while Tor is.
+  Asked again from the sign-in screen it shows the way this start took, also with Tor on, where it was not offered.
 - Opening an account, at a start or by switching to it, asks Proton for less: the user and the number of unread mails were
   asked for twice within a second.
 - The app keeps its data under `org.koval-dev.pm-light`, without Proton's name in it. The first start takes over the

@@ -1102,6 +1102,10 @@ fn the_window_looks_as_it_did() {
     app.set_auto_delete(false);
     conversation(&app, &mut shoot_at);
     several_accounts(&app, &mut shoot_at);
+    // After the others: each picture moves the clock of the animations, and one put between them would change theirs.
+    app.set_asking_tor(true);
+    app.set_tor_way(1);
+    shoot_at("tor-question-direct", 900, 580, 1.0);
 
     // Last, since the one window of this test now draws another: the journal in its own.
     app.hide().expect("hidden");

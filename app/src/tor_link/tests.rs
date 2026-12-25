@@ -74,19 +74,46 @@ fn a_relay_is_shown_by_country_and_address() {
     assert_eq!(super::hop_text(&unknown), "??");
 }
 
+const DIRECT: TorChoice = TorChoice { on: false, route: Route::Onion };
+const ONION: TorChoice = TorChoice { on: true, route: Route::Onion };
+const EXIT: TorChoice = TorChoice { on: true, route: Route::Exit };
+
 #[test]
 fn the_first_answer_of_a_start_takes_its_way() {
-    for on in [true, false] {
-        assert_eq!(super::answered(false, TorChoice { on, route: Route::Onion }), super::Answer::Go);
+    for choice in [DIRECT, ONION, EXIT] {
+        assert_eq!(super::answered(false, TorChoice::default(), choice), super::Answer::Go);
     }
 }
 
 #[test]
-fn tor_asked_for_after_a_direct_start_starts_the_app_again() {
-    assert_eq!(super::answered(true, TorChoice { on: true, route: Route::Exit }), super::Answer::StartAgain);
+fn another_way_through_tor_starts_the_app_again() {
+    for (now, choice) in [(DIRECT, ONION), (DIRECT, EXIT), (ONION, EXIT), (EXIT, ONION)] {
+        assert_eq!(super::answered(true, now, choice), super::Answer::StartAgain, "{now:?} to {choice:?}");
+    }
+}
+
+/// It did nothing: the question came back only to a start without Tor, where a no was what was already so.
+#[test]
+fn directly_asked_for_while_tor_is_on_leaves_it() {
+    for now in [ONION, EXIT] {
+        assert_eq!(super::answered(true, now, DIRECT), super::Answer::Leave);
+    }
 }
 
 #[test]
-fn directly_again_changes_nothing() {
-    assert_eq!(super::answered(true, TorChoice { on: false, route: Route::Onion }), super::Answer::Keep);
+fn the_way_already_taken_changes_nothing() {
+    for now in [DIRECT, ONION, EXIT] {
+        assert_eq!(super::answered(true, now, now), super::Answer::Keep);
+    }
+    let other_route = TorChoice { on: false, route: Route::Exit };
+    assert_eq!(super::answered(true, DIRECT, other_route), super::Answer::Keep);
+}
+
+/// With Tor on and with Tor off the question looked the same.
+#[test]
+fn the_question_shows_the_way_of_this_start() {
+    assert_eq!(super::shown(None), (0, 0));
+    assert_eq!(super::shown(Some(DIRECT)), (1, 0));
+    assert_eq!(super::shown(Some(ONION)), (0, 0));
+    assert_eq!(super::shown(Some(EXIT)), (0, 1));
 }

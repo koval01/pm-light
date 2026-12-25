@@ -2,8 +2,7 @@
 
 An unofficial desktop client for Proton Mail, called Proton Mail Light up to 0.2, all in Rust: the window is drawn by
 Slint, and a system webview shows only what is HTML. Author: Yaroslav Koval (GitHub `koval01`). Released only as an app,
-there is no browser release. The code is to be published at https://github.com/koval01/pm-light, and the app links
-there.
+there is no browser release. The code is public at https://github.com/koval01/pm-light, and the app links there.
 
 The product and the docs always say that the client is unofficial and is not affiliated with Proton AG.
 
@@ -207,14 +206,12 @@ exception carries `#[expect(..., reason = "...")]` at the one place it is needed
 fenced off whole. Before handing work over: `scripts/check.sh`, `scripts/platforms.sh`, and for anything in the
 window, a look at the bundle running.
 
-`.github/workflows/build.yml` does the same on Windows and Linux on every push to main and every pull request, and on
-macOS when started by hand or for a release. It starts the app on each with `--check-picture`, which draws a made-up
-mail through the system's web engine: read `started.png` and `picture.png` after a change that touches them. Minutes
-on the private repository are few, macOS's count ten times: push seldom, several changes at once.
-`security.yml` runs cargo-deny, gitleaks and zizmor; `codeql.yml`, `scorecard.yml` and dependency review wait for
-the repository to be public. A release is a tag `v<version>` (`release.yml`). The protection of `main` is
-`.github/rulesets/main.json`, which GitHub takes only from a public repository (or GitHub Pro): once public, apply it
-with `gh api -X POST repos/koval01/pm-light/rulesets --input .github/rulesets/main.json`. Admins may bypass it.
+`.github/workflows/build.yml` does the same on macOS, Windows and Linux for every push to main and every pull request.
+It starts the app on each with `--check-picture`, which draws a made-up mail through the system's web engine: read
+`started.png` and `picture.png` after a change that touches them. A run takes about an hour: push seldom, several
+changes at once. `security.yml` runs cargo-deny, gitleaks, zizmor and, on pull requests, dependency review;
+`codeql.yml` and `scorecard.yml` run beside it. A release is a tag `v<version>` (`release.yml`). The protection of
+`main` is `.github/rulesets/main.json`, applied to the repository.
 
 ## Checking
 
