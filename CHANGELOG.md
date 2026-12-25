@@ -35,6 +35,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- On Linux the memory shown in the footer counted code read from the disk, which the system drops when it needs the room.
+  It now counts what the app holds, as on macOS and Windows.
 - On Linux, WebKitGTK held several hundred megabytes after stepping through mail drawn by the system's engine, and one of
   its processes outlived its last page. It now lives within a limit, and ends with its last page.
 - The search in the settings finds each setting by its name. It knew only some of them, and "tray" found nothing (#145).

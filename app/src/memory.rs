@@ -4,10 +4,16 @@
 
 use crate::App;
 pub use freed::{give_back, worker_rests};
+#[cfg(target_os = "linux")]
+use linux as system;
 use slint::{ComponentHandle, Timer, TimerMode};
 use std::{cell::RefCell, time::Duration};
 
 mod freed;
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(any(target_os = "linux", test))]
+mod rollup;
 
 const EVERY: Duration = Duration::from_secs(10);
 const SETTLED: Duration = Duration::from_secs(3);
@@ -60,6 +66,18 @@ pub fn parts_now() -> Option<Parts> {
     Some(Parts { megabytes: megabytes(total), own_megabytes: megabytes(own), processes })
 }
 
+/// What no figure here counts: the pages of files, as code is, that only the app maps. The system takes them back at will
+/// and reads them again from the disk. The long run writes them down beside the figure, on Linux alone.
+#[cfg(target_os = "linux")]
+pub fn file_megabytes() -> Option<u64> {
+    system::of_files().map(megabytes)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub const fn file_megabytes() -> Option<u64> {
+    None
+}
+
 /// The whole and this process's part, each process measured once, so the part is never more than the whole.
 #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows", test))]
 fn added_up<P: PartialEq + Copy>(own: P, measured: &[(P, u64)]) -> Option<(u64, u64, usize)> {
@@ -103,19 +121,6 @@ fn descendants(own: u32, processes: &[(u32, u32)]) -> Vec<u32> {
 fn parent_in_stat(stat: &str) -> Option<u32> {
     let (_, fields) = stat.rsplit_once(')')?;
     fields.split_whitespace().nth(1)?.parse().ok()
-}
-
-/// The private memory in a process's `/proc/<pid>/smaps_rollup`: the pages it holds that no other process shares, in
-/// bytes. That is what Task Manager counts on Windows, and what is left of the resident pages once the libraries every
-/// GTK program maps are taken out. Both lines must be there and read whole, or there is no figure.
-#[cfg(any(target_os = "linux", test))]
-fn private_in_rollup(rollup: &str) -> Option<u64> {
-    let field = |name: &str| -> Option<u64> {
-        let line = rollup.lines().find_map(|line| line.strip_prefix(name)?.strip_prefix(':'))?;
-        let kilobytes = line.trim().strip_suffix("kB")?.trim_end().parse::<u64>().ok()?;
-        kilobytes.checked_mul(1024)
-    };
-    field("Private_Clean")?.checked_add(field("Private_Dirty")?)
 }
 
 const fn megabytes(bytes: u64) -> u64 {
@@ -204,65 +209,6 @@ mod system {
         let count = unsafe { proc_listallpids(pids.as_mut_ptr().cast(), size) };
         pids.truncate(usize::try_from(count).ok()?);
         Some(pids.into_iter().filter(|pid| *pid == own || (responsible(*pid) == ours && is_webkit(*pid))).collect())
-    }
-}
-
-#[cfg(target_os = "linux")]
-mod system {
-    /// The private memory of the program and of every process under it: WebKitGTK's web and network processes, and
-    /// the sandbox between them and the program. Resident pages would count every shared library whole, GTK's and
-    /// WebKit's among them, and made the program alone look four times larger than on the other systems.
-    ///
-    /// In a Flatpak the portal starts WebKit's processes, not the program, and they are not under it: there the figure
-    /// is the program's alone.
-    pub fn used() -> Option<u64> {
-        parts().map(|(total, _, _)| total)
-    }
-
-    /// `used`, with this process's own part and how many processes it adds up.
-    pub fn parts() -> Option<(u64, u64, usize)> {
-        let own = std::process::id();
-        let measured: Vec<(u32, u64)> =
-            all_processes().into_iter().filter_map(|pid| private(pid).map(|bytes| (pid, bytes))).collect();
-        super::added_up(own, &measured)
-    }
-
-    /// A process that has ended, or that the system will not show, has no figure.
-    pub(super) fn private(pid: u32) -> Option<u64> {
-        super::private_in_rollup(&std::fs::read_to_string(format!("/proc/{pid}/smaps_rollup")).ok()?)
-    }
-
-    /// `/proc/<pid>/comm` keeps 15 bytes of a name.
-    const WEB_PROCESS: &str = "WebKitWebProces";
-
-    /// The program and all under it, however deep.
-    pub fn all_processes() -> Vec<u32> {
-        let mut found = under_the_program();
-        found.push(std::process::id());
-        found
-    }
-
-    fn under_the_program() -> Vec<u32> {
-        let Ok(entries) = std::fs::read_dir("/proc") else { return Vec::new() };
-        let processes: Vec<(u32, u32)> = entries
-            .flatten()
-            .filter_map(|entry| entry.file_name().to_str()?.parse::<u32>().ok())
-            .filter_map(|pid| {
-                let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
-                Some((pid, super::parent_in_stat(&stat)?))
-            })
-            .collect();
-        super::descendants(std::process::id(), &processes)
-    }
-
-    /// WebKitGTK's web processes under the program, however deep.
-    pub fn page_processes() -> Vec<u32> {
-        under_the_program()
-            .into_iter()
-            .filter(|pid| {
-                std::fs::read_to_string(format!("/proc/{pid}/comm")).is_ok_and(|name| name.starts_with(WEB_PROCESS))
-            })
-            .collect()
     }
 }
 

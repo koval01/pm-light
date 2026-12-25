@@ -111,11 +111,12 @@ def memory_rows(systems):
             system.name, shown(settled, " MB"), shown(median(memory), " MB"),
             f"{shown(peak, ' MB')}{f' ({during})' if peak and during else ''}", shown(memory[-1] if memory else None, " MB"),
             shown(growth), f"{shown(own_settled)} → {shown(own_last, ' MB')}",
+            shown(median(numbers(system.values.get("pages of files MB"))), " MB"),
             shown(system.figure("memory after pressure MB"), " MB"),
             f"{shown(median(processes))}, at most {shown(max(processes) if processes else None)}",
         ])
-    return table(["System", "Settled", "Median", "Peak", "End", "Growth", "Program's own", "After pressure",
-                  "Processes"], rows)
+    return table(["System", "Settled", "Median", "Peak", "End", "Growth", "Program's own", "Files beside it",
+                  "After pressure", "Processes"], rows)
 
 
 def processor_rows(systems):
@@ -223,7 +224,8 @@ def report(folder):
         for s in systems
     ])
     lines += ["## Memory", "", "The app with its web engine's processes, as the system counts it: Activity Monitor's "
-              "Memory on macOS, Task Manager's on Windows, private memory on Linux.", ""]
+              "Memory on macOS, Task Manager's on Windows, on Linux the pages the app wrote and no one shares. Files beside "
+              "it, on Linux: code and the like that only the app maps, which the system drops at will.", ""]
     lines += memory_rows(systems) + chart(systems)
     lines += ["## The processor", ""] + processor_rows(systems)
     lines += ["## The window", "", "How long the window kept a person waiting for an answer.", ""]
@@ -271,6 +273,8 @@ def self_test():
         for system in ("linux-direct", "linux-tor", "macOS", "Windows"):
             write(system, "soak.json", good)
             write(system, "connections.json", reached)
+        files = {**good, "values": {**good["values"], "pages of files MB": "120,134,150"}}
+        write("linux-direct", "soak.json", files)
         write("Windows", "watch.json", {"processes": 5, "places": 3, "lookups": 0, "problems": []})
         text, failing = report(folder)
         for title, holds in [
@@ -284,6 +288,7 @@ def self_test():
             ("the accounts", "| macOS | 2 | 2 | 21 | 0 | 33 | 34 | 3 |" in text),
             ("a chart of memory", "xychart-beta" in text and "line [90, 92" in text),
             ("the growth", "+4 MB" in text),
+            ("the pages of files", "| 134 MB | — |" in text and "| — | — |" in text),
         ]:
             if not holds:
                 failed.append(title)
