@@ -22,9 +22,14 @@ pub fn bring_back(app: &App) {
         window.set_minimized(false);
         window.focus_window();
     });
+    // Slint's copy too: on macOS it stayed behind for seconds, with the window on the screen already.
+    app.window().set_minimized(false);
 }
 
 /// Whether the windowing system has the window minimised, whatever the toolkit's copy says. `None` without a window.
 pub fn minimised_on_screen(app: &App) -> Option<bool> {
     app.window().with_winit_window(slint::winit_030::winit::window::Window::is_minimized).flatten()
 }
+
+#[cfg(test)]
+mod tests;

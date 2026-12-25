@@ -19,6 +19,8 @@ const TRIES: u8 = 5;
 pub(super) struct Missed {
     pub settings: bool,
     pub labels: bool,
+    /// Whether the account may have an organization, as its opening has just heard: for the first reading alone.
+    pub organization: Option<bool>,
     tries: u8,
 }
 
@@ -31,7 +33,12 @@ impl Service {
     /// Whether the organization lets its people use categories. Without one it does, as Proton's client has a free
     /// account's stand-in organization say; with one it says so itself, and a failure is a no.
     async fn categories_allowed(&self) -> Result<bool> {
-        if !api::may_have_organization(&self.user().await?) {
+        let heard = self.categories_missed.lock().organization.take();
+        let may_have_one = match heard {
+            Some(answer) => answer,
+            None => api::may_have_organization(&self.user().await?),
+        };
+        if !may_have_one {
             return Ok(true);
         }
         match self.client.get::<Value>(ORGANIZATION_SETTINGS).await {

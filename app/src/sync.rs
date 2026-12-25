@@ -102,12 +102,18 @@ async fn check(service: Arc<Service>, app: Weak<App>) {
     }
 }
 
-/// Asked for by focus, the menu and a finished sign-in.
+/// Asked for by focus, the menu, and a mailbox that did not come whole when it opened.
 pub fn request_check() {
     let (Some(service), Some(app)) = (actions::service(), actions::main_window()) else { return };
     if claim_check(&mut LAST_CHECK.lock(), Instant::now()) {
         tokio::spawn(check(service, app.as_weak()));
     }
+}
+
+/// The mailbox has just been read whole: Proton is there, and a check now would only ask for the same counts again.
+pub fn mailbox_read(app: &Weak<App>) {
+    *LAST_CHECK.lock() = Some(Instant::now());
+    report_link(app, Link::Online);
 }
 
 /// When each kind of check was last begun.

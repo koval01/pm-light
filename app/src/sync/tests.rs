@@ -45,3 +45,10 @@ fn checks_are_spaced_out() {
     assert!(!claim_check(&mut last, start + SECOND));
     assert!(claim_check(&mut last, start + MIN_INTERVAL));
 }
+
+#[test]
+fn a_mailbox_just_read_is_not_checked_at_once() {
+    mailbox_read(&Weak::default());
+    assert!(!claim_check(&mut LAST_CHECK.lock(), Instant::now()));
+    assert!(claim_check(&mut LAST_CHECK.lock(), Instant::now() + MIN_INTERVAL));
+}
