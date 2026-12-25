@@ -4,8 +4,8 @@ use crate::memory::linux::private;
 const BLOCK: usize = 64 * 1024;
 const BLOCKS: usize = 1024;
 
-fn held() -> u64 {
-    private(std::process::id()).expect("the system's own count").held / (1024 * 1024)
+fn held() -> Option<u64> {
+    Some(private(std::process::id())?.held / (1024 * 1024))
 }
 
 /// As a C library does: many blocks, all freed but the last, which keeps the heap from shrinking by itself.
@@ -26,9 +26,9 @@ fn what_a_library_freed_goes_back_to_the_system() {
         // Safety: each came from `malloc` above and is freed once.
         unsafe { libc::free(block) };
     }
-    let before = held();
+    let before = held().expect("the system's own count");
     give_back();
-    let after = held();
+    let after = held().expect("the system's own count");
     // Safety: as above.
     unsafe { libc::free(last) };
     assert!(before >= 60, "{before} MB held: glibc gave the blocks back by itself, and this shows nothing");
