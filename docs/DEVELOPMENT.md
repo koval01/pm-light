@@ -383,8 +383,9 @@ screen, and it never touches the real Keychain entries.
   up over a script. A layer that must match a field measures ten lines of a hidden field, as `CodeArea` does.
 - **Sheets over sheets.** `moment_picker` opens over a composer or the search builder as readily as over the main window:
   it is given the window that asks, and `modal::fitted` is only for the main one.
-- **A viewer for attachments.** `preview.rs` serves one file over a protocol of its own, which seeking in a video needs
-  (`Range`, status 206). On Windows the protocol is `http://attachment.preview`.
+- **A viewer for attachments.** It draws pictures and text in the window itself. For the rest `preview/engine.rs` serves
+  one file over a protocol of its own, which seeking in a video needs (`Range`, status 206). On Windows the protocol is
+  `http://attachment.preview`.
 - **A row is not always a message.** In conversations `current_id` is a conversation's id, and `message()` cannot take it. What
   needs a message uses `open_message_id` or `message_of_row`. Where a conversation opens depends on what is unread, so it is
   asked before the row is marked read. Whether a row is a conversation is known only while it is in the view, so it is

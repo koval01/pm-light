@@ -34,6 +34,8 @@ A fixed vulnerability is always listed, with its advisory.
   again as the program for mail links. Going back to an earlier version means signing in there anew.
 - Copying or sharing a mail as a picture starts no web engine any more: Blitz draws it inside the app, as it draws the
   open mail. The system's engine still does it when Settings choose it, or when Blitz does not take a mail.
+- Pictures and text files opened from a mail are drawn by the app itself, without a web engine. A moving GIF or WebP
+  shows its first picture. An SVG, a PDF, videos and sounds are still shown by the system's engine.
 
 ### Fixed
 

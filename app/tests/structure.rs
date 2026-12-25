@@ -46,7 +46,6 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/safety.rs", 399),
     ("app/ui/panels.slint", 397),
     ("core/src/timing.rs", 385),
-    ("app/src/preview.rs", 383),
     ("core/src/service.rs", 316),
     ("core/src/mapping/settings.rs", 368),
     ("core/src/journal.rs", 367),

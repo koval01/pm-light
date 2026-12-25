@@ -204,3 +204,18 @@ fn a_phone_s_photo_gets_a_thumbnail_and_a_huge_picture_does_not() {
     const MEGABYTE: u64 = 1024 * 1024;
     const { assert!(THUMBNAIL_MOST_BYTES >= 6 * MEGABYTE && THUMBNAIL_MOST_BYTES <= 10 * MEGABYTE) };
 }
+
+#[test]
+fn a_picture_is_decoded_the_way_up_it_was_taken_and_only_within_bounds() {
+    let png = encoded(ImageFormat::Png, 30, 20);
+    let size = |mime, data: &[u8]| picture(mime, data).map(|picture| picture.dimensions());
+    assert_eq!(size("image/png", &png), Some((30, 20)));
+    assert_eq!(size("image/jpeg", &png), None, "its type is the one found in it");
+    assert_eq!(size("image/svg+xml", b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>"), None);
+    let turned = crate::image_metadata::tests_support::turned_jpeg(&encoded(ImageFormat::Jpeg, 300, 100), 6);
+    assert_eq!(size("image/jpeg", &turned), Some((100, 300)));
+    let mut bomb = png;
+    bomb[16..20].copy_from_slice(&100_000u32.to_be_bytes());
+    bomb[20..24].copy_from_slice(&100_000u32.to_be_bytes());
+    assert_eq!(size("image/png", &bomb), None);
+}

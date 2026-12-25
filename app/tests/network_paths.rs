@@ -44,7 +44,7 @@ const WAYS_OUT: &[(&str, &[&str], &str)] = &[
     ("open::that", &["app/src/outside.rs"], "a link to the browser, which asks first under Tor"),
     (
         ".with_url(",
-        &["app/src/mail_view.rs", "app/src/composer/editor.rs", "app/src/preview.rs", "app/src/verify.rs"],
+        &["app/src/mail_view.rs", "app/src/composer/editor.rs", "app/src/preview/engine.rs", "app/src/verify.rs"],
         "webviews: the app's own protocols, and Proton's page through Tor",
     ),
     (
