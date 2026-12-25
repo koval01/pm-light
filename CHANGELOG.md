@@ -26,6 +26,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Changed
 
+- Opening an account, at a start or by switching to it, asks Proton for less: the user and the number of unread mails were
+  asked for twice within a second.
 - The app keeps its data under `org.koval-dev.pm-light`, without Proton's name in it. The first start takes over the
   sign-in, the mail and the settings of an earlier version, which must be closed. macOS may ask whether PM Light may read
   what the earlier version kept: choose Always Allow. It also asks anew about notifications, and PM Light has to be chosen

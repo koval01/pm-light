@@ -2,7 +2,7 @@
 
 use super::{
     Address, AddressInput, AuthInfo, AuthStep, Deserialize, Error, KeySaltRow, LockedKey, Login, Method, Result,
-    Service, Session, Stage, StageListener, TWO_FACTOR_TOTP, Value, Zeroizing, json, number, on_worker, text,
+    Service, Session, Stage, StageListener, TWO_FACTOR_TOTP, Value, Zeroizing, api, json, number, on_worker, text,
 };
 
 impl Service {
@@ -149,21 +149,12 @@ impl Service {
     }
 
     pub(super) async fn fetch_key_material(&self) -> Result<(Vec<LockedKey>, Vec<Value>)> {
-        #[derive(Deserialize)]
-        struct UserReply {
-            #[serde(rename = "User")]
-            user: UserKeys,
-        }
-        #[derive(Deserialize)]
-        struct UserKeys {
-            #[serde(rename = "Keys")]
-            keys: Vec<LockedKey>,
-        }
-        let user = self.client.get::<UserReply>("/core/v4/users");
-        let addresses = self.client.get::<Value>("/core/v4/addresses");
-        let (user, addresses) = futures::try_join!(user, addresses)?;
+        let (mut user, addresses) = futures::try_join!(self.user(), self.client.get::<Value>("/core/v4/addresses"))?;
+        let keys = user.get_mut("Keys").map_or(Value::Null, Value::take);
+        let keys = serde_json::from_value(keys).map_err(|e| Error::other(format!("unexpected reply: {e}")))?;
+        self.categories_missed.lock().organization = Some(api::may_have_organization(&user));
         let rows = addresses.get("Addresses").and_then(Value::as_array).cloned().unwrap_or_default();
-        Ok((user.user.keys, rows))
+        Ok((keys, rows))
     }
 
     pub(super) async fn unlock(&self, password: &str) -> Result<AuthStep> {

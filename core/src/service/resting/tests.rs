@@ -188,7 +188,7 @@ fn with_nothing_open_new_tokens_are_not_kept() {
 }
 
 /// A start of an account Proton answers for, with what is kept for it. While Proton answers, `meanwhile` happens.
-fn started_while(meanwhile: fn(&Service)) -> Arc<Service> {
+fn started_while(meanwhile: fn(&Service)) -> (Arc<Service>, crate::test_server::Server) {
     let (user, secret) = example_user();
     let started: Arc<OnceLock<Arc<Service>>> = Arc::default();
     let known = started.clone();
@@ -207,12 +207,12 @@ fn started_while(meanwhile: fn(&Service)) -> Arc<Service> {
         who: None,
     });
     assert!(started.set(service.clone()).is_ok());
-    service
+    (service, server)
 }
 
 #[test]
 fn an_account_left_alone_while_it_opens_is_open() {
-    let service = started_while(|_| {});
+    let (service, _server) = started_while(|_| {});
     assert_eq!(runtime().block_on(service.restore()).unwrap(), AuthStep::Ready);
     assert!(service.is_signed_in() && !service.is_resting());
     assert!(service.store_key.lock().as_ref().is_some_and(|key| **key == [7; crate::mail_store::KEY_BYTES]));
@@ -220,7 +220,7 @@ fn an_account_left_alone_while_it_opens_is_open() {
 
 #[test]
 fn an_account_left_for_another_while_it_opens_rests() {
-    let service = started_while(Service::rest);
+    let (service, _server) = started_while(Service::rest);
     assert!(matches!(runtime().block_on(service.restore()), Err(Error::Cancelled)));
     assert!(service.is_resting() && !service.is_signed_in());
     assert!(service.key_secret.lock().is_none() && service.store_key.lock().is_none());
@@ -228,6 +228,19 @@ fn an_account_left_for_another_while_it_opens_rests() {
     assert!(saved.session == tokens_of("a@proton.me", "access"));
     let store_key = STANDARD.encode([7; crate::mail_store::KEY_BYTES]);
     assert_eq!(saved.store_key.as_deref(), Some(&store_key), "the mail kept on disk can no longer be opened");
+}
+
+#[test]
+fn an_opening_asks_for_the_user_once_and_a_later_reading_again() {
+    let (service, server) = started_while(|_| {});
+    let asked = || server.seen.lock().iter().filter(|path| *path == "/core/v4/users").count();
+    runtime().block_on(async {
+        service.restore().await.unwrap();
+        service.read_categories().await;
+        assert_eq!(asked(), 1, "the opening's answer was thrown away");
+        service.read_categories().await;
+    });
+    assert_eq!(asked(), 2, "an old answer was taken for a new one");
 }
 
 const SETTINGS: &str = r#"{"Code":1000,"MailSettings":{"ViewMode":1}}"#;
