@@ -975,6 +975,14 @@ fn menu_window(window: &MinimalSoftwareWindow) -> Vec<String> {
     problems
 }
 
+/// The question about Tor with a direct connection chosen. After the others: each picture moves the clock of the
+/// animations, and one put between them would change theirs.
+fn tor_refused(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
+    app.set_asking_tor(true);
+    app.set_tor_way(1);
+    shoot_at("tor-question-direct", 900, 580, 1.0);
+}
+
 /// Tor that could not start: the splash offers the way out the waiting screen would.
 fn tor_failed(app: &App, shoot_at: &mut impl FnMut(&str, u32, u32, f32)) {
     app.set_tor_state(3);
@@ -1102,10 +1110,7 @@ fn the_window_looks_as_it_did() {
     app.set_auto_delete(false);
     conversation(&app, &mut shoot_at);
     several_accounts(&app, &mut shoot_at);
-    // After the others: each picture moves the clock of the animations, and one put between them would change theirs.
-    app.set_asking_tor(true);
-    app.set_tor_way(1);
-    shoot_at("tor-question-direct", 900, 580, 1.0);
+    tor_refused(&app, &mut shoot_at);
 
     // Last, since the one window of this test now draws another: the journal in its own.
     app.hide().expect("hidden");
