@@ -13,6 +13,7 @@ const ROOM_TO_WRITE: &str = "\n\n\n\n";
 const QUOTE: &str = "> ";
 
 /// A mail as text, whichever way it was written.
+#[must_use]
 pub fn text_of(m: &Message) -> String {
     if m.html { to_text(&m.safe_body) } else { m.body.replace("\r\n", "\n") }
 }
