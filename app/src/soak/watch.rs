@@ -38,6 +38,8 @@ struct Readings {
     /// The highest of this minute, of each minute before, and of all with what was being done.
     peak: u64,
     peaks: Vec<u64>,
+    /// The pages of files beside it, each minute, where the system tells them apart.
+    of_files: Vec<u64>,
     highest: (u64, &'static str),
     /// The processor's time of each process seen, in milliseconds: one that ended keeps what it had.
     spent: HashMap<u32, u64>,
@@ -61,6 +63,7 @@ impl Readings {
 
     fn minute(&mut self) {
         self.peaks.push(std::mem::take(&mut self.peak));
+        self.of_files.extend(memory::file_megabytes());
         let before: u64 = self.spent_by_minute.iter().sum();
         self.spent_by_minute.push(self.total().saturating_sub(before));
     }
@@ -101,6 +104,9 @@ impl Readings {
         let joined = |figures: &[u64]| figures.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
         let _ = writeln!(text, "peak memory MB={}", joined(&self.peaks));
         let _ = writeln!(text, "highest memory {}={}", self.highest.1, self.highest.0);
+        if !self.of_files.is_empty() {
+            let _ = writeln!(text, "pages of files MB={}", joined(&self.of_files));
+        }
         let _ = writeln!(text, "processor ms={}", joined(&self.spent_by_minute));
         text
     }

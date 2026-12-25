@@ -46,6 +46,24 @@ fn an_account_is_counted_only_in_a_minute_it_rested_from_end_to_end() {
     assert_eq!(figures(&watch), (2, 3, 2));
 }
 
+/// Seen on Linux: the other account took the window a second before the minute's turn, and its opening was counted as
+/// nine requests of an account at rest.
+#[test]
+fn an_account_opened_just_before_the_minute_turns_is_not_at_rest() {
+    let mut watch = watch();
+    watch.before = resting("other", 0, 90);
+    watch.since = Instant::now().checked_sub(Duration::from_secs(150)).unwrap();
+    watch.minute_with(Some("other".into()));
+    assert_eq!((watch.minutes, watch.switches), (0, 1));
+    let slots: Vec<&str> = watch.before.iter().map(|one| one.slot.as_str()).collect();
+    assert_eq!(slots, ["first"]);
+    // Without a change of the window, the minute counts.
+    watch.before = resting("first", 0, 90);
+    watch.since = Instant::now().checked_sub(Duration::from_secs(150)).unwrap();
+    watch.minute_with(Some("other".into()));
+    assert_eq!((watch.minutes, watch.switches), (1, 1));
+}
+
 #[test]
 fn the_account_on_screen_is_not_one_at_rest() {
     let mut watch = watch();

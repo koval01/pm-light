@@ -45,6 +45,13 @@ fn a_peak_between_two_minutes_is_kept() {
 }
 
 #[test]
+fn pages_of_files_are_told_where_the_system_knows_them() {
+    let readings = Readings { of_files: vec![120, 134], ..Readings::default() };
+    assert!(readings.report().contains("pages of files MB=120,134\n"));
+    assert!(!Readings::default().report().contains("pages of files"));
+}
+
+#[test]
 fn the_time_of_a_process_that_ended_still_counts() {
     let mut readings = Readings::default();
     readings.spent.extend([(1, 500), (2, 300)]);

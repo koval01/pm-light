@@ -146,52 +146,12 @@ fn the_parent_is_read_after_the_name_whatever_the_name_holds() {
     assert_eq!(parent_in_stat(""), None);
 }
 
-const ROLLUP: &str = "55d0c0a00000-7ffd8a3f2000 ---p 00000000 00:00 0                          [rollup]
-Rss:              463872 kB
-Pss:              201244 kB
-Shared_Clean:     301000 kB
-Shared_Dirty:       2048 kB
-Private_Clean:     10240 kB
-Private_Dirty:    150584 kB
-Referenced:       460000 kB
-Anonymous:        150000 kB
-Swap:                  0 kB
-";
-
-#[test]
-fn private_memory_is_the_clean_and_dirty_pages_no_one_shares() {
-    assert_eq!(private_in_rollup(ROLLUP), Some((10_240 + 150_584) * 1024));
-    assert_eq!(private_in_rollup("Private_Dirty: 1 kB\nPrivate_Clean: 2 kB\n"), Some(3 * 1024), "in any order");
-    assert_eq!(private_in_rollup("Private_Clean:\t0 kB\nPrivate_Dirty:\t0 kB"), Some(0));
-}
-
-/// A line missing, cut short, in another unit, or too large to count: no figure, rather than one that is wrong.
-#[test]
-fn a_rollup_that_cannot_be_read_whole_gives_no_figure() {
-    for rollup in [
-        "",
-        "Private_Clean: 10 kB\n",
-        "Private_Dirty: 10 kB\n",
-        "Private_Clean: 10 kB\nPrivate_Dirty: 10\n",
-        "Private_Clean: 10 kB\nPrivate_Dirty: 10 MB\n",
-        "Private_Clean: -10 kB\nPrivate_Dirty: 10 kB\n",
-        "Private_Clean: 1 0 kB\nPrivate_Dirty: 10 kB\n",
-        "Private_Clean: kB\nPrivate_Dirty: 10 kB\n",
-        "Private_CleanX: 10 kB\nPrivate_Dirty: 10 kB\n",
-        "Private_Clean: 18014398509481984 kB\nPrivate_Dirty: 0 kB\n",
-        "Private_Clean: 18014398509481983 kB\nPrivate_Dirty: 18014398509481983 kB\n",
-        "Private_Clean: 99999999999999999999 kB\nPrivate_Dirty: 0 kB\n",
-    ] {
-        assert_eq!(private_in_rollup(rollup), None, "{rollup:?}");
-    }
-}
-
 /// The real system: this process's private memory is less than its resident pages, which hold the shared libraries
 /// too, and a process it starts is counted with it. Both figures come from one reading of `smaps_rollup`: `statm` is
 /// kept per thread and gathered late, and with the other tests' threads at work it fell up to 17 MB behind.
 #[cfg(target_os = "linux")]
 mod linux {
-    use super::private_in_rollup;
+    use super::rollup::private_in;
     use super::system::*;
     use std::process::{self, Command, Stdio};
 
@@ -204,10 +164,10 @@ mod linux {
     fn this_process_holds_private_memory_less_than_its_resident_pages() {
         let own = process::id();
         let rollup = std::fs::read_to_string(format!("/proc/{own}/smaps_rollup")).expect("smaps_rollup");
-        let mine = private_in_rollup(&rollup).expect("a figure");
+        let mine = private_in(&rollup).expect("a figure").held;
         assert!(mine > 0);
         assert!(mine < resident_in(&rollup), "{mine} against {}", resident_in(&rollup));
-        assert!(private(own).is_some_and(|bytes| bytes > 0), "no figure for this process");
+        assert!(private(own).is_some_and(|private| private.held > 0), "no figure for this process");
         for nobody in [0, u32::MAX, 999_999_999] {
             assert_eq!(private(nobody), None, "pid {nobody}");
         }
@@ -225,7 +185,7 @@ mod linux {
         let _ = child.wait();
         assert!(counted, "the child is not among the processes");
         assert!(processes >= 2, "{processes}");
-        assert!(child_private.is_some_and(|bytes| bytes > 0), "the child has no figure");
+        assert!(child_private.is_some_and(|private| private.held > 0), "the child has no figure");
         assert!(total > own, "{total} {own}");
         assert_eq!(used().map(|bytes| bytes > 0), Some(true));
     }

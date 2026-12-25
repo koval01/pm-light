@@ -72,7 +72,7 @@ impl AccountsWatch {
 
     /// Before each action: which account is on screen, and whose mail is listed.
     pub fn look(&mut self, app: &App) {
-        let Some((slot, _)) = accounts::kept().and_then(|accounts| accounts.all().into_iter().next()) else { return };
+        let Some(slot) = slot_on_screen() else { return };
         let rows = app.get_rows();
         let ids = (0..rows.row_count().min(ROWS)).filter_map(|at| rows.row_data(at)).map(|row| row.id.to_string());
         self.seen(slot, ids);
@@ -97,6 +97,14 @@ impl AccountsWatch {
     }
 
     pub fn minute(&mut self) {
+        self.minute_with(slot_on_screen());
+    }
+
+    /// Another account may have taken the window after the last look, with no action since: its opening is not a rest.
+    fn minute_with(&mut self, on_screen: Option<String>) {
+        if let Some(slot) = on_screen {
+            self.seen(slot, std::iter::empty());
+        }
         let for_long = self.since.elapsed();
         let resting = self.logs.iter().filter(|(slot, _)| **slot != self.on_screen);
         let now = resting
@@ -137,6 +145,10 @@ impl AccountsWatch {
         let _ = writeln!(text, "most at rest in a minute={}", self.most);
         text
     }
+}
+
+fn slot_on_screen() -> Option<String> {
+    accounts::kept()?.all().into_iter().next().map(|(slot, _)| slot)
 }
 
 /// The account on screen now: another may have taken the window since the run began.
