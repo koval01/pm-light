@@ -6,16 +6,18 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-26
+
 ### Security
 
 - With an app password set, the app now locks by itself while it waits for Proton too. Before, with an account on screen
-  that had not opened yet, it never did, and the other accounts could be opened without the password.
+  that had not opened yet, it never did, and the other accounts could be opened without the password ([GHSA-753x-vhg9-gcj9](https://github.com/koval01/pm-light/security/advisories/GHSA-753x-vhg9-gcj9)).
 - The command palette and the settings no longer open over the lock. Whoever sat at a locked app could turn off the
-  automatic lock or Tor there. Mail could not be read.
-- An app locked while an account was opening no longer takes that account's keys back into memory.
-- The automatic lock no longer waits for a request to Proton that hangs, and a sleep during one counts.
-- An account panel left open closes with the lock. Its names and addresses stayed over it.
-- Wrong app passwords are counted for all accounts together.
+  automatic lock or Tor there. Mail could not be read ([GHSA-86jw-cq46-p4c5](https://github.com/koval01/pm-light/security/advisories/GHSA-86jw-cq46-p4c5)).
+- An app locked while an account was opening no longer takes that account's keys back into memory ([GHSA-w6q8-9999-7gwq](https://github.com/koval01/pm-light/security/advisories/GHSA-w6q8-9999-7gwq)).
+- The automatic lock no longer waits for a request to Proton that hangs, and a sleep during one counts ([GHSA-753x-vhg9-gcj9](https://github.com/koval01/pm-light/security/advisories/GHSA-753x-vhg9-gcj9)).
+- An account panel left open closes with the lock. Its names and addresses stayed over it ([GHSA-86jw-cq46-p4c5](https://github.com/koval01/pm-light/security/advisories/GHSA-86jw-cq46-p4c5)).
+- Wrong app passwords are counted for all accounts together ([GHSA-753x-vhg9-gcj9](https://github.com/koval01/pm-light/security/advisories/GHSA-753x-vhg9-gcj9)).
 
 ## [0.6.0] - 2026-12-26
 
@@ -353,7 +355,8 @@ The first release. The builds are not signed by Apple or Microsoft, and the macO
 - An hour of random use on macOS, Windows and Linux, with every connection traced on Linux, reaches only Proton and
   Quad9, or through Tor only Tor's relays and directories.
 
-[Unreleased]: https://github.com/koval01/pm-light/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/koval01/pm-light/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/koval01/pm-light/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/koval01/pm-light/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/koval01/pm-light/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/koval01/pm-light/compare/v0.3.0...v0.4.0
