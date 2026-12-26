@@ -7,7 +7,6 @@ use crate::{
         rows::{field, segmented, switch},
         say,
     },
-    view,
 };
 use pm_light_core::{
     PrintScope, Service,
@@ -36,6 +35,8 @@ const SWITCHES: &[(&str, &str, &str)] = &[
     ("seal", "print.seal", "print.sealHint"),
 ];
 
+mod scopes;
+
 thread_local! {
     static OPEN: RefCell<Option<Open>> = const { RefCell::new(None) };
 }
@@ -62,20 +63,6 @@ fn flag<'a>(options: &'a mut PrintOptions, key: &str) -> Option<&'a mut bool> {
         "seal" => Some(&mut options.seal),
         _ => None,
     }
-}
-
-fn scopes_for(app: &App) -> Vec<(PrintScope, String)> {
-    let mut scopes = Vec::new();
-    if view::current_id().is_some() {
-        scopes.push((PrintScope::Message, say(app, "print.scopeMessage")));
-        scopes.push((PrintScope::Thread, say(app, "print.scopeThread")));
-    }
-    let checked = app.get_checked_count();
-    if checked > 1 {
-        scopes.push((PrintScope::Selected, say(app, "print.scopeSelected").replace("{count}", &checked.to_string())));
-        scopes.push((PrintScope::SelectedThreads, say(app, "print.scopeSelectedThreads")));
-    }
-    scopes
 }
 
 fn rows(app: &App, scopes: &[(PrintScope, String)], scope: usize) -> Vec<SettingsRow> {
@@ -162,8 +149,8 @@ fn hand_over(prepared: PrintDocument) {
 
 fn prepare(service: &Arc<Service>, app: &App) {
     keep_shift();
-    let scope =
-        OPEN.with_borrow(|open| open.as_ref().and_then(|open| open.scopes.get(open.scope).map(|(scope, _)| *scope)));
+    let scope = OPEN
+        .with_borrow(|open| open.as_ref().and_then(|open| open.scopes.get(open.scope).map(|(scope, _)| scope.clone())));
     let Some(scope) = scope else { return };
     let (service, options, labels) = (service.clone(), preferences::get().print, labels(app));
     set_busy(true);
@@ -241,7 +228,7 @@ pub fn open(service: &Arc<Service>, app: &App) {
     if OPEN.with_borrow(Option::is_some) {
         return;
     }
-    let scopes = scopes_for(app);
+    let scopes = scopes::offered(app);
     if scopes.is_empty() {
         return;
     }

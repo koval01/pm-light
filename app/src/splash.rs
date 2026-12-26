@@ -15,6 +15,8 @@ use std::{cell::Cell, f32::consts::PI, fmt::Write as _, rc::Rc};
 pub const FRAMES: u32 = 78;
 /// The sizes the envelope passes through on its way to the logo, one for each frame of the flight.
 pub const FLIGHT: u32 = 32;
+/// How many quotes `splash_quote.slint` holds.
+pub const QUOTES: i32 = 6;
 /// The splash's envelope and the logo it becomes, in points.
 pub const LARGE: f32 = 88.0;
 pub const SMALL: f32 = 26.0;
@@ -168,6 +170,7 @@ fn made(scale: f32) -> Option<(Vec<Rgba8PixelBuffer>, Vec<Rgba8PixelBuffer>)> {
 
 /// Starts making the frames for the window's scale; the splash shows the still logo until they come.
 pub fn prepare(app: &App) {
+    app.set_splash_quote(rand::random_range(0..QUOTES));
     let scale = app.window().scale_factor();
     let weak = app.as_weak();
     let started = std::time::Instant::now();

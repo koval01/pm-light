@@ -151,6 +151,8 @@ pub fn take(service: &Arc<Service>, app: &App, purpose: Purpose) {
     if purpose == Purpose::Share && !can_share() {
         return;
     }
+    // The mail on screen, which in a conversation is not always the one its row opens.
+    let Some(open) = crate::view::open_message_id() else { return };
     if !warned(app) {
         return;
     }
@@ -158,7 +160,7 @@ pub fn take(service: &Arc<Service>, app: &App, purpose: Purpose) {
     let (service, weak) = (service.clone(), app.as_weak());
     log::info!("a picture of a mail asked for, to {}", if purpose == Purpose::Share { "share" } else { "copy" });
     tokio::spawn(async move {
-        let prepared = service.print_document(PrintScope::Message, &options, &labels).await;
+        let prepared = service.print_document(PrintScope::Message(open), &options, &labels).await;
         let _ = weak.upgrade_in_event_loop(move |app| match prepared {
             Ok(prepared) if !prepared.parts.is_empty() => draw(&app, for_a_picture(prepared), purpose),
             Ok(_) => {}

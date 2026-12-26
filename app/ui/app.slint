@@ -15,6 +15,8 @@ import { DayCell, MomentWindow } from "moment.slint";
 import { NameWindow } from "name.slint";
 import { MenuLine, MenuWindow } from "menu.slint";
 import { AccountCard, AccountPanel } from "account.slint";
+import { TorQuestion } from "tor_question.slint";
+import { SplashQuote } from "splash_quote.slint";
 import { Tour, TourSpot } from "tour.slint";
 import { ListChoice, Pager } from "list_pages.slint";
 import { CoverQuestion, Covering } from "cover_question.slint";
@@ -565,6 +567,8 @@ export component App inherits Window {
     callback page-copy-asked();
     // The splash's envelope, drawn by `splash.rs` for this screen: one turn, and the flight to the logo.
     in property <[image]> splash-frames;
+    // Which of the splash's quotes this start shows.
+    in property <int> splash-quote;
     in property <[image]> flight-frames;
     in property <bool> has-mail;
     in property <bool> opening;
@@ -695,7 +699,10 @@ export component App inherits Window {
     in property <string> tor-text;
     // Asked whenever Tor was never asked about: at a first start, and at the first start of a version with Tor.
     in-out property <bool> asking-tor;
-    private property <int> tor-route-choice: 0;
+    // What the question shows as chosen, the way of this start when it is asked again: 0 Tor and 1 directly, and
+    // 0 Proton's onion site and 1 an exit relay.
+    in-out property <int> tor-way;
+    in-out property <int> tor-route;
     callback answer-tor(bool, bool);
     callback open-tor-settings();
     in-out property <int> list-scroll;
@@ -2269,6 +2276,13 @@ export component App inherits Window {
         animate opacity { duration: 260ms; }
         visible: self.opacity > 0;
         TouchArea { enabled: !root.ready; }
+        SplashQuote {
+            x: (parent.width - self.width) / 2;
+            y: parent.height - self.height - 36px;
+            width: min(460px, parent.width - 48px);
+            height: self.preferred-height;
+            which: root.splash-quote;
+        }
         VerticalLayout {
             alignment: center;
             spacing: 22px;
@@ -2372,82 +2386,19 @@ export component App inherits Window {
         height: root.height;
         card: root.account-card;
         chosen(choice) => { root.account-chosen(choice); }
+        copied(email) => { root.copy-address(email); }
     }
 
     // Tor, told about and offered: over everything, and before anything goes out.
     // An element behind `if` gets its preferred size, not the window's: it is placed and sized by hand.
-    if root.asking-tor: Rectangle {
+    if root.asking-tor: TorQuestion {
         x: 0;
         y: 0;
         width: root.width;
         height: root.height;
-        background: Theme.window;
-        TouchArea { }
-        VerticalLayout {
-            alignment: center;
-            padding-left: max(24px, (root.width - 540px) / 2);
-            padding-right: max(24px, (root.width - 540px) / 2);
-            spacing: 14px;
-            Text {
-                text: @tr("Connect through Tor?");
-                color: Theme.foreground;
-                font-size: 22px;
-                font-weight: 700;
-                wrap: word-wrap;
-            }
-            Text {
-                text: @tr("Tor sends the app's connections through three relays run by volunteers around the world. Proton and your network then cannot see your address, and no one on the way sees both who you are and where you connect.");
-                color: Theme.muted;
-                font-size: 13px;
-                wrap: word-wrap;
-            }
-            Text {
-                text: @tr("It is slower, and Proton may ask more often that you show you are a person. Links in mail still open in your browser, outside Tor, and the app asks before each one.");
-                color: Theme.muted;
-                font-size: 13px;
-                wrap: word-wrap;
-            }
-            Text {
-                text: @tr("Route");
-                color: Theme.foreground;
-                font-size: 13px;
-                font-weight: 600;
-            }
-            Segmented {
-                options: [@tr("Proton's onion site"), @tr("Through an exit relay")];
-                selected: root.tor-route-choice;
-                chosen(index) => { root.tor-route-choice = index; }
-            }
-            Text {
-                text: root.tor-route-choice == 0
-                    ? @tr("Recommended. The connection never leaves Tor, and Proton's own onion address proves the other end is Proton.")
-                    : @tr("Leaves Tor at an exit relay for Proton's usual address, where Proton's pinned keys still guard the session.");
-                color: Theme.faint;
-                font-size: 12px;
-                wrap: word-wrap;
-            }
-            HorizontalLayout {
-                spacing: 10px;
-                alignment: start;
-                SmallButton {
-                    text: @tr("Use Tor");
-                    ghost: false;
-                    large: true;
-                    clicked => { root.answer-tor(true, root.tor-route-choice == 0); }
-                }
-                SmallButton {
-                    text: @tr("Connect directly");
-                    large: true;
-                    clicked => { root.answer-tor(false, true); }
-                }
-            }
-            Text {
-                text: @tr("You can change this at any time in Settings, under Connection.");
-                color: Theme.faint;
-                font-size: 12px;
-                wrap: word-wrap;
-            }
-        }
+        way <=> root.tor-way;
+        route <=> root.tor-route;
+        answered(on, onion) => { root.answer-tor(on, onion); }
     }
 
 }

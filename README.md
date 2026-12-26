@@ -41,10 +41,10 @@ not in the repository. Replies in issues are drafted with AI as well, and the au
 
 ## Memory
 
-Measured in the hour-long test on CI's machines, with a mail open and the app driven at random: on macOS 66 MB in the
-middle of the run and 115 MB at most; on Windows, by Task Manager's count, 28 MB in the middle and 130 MB at most; on
-Linux, with its web views' processes, 260 to 300 MB in the middle and up to about 530 MB at the peaks. Linux is the one
-far from the aim of 100 MB, and the reasons are not settled yet.
+Measured in the hour-long test on CI's machines, with a mail open and the app driven at random: on macOS 59 MB in the
+middle of the run and 104 MB at most; on Windows, by Task Manager's count, 32 MB in the middle and 113 MB at most; on
+Linux, with its web views' processes, 50 MB in the middle and 264 MB at most, and through Tor 66 and 294 MB. The peaks
+on Linux come while the system's web engine is open, for the editor or a PDF.
 
 ## Important
 

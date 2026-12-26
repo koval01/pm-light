@@ -4281,47 +4281,47 @@ msgctxt "Say"
 msgid "The link opens in your browser, which does not go through Tor. The site will see your address."
 msgstr "Der Link öffnet sich in Ihrem Browser, der nicht über Tor geht. Die Seite sieht Ihre Adresse."
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Connect through Tor?"
 msgstr "Über Tor verbinden?"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Tor sends the app's connections through three relays run by volunteers around the world. Proton and your network then cannot see your address, and no one on the way sees both who you are and where you connect."
 msgstr "Tor leitet die Verbindungen der App über drei Relays, die Freiwillige auf der ganzen Welt betreiben. Dann sehen weder Proton noch Ihr Netzwerk Ihre Adresse, und niemand unterwegs sieht zugleich, wer Sie sind und wohin Sie sich verbinden."
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "It is slower, and Proton may ask more often that you show you are a person. Links in mail still open in your browser, outside Tor, and the app asks before each one."
 msgstr "Es ist langsamer, und Proton fragt womöglich öfter nach, ob Sie ein Mensch sind. Links in E-Mails öffnen sich weiterhin im Browser, außerhalb von Tor, und die App fragt vor jedem."
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Route"
 msgstr "Route"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Proton's onion site"
 msgstr "Onion-Seite von Proton"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Through an exit relay"
 msgstr "Über ein Exit-Relay"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Recommended. The connection never leaves Tor, and Proton's own onion address proves the other end is Proton."
 msgstr "Empfohlen. Die Verbindung verlässt Tor nie, und Protons eigene Onion-Adresse beweist, dass am anderen Ende Proton ist."
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Leaves Tor at an exit relay for Proton's usual address, where Proton's pinned keys still guard the session."
 msgstr "Verlässt Tor über ein Exit-Relay zu Protons üblicher Adresse, wo Protons festgelegte Schlüssel die Sitzung weiter schützen."
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Use Tor"
 msgstr "Tor verwenden"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Connect directly"
 msgstr "Direkt verbinden"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "You can change this at any time in Settings, under Connection."
 msgstr "Das können Sie jederzeit in den Einstellungen unter „Verbindung“ ändern."
 
@@ -5521,3 +5521,63 @@ msgstr "Neu beginnen"
 msgctxt "AccountWords"
 msgid "Quit"
 msgstr "Beenden"
+
+msgctxt "TorQuestion"
+msgid "Continue"
+msgstr "Weiter"
+
+msgctxt "TorQuestion"
+msgid "Proton and your network see your computer's address, as with any website. The connection is encrypted, and Proton's keys are checked, just the same."
+msgstr "Proton und dein Netzwerk sehen die Adresse deines Computers, wie bei jeder Website. Die Verbindung ist genauso verschlüsselt, und Protons Schlüssel werden genauso geprüft."
+
+msgctxt "SplashQuote"
+msgid "Security is a process, not a product."
+msgstr "Sicherheit ist ein Prozess, kein Produkt."
+
+msgctxt "SplashQuote"
+msgid "Bruce Schneier"
+msgstr "Bruce Schneier"
+
+msgctxt "SplashQuote"
+msgid "Cryptography is typically bypassed, not penetrated."
+msgstr "Kryptografie wird meist umgangen, nicht gebrochen."
+
+msgctxt "SplashQuote"
+msgid "Adi Shamir"
+msgstr "Adi Shamir"
+
+msgctxt "SplashQuote"
+msgid "Freedom, security, convenience: choose two."
+msgstr "Freiheit, Sicherheit, Bequemlichkeit: Wähle zwei."
+
+msgctxt "SplashQuote"
+msgid "Dan Geer"
+msgstr "Dan Geer"
+
+msgctxt "SplashQuote"
+msgid "Three may keep a secret, if two of them are dead."
+msgstr "Drei können ein Geheimnis bewahren, wenn zwei von ihnen tot sind."
+
+msgctxt "SplashQuote"
+msgid "Benjamin Franklin"
+msgstr "Benjamin Franklin"
+
+msgctxt "SplashQuote"
+msgid "You can't trust code that you did not totally create yourself."
+msgstr "Man kann keinem Code trauen, den man nicht vollständig selbst geschrieben hat."
+
+msgctxt "SplashQuote"
+msgid "Ken Thompson"
+msgstr "Ken Thompson"
+
+msgctxt "SplashQuote"
+msgid "It isn't that secrets are never needed in security. It's that they are never desirable."
+msgstr "Es ist nicht so, dass Geheimnisse in der Sicherheit nie nötig wären. Sie sind nur nie wünschenswert."
+
+msgctxt "SplashQuote"
+msgid "Whitfield Diffie"
+msgstr "Whitfield Diffie"
+
+msgctxt "AccountPanel"
+msgid "Copy the address"
+msgstr "Adresse kopieren"

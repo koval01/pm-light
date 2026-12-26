@@ -1,8 +1,10 @@
 # Blitz for the mail reader
 
 Whether [Blitz](https://github.com/DioxusLabs/blitz), an HTML and CSS engine in Rust with no JavaScript, can draw the
-body of an HTML mail in place of the system's webview. Measured on 2026-11-21 outside the app; nothing of it is built
-into the app yet. The client is unofficial and not affiliated with Proton AG.
+body of an HTML mail in place of the system's webview. It does: Blitz has drawn the open mail by default since
+2026-11-23, and the pictures made of a mail since 0.6.0; the system's webview stays a choice in Settings. What follows
+up to "In the app", and the recommendation at the end, is the study of 2026-11-21 that led there, measured outside the
+app and kept as it was written. The client is unofficial and not affiliated with Proton AG.
 
 **In short.** For the mail the app shows, Blitz is fast enough and lighter than WebKit, reaches nothing on the network
 by itself, and runs no script. Between it and the default stand: legacy newsletter markup it does not understand
@@ -119,8 +121,9 @@ Built in behind a setting (Appearance, Reading). Blitz is the default since 2026
 system's web view stays one choice away. On 2026-11-23 a real
 newsletter was drawn by Blitz in a debug build on macOS: no error in the journal, no WebKit process running, and
 100 MB for the whole app, against 105 MB with WebKit and an HTML mail open by `ARCHITECTURE.md`. Scrolling,
-selecting and copying text and opening a link in the browser were tried by hand and worked. Screen readers do not
-reach the mail yet, and the long run has not been run with Blitz.
+selecting and copying text and opening a link in the browser were tried by hand and worked. The hour-long run on CI's
+machines has read its mails with Blitz since; README.md, "Memory", has its figures. Screen readers do not reach the mail
+yet.
 
 ### Beside WebKit
 
@@ -287,6 +290,8 @@ the app, with an archived Gumbo and no fuzzing; azul-layout (Rust, 0.0.x, 735,00
 fonts, tables and pictures wrong and writes the document's text to stderr. None is a better base than Blitz.
 
 ## Recommendation
+
+Written before Blitz was built in. Steps 1 to 3 are done, and so is the long run of step 4; screen readers are not.
 
 Blitz can carry the reader, in its leanest build, once the steps below are done; none of the other engines can.
 Speed and memory hold: an ordinary mail is on screen sooner than with WebKit and costs a fraction of WebKit's

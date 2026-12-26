@@ -1,0 +1,46 @@
+// Words on security for the time the app takes to start, one for each start. Each was found in what its author wrote
+// or said, named beside it: a line known only from collections of quotes is not taken.
+
+import { Theme } from "base.slint";
+
+export component SplashQuote inherits VerticalLayout {
+    in property <int> which;
+    spacing: 6px;
+    pure function words(which: int) -> string {
+        // The Process of Security, Information Security, April 2000.
+        if which == 0 { return @tr("Security is a process, not a product."); }
+        // his Turing Award lecture, 2002.
+        if which == 1 { return @tr("Cryptography is typically bypassed, not penetrated."); }
+        // Cybersecurity and National Policy, Harvard National Security Journal, 2010.
+        if which == 2 { return @tr("Freedom, security, convenience: choose two."); }
+        // Poor Richard's Almanack, 1735.
+        if which == 3 { return @tr("Three may keep a secret, if two of them are dead."); }
+        // Reflections on Trusting Trust, Communications of the ACM, August 1984.
+        if which == 4 { return @tr("You can't trust code that you did not totally create yourself."); }
+        // The secret to strong security, CNET News, January 2003.
+        if which == 5 { return @tr("It isn't that secrets are never needed in security. It's that they are never desirable."); }
+        return "";
+    }
+    pure function author(which: int) -> string {
+        if which == 0 { return @tr("Bruce Schneier"); }
+        if which == 1 { return @tr("Adi Shamir"); }
+        if which == 2 { return @tr("Dan Geer"); }
+        if which == 3 { return @tr("Benjamin Franklin"); }
+        if which == 4 { return @tr("Ken Thompson"); }
+        if which == 5 { return @tr("Whitfield Diffie"); }
+        return "";
+    }
+    Text {
+        text: root.words(root.which);
+        color: Theme.muted;
+        font-size: 13px;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    Text {
+        text: root.author(root.which);
+        color: Theme.faint;
+        font-size: 12px;
+        horizontal-alignment: center;
+    }
+}

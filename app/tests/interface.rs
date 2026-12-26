@@ -47,10 +47,24 @@ fn the_check_catches_an_element_left_to_its_own_size() {
 #[test]
 fn the_question_about_tor_is_drawn_last() {
     let source = window();
-    let question = source.find("if root.asking-tor: Rectangle").expect("the question");
+    let question = source.find("if root.asking-tor: TorQuestion").expect("the question");
     let logo = source.find("    Logo {").expect("the logo");
     let splash = source.find("splash := Rectangle").expect("the splash");
     assert!(question > logo && question > splash);
+}
+
+/// `splash.rs` draws a number for one of them: a quote past the last would be an empty line.
+#[test]
+fn every_quote_of_the_splash_can_come_and_each_names_its_author() {
+    let ui = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let source = fs::read_to_string(ui.join("ui/splash_quote.slint")).expect("the quotes");
+    let rust = fs::read_to_string(ui.join("src/splash.rs")).expect("the splash");
+    let named = rust.lines().find_map(|line| line.strip_prefix("pub const QUOTES: i32 = ")).expect("their number");
+    let count: usize = named.trim_end_matches(';').parse().expect("a number");
+    for which in 0..=count {
+        let found = source.matches(&format!("if which == {which} {{")).count();
+        assert_eq!(found, if which < count { 2 } else { 0 }, "the words and the author of {which}");
+    }
 }
 
 fn settings() -> String {

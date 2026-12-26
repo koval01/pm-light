@@ -1,7 +1,8 @@
 //! Proofs on paper and in files: the codes a printout gets, and what the codes of a sheet or a signed file say.
 
-use super::{Error, Message, Result, Serialize, Service, now_seconds, on_worker, to_text};
+use super::{Error, Message, Result, Serialize, Service, now_seconds, on_worker};
 use crate::{
+    compose::plain::text_of,
     print::{Codes, PrintLabels, PrintOptions},
     proofs::{
         codes::{self, SealSheet},
@@ -92,7 +93,7 @@ impl Service {
             recipients: message.meta.to.iter().chain(&message.cc).map(|to| to.email.clone()).collect(),
             date: message.meta.date,
             subject: message.meta.subject.clone(),
-            text: to_text(&message.safe_body),
+            text: text_of(message),
             attachments: message.attachments.iter().map(|file| file.name.clone()).collect(),
         };
         let seal = seal::pack(&mail, |text| self.crypto.clearsign(text, &address_id))?;
@@ -201,7 +202,7 @@ impl Service {
             Err(error) => return Err(error),
         };
         let (sender, subject) = (message.meta.from.email.clone(), message.meta.subject.clone());
-        let (date, text) = (message.meta.date, to_text(&message.safe_body));
+        let (date, text) = (message.meta.date, text_of(&message));
         Ok(if codes::fingerprint(&message) == printed {
             PrintCheck::Matches { sender, subject, date, text }
         } else {

@@ -153,8 +153,11 @@ fn draw_first(service: &Arc<Service>, app: &App, id: String) {
     crate::view::open_mail(service, &app.as_weak(), &id);
     let (service, weak, labels) = (service.clone(), app.as_weak(), print_dialog::labels(app));
     tokio::spawn(async move {
-        let _ = service.view_select(Some(id)).await;
-        let prepared = service.print_document(PrintScope::Message, &mail_picture::options(false), &labels).await;
+        let _ = service.view_select(Some(id.clone())).await;
+        let prepared = match service.message_of_row(&id).await {
+            Ok(id) => service.print_document(PrintScope::Message(id), &mail_picture::options(false), &labels).await,
+            Err(error) => Err(error),
+        };
         let _ = weak.upgrade_in_event_loop(move |app| match prepared {
             Ok(prepared) if !prepared.parts.is_empty() => {
                 reached("drawing");

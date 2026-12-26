@@ -5,9 +5,10 @@
 //! for Tor; if Tor cannot start, the app stays offline and says so, and never reaches Proton another way.
 //!
 //! The question comes back from the sign-in screen, for someone who answered no and then finds their network blocks
-//! the DNS server or Proton: a way is chosen once for each start, so a yes then starts the app again through Tor.
+//! the DNS server or Proton, or the other way round: it shows the way this start took, and as a way is chosen once for
+//! each start, another starts the app again.
 
-use crate::{App, Auth, accounts::choose_way, auth, guard, preferences, settings};
+use crate::{App, Auth, accounts::choose_way, actions, auth, guard, preferences, settings};
 use pm_light_core::{
     Service,
     accounts::Accounts,
@@ -51,7 +52,8 @@ pub fn begin(accounts: &'static Accounts, app: &App) {
         if let Some(app) = weak.upgrade() {
             app.set_asking_tor(false);
         }
-        match answered(WAY_CHOSEN.load(Ordering::Relaxed), choice) {
+        let now = preferences::get().tor.unwrap_or_default();
+        match answered(WAY_CHOSEN.load(Ordering::Relaxed), now, choice) {
             Answer::Go => {
                 preferences::change(|preferences| preferences.tor = Some(choice));
                 go(accounts, &weak, choice);
@@ -61,6 +63,11 @@ pub fn begin(accounts: &'static Accounts, app: &App) {
                 log::info!("Tor chosen before signing in: the app starts again through it");
                 guard::relaunch();
             }
+            Answer::Leave => {
+                if let Some(app) = weak.upgrade() {
+                    ask_to_leave(&app);
+                }
+            }
             Answer::Keep => {}
         }
     });
@@ -68,7 +75,7 @@ pub fn begin(accounts: &'static Accounts, app: &App) {
     app.global::<Auth>().on_tor_requested(move || {
         log::info!("the question about Tor asked again before signing in");
         if let Some(app) = weak.upgrade() {
-            app.set_asking_tor(true);
+            ask(&app);
         }
     });
     if let Some(choice) = preferences::get().tor {
@@ -83,8 +90,21 @@ pub fn begin(accounts: &'static Accounts, app: &App) {
         );
     } else {
         log::info!("Tor has not been asked about yet");
-        app.set_asking_tor(true);
+        ask(app);
     }
+}
+
+/// The question, showing the way chosen before. Tor and Proton's onion site stand chosen when nothing was.
+fn ask(app: &App) {
+    let (way, route) = shown(preferences::get().tor);
+    app.set_tor_way(way);
+    app.set_tor_route(route);
+    app.set_asking_tor(true);
+}
+
+/// The way and the route as `tor_question.slint` counts them.
+fn shown(before: Option<preferences::TorChoice>) -> (i32, i32) {
+    before.map_or((0, 0), |choice| (i32::from(!choice.on), i32::from(choice.route == Route::Exit)))
 }
 
 /// Whether this start has taken its way to Proton: from then on, only a new start takes another.
@@ -95,17 +115,23 @@ static WAY_CHOSEN: AtomicBool = AtomicBool::new(false);
 enum Answer {
     /// The first answer of this start: the way it goes.
     Go,
-    /// Tor, asked for after this start went directly: kept, and the app started again through it.
+    /// Tor, or another route through it, asked for after this start went another way: kept, and the app started again.
     StartAgain,
-    /// Directly, as this start already goes: nothing changes.
+    /// Directly, while this start goes through Tor: after a warning, as from the waiting screen.
+    Leave,
+    /// The way this start already goes: nothing changes.
     Keep,
 }
 
-const fn answered(way_chosen: bool, choice: preferences::TorChoice) -> Answer {
-    match (way_chosen, choice.on) {
-        (false, _) => Answer::Go,
-        (true, true) => Answer::StartAgain,
-        (true, false) => Answer::Keep,
+fn answered(way_chosen: bool, now: preferences::TorChoice, choice: preferences::TorChoice) -> Answer {
+    if !way_chosen {
+        Answer::Go
+    } else if choice.on {
+        if choice == now { Answer::Keep } else { Answer::StartAgain }
+    } else if now.on {
+        Answer::Leave
+    } else {
+        Answer::Keep
     }
 }
 
@@ -199,9 +225,17 @@ pub fn line(status: &TorStatus, words: &Words) -> String {
     }
 }
 
+/// The warning, and Tor left if the person still wants to.
+pub fn ask_to_leave(app: &App) {
+    if actions::ask_to_leave_tor(app) {
+        log::info!("Tor left before signing in");
+        leave();
+    }
+}
+
 /// Tor turned off, by the person's choice after a warning, and the app started again without it: no request of
 /// this start goes out another way.
-pub fn leave() {
+fn leave() {
     preferences::change(|preferences| {
         let route = preferences.tor.map_or_default(|choice| choice.route);
         preferences.tor = Some(preferences::TorChoice { on: false, route });

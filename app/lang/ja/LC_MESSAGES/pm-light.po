@@ -4278,47 +4278,47 @@ msgctxt "Say"
 msgid "The link opens in your browser, which does not go through Tor. The site will see your address."
 msgstr "リンクはブラウザーで開きます。ブラウザーの通信はTorを経由しません。サイトにはあなたのIPアドレスが見えます。"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Connect through Tor?"
 msgstr "Tor経由で接続しますか？"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Tor sends the app's connections through three relays run by volunteers around the world. Proton and your network then cannot see your address, and no one on the way sees both who you are and where you connect."
 msgstr "Torは、世界中のボランティアが運営する3つのリレーを経由してアプリの通信を送ります。これにより、Protonやお使いのネットワークからあなたのIPアドレスが見えなくなり、途中の誰も、あなたが誰であるかと接続先の両方を知ることはできません。"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "It is slower, and Proton may ask more often that you show you are a person. Links in mail still open in your browser, outside Tor, and the app asks before each one."
 msgstr "通信は遅くなり、Protonから人間であることの確認を求められる回数が増える場合があります。メール内のリンクは引き続きTorを使わずブラウザーで開き、アプリが毎回事前に確認します。"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Route"
 msgstr "経路"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Proton's onion site"
 msgstr "Protonのonionサイト"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Through an exit relay"
 msgstr "出口リレー経由"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Recommended. The connection never leaves Tor, and Proton's own onion address proves the other end is Proton."
 msgstr "推奨。接続はTorの外に出ず、Proton独自のonionアドレスによって、相手がProtonであることが証明されます。"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Leaves Tor at an exit relay for Proton's usual address, where Proton's pinned keys still guard the session."
 msgstr "出口リレーでTorから出て、Protonの通常のアドレスに接続します。その先でも、Protonの固定された鍵がセッションを保護します。"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Use Tor"
 msgstr "Torを使う"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "Connect directly"
 msgstr "直接接続"
 
-msgctxt "App"
+msgctxt "TorQuestion"
 msgid "You can change this at any time in Settings, under Connection."
 msgstr "設定の「接続」でいつでも変更できます。"
 
@@ -5517,3 +5517,63 @@ msgstr "最初から始める"
 msgctxt "AccountWords"
 msgid "Quit"
 msgstr "終了"
+
+msgctxt "TorQuestion"
+msgid "Continue"
+msgstr "続ける"
+
+msgctxt "TorQuestion"
+msgid "Proton and your network see your computer's address, as with any website. The connection is encrypted, and Proton's keys are checked, just the same."
+msgstr "どのウェブサイトとも同じように、Protonとお使いのネットワークにはこのコンピューターのアドレスが見えます。接続の暗号化とProtonの鍵の確認は変わりません。"
+
+msgctxt "SplashQuote"
+msgid "Security is a process, not a product."
+msgstr "セキュリティは製品ではなく、プロセスである。"
+
+msgctxt "SplashQuote"
+msgid "Bruce Schneier"
+msgstr "ブルース・シュナイアー"
+
+msgctxt "SplashQuote"
+msgid "Cryptography is typically bypassed, not penetrated."
+msgstr "暗号はたいてい破られるのではなく、迂回される。"
+
+msgctxt "SplashQuote"
+msgid "Adi Shamir"
+msgstr "アディ・シャミア"
+
+msgctxt "SplashQuote"
+msgid "Freedom, security, convenience: choose two."
+msgstr "自由、安全、便利。選べるのは二つ。"
+
+msgctxt "SplashQuote"
+msgid "Dan Geer"
+msgstr "ダン・ギア"
+
+msgctxt "SplashQuote"
+msgid "Three may keep a secret, if two of them are dead."
+msgstr "三人でも秘密は守れる。そのうち二人が死んでいれば。"
+
+msgctxt "SplashQuote"
+msgid "Benjamin Franklin"
+msgstr "ベンジャミン・フランクリン"
+
+msgctxt "SplashQuote"
+msgid "You can't trust code that you did not totally create yourself."
+msgstr "すべてを自分で書いたのでないコードは信用できない。"
+
+msgctxt "SplashQuote"
+msgid "Ken Thompson"
+msgstr "ケン・トンプソン"
+
+msgctxt "SplashQuote"
+msgid "It isn't that secrets are never needed in security. It's that they are never desirable."
+msgstr "セキュリティに秘密がまったく要らないというのではない。決して望ましくはないのだ。"
+
+msgctxt "SplashQuote"
+msgid "Whitfield Diffie"
+msgstr "ホイットフィールド・ディフィー"
+
+msgctxt "AccountPanel"
+msgid "Copy the address"
+msgstr "アドレスをコピー"

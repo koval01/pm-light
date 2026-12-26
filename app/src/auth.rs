@@ -411,10 +411,8 @@ pub fn connect(accounts: &'static Accounts, app: &App) {
     });
     let weak = app.as_weak();
     auth.on_leave_tor(move || {
-        let Some(app) = weak.upgrade() else { return };
-        if actions::ask_to_leave_tor(&app) {
-            log::info!("Tor left from the waiting screen");
-            crate::tor_link::leave();
+        if let Some(app) = weak.upgrade() {
+            crate::tor_link::ask_to_leave(&app);
         }
     });
     verification::connect(accounts, app);
