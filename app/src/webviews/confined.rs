@@ -5,11 +5,11 @@
 //! Where the system refuses such a sandbox, WebKitGTK does not go on without it: it ends the whole program. Ubuntu
 //! refuses it to every program without an `AppArmor` profile, which the `.deb` brings (`packaging/linux/apparmor`).
 //! So the same kind of sandbox is tried first with a program that does nothing, and where that fails the pages are
-//! drawn as before, and the journal says so. In a Flatpak the pages stay inside Flatpak's sandbox.
+//! drawn as before, and the journal and a note in the window say so. In a Flatpak the pages stay inside Flatpak's sandbox.
 
 use std::{
     process::{Command, Stdio},
-    sync::Once,
+    sync::{LazyLock, Once},
     time::Instant,
 };
 
@@ -34,20 +34,49 @@ const TRIAL: &[&str] = &[
     "/usr/bin/true",
 ];
 
+/// Whether pages are drawn without any sandbox here. Tried once.
+static MISSING: LazyLock<bool> = LazyLock::new(|| {
+    let began = Instant::now();
+    let missing = missing(crate::sandbox::name().is_some(), || allowed(BUBBLEWRAP, TRIAL));
+    log::info!("asked whether pages can have a sandbox, in {} ms", began.elapsed().as_millis());
+    missing
+});
+
+/// Flatpak's own sandbox is around the pages already, and no other can be made inside it.
+fn missing(in_flatpak: bool, allowed: impl FnOnce() -> bool) -> bool {
+    !in_flatpak && !allowed()
+}
+
 /// Turns the sandbox on for every webview, if the system allows it. To be called before the first context is made.
 pub fn turn_on() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
-        if crate::sandbox::name().is_some() {
+        if *MISSING {
+            log::warn!("this system allows no sandbox for pages: they are drawn without one");
+        } else if crate::sandbox::name().is_some() {
             log::info!("pages are drawn inside Flatpak's sandbox");
+        } else {
+            wry::sandbox_web_processes();
+            log::info!("pages are drawn in WebKitGTK's sandbox");
+        }
+    });
+}
+
+/// Says in the window that pages have no sandbox, once in a start. A start after a failure has its own note to show.
+pub fn say_if_missing() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        if crate::guard::is_restart() {
             return;
         }
-        let began = Instant::now();
-        if allowed(BUBBLEWRAP, TRIAL) {
-            wry::sandbox_web_processes();
-            log::info!("pages are drawn in WebKitGTK's sandbox, tried in {} ms", began.elapsed().as_millis());
-        } else {
-            log::warn!("this system allows no sandbox for pages: they are drawn without one");
+        // The trial starts a program, which the window does not wait for.
+        let asked = std::thread::Builder::new().name("sandbox trial".into()).spawn(|| {
+            if *MISSING {
+                crate::actions::toast(crate::toasts::NO_SANDBOX);
+            }
+        });
+        if asked.is_err() {
+            log::error!("could not ask whether pages have a sandbox");
         }
     });
 }

@@ -17,11 +17,6 @@ impl Service {
         id
     }
 
-    /// A picture as it goes out, when the account wants what the camera wrote left at home.
-    pub fn prepared_file(&self, data: Vec<u8>) -> Vec<u8> {
-        if self.habits().remove_metadata { crate::image_metadata::without_metadata(data) } else { data }
-    }
-
     pub(super) fn pick_sender(&self, email: Option<&str>) -> Result<Address> {
         // A copy, so that the lock is gone before the keys are asked about under a lock of their own.
         let addresses = self.addresses.read().clone();
@@ -79,7 +74,8 @@ impl Service {
         }
     }
 
-    /// Uploads one file of the draft, encrypted and signed. With a `content_id` it is a picture inside the text.
+    /// Uploads one file, wherever it came from: without metadata if the account asks, encrypted and signed. With a
+    /// `content_id` it is a picture inside the text.
     async fn upload_one(
         &self,
         draft_id: &str,
@@ -93,9 +89,13 @@ impl Service {
             attachment: api::ApiAttachment,
         }
         let (name, mime, content_id) = file;
-        let crypto = self.crypto.clone();
-        let address = sender.id.clone();
-        let material = on_worker(move || crypto.encrypt_attachment(&data, &address)).await?;
+        let (crypto, address) = (self.crypto.clone(), sender.id.clone());
+        let remove_metadata = self.habits().remove_metadata;
+        let material = on_worker(move || {
+            let data = if remove_metadata { crate::image_metadata::without_metadata(data) } else { data };
+            crypto.encrypt_attachment(&data, &address)
+        })
+        .await?;
         let mime = if mime.is_empty() { "application/octet-stream" } else { mime };
         let form = || {
             let blob =

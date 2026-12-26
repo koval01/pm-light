@@ -42,6 +42,23 @@ fn a_late_beat_is_time_asleep_and_an_ordinary_one_is_not() {
     assert_eq!(slept(WAKE_GAP), WAKE_GAP);
 }
 
+/// Without the containment the first panic would be the last beat, and the app would never lock itself again.
+#[test]
+fn a_beat_that_panics_is_not_the_last() {
+    let (tell, told) = std::sync::mpsc::channel();
+    let beats = std::sync::atomic::AtomicU32::new(0);
+    at_every(Duration::from_millis(1), move |asleep| {
+        let beat = beats.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let _ = tell.send((beat, asleep));
+        assert!(beat != 0, "the first beat panics on purpose");
+    })
+    .unwrap();
+    for wanted in 0..3 {
+        let (beat, asleep) = told.recv_timeout(MINUTE).expect("the lock stopped looking");
+        assert_eq!((beat, asleep), (wanted, Duration::ZERO));
+    }
+}
+
 struct Kept(Mutex<Option<String>>);
 
 impl SessionStore for Kept {
