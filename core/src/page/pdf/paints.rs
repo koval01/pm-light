@@ -69,7 +69,7 @@ pub fn middle(colours: impl ExactSizeIterator<Item = Color>) -> Color {
 }
 
 /// krilla writes a gradient that turns or repeats as a small program and never gives back the memory it took for it
-/// (0.8.2, seen by LeakSanitizer). Such a one is a single colour on paper.
+/// (0.8.2, a leak found by the check for them). Such a one is a single colour on paper.
 pub fn gradient(from: &Gradient, moved: Affine) -> Option<Paint> {
     let colours = from.stops.iter().map(|stop| stop.color.to_alpha_color::<Srgb>());
     if colours.len() == 0 {
