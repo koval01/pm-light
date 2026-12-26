@@ -501,6 +501,10 @@ with no sanitizer in front of them.
   folders, the program is not another account's to change.
 - **Unsigned builds.** There is no Developer ID or notarization, so nothing protects the installed app from being
   replaced, or signed anew without its protections, by something running as the user.
+- **Antivirus programs guess.** A new program without a signature is now and then named a trojan by one scanner's
+  heuristics. CI hands every release to VirusTotal, only after it is public, and its notes link the reports, whatever
+  they say. The app itself sends nothing there. The links are no proof that a file is good: `SHA256SUMS` and the signed
+  record of the build say where it came from.
 
 ### Advisories in dependencies
 

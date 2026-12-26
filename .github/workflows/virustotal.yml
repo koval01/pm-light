@@ -1,0 +1,63 @@
+# Hands a release's programs to VirusTotal and puts the links to its reports at the end of the release's notes. Called
+# by release.yml once the release is out, so that a VirusTotal that does not answer holds nothing up, and by hand for a
+# release that is there already.
+name: VirusTotal
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      VIRUSTOTAL_API_KEY:
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, such as v0.6.1
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: virustotal-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  virustotal:
+    name: Links to VirusTotal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # to add the links to the release's notes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The release's files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release
+          cd release && sha256sum --check SHA256SUMS
+
+      - name: Send them
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: scripts/virustotal.sh release > links.md
+
+      # In place of the links of an earlier run, which are always the last part.
+      - name: Put the links into the notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          notes=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+          notes=$(tr -d '\r' <<< "$notes" | sed '/^## VirusTotal$/,$d')
+          { printf '%s\n\n' "$notes"; cat links.md; } > notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
