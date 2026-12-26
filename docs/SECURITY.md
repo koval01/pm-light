@@ -122,10 +122,12 @@ What this client defends against, how, and what it does not. It records the find
   and no way to stay on a page outside proton.me. Its outcome counts only with the secret made for that page, which a
   frame of the captcha's hosts cannot know.
 - **The lock** comes after the minutes chosen with no input, with the window out of focus, or with the machine asleep,
-  whichever comes first (`autolock.rs`, `idle.rs`). macOS and Windows count input anywhere; on Linux only what reaches
+  whichever comes first (`autolock.rs`, `idle.rs`), whatever is on screen: also while the app waits for Proton. It is
+  looked at on a thread of its own, which no request holds up. Until the password is typed, no menu, key or command opens
+  anything over the lock (`auth/locked.rs`), and an account that was still opening puts nothing back. macOS and Windows count input anywhere; on Linux only what reaches
   the app's own window counts, so scrolling a mail alone may lock it early, never late.
 - **The session** is in the Keychain, sealed with Argon2id and XChaCha20-Poly1305 when an app password is set. Wrong
-  passwords cost a pause, then a freeze that survives a restart. The key is plain Argon2id, version 0x13, 64 MiB, three
+  passwords cost a pause, then a freeze that survives a restart, counted for all accounts together. The key is plain Argon2id, version 0x13, 64 MiB, three
   passes and one lane: tests hold it to OpenSSL's output and open a session sealed by an older build, so an update of
   the crate cannot lock anyone out. It is deleted when Proton refuses it twice, 10 s
   apart, and not because Proton is away or struggling: then the app waits and keeps trying.
@@ -328,8 +330,8 @@ Beside them, on every push and on a timetable, all in CI:
   family that has them, and a crate of the security area at two years and 1,000,000, and only once a person has named
   it. What falls under the numbers comes in by a person's word, with where it comes from: today 38 crates, almost all
   of them Tor's through arti, and `reseeding_rng`, the generator of random numbers in Tor's cryptography, among them.
-- **New versions at the sources, weekly** (`scripts/upstream.py`). Proton's cryptography is taken from its repository
-  at one commit, and some crates are patched in `vendor/`: a fix there may come with no advisory, as one to how
+- **New versions at the sources, weekly** (`scripts/upstream.py`). Proton's cryptography is taken from its registry
+  at one version, and some crates are patched in `vendor/`: a fix there may come with no advisory, as one to how
   signatures are read did in November 2026. Anything new that nobody has read yet fails the run.
 - **Code that runs at build time.** A poisoned release strikes first in a build script or a procedural macro, before
   anyone names it. Only the crates in `deny.toml` may have a build script, and every program and script such code
@@ -406,6 +408,12 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Medium   | A letter to someone at Proton with no usable key went out as ordinary mail, and nothing said so        | It is not sent, unless that person turned encryption off |
 | Medium   | The app password could be guessed without limit                                                        | A pause and persistent freezes                          |
 | Medium   | The app locked only when its window lost focus or the machine slept: a window left in front stayed open however long no one was there | Time with no key, click or move of the pointer counts too, as the system counts it on macOS and Windows |
+| Medium   | The app never locked by itself while the account on screen was not fully open, as when Proton did not answer after a switch or an unlock: the app password's key and the other accounts' tokens stayed in memory, and the way back to another account asked for no password | The lock comes whatever is on screen |
+| Medium   | The command palette, by ⌘K or Ctrl K and from the menu, opened over the lock and led to the settings: whoever sat at a locked app could turn off the automatic lock, Tor or the covering of addresses. No mail could be read | Keys, menus, commands and the settings refuse while the app is locked |
+| Medium   | An app locked while an account was opening put that account's keys, its addresses and the key of the mail on disk back into memory once Proton's answer came | An opening overtaken by a lock keeps nothing |
+| Low      | The automatic lock was looked at between two requests to Proton, on the same thread: a request that hung held it up for as much as two minutes at a time, and a sleep during it did not count | A thread of its own |
+| Low      | An account panel left open stayed over the lock, with the names and addresses of the accounts signed in, and so did the dialogs for printing and for a folder's name | They close with the mailbox |
+| Low      | Each account counted wrong app passwords for itself while the app ran, so with several accounts there were more tries before the freeze | One count, read each time |
 | Medium   | Remote desktop files, Excel add-ins, OneNote pages, ClickOnce, search connectors and others from Outlook's blocked list were saved with no warning | They are on the runnable list                           |
 | Medium   | A frame from another host inside Proton's check could navigate to the app's report address and close the check or hand in a token of its own | Each report carries a secret only the top page's script holds |
 | Medium   | A proxy in the environment was obeyed, which would have taken names away from Quad9                    | Proxies are ignored                                     |
@@ -479,8 +487,8 @@ with no sanitizer in front of them.
   ([Where the keys come from](#where-the-keys-come-from)).
 - **Printing** puts each cleaned mail inside two nested shadow roots of a webview out of sight, so a mail's styles reach
   only its own part of the printout.
-- **Windows and Linux** compile and pass the logic tests, but no one has run the app on them. On Windows there is no
-  equivalent yet of the macOS debugger block, and crash reports may hold process memory. Without a Secret Service on
+- **Windows and Linux** have been run, on fewer computers than macOS: `docs/UNCHECKED.md` lists what was not seen there. On
+  Windows there is no equivalent yet of the macOS debugger block. Without a Secret Service on
   Linux there is nowhere to keep the session or the journal's key, so sign-in does not survive a restart.
 - **Tor's limits.** Proton still knows which account asks: Tor hides where a person is, not who signs in. Links opened
   in the browser leave Tor, as the app warns. The verification page runs Proton's scripts in the system's webview,
@@ -495,8 +503,8 @@ with no sanitizer in front of them.
 
 ### Advisories in dependencies
 
-`cargo audit` reports four, all reached through the `pgp` crate inside Proton's own crates, which are at the newest
-revision (`5558732`). None has a fix available here.
+`cargo audit` reports four, all reached through the `pgp` crate inside Proton's own crates, which are taken from
+Proton's registry. None has a fix available here.
 
 | Crate                 | Advisory          | Effect here                                                                                                                                                     |
 | --------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

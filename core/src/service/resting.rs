@@ -30,7 +30,17 @@ impl Rest {
     /// Gives what `still` asks for.
     pub(super) fn with_tokens_alone(&self) -> u64 {
         self.tokens_alone.store(true, Ordering::SeqCst);
+        self.since()
+    }
+
+    /// How often everything was let go of so far, for `still`.
+    pub(super) fn since(&self) -> u64 {
         self.let_go.load(Ordering::SeqCst)
+    }
+
+    /// Whose account it is, while its addresses are not open.
+    pub(super) fn known_as(&self, who: Option<Who>) {
+        *self.who.lock() = who;
     }
 
     pub(super) fn tokens_alone(&self) -> bool {
@@ -123,6 +133,8 @@ impl Service {
     /// none, or when they are sealed with another password: opening the account then asks for what it needs.
     pub fn rest_beside(&self, open: &Self) -> bool {
         self.share_lock_of(open);
+        // The app is open: whatever wrong passwords were counted here before are forgiven.
+        *self.attempts.lock() = None;
         let Some(saved) = self.read_saved() else {
             log::warn!("a resting account could not be taken up");
             *self.lock.lock() = LockState::default();

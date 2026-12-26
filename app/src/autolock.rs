@@ -3,11 +3,19 @@
 //! Left alone is any of three: the window without focus, the machine asleep, or no input at all (`idle`). The window's
 //! focus alone was not enough: a window left in front of everything kept it, and the mail on it stayed open.
 
-use crate::{App, auth, preferences};
+use crate::{
+    App, auth, guard, preferences,
+    sync::{WAKE_GAP, elapsed},
+};
 use parking_lot::Mutex;
 use pm_light_core::accounts::Accounts;
-use slint::Weak;
-use std::time::{Duration, Instant};
+use slint::{ComponentHandle as _, Weak};
+use std::{
+    thread,
+    time::{Duration, Instant, SystemTime},
+};
+
+const BEAT: Duration = Duration::from_secs(5);
 
 static AWAY_SINCE: Mutex<Option<Instant>> = Mutex::new(None);
 
@@ -24,14 +32,36 @@ fn is_due(minutes: u64, away: Option<Duration>, asleep: Duration, idle: Option<D
     minutes > 0 && (asleep >= limit || over(away) || over(idle))
 }
 
-pub fn check(accounts: &'static Accounts, app: &Weak<App>, asleep: Duration) {
+/// Asked for whatever is on screen, and `lock` says whether there is anything to lock: with Proton silent the account on
+/// screen is not open, and yet the password's key and the other accounts are here.
+fn check(accounts: &'static Accounts, app: &Weak<App>, minutes: u64, asleep: Duration) {
     let away = AWAY_SINCE.lock().map(|since| since.elapsed());
-    // While one is being added, the others are signed in still.
-    if (accounts.open().is_signed_in() || accounts.is_adding())
-        && is_due(preferences::get().auto_lock_minutes, away, asleep, crate::idle::since_last_input())
-        && accounts.lock()
-    {
+    if is_due(minutes, away, asleep, crate::idle::since_last_input()) && accounts.lock() {
         let _ = app.upgrade_in_event_loop(move |app| auth::locked(accounts, &app));
+    }
+}
+
+/// How long the machine slept, from how long ago the last beat was.
+fn slept(since_beat: Duration) -> Duration {
+    if since_beat >= WAKE_GAP { since_beat } else { Duration::ZERO }
+}
+
+/// On a thread of its own: beside the checks of the mail, the lock waited for as long as Proton took to answer.
+pub fn start(accounts: &'static Accounts, app: &App) {
+    let app = app.as_weak();
+    let spawned = thread::Builder::new().name("auto-lock".into()).spawn(move || {
+        let mut last = SystemTime::now();
+        loop {
+            thread::sleep(BEAT);
+            let since_beat = elapsed(last);
+            last = SystemTime::now();
+            guard::contain("the auto-lock", || {
+                check(accounts, &app, preferences::get().auto_lock_minutes, slept(since_beat));
+            });
+        }
+    });
+    if spawned.is_err() {
+        log::error!("no auto-lock");
     }
 }
 

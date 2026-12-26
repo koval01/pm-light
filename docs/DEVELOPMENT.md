@@ -345,6 +345,10 @@ screen, and it never touches the real Keychain entries.
   Reed-Solomon over the text's parts. A signed line must not end in a space: GnuPG refuses the signature while our own
   library accepts it. Any change here is checked with GnuPG, from text read back off a printed page. `scan.rs` reads a
   sheet at several scales. Never name a state or claim ICAO or BSI conformity.
+- **The lock asks what there is to lock, not what is on screen.** It once asked whether the account on screen was open,
+  and never came while Proton was silent. `Accounts::lock` says itself whether there is a password's key to forget. What
+  opens a window, a panel or a page first asks `auth::refuses`, and what is put into memory after waiting for Proton
+  asks `Rest::still` under `saving`, or it lands in an app that was locked meanwhile.
 - **A lock guard lives to the end of its statement.** `(self.view.lock().x, self.list_options(0))` took the same
   `parking_lot` lock twice and froze every start. Take values out in separate statements. `view_*` have tests in
   `service/tests.rs`, which fail by timeout.

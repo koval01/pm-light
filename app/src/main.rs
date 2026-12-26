@@ -255,6 +255,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     list_title(&app.as_weak(), auth::FIRST_FOLDER);
     notifications::prepare(&app);
     sync::start(accounts, &app);
+    autolock::start(accounts, &app);
     auth::connect(accounts, &app);
     journal_window::connect(&app);
     dns_window::connect(&app);

@@ -118,7 +118,7 @@ fn change(step: impl FnOnce(&mut Picking)) {
     draw();
 }
 
-fn close() {
+pub fn close() {
     let Some(open) = OPEN.take() else { return };
     (open.let_go)(open.window.window());
     let _ = open.window.hide();

@@ -141,6 +141,9 @@ pub fn connect(accounts: &'static Accounts, app: &App) {
     let weak = app.as_weak();
     app.on_shortcut(move |key| {
         let Some(app) = weak.upgrade() else { return false };
+        if crate::auth::refuses(&app, "a key") {
+            return false;
+        }
         if key == "Command+K" {
             palette::open(&accounts.open(), &app);
             return true;

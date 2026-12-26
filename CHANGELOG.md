@@ -6,6 +6,17 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Security
+
+- With an app password set, the app now locks by itself while it waits for Proton too. Before, with an account on screen
+  that had not opened yet, it never did, and the other accounts could be opened without the password.
+- The command palette and the settings no longer open over the lock. Whoever sat at a locked app could turn off the
+  automatic lock or Tor there. Mail could not be read.
+- An app locked while an account was opening no longer takes that account's keys back into memory.
+- The automatic lock no longer waits for a request to Proton that hangs, and a sleep during one counts.
+- An account panel left open closes with the lock. Its names and addresses stayed over it.
+- Wrong app passwords are counted for all accounts together.
+
 ## [0.6.0] - 2026-12-26
 
 ### Added

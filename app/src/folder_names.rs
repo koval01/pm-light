@@ -28,7 +28,7 @@ struct Open {
     naming: Naming,
 }
 
-fn close() {
+pub fn close() {
     let Some(open) = OPEN.take() else { return };
     if let Some(app) = actions::main_window() {
         modal::dismiss(app.window(), open.window.window());

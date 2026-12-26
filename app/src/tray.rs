@@ -2,9 +2,12 @@
 //! the system's own; on Linux, where a system menu needs a GTK window, `popup.rs` opens a small
 //! window of the app's own from the same list of entries.
 
-use crate::{App, actions, mail_picture, menu, palette, popup::Entry, print_dialog, view};
+pub mod chosen;
+mod unread;
+
+use self::chosen::handle;
+use crate::{App, mail_picture, menu, popup::Entry, view};
 use image::ImageFormat;
-use pm_light_core::timing::SnoozeChoice;
 use slint::{ComponentHandle, Weak};
 use std::cell::RefCell;
 #[cfg(any(target_os = "macos", target_os = "windows"))]
@@ -65,63 +68,6 @@ fn icon() -> Option<Icon> {
 
 fn item(id: &'static str, text: &str) -> MenuItem {
     MenuItem::with_id(id, text, true, None)
-}
-
-fn handle(app: &App, id: &str) {
-    match id {
-        OPEN => crate::bring_back::bring_back(app),
-        menu::COMPOSE => app.invoke_compose("new".into()),
-        menu::SYNC => app.invoke_reload(),
-        menu::PALETTE => {
-            if let Some(service) = actions::service() {
-                palette::open(&service, app);
-            }
-        }
-        QUIT => {
-            if !crate::checks::refuses("quitting") {
-                drop(slint::quit_event_loop());
-            }
-        }
-        DETAILS => view::open_info(1),
-        PROTECTION => view::open_info(2),
-        HEADERS => view::open_info(3),
-        SOURCE => view::open_info(4),
-        SAVE_EML => actions::save_eml(),
-        PRINT => {
-            if let Some(service) = actions::service() {
-                print_dialog::open(&service, app);
-            }
-        }
-        BLOCK => actions::block_sender(),
-        COPY_PICTURE | SHARE => {
-            if let Some(service) = actions::service() {
-                let purpose = if id == SHARE { mail_picture::Purpose::Share } else { mail_picture::Purpose::Copy };
-                mail_picture::take(&service, app, purpose);
-            }
-        }
-        LATER => actions::snooze(SnoozeChoice::Later),
-        TOMORROW => actions::snooze(SnoozeChoice::Tomorrow),
-        NEXT_WEEK => actions::snooze(SnoozeChoice::NextWeek),
-        _ => {
-            #[cfg(target_os = "macos")]
-            if let Some(action) = id.strip_prefix(menu::EDIT) {
-                view::with_front_window(app, |window| menu::edit(window, action));
-                return;
-            }
-            if let Some(position) = id.strip_prefix(CHOICE).and_then(|position| position.parse().ok()) {
-                if let Some(chosen) = CHOOSING.take() {
-                    chosen(app, position);
-                }
-            } else if let Some(email) = id.strip_prefix(FROM) {
-                actions::choose_sender(email);
-            } else if let Some(target) = id.strip_prefix(MOVE) {
-                actions::move_to(target.to_string());
-            } else if let Some(label) = id.strip_prefix(LABEL) {
-                let on = !view::current_labels().iter().any(|known| known == label);
-                actions::set_label(label.to_string(), on);
-            }
-        }
-    }
 }
 
 /// The menu bar lives as long as the app, and a dropped menu is gone from the screen too.
@@ -316,7 +262,7 @@ fn show_in(window: &slint::Window, entries: &[Entry]) {
 #[cfg(target_os = "linux")]
 fn show_in(window: &slint::Window, entries: &[Entry]) {
     crate::popup::show(window, entries, |id| {
-        if let Some(app) = actions::main_window() {
+        if let Some(app) = crate::actions::main_window() {
             handle(&app, id);
         }
     });
@@ -327,6 +273,5 @@ fn show_in(_window: &slint::Window, _entries: &[Entry]) {}
 
 #[cfg(test)]
 mod tests;
-mod unread;
 
 pub use unread::show_unread;

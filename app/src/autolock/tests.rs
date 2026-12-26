@@ -1,4 +1,10 @@
 use super::*;
+use parking_lot::Mutex;
+use pm_light_core::{
+    AuthStep, Service, SessionStore,
+    accounts::{Keeper, Known},
+};
+use std::sync::Arc;
 
 const MINUTE: Duration = Duration::from_secs(60);
 
@@ -28,4 +34,52 @@ fn nothing_locks_when_the_setting_is_off() {
 fn leaving_the_window_counts() {
     assert!(is_due(5, Some(5 * MINUTE), Duration::ZERO, Some(Duration::ZERO)));
     assert!(!is_due(5, Some(4 * MINUTE), Duration::ZERO, Some(Duration::ZERO)));
+}
+
+#[test]
+fn a_late_beat_is_time_asleep_and_an_ordinary_one_is_not() {
+    assert_eq!(slept(BEAT), Duration::ZERO);
+    assert_eq!(slept(WAKE_GAP), WAKE_GAP);
+}
+
+struct Kept(Mutex<Option<String>>);
+
+impl SessionStore for Kept {
+    fn load(&self) -> Option<String> {
+        self.0.lock().clone()
+    }
+    fn save(&self, value: &str) {
+        *self.0.lock() = Some(value.to_string());
+    }
+    fn clear(&self) {
+        *self.0.lock() = None;
+    }
+}
+
+struct One;
+
+impl Keeper for One {
+    fn load(&self) -> pm_light_core::Result<Option<Known>> {
+        Ok(None)
+    }
+    fn save(&self, _: &Known) {}
+}
+
+/// The account on screen was asked whether it is open, and with Proton silent it is not: the app never locked, and the
+/// way to the other accounts stood open beside it.
+#[test]
+fn an_app_waiting_for_proton_locks_too() {
+    let session = r#"{"session":{"uid":"u","accessToken":"a","refreshToken":"r","passwordMode":1},"keySecret":"a2V5"}"#;
+    let store = Arc::new(Kept(Mutex::new(Some(session.to_string()))));
+    let make = Box::new(move |_: &str| Service::new("http://127.0.0.1:9", store.clone(), Box::new(|_| {})).unwrap());
+    let accounts: &'static Accounts = Box::leak(Box::new(Accounts::new(Arc::new(One), make)));
+    let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
+    let step = runtime.block_on(accounts.open().reopen());
+    assert!(matches!(step, AuthStep::Waiting { .. }), "{step:?}");
+    runtime.block_on(accounts.open().set_app_password("1234")).unwrap();
+    assert!(accounts.open().lock_key().is_some() && !accounts.open().is_signed_in());
+    check(accounts, &Weak::default(), 5, 4 * MINUTE);
+    assert!(accounts.open().lock_key().is_some(), "locked before its time");
+    check(accounts, &Weak::default(), 5, 5 * MINUTE);
+    assert!(accounts.open().lock_key().is_none(), "left alone, and still open");
 }

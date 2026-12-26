@@ -1,8 +1,8 @@
 use super::super::{
-    AuthStep, Error, Service, Session, SessionStore, Zeroizing,
+    AuthStep, Error, LockState, Service, Session, SessionStore, Zeroizing,
     mailbox::counting::Counted,
     now_seconds,
-    saved::SavedSession,
+    saved::{SavedSession, Who},
     tests::{Memory, runtime, sign_in_as, tokens_of},
 };
 use crate::{
@@ -204,7 +204,7 @@ fn started_while(meanwhile: fn(&Service)) -> (Arc<Service>, crate::test_server::
         session: tokens_of("a@proton.me", "access"),
         key_secret: Zeroizing::new(STANDARD.encode(secret)),
         store_key: Some(Zeroizing::new(STANDARD.encode([7; crate::mail_store::KEY_BYTES]))),
-        who: None,
+        who: Some(Who { name: "A name".into(), email: "a@proton.me".into() }),
     });
     assert!(started.set(service.clone()).is_ok());
     (service, server)
@@ -224,10 +224,42 @@ fn an_account_left_for_another_while_it_opens_rests() {
     assert!(matches!(runtime().block_on(service.restore()), Err(Error::Cancelled)));
     assert!(service.is_resting() && !service.is_signed_in());
     assert!(service.key_secret.lock().is_none() && service.store_key.lock().is_none());
+    assert!(service.crypto.key_fingerprints().is_empty(), "the keys came back after they were let go of");
+    assert_eq!(service.who().unwrap().email, "a@proton.me");
     let saved = service.read_saved().unwrap();
     assert!(saved.session == tokens_of("a@proton.me", "access"));
     let store_key = STANDARD.encode([7; crate::mail_store::KEY_BYTES]);
     assert_eq!(saved.store_key.as_deref(), Some(&store_key), "the mail kept on disk can no longer be opened");
+}
+
+/// The key was put back in memory, and the mail's key with it, when the app was locked as it opened.
+#[test]
+fn an_app_locked_while_it_opens_stays_locked() {
+    let (service, _server) = started_while(|service| assert!(service.lock_now()));
+    let key = Zeroizing::new([1; crate::vault::KEY_BYTES]);
+    *service.lock.lock() = LockState { key: Some(key), salt: vec![1; 16] };
+    service.write_saved(service.read_saved().unwrap());
+    assert_eq!(runtime().block_on(service.reopen()), AuthStep::Locked);
+    assert!(service.crypto.key_fingerprints().is_empty() && service.key_secret.lock().is_none());
+    assert!(service.store_key.lock().is_none() && service.addresses.read().is_empty());
+    assert!(service.client.session().is_none() && service.lock_key().is_none());
+    assert!(service.app_lock_enabled(), "the session was kept unsealed");
+}
+
+/// Locked and opened again by the person, while the first opening is on its way still: it brings nothing of its own.
+#[test]
+fn an_opening_overtaken_by_a_lock_keeps_nothing_even_with_a_session_there() {
+    let (service, store) = account("a@proton.me");
+    let (user, secret) = example_user();
+    let user: serde_json::Value = serde_json::from_str(&user).unwrap();
+    let keys = serde_json::from_value(user["User"]["Keys"].clone()).unwrap();
+    let (kept, since) = (store.load(), service.rest.since());
+    service.wipe_memory();
+    let opened = service.open(keys, vec![], Zeroizing::new(secret), Some(Zeroizing::new([7; 32])), since);
+    assert!(matches!(runtime().block_on(opened), Err(Error::Cancelled)));
+    assert!(service.key_secret.lock().is_none() && service.store_key.lock().is_none());
+    assert!(service.crypto.key_fingerprints().is_empty());
+    assert_eq!(store.load(), kept);
 }
 
 #[test]

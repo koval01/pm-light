@@ -1,10 +1,9 @@
 //! The command palette and the keyboard help. A command is what a button or a key already does, so
 //! nothing here decides anything of its own.
 
-use crate::{
-    App, CommandRow, PaletteWindow, Words, actions, auth, contacts, look, modal, preferences, print_dialog, settings,
-    view,
-};
+mod run;
+
+use crate::{App, CommandRow, PaletteWindow, Words, actions, auth, modal, settings, view};
 use pm_light_core::{
     Service,
     keymap::{self, Action, Shortcut},
@@ -128,44 +127,6 @@ fn settings_commands(app: &App) -> Vec<Command> {
     list
 }
 
-fn run(service: &Arc<Service>, app: &App, what: Run) {
-    match what {
-        Run::Compose(mode) => app.invoke_compose(mode.into()),
-        Run::Save(index) => app.invoke_save_file(index),
-        Run::Open(id) => app.invoke_open_mail(id.into()),
-        Run::Images => {
-            if app.get_images_held() {
-                app.invoke_show_images();
-            }
-        }
-        Run::Info(mode) => view::open_info(mode),
-        Run::Print => print_dialog::open(service, app),
-        Run::Move(target) => actions::move_to(target),
-        Run::Label(label, on) => actions::set_label(label, on),
-        Run::Go(folder) => {
-            app.invoke_pulse();
-            app.invoke_open_folder(folder.into());
-        }
-        Run::OnlyUnread => {
-            app.set_only_unread(!app.get_only_unread());
-            app.invoke_filters_changed();
-        }
-        Run::OnlyFiles => {
-            app.set_only_files(!app.get_only_files());
-            app.invoke_filters_changed();
-        }
-        Run::Contacts => contacts::open(service, app),
-        Run::Help => settings::open(service, app, "keyboard"),
-        Run::Settings(tab) => settings::open(service, app, tab),
-        Run::Theme(theme) => {
-            preferences::change(|preferences| preferences.theme = theme);
-            look::apply(app);
-        }
-        Run::Language(code) => settings::choose_language(app, code),
-        Run::SignOut => auth::ask_to_sign_out(service, app),
-    }
-}
-
 fn show(open: &mut Open) {
     let labels: Vec<String> = open.all.iter().map(|command| command.label.clone()).collect();
     open.shown = ranking::rank(&labels, &open.window.get_query());
@@ -191,7 +152,7 @@ fn close() -> Option<()> {
 }
 
 pub fn open(service: &Arc<Service>, app: &App) {
-    if close().is_some() {
+    if close().is_some() || auth::refuses(app, "the commands") {
         return;
     }
     let Ok(window) = PaletteWindow::new() else { return };
@@ -220,7 +181,7 @@ pub fn open(service: &Arc<Service>, app: &App) {
         let (service, parent) = (running.clone(), parent.clone());
         Timer::single_shot(Duration::from_millis(350), move || {
             if let Some(app) = parent.upgrade() {
-                run(&service, &app, what);
+                run::run(&service, &app, what);
             }
         });
     });

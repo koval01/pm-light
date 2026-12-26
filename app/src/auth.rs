@@ -2,8 +2,11 @@
 //! happens when a session ends. Rules from `docs/DEVELOPMENT.md` hold here: a failed sign-in is never tried
 //! again by itself, and the words Proton answered with go to the person, never to a log.
 
+mod locked;
 mod silence;
 mod verification;
+
+pub use locked::{locked, refuses};
 
 use crate::{
     App, Auth, accounts, actions, composer, counts, guard, incoming, keyboard, preview, session, settings, sync,
@@ -151,6 +154,8 @@ fn go_on(
 
 fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
     match step {
+        // The lock stays on screen: only the password takes it away.
+        AuthStep::Ready if !service.is_signed_in() => log::info!("locked as it opened"),
         AuthStep::Ready => {
             show_step(app, STEP_NONE);
             crate::account_panel::dress(service, app);
@@ -165,7 +170,7 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
         AuthStep::Credentials => show_step(app, STEP_CREDENTIALS),
         AuthStep::Totp => show_step(app, STEP_CODE),
         AuthStep::Mailbox => show_step(app, STEP_MAILBOX),
-        AuthStep::Locked => show_locked(service, app),
+        AuthStep::Locked => locked::show(service, app),
         AuthStep::Waiting { link } => wait_for(service, app, weak, link),
         AuthStep::Verify { challenge } => verification::show(service, app, weak, &challenge.web_url),
     }
@@ -177,20 +182,16 @@ pub fn clear_mailbox(app: &App) {
     crate::popup::close();
     crate::journal_window::close();
     crate::dns_window::close();
+    crate::print_dialog::close();
+    crate::folder_names::close();
+    crate::moment_picker::close();
+    crate::account_panel::close(app);
     incoming::mailbox_closed();
     preview::close();
     composer::abandon();
     settings::abandon(app);
     view::forget_mailbox(app);
     counts::forget(app);
-}
-
-/// The app locked itself, and stays so until it is opened again.
-pub fn locked(accounts: &Accounts, app: &App) {
-    clear_mailbox(app);
-    // Locked while an account was being added, the one before it is back.
-    accounts::switching::follow(&accounts.open(), app);
-    show_locked(&accounts.open(), app);
 }
 
 /// Before an account's first screen: none of the one before it.
@@ -200,13 +201,6 @@ pub fn begin_again(app: &App) {
     auth.set_session_ended(false);
     app.set_loading(true);
     show_step(app, STEP_NONE);
-}
-
-fn show_locked(service: &Arc<Service>, app: &App) {
-    show_step(app, STEP_LOCKED);
-    let auth = app.global::<Auth>();
-    auth.set_touch_id(session::touch_id::available() && session::has_unlock_key());
-    auth.set_frozen(i32::try_from(service.unlock_wait()).unwrap_or(i32::MAX));
 }
 
 /// Keeps trying by itself, as often as the kind of trouble deserves. The screen offers the way out.
