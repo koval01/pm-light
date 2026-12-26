@@ -7,7 +7,9 @@ affiliated with Proton AG.
 
 ## Not yet pressed on a real account
 
-- **Sign-in:** the app lock (setting, opening and freezing), the waiting screen on a real outage, Proton's check opening
+- **Sign-in:** the app lock freezing after wrong passwords, a letter with words in it kept as a draft when the lock
+  comes, the lock coming during a change of accounts (setting, opening, a wrong password and the lock by time over a mail
+  and a letter were seen on macOS on 2026-12-26), the waiting screen on a real outage, Proton's check opening
   on the first try.
 - **Several accounts:** switching with a letter open, going back from the sign-in, and locking all of them; the sum of
   the counts on the icons, and a notification that opens its account when it is pressed; on the page of accounts, moving
@@ -219,7 +221,6 @@ verification page through Tor, and anything of Tor on Windows. Not done: bridges
 - A window that opens in full screen because it was closed so (`window_place.rs`), on Windows and Linux, and maximised
   on Linux: on macOS both were seen in a build running, and on Windows 10 maximised, with the size and place of before
   coming back.
-- A link arriving while the app is locked, which is written to wait for the lock to open.
 - The lock after the minutes chosen with the window left in front and no one at the machine. The system's count of
   time without input was read on macOS in a test; on Windows (`GetLastInputInfo`) it has not run, and on Linux only
   the window's own input counts.

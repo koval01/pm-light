@@ -8,13 +8,15 @@
 
 #[cfg(target_os = "macos")]
 mod fonts;
+pub mod pdf;
 pub mod pictures;
+mod pointer;
 mod reach;
 mod symbols;
 
 use anyrender::{AntiAliasing, PaintScene as _, render_to_buffer};
 use anyrender_vello_cpu::VelloCpuImageRenderer;
-use blitz_dom::{BaseDocument, DocumentConfig, FontContext, NodeData, StyleThreading, local_name};
+use blitz_dom::{BaseDocument, DocumentConfig, FontContext, NodeData, StyleThreading};
 use blitz_html::HtmlDocument;
 use blitz_traits::shell::{ColorScheme, Viewport};
 use peniko::{Fill, color::palette::css::WHITE, kurbo::Rect};
@@ -98,6 +100,13 @@ pub struct Sight {
     pub width: u32,
     pub height: u32,
     pub scale: f64,
+}
+
+/// A stretch of a page, in the screen's pixels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Rows {
+    pub top: u32,
+    pub count: u32,
 }
 
 /// Why a page was not made.
@@ -242,79 +251,28 @@ impl Page {
     #[must_use]
     pub fn paint(&mut self, top: u32, rows: u32) -> Vec<u8> {
         let (width, rows) = (self.sight.width.max(1), rows.clamp(1, TALLEST_BAND));
-        let scale = self.scale;
-        let document: &mut BaseDocument = &mut self.document;
-        // Blitz's own offsets move the page's origin; a band further down is the page scrolled to it. Hit tests do not
-        // read the scroll, and it goes back to the top once painted.
-        document.set_viewport_scroll(blitz_dom::Point { x: 0.0, y: f64::from(top) / scale });
-        let rgba = render_to_buffer::<VelloCpuImageRenderer, _>(
+        render_to_buffer::<VelloCpuImageRenderer, _>(
             |scene| {
                 let all = Rect::new(0.0, 0.0, f64::from(width), f64::from(rows));
                 scene.fill(Fill::NonZero, peniko::kurbo::Affine::IDENTITY, WHITE, None, &all, AntiAliasing::default());
-                blitz_paint::paint_scene(scene, document, scale, width, rows, 0, 0);
+                self.paint_into(scene, Rows { top, count: rows });
             },
             width,
             rows,
-        );
+        )
+    }
+
+    /// The page's rows into anything that takes what Blitz paints.
+    fn paint_into(&mut self, scene: &mut impl anyrender::PaintScene, rows: Rows) {
+        let (width, scale) = (self.sight.width.max(1), self.scale);
+        let document: &mut BaseDocument = &mut self.document;
+        // Blitz's own offsets move the page's origin; a band further down is the page scrolled to it. Hit tests do not
+        // read the scroll, and it goes back to the top once painted.
+        document.set_viewport_scroll(blitz_dom::Point { x: 0.0, y: f64::from(rows.top) / scale });
+        blitz_paint::paint_scene(scene, document, scale, width, rows.count, 0, 0);
         document.set_viewport_scroll(blitz_dom::Point { x: 0.0, y: 0.0 });
         // Of the pictures only those of this band stay as points: the next band is mostly the same ones.
         document.let_go_of_undrawn();
-        rgba
-    }
-
-    /// A point in screen pixels from the page's top left corner, as Blitz measures it.
-    fn at(&self, x: f64, y: f64) -> (f32, f32) {
-        (narrow(x / self.scale), narrow(y / self.scale))
-    }
-
-    /// The address of the link under a point, as the mail wrote it, if it is a whole address.
-    #[must_use]
-    pub fn link_at(&self, x: f64, y: f64) -> Option<String> {
-        let (x, y) = self.at(x, y);
-        let mut id = Some(self.document.hit(x, y)?.node_id);
-        while let Some(node) = id.and_then(|id| self.document.get_node(id)) {
-            if node.data.is_element_with_tag_name(&local_name!("a"))
-                && let Some(address) = node.attr(local_name!("href"))
-            {
-                return url::Url::parse(address.trim()).ok().map(|url| url.to_string());
-            }
-            id = node.parent;
-        }
-        None
-    }
-
-    /// What the pointer shows over a point: a hand over a link, a caret over text.
-    pub fn cursor_at(&mut self, x: f64, y: f64) -> Cursor {
-        if self.link_at(x, y).is_some() {
-            return Cursor::Pointer;
-        }
-        let (x, y) = self.at(x, y);
-        if self.document.find_text_position(x, y).is_some() { Cursor::Text } else { Cursor::Default }
-    }
-
-    /// A press: a selection starts where it lands, and the old one goes.
-    pub fn press(&mut self, x: f64, y: f64) {
-        let (x, y) = self.at(x, y);
-        self.document.clear_text_selection();
-        if let Some((node, offset)) = self.document.find_text_position(x, y) {
-            self.document.set_text_selection(node, offset, node, offset);
-        }
-    }
-
-    /// The pointer moved while pressed: the selection reaches to it. Whether it changed.
-    pub fn drag(&mut self, x: f64, y: f64) -> bool {
-        let (x, y) = self.at(x, y);
-        self.document.extend_text_selection_to_point(x, y)
-    }
-
-    /// The selected text, if any is selected.
-    #[must_use]
-    pub fn selected_text(&self) -> Option<String> {
-        self.document.has_text_selection().then(|| self.document.get_selected_text()).flatten()
-    }
-
-    pub fn clear_selection(&mut self) {
-        self.document.clear_text_selection();
     }
 
     /// The bytes the points of its pictures take now.

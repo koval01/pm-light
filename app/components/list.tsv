@@ -87,6 +87,7 @@ borsh	1.8.1	MIT OR Apache-2.0	https://github.com/near/borsh-rs	mwl
 bs58	0.5.1	MIT/Apache-2.0	https://github.com/Nullus157/bs58-rs	mwl
 bstr	1.13.1	MIT OR Apache-2.0	https://github.com/BurntSushi/bstr	mwl
 buffer-redux	1.1.0	MIT OR Apache-2.0	https://github.com/dignifiedquire/buffer-redux	mwl
+bumpalo	3.20.3	MIT OR Apache-2.0	https://github.com/fitzgen/bumpalo	mwl
 by_address	1.2.1	MIT OR Apache-2.0	https://github.com/mbrubeck/by_address	mwl
 bytemuck	1.25.2	Zlib OR Apache-2.0 OR MIT	https://github.com/Lokathor/bytemuck	mwl
 bytemuck_derive	1.12.1	Zlib OR Apache-2.0 OR MIT	https://github.com/Lokathor/bytemuck	mwl
@@ -273,6 +274,7 @@ fluid-let	1.0.0	MIT	https://github.com/ilammy/fluid-let	mwl
 fnv	1.0.7	Apache-2.0 / MIT	https://github.com/servo/rust-fnv	mwl
 foldhash	0.1.5	Zlib	https://github.com/orlp/foldhash	mwl
 foldhash	0.2.0	Zlib	https://github.com/orlp/foldhash	mwl
+font-types	0.11.3	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 font-types	0.12.7	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 fontdb	0.24.0	MIT	https://github.com/RazrFalcon/fontdb	mwl
 fontique	0.12.0	Apache-2.0 OR MIT	https://github.com/linebender/parley	mwl
@@ -400,6 +402,7 @@ idna_adapter	1.2.2	Apache-2.0 OR MIT	https://github.com/hsivonen/idna_adapter	mw
 image	0.25.10	MIT OR Apache-2.0	https://github.com/image-rs/image	mwl
 image-webp	0.2.4	MIT OR Apache-2.0	https://github.com/image-rs/image-webp	mwl
 image_filters_types	0.1.0	MIT OR Apache-2.0	https://github.com/dioxuslabs/anyrender	mwl
+imagesize	0.14.0	MIT	https://github.com/Roughsketch/imagesize	mwl
 imagesize	0.15.0	MIT	https://github.com/Roughsketch/imagesize	mwl
 imara-diff	0.2.0	Apache-2.0	https://github.com/pascalkuthe/imara-diff	mwl
 imgref	1.12.3	CC0-1.0 OR Apache-2.0	https://github.com/kornelski/imgref	mwl
@@ -442,6 +445,7 @@ keyboard-types	0.8.3	MIT OR Apache-2.0	https://github.com/rust-windowing/keyboar
 keyring	3.6.3	MIT OR Apache-2.0	https://github.com/hwchen/keyring-rs.git	mwl
 kqueue	1.2.1	MIT	https://gitlab.com/rust-kqueue/rust-kqueue	m
 kqueue-sys	1.1.2	MIT	https://gitlab.com/rust-kqueue/rust-kqueue-sys	m
+krilla	0.8.2	MIT OR Apache-2.0	https://github.com/LaurenzV/krilla	mwl
 kurbo	0.13.1	Apache-2.0 OR MIT	https://github.com/linebender/kurbo	mwl
 lazy_static	1.5.1	MIT OR Apache-2.0	https://github.com/rust-lang-nursery/lazy-static.rs	mwl
 libappindicator	0.9.0	Apache-2.0 OR MIT		l
@@ -582,6 +586,7 @@ parley_web	0.1.0	MIT OR Apache-2.0	https://github.com/dioxuslabs/blitz	mwl
 password-hash	0.5.0	MIT OR Apache-2.0	https://github.com/RustCrypto/traits/tree/master/password-hash	mwl
 password-hash	0.6.1	MIT OR Apache-2.0	https://github.com/RustCrypto/traits	mwl
 paste	1.0.15	MIT OR Apache-2.0	https://github.com/dtolnay/paste	mwl
+pdf-writer	0.15.0	MIT OR Apache-2.0	https://github.com/typst/pdf-writer	mwl
 pem-rfc7468	0.7.0	Apache-2.0 OR MIT	https://github.com/RustCrypto/formats/tree/master/pem-rfc7468	mwl
 peniko	0.6.1	Apache-2.0 OR MIT	https://github.com/linebender/peniko	mwl
 percent-encoding	2.3.2	MIT OR Apache-2.0	https://github.com/servo/rust-url/	mwl
@@ -658,6 +663,7 @@ raw-window-metal	1.1.0	MIT OR Apache-2.0	https://github.com/rust-windowing/raw-w
 rayon	1.12.0	MIT OR Apache-2.0	https://github.com/rayon-rs/rayon	mwl
 rayon-core	1.13.0	MIT OR Apache-2.0	https://github.com/rayon-rs/rayon	mwl
 rdrand	0.9.0	ISC	https://github.com/nagisa/rust_rdrand/	mwl
+read-fonts	0.39.2	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 read-fonts	0.41.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 read-fonts	0.47.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 recvmsg	1.0.0	0BSD		w
@@ -745,6 +751,7 @@ simplecss	0.2.2	Apache-2.0 OR MIT	https://github.com/linebender/simplecss	mwl
 siphasher	1.0.4	MIT OR Apache-2.0	https://github.com/jedisct1/rust-siphash	mwl
 skia-bindings	0.157.0	MIT	https://github.com/rust-skia/rust-skia	mwl
 skia-safe	0.157.0	MIT	https://github.com/rust-skia/rust-skia	mwl
+skrifa	0.42.1	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 skrifa	0.44.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 skrifa	0.50.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 slab	0.4.12	MIT	https://github.com/tokio-rs/slab	mwl
@@ -795,6 +802,7 @@ stylo_malloc_size_of	0.25.0	MIT OR Apache-2.0	https://github.com/servo/stylo	mwl
 stylo_static_prefs	0.25.0	MPL-2.0	https://github.com/servo/stylo	mwl
 stylo_taffy	0.3.0-beta.7	MIT OR Apache-2.0 OR MPL-2.0	https://github.com/dioxuslabs/blitz	mwl
 stylo_traits	0.25.0	MPL-2.0	https://github.com/servo/stylo	mwl
+subsetter	0.2.6	MIT OR Apache-2.0	https://github.com/typst/subsetter	mwl
 subtle	2.6.1	BSD-3-Clause	https://github.com/dalek-cryptography/subtle	mwl
 svgtypes	0.16.1	Apache-2.0 OR MIT	https://github.com/linebender/svgtypes	mwl
 swash	0.2.10	Apache-2.0 OR MIT	https://github.com/dfrg/swash	mwl
@@ -985,6 +993,7 @@ windows_x86_64_msvc	0.53.1	MIT OR Apache-2.0	https://github.com/microsoft/window
 winit	0.30.13	Apache-2.0	https://github.com/rust-windowing/winit	mwl
 winnow	0.5.40	MIT	https://github.com/winnow-rs/winnow	mwl
 winnow	1.0.4	MIT	https://github.com/winnow-rs/winnow	mwl
+write-fonts	0.48.1	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	mwl
 write-fonts	0.50.0	MIT OR Apache-2.0	https://github.com/googlefonts/fontations	m
 writeable	0.6.4	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 wry	0.57.4	Apache-2.0 OR MIT	https://github.com/tauri-apps/wry	mwl
@@ -1004,6 +1013,7 @@ xkbcommon-dl	0.4.2	MIT	https://github.com/rust-windowing/xkbcommon-dl	l
 xkeysym	0.2.1	MIT OR Apache-2.0 OR Zlib	https://github.com/notgull/xkeysym	l
 xml5ever	0.40.0	MIT OR Apache-2.0	https://github.com/servo/html5ever	mwl
 xmlwriter	0.1.0	MIT	https://github.com/RazrFalcon/xmlwriter	mwl
+xmp-writer	0.3.3	MIT OR Apache-2.0	https://github.com/typst/xmp-writer	mwl
 yazi	0.2.2	Apache-2.0 OR MIT	https://github.com/dfrg/yazi	mwl
 yeslogic-fontconfig-sys	6.0.1	MIT	https://github.com/yeslogic/fontconfig-rs	l
 yoke	0.8.4	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl

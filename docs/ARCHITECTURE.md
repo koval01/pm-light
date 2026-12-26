@@ -20,6 +20,9 @@ How the app is built and why. The client is unofficial and not affiliated with P
   time is given up after a few tries.
 - Blitz, an HTML and CSS engine in Rust without JavaScript, was measured as the reader's engine against WebKit:
   `docs/BLITZ.md` has the pictures, the numbers, the limits it needs and what stands before it.
+- `core/src/page/pdf.rs` puts what Blitz paints onto the sheets of a PDF, through krilla, as letters, lines and pictures
+  and never as one picture. It is the ground for printing without the system's web engine, and nothing in the app uses it
+  yet.
 
 ## Layout
 
