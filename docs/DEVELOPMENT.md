@@ -343,6 +343,7 @@ screen, and it never touches the real Keychain entries.
 - **Letters in a PDF.** Blitz hands over shapes, not letters, and one shape may stand for several letters or several for
   one, as in Thai and Hindi. `page/pdf/fonts.rs` remembers which run of shapes stood for which text. Taking one shape for
   a whole group's text put extra letters into what was copied. krilla panics on a layer opened and not closed.
+  It also never gives back the memory of a gradient that turns or repeats, so such a one is drawn in its middle colour.
 - **Seals.** Only in a build with the `proofs` feature ([PROOFS.md](PROOFS.md)). `core/src/proofs/seal.rs` writes standard OpenPGP clear signatures, so that any tool can check them. Two decoders
   read a sheet, whole and block by block, because a code among its neighbours can be missed. Spare codes are
   Reed-Solomon over the text's parts. A signed line must not end in a space: GnuPG refuses the signature while our own

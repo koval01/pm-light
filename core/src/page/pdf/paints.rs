@@ -7,7 +7,7 @@ use krilla::{
     geom::{Path, PathBuilder, Transform},
     image::Image,
     num::NormalizedF32,
-    paint::{LinearGradient, Paint, RadialGradient, SpreadMethod, Stop, SweepGradient},
+    paint::{LinearGradient, Paint, RadialGradient, SpreadMethod, Stop},
 };
 use peniko::{
     Color, Extend, Gradient, GradientKind, ImageAlphaType, ImageData, ImageFormat, Mix,
@@ -50,36 +50,50 @@ pub fn colour(from: Color) -> (rgb::Color, NormalizedF32) {
     (rgb::Color::new(colour.r, colour.g, colour.b), share(from.components[3]))
 }
 
+/// The colour between all of these, each counting as much as it hides.
+pub fn middle(colours: impl ExactSizeIterator<Item = Color>) -> Color {
+    let mut many = 0.0;
+    let mut sum = [0.0; 4];
+    for colour in colours {
+        let [red, green, blue, alpha] = colour.components;
+        many += 1.0;
+        for (whole, part) in sum.iter_mut().zip([red * alpha, green * alpha, blue * alpha, alpha]) {
+            *whole += part;
+        }
+    }
+    let [red, green, blue, alpha] = sum;
+    if alpha <= 0.0 {
+        return Color::TRANSPARENT;
+    }
+    Color::new([red / alpha, green / alpha, blue / alpha, alpha / many])
+}
+
+/// krilla writes a gradient that turns or repeats as a small program and never gives back the memory it took for it
+/// (0.8.2, seen by LeakSanitizer). Such a one is a single colour on paper.
 pub fn gradient(from: &Gradient, moved: Affine) -> Option<Paint> {
-    let stops: Vec<Stop> = from
-        .stops
-        .iter()
-        .map(|stop| {
-            let (color, opacity) = colour(stop.color.to_alpha_color::<Srgb>());
-            Stop { offset: share(stop.offset), color: color.into(), opacity }
-        })
-        .collect();
-    if stops.is_empty() {
+    let colours = from.stops.iter().map(|stop| stop.color.to_alpha_color::<Srgb>());
+    if colours.len() == 0 {
         return None;
     }
-    let spread_method = match from.extend {
-        Extend::Pad => SpreadMethod::Pad,
-        Extend::Repeat => SpreadMethod::Repeat,
-        Extend::Reflect => SpreadMethod::Reflect,
+    let stop = |offset: f32, from: Color| {
+        let (color, opacity) = colour(from);
+        Stop { offset: share(offset), color: color.into(), opacity }
     };
+    let spread_method = SpreadMethod::Pad;
     let transform = transform(moved);
     Some(match from.kind {
-        GradientKind::Linear(line) => LinearGradient {
+        GradientKind::Linear(line) if from.extend == Extend::Pad => LinearGradient {
             x1: narrow(line.start.x),
             y1: narrow(line.start.y),
             x2: narrow(line.end.x),
             y2: narrow(line.end.y),
             transform,
             spread_method,
-            stops,
+            stops: from.stops.iter().zip(colours).map(|(at, colour)| stop(at.offset, colour)).collect(),
             anti_alias: false,
         }
         .into(),
+        // A ring that repeats is drawn once: krilla knows no other.
         GradientKind::Radial(rings) => RadialGradient {
             fx: narrow(rings.start_center.x),
             fy: narrow(rings.start_center.y),
@@ -89,18 +103,19 @@ pub fn gradient(from: &Gradient, moved: Affine) -> Option<Paint> {
             cr: rings.end_radius,
             transform,
             spread_method,
-            stops,
+            stops: from.stops.iter().zip(colours).map(|(at, colour)| stop(at.offset, colour)).collect(),
             anti_alias: false,
         }
         .into(),
-        GradientKind::Sweep(turn) => SweepGradient {
-            cx: narrow(turn.center.x),
-            cy: narrow(turn.center.y),
-            start_angle: turn.start_angle.to_degrees(),
-            end_angle: turn.end_angle.to_degrees(),
-            transform,
+        // krilla fills with the one colour when there is one stop.
+        GradientKind::Linear(_) | GradientKind::Sweep(_) => LinearGradient {
+            x1: 0.0,
+            y1: 0.0,
+            x2: 1.0,
+            y2: 0.0,
+            transform: Transform::default(),
             spread_method,
-            stops,
+            stops: vec![stop(0.0, middle(colours))],
             anti_alias: false,
         }
         .into(),

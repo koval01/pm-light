@@ -1,5 +1,6 @@
 use super::*;
 use crate::page::{Fonts, STACK, Sight};
+use peniko::Color;
 
 const SCALE: f64 = 3.0;
 const EVERYTHING: &str = r##"<!doctype html><html><head><style>body{margin:0;font:15px sans-serif}h1{font:600 26px system-ui}p{margin:6px 0}</style></head><body>
@@ -8,7 +9,7 @@ const EVERYTHING: &str = r##"<!doctype html><html><head><style>body{margin:0;fon
 <p>sans-serif: The quick brown fox <b>bold</b> <i>italic</i></p>
 <p style="font-family:Georgia,serif">serif: The quick brown fox <b>bold</b> <i>italic</i></p>
 <p style="font-family:monospace">monospace: fn main() { 0 != 1 }</p>
-<p>Russian: Съешь ещё этих мягких булок</p><p>Greek: Ξεσκεπάζω την ψυχοφθόρα</p>
+<p>Russian: &#x421;&#x44a;&#x435;&#x448;&#x44c; &#x435;&#x449;&#x451; &#x44d;&#x442;&#x438;&#x445; &#x43c;&#x44f;&#x433;&#x43a;&#x438;&#x445; &#x431;&#x443;&#x43b;&#x43e;&#x43a;</p><p>Greek: Ξεσκεπάζω την ψυχοφθόρα</p>
 <p>Japanese: 日本語のメールです</p><p>Chinese: 中文邮件测试</p><p>Korean: 한국어 메일</p>
 <p dir="rtl">مرحبا بالعالم</p><p dir="rtl">שלום עולם</p>
 <p>Thai: สวัสดีชาวโลก</p><p>Hindi: नमस्ते दुनिया</p><p>Emoji: 😀 👩‍👩‍👧 🇺🇦 ❤️ ✓ ★ →</p>
@@ -103,4 +104,27 @@ fn what_paper_cannot_show_is_left_out_and_nothing_panics() {
     ] {
         assert!(file(&format!(r#"<div style="{style}">words <b>bold</b></div><p>after</p>"#)).len() > 500, "{style}");
     }
+}
+
+/// krilla writes these two as small programs and never gives back the memory they took.
+#[test]
+fn a_gradient_that_turns_or_repeats_is_one_colour() {
+    let drawn = |style: &str| file(&format!(r#"<div style="height:40px;background:{style}"></div>"#));
+    let shadings = |file: &[u8]| count(file, b"/ShadingType");
+    assert_eq!(shadings(&drawn("linear-gradient(#f00,#00f)")), 1);
+    for style in [
+        "conic-gradient(#f00,#00f)",
+        "repeating-conic-gradient(#f00,#00f 20deg)",
+        "repeating-linear-gradient(#f00,#00f 9px)",
+    ] {
+        assert_eq!(shadings(&drawn(style)), 0, "{style}");
+    }
+}
+
+#[test]
+fn a_middle_colour_leaves_out_what_is_clear() {
+    let of = |colours: &[Color]| paints::middle(colours.iter().copied()).to_rgba8().to_u8_array();
+    assert_eq!(of(&[Color::from_rgb8(200, 0, 0), Color::from_rgb8(0, 0, 100)]), [100, 0, 50, 255]);
+    assert_eq!(of(&[Color::from_rgb8(200, 100, 0), Color::from_rgba8(0, 0, 0, 0)]), [200, 100, 0, 128]);
+    assert_eq!(of(&[Color::from_rgba8(9, 9, 9, 0)]), [0, 0, 0, 0]);
 }
