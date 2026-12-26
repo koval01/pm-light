@@ -8,6 +8,13 @@ fn the_trial_goes_by_how_the_program_ends() {
 }
 
 #[test]
+fn a_sandbox_is_missing_only_where_neither_flatpak_nor_the_system_gives_one() {
+    assert!(missing(false, || false));
+    assert!(!missing(false, || true));
+    assert!(!missing(true, || panic!("tried inside Flatpak, where it cannot work")));
+}
+
+#[test]
 fn the_trial_asks_for_what_the_sandbox_needs() {
     for needed in ["--unshare-pid", "--unshare-net", "--ro-bind", "--proc", "--dev"] {
         assert!(TRIAL.contains(&needed), "{needed} is not tried");

@@ -23,3 +23,13 @@ pub const PICTURE_CUT: i32 = 14;
 pub const ACCOUNT_ENDED: i32 = 15;
 /// As many accounts as there may be: one has to go before another is added.
 pub const ACCOUNTS_FULL: i32 = 16;
+/// Linux gives the web engine's pages no sandbox here.
+#[cfg_attr(not(target_os = "linux"), expect(dead_code, reason = "tests/toasts.rs reads it, and only Linux shows it"))]
+pub const NO_SANDBOX: i32 = 17;
+
+/// What a start has to say, once the mail is on screen: the splash would hide it.
+pub fn at_start(app: &crate::App) {
+    crate::guard::say_if_restarted(app);
+    #[cfg(target_os = "linux")]
+    crate::webviews::confined::say_if_missing();
+}
