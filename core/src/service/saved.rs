@@ -212,7 +212,7 @@ fn fits_windows(value: &str) -> bool {
     value.encode_utf16().count() * 2 <= crate::WINDOWS_CREDENTIAL_BYTES
 }
 
-fn store_key(text: &str) -> Option<mail_store::StoreKey> {
+pub(super) fn store_key(text: &str) -> Option<mail_store::StoreKey> {
     let bytes = Zeroizing::new(STANDARD.decode(text.as_bytes()).ok()?);
     <[u8; mail_store::KEY_BYTES]>::try_from(bytes.as_slice()).ok().map(Zeroizing::new)
 }

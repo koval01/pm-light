@@ -78,6 +78,7 @@ export component AuthScreen {
         if Auth.error == 5 { return @tr("Proton is not available right now. Try again in a minute."); }
         if Auth.error == 7 { return @tr("No answer from {} (DNS), which the app asks for Proton's address. The computer may be offline, or a firewall, VPN or security program may be blocking that server or the app. Another DNS server or Tor, below, may get through.", Auth.dns-name); }
         if Auth.error == 8 { return @tr("No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."); }
+        if Auth.error == 9 { return @tr("Touch ID no longer opens the app. Unlock it with the password, then turn Touch ID on again in the settings."); }
         return Auth.error-text;
     }
 

@@ -33,7 +33,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/view.rs", 475),
     ("app/src/mail_view.rs", 468),
     ("app/src/actions.rs", 472),
-    ("app/src/auth.rs", 419),
+    ("app/src/auth.rs", 411),
     ("app/ui/proofs/check.slint", 454),
     ("app/src/page_view.rs", 447),
     ("core/src/mapping.rs", 431),
@@ -122,7 +122,11 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
         6,
         "the system's own protections of a process are C calls, and Rust marks taking a variable away unsafe",
     ),
-    ("app/src/session.rs", 2, "Touch ID's framework, which objc2 marks unsafe"),
+    (
+        "app/src/session/touch_id.rs",
+        5,
+        "a key of the Mac's chip is taken back only by a C call, and objc2 marks Touch ID's framework unsafe",
+    ),
     (
         "app/src/switches.rs",
         2,

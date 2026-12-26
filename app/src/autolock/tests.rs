@@ -95,6 +95,8 @@ fn an_app_waiting_for_proton_locks_too() {
     assert!(matches!(step, AuthStep::Waiting { .. }), "{step:?}");
     runtime.block_on(accounts.open().set_app_password("1234")).unwrap();
     assert!(accounts.open().lock_key().is_some() && !accounts.open().is_signed_in());
+    // The computer that runs this may have been left alone for longer than that itself.
+    crate::idle::touched();
     check(accounts, &Weak::default(), 5, 4 * MINUTE);
     assert!(accounts.open().lock_key().is_some(), "locked before its time");
     check(accounts, &Weak::default(), 5, 5 * MINUTE);
