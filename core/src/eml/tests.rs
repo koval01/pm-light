@@ -114,6 +114,20 @@ fn files_read_back_whole() {
 }
 
 #[test]
+fn a_file_keeps_its_type_and_its_name() {
+    let files = vec![
+        (file("Q3 r\u{e9}sum\u{e9}-1._~.svg", "image/svg+xml", false, None), vec![0]),
+        (file("a", "application/vnd.a-b_c", false, None), vec![0]),
+        (file("b", "", false, None), vec![0]),
+    ];
+    let text = text_of(&build(&message(true), &files));
+    assert!(text.contains("Content-Type: image/svg+xml\r\n"));
+    assert!(text.contains("filename*=UTF-8''Q3%20r%C3%A9sum%C3%A9-1._~.svg\r\n"));
+    assert!(text.contains("Content-Type: application/vnd.a-b_c\r\n"));
+    assert!(text.contains("Content-Type: application/octet-stream\r\n"));
+}
+
+#[test]
 fn hostile_names_cannot_add_headers() {
     let evil = "a\r\nBcc: victim@example.org\r\n\r\nbody";
     let files = vec![(file(evil, "text/plain\r\nX-Evil: 1", false, Some("id\r\nX-Evil: 2")), vec![0])];
