@@ -245,7 +245,7 @@ impl Accounts {
 
     /// The app password stays, and all it guards on this machine gets new keys, as the former may have been read. For an
     /// app that is open.
-    pub async fn renew_keys(&self, password: &str) -> Result<()> {
+    pub async fn renew_keys(&self, password: &str) -> crate::error::Result<()> {
         self.take_up_others();
         self.open().renew_mail_key();
         for seat in self.beside() {
