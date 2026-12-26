@@ -48,6 +48,12 @@ anyrender_vello_cpu = { version = "0.20", default-features = false }
 # Apple's colour emoji are PNG glyphs, which the CPU renderer draws only with `png`; anyrender_vello_cpu leaves it out.
 vello_cpu = { version = "0.5", default-features = false, features = ["std", "text", "u8_pipeline", "png"] }
 peniko = "0.6"
+# A printout's PDF (page/pdf.rs). `raster-images` for Apple's colour emoji, which are PNG glyphs of the font: a mail's own
+# pictures are never handed over as files.
+krilla = { version = "0.8.2", default-features = false, features = ["raster-images"] }
+# The versions Blitz uses: where a variable font stands on its axes, and what a filter of a layer is.
+skrifa = "0.50"
+image_filters_types = "0.1"
 parley = { version = "0.14", default-features = false, features = ["system"] }
 # On Linux, fontconfig is opened at run time: a build needs no headers, and a system without it has no fonts, not a
 # failed start.
