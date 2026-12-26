@@ -47,7 +47,7 @@ send() {
 
 files=()
 for file in "$folder"/pm-light-*; do
-    case $file in *.intoto.jsonl) continue ;; esac
+    case $file in *.jsonl) continue ;; esac
     files+=("$file")
 done
 # People look up the program itself, and not only the archive it came in.
