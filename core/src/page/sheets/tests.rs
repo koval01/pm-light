@@ -105,7 +105,10 @@ fn lines_of_a_laid_out_page_are_found_where_they_are_painted() {
 #[test]
 fn a_row_of_a_table_and_a_picture_stay_whole() {
     let row = r#"<tr><td style="height:60px">a</td><td>b</td></tr>"#;
-    let table = page(&format!(r#"<table cellspacing="0" cellpadding="0">{}</table>"#, row.repeat(6)), 1.0);
-    let tops: Vec<u32> = table.sheets(100).expect("sheets").iter().map(|sheet| sheet.top).collect();
-    assert_eq!(tops, [0, 60, 120, 180, 240, 300]);
+    let table = format!(r#"<table cellspacing="0" cellpadding="0">{}</table>"#, row.repeat(6));
+    for (scale, tallest, high) in [(1.0, 100, 60), (2.0, 200, 120)] {
+        let sheets = page(&table, scale).sheets(tallest).expect("sheets");
+        let tops: Vec<u32> = sheets.iter().map(|sheet| sheet.top).collect();
+        assert_eq!(tops, [0, 1, 2, 3, 4, 5].map(|row| row * high), "at {scale}");
+    }
 }

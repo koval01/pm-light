@@ -80,7 +80,8 @@ fn cut(height: u32, tallest: u32, pieces: Vec<Piece>) -> Option<Vec<Rows>> {
     let mut sheets = Vec::new();
     let mut top = 0;
     while top < height {
-        if tallest == 0 || sheets.len() == MOST_SHEETS {
+        // Sheets with no height never end, and are refused here as well.
+        if sheets.len() == MOST_SHEETS {
             return None;
         }
         let furthest = top.saturating_add(tallest);
