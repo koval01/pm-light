@@ -145,7 +145,9 @@ fn a_renewed_mail_key_leaves_no_mail_under_the_former() {
 fn a_resting_account_keeps_no_former_mail_key() {
     let dir = std::env::temp_dir().join(format!("pm-light-resting-{}", std::process::id()));
     let (service, _) = signed_in();
-    runtime().block_on(service.set_app_password("1234")).unwrap();
+    let working = runtime();
+    let _inside = working.enter();
+    working.block_on(service.set_app_password("1234")).unwrap();
     service.use_mail_dir(Some(dir.clone()), None);
     service.store().unwrap().put("mail", "one", &"words");
     service.persist(&service.client.session().unwrap());
