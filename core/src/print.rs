@@ -1,5 +1,4 @@
-//! What goes on paper. Rust decides the content and the marks, and the webview lays the text out.
-//!
+//! What goes on paper: the content and the marks. `paper` lays them out, or a webview does.
 //! Paper size, orientation and scale stay in the system's print dialog: the page cannot set them
 //! on every engine, and no two printers agree anyway. Sizes are therefore never taken on trust:
 //! see `MM_ON_PAPER`, and the shift a person can calibrate with the test sheet.
@@ -20,7 +19,7 @@ pub(crate) const MM_ON_PAPER: f64 = 1.0;
 
 const TOP_MARGIN_MM: f64 = 18.0;
 const BOTTOM_MARGIN_MM: f64 = 16.0;
-/// Most printers cannot reach closer to the edge than this.
+/// Most printers reach no closer to the edge.
 const MARK_LEFT_MM: f64 = 6.0;
 const FOLD_LENGTH_MM: f64 = 7.0;
 const HOLE_LENGTH_MM: f64 = 10.0;
@@ -332,6 +331,7 @@ pub fn test_sheet(options: &PrintOptions, labels: &PrintLabels) -> PrintDocument
     PrintDocument { style, fit: fit(options), parts: vec![PrintPart { marks: ticks, head: String::new(), html }] }
 }
 
+pub mod paper;
 mod qr;
 mod sample;
 pub use qr::qr_pixels;

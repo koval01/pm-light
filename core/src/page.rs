@@ -159,7 +159,7 @@ fn check(document: &BaseDocument) -> Result<(), Refused> {
 }
 
 /// A count of pixels from a length in them: rounded up, never negative, and within `most`.
-fn whole(value: f64, most: u32) -> u32 {
+pub(crate) fn whole(value: f64, most: u32) -> u32 {
     if !value.is_finite() || value <= 0.0 {
         return 0;
     }

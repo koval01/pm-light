@@ -35,11 +35,12 @@ pub struct Painter<'s, 'd> {
     words: &'s Words,
     layers: Vec<Layer>,
     hidden: usize,
+    grey: bool,
 }
 
 impl<'s, 'd> Painter<'s, 'd> {
-    pub const fn new(surface: &'s mut Surface<'d>, faces: &'s mut Faces, words: &'s Words) -> Self {
-        Self { surface, faces, words, layers: Vec::new(), hidden: 0 }
+    pub const fn new(surface: &'s mut Surface<'d>, faces: &'s mut Faces, words: &'s Words, grey: bool) -> Self {
+        Self { surface, faces, words, layers: Vec::new(), hidden: 0, grey }
     }
 
     /// Takes off what is still on: krilla panics on a sheet left with a layer.
@@ -78,7 +79,7 @@ impl<'s, 'd> Painter<'s, 'd> {
 
     /// A picture repeated both ways, as a background is.
     fn tiles(&mut self, image: ImageBrushRef<'_>, brush: Affine) -> Option<Paint> {
-        let (picture, size) = drawable(image)?;
+        let (picture, size) = drawable(image, self.grey)?;
         let mut stream = self.surface.stream_builder();
         let mut tile = stream.surface();
         tile.draw_image(picture, size);
@@ -89,7 +90,9 @@ impl<'s, 'd> Painter<'s, 'd> {
 
     /// A picture that fills its shape once. Tiles would show their seams.
     fn once(&mut self, rule: FillRule, transform: Affine, brush: Affine, image: ImageBrushRef<'_>, shape: &impl Shape) {
-        let (Some(window), Some((picture, size))) = (paints::path(shape, transform), drawable(image)) else { return };
+        let (Some(window), Some((picture, size))) = (paints::path(shape, transform), drawable(image, self.grey)) else {
+            return;
+        };
         self.surface.push_clip_path(&window, &rule);
         self.surface.push_opacity(paints::share(image.sampler.alpha));
         self.surface.push_transform(&paints::transform(transform * brush));
@@ -100,9 +103,9 @@ impl<'s, 'd> Painter<'s, 'd> {
     }
 }
 
-fn drawable(image: ImageBrushRef<'_>) -> Option<(krilla::image::Image, Size)> {
+fn drawable(image: ImageBrushRef<'_>, grey: bool) -> Option<(krilla::image::Image, Size)> {
     let size = Size::from_wh(narrow(f64::from(image.image.width)), narrow(f64::from(image.image.height)))?;
-    Some((paints::picture(image.image)?, size))
+    Some((paints::picture(image.image, grey)?, size))
 }
 
 /// Whether the shape reaches past the picture painted in it, so that the picture is repeated.
