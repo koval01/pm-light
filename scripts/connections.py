@@ -19,10 +19,13 @@ The self-test proves the rules on made-up traces, with no network, and runs befo
 """
 
 import argparse
+import http.client
 import ipaddress
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -42,6 +45,8 @@ OWNERS = {PROTON: ("PROTON",), QUAD9: ("QUAD9",), GRAVATAR: ("AUTOMATTIC",)}
 AGENT = {"User-Agent": "pm-light-connection-check"}
 # The only places this asks, both open: RIPEstat for whom an address belongs to, Onionoo for Tor's relays.
 ASKED = ("https://stat.ripe.net/data/", "https://onionoo.torproject.org/")
+# Seconds before each further question to one of them that gave no answer: both are silent for a while now and then.
+PAUSES = (10, 30, 60)
 
 
 class NotAsked(Exception):
@@ -52,9 +57,24 @@ def asks_only_known(url):
     return isinstance(url, str) and url.startswith(ASKED)
 
 
+def patiently(ask, wait=time.sleep):
+    """What `ask` gives, asked again after each of PAUSES when no answer came. The last failure stops the check."""
+    for pause in PAUSES:
+        try:
+            return ask()
+        except (OSError, http.client.HTTPException, ValueError) as error:
+            print(f"no answer ({type(error).__name__}), asked again in {pause} s")
+            wait(pause)
+    return ask()
+
+
 def fetch(url):
     if not asks_only_known(url):
         raise NotAsked(url)
+    return patiently(lambda: answer_of(url))
+
+
+def answer_of(url):
     # Over HTTPS, and only to the two places in ASKED: the trace gives no more than an address, parsed as one.
     # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
     with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as answer:
@@ -187,6 +207,35 @@ def reached_six(port, address):
     )
 
 
+def patience_holds():
+    """A place silent for a while is asked again, one that stays silent stops the check, and nothing else is hidden."""
+    silent = [TimeoutError(), urllib.error.URLError("no route"), http.client.IncompleteRead(b""), ValueError("no JSON")]
+    cases = [
+        ("an answer at once", ["yes"], "yes", 0),
+        ("silent until the last question", [*silent[:3], "yes"], "yes", 3),
+        ("an answer that is no JSON", [silent[3], "yes"], "yes", 1),
+        ("silent to the end", [*silent[:3], TimeoutError(), "too late"], TimeoutError, 3),
+        ("an error of this script", [KeyError("data"), "yes"], KeyError, 0),
+    ]
+    for title, answers, expected, pauses in cases:
+        waited = []
+
+        def ask(left=answers):
+            answer = left.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        try:
+            got = patiently(ask, waited.append)
+        except Exception as error:
+            got = type(error)
+        if got != expected or waited != list(PAUSES[:pauses]):
+            print(f"::error::self-test, {title}: got {got!r} after pauses of {waited}")
+            return False
+    return True
+
+
 def self_test():
     """Each made-up trace, the way, Gravatar allowed or not, and the verdict its one address must get."""
     six_held = (
@@ -248,6 +297,8 @@ def self_test():
         return 1
     else:
         print("::error::self-test: a file was read")
+        return 1
+    if not patience_holds():
         return 1
     asked = []
 

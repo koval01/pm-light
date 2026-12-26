@@ -1,5 +1,6 @@
 //! What the long run does, each as a person would, and how it is put away again.
 
+mod switches;
 mod window;
 
 use crate::{App, Settings, composer, contacts, palette, print_dialog, search, settings, view};
@@ -15,17 +16,6 @@ const WORDS: [&str; 4] = ["sale", "plan", "invoice", "report"];
 const LETTERS: [&str; 4] = ["new", "reply", "replyAll", "forward"];
 /// Mail acts the server refuses in a check, so that the refusal is driven too.
 const MAIL_ACTS: [&str; 3] = ["star", "unread", "archive"];
-/// Switches of this computer's own, each with how many places it has, and the settings page it is on.
-const SWITCHES: [(&str, &str, u64); 8] = [
-    ("appearance", "density", 2),
-    ("appearance", "layout", 2),
-    ("appearance", "mail-text", 3),
-    ("appearance", "list-style", 2),
-    ("appearance", "theme", 3),
-    ("appearance", "close-to-tray", 2),
-    ("privacy", "cover:accounts", 2),
-    ("privacy", "mail-on-disk", 2),
-];
 /// What a rush does, many times over and faster than anyone clicks: through the mail, and from folder to folder.
 pub const RUSHED: [Action; 4] = [Action::Step, Action::Scroll, Action::OpenMail, Action::Folder];
 
@@ -147,6 +137,7 @@ fn subject_word(row: &MessageMeta) -> Option<&str> {
 
 /// Does `action`; true when it left something open for the next one to put away.
 pub fn perform(service: &Arc<Service>, app: &App, rows: &[MessageMeta], action: Action, pick: u64) -> bool {
+    switches::keep_mail_on_disk();
     match action {
         Action::OpenMail => {
             // A person opens a mail from the list shown, as a click does, and with none shown goes to the inbox. A row
@@ -216,14 +207,7 @@ pub fn perform(service: &Arc<Service>, app: &App, rows: &[MessageMeta], action: 
         Action::Reload => app.invoke_reload(),
         Action::ShowImages => app.invoke_show_images(),
         Action::MailAct => app.invoke_act(one_of(&MAIL_ACTS, pick).into()),
-        Action::Switch => {
-            let at = usize::try_from(pick % 8).unwrap_or(0);
-            let Some((page, switch, places)) = SWITCHES.get(at).copied() else { return false };
-            settings::open(service, app, page);
-            let place = i32::try_from(pick / 8 % places).unwrap_or(0);
-            app.global::<Settings>().invoke_event(switch.into(), 0, place);
-            return true;
-        }
+        Action::Switch => return switches::turn(service, app, pick),
         // The system's web view draws the mail on screen, and goes again with the next action.
         Action::OtherEngine => {
             choose_engine(service, app, 0);
@@ -272,6 +256,14 @@ pub fn minimised_on_screen(app: &App) -> &'static str {
         Some(false) => "not minimised",
         None => "nothing",
     }
+}
+
+/// The run is over: what is open goes, and the switch that would have disturbed the run is turned.
+pub fn end(service: &Arc<Service>, app: &App, open: Option<Action>) {
+    if let Some(open) = open {
+        put_away(app, open);
+    }
+    switches::turn_mail_on_disk(service, app);
 }
 
 /// What the previous action left open goes, as a person would close it.

@@ -56,22 +56,9 @@ fn every_action_has_a_name_of_its_own() {
     assert!(WEIGHTS.iter().all(|(action, _)| format!("{action:?}") == action.name()));
 }
 
-/// A switch that no page knows would be turned for an hour and change nothing.
-#[test]
-fn every_switch_the_run_turns_is_on_its_page() {
-    for (page, switch, places) in SWITCHES {
-        assert!(settings::tabs::all().any(|tab| tab.id == page), "{page}");
-        assert!(places > 1, "{switch}");
-        let source = include_str!("../../settings/app_pages.rs");
-        assert!(source.contains(&format!("\"{switch}\" =>")), "{switch}");
-    }
-}
-
 #[test]
 fn nothing_the_run_does_waits_on_a_person_or_writes_to_the_account() {
     // What the server would change is asked for on purpose, and refused in a check.
     assert!(MAIL_ACTS.iter().all(|act| ["star", "unread", "archive"].contains(act)));
     assert!(!LETTERS.contains(&"send"));
-    // Keyboard shortcuts are Proton's own setting, and Gravatar is a server outside the ones the run allows.
-    assert!(SWITCHES.iter().all(|(_, switch, _)| !["shortcuts", "gravatar"].contains(switch)));
 }

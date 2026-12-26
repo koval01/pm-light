@@ -248,8 +248,8 @@ fn finish() {
     soak.clock.stop();
     let text = report(&soak) + &soak.watch.end();
     log::info!("the long run ended after {} actions", soak.taken.values().sum::<u64>());
-    if let (Some(app), Some(open)) = (soak.app.upgrade(), soak.open) {
-        put_away(&app, open);
+    if let Some(app) = soak.app.upgrade() {
+        actions::end(&accounts::on_screen(&soak.service), &app, soak.open);
     }
     // Whoever clicks beside the app stops here: from now on it is left alone.
     let _ = std::fs::write(beside(&soak.note, ".quiet"), "quiet\n");

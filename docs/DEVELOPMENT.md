@@ -281,7 +281,11 @@ of mail counted apart, and on requests repeated within a second (`scripts/soak-r
 and the app asks for again is no repeat: the account never changed, so a conversation marked read stays unread, and the
 app marks it again when it comes back to it. Every connection of the app and its webviews' processes is seen by the
 system itself and judged (`scripts/connections.py`): by strace on Linux, directly and through Tor, by tcpdump on macOS,
-which names the process of each packet, and by the kernel's own events on Windows (`scripts/system-watch.py`). A last
+which names the process of each packet, and by the kernel's own events on Windows (`scripts/system-watch.py`). RIPEstat and the
+Tor Project, asked whose an address is, are asked again up to three times when they give no answer, and the run fails if
+none comes. Mail stays kept on disk while the app is driven: turned off, that switch erases it, and each mail is then
+asked for again. A click that turned it off is undone before the next action, and the run turns it off and on itself
+once, at the end (`soak/actions/switches.rs`). A last
 job puts every system side by side in one report on the run's page (`scripts/long-run-report.py`). The journal names
 each action before it is taken. A crash in native code leaves no record of its own, and the app forbids a dump of its
 memory: started by hand with the tracer `gdb`, the run on Linux has gdb attached as root in place of strace, which
