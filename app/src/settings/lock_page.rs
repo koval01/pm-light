@@ -5,7 +5,10 @@ use super::{
     Ctx,
     rows::{ghost, note, secret, section, segmented, switch},
 };
-use crate::{SettingsSection, preferences, session};
+use crate::{
+    SettingsSection, preferences,
+    session::{self, Refusal},
+};
 use pm_light_core::error::Error;
 use zeroize::Zeroizing;
 
@@ -50,7 +53,7 @@ pub fn section_of(ctx: &Ctx) -> SettingsSection {
                 "lock-touch",
                 &ctx.say("lock.touchIdOption"),
                 &ctx.say("lock.touchIdHint"),
-                session::has_unlock_key(),
+                session::has_touch_id(),
             ));
         }
     }
@@ -96,11 +99,21 @@ fn set_touch_id(ctx: &Ctx, on: bool) {
     let reason = ctx.say("lock.touchIdReason");
     let answer = ctx.clone();
     tokio::spawn(async move {
-        let confirmed = tokio::task::spawn_blocking(move || session::touch_id::confirm(&reason)).await.unwrap_or(false);
-        let stored = confirmed && session::store_unlock_key(key.as_slice());
+        // Opened once at once: a key that opens nothing must not be found out at the lock.
+        let tried = tokio::task::spawn_blocking(move || {
+            let sealed = session::seal_for_touch_id(&key);
+            let opened = if sealed { session::open_with_touch_id(&reason) } else { Err(Refusal::ForGood) };
+            let answer = opened.and_then(|back| if back == key { Ok(()) } else { Err(Refusal::ForGood) });
+            if answer.is_err() {
+                session::forget_unlock_key();
+            }
+            answer
+        })
+        .await
+        .unwrap_or(Err(Refusal::ForGood));
         let app = answer.app.clone();
         let _ = app.upgrade_in_event_loop(move |_| {
-            if confirmed && !stored {
+            if tried == Err(Refusal::ForGood) {
                 answer.fail(&answer.say("errors.internal"));
             }
             super::redraw(&answer);

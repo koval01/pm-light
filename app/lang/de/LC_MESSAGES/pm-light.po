@@ -2543,8 +2543,8 @@ msgid "Set password"
 msgstr "Passwort festlegen"
 
 msgctxt "Say"
-msgid "The system checks your fingerprint. The app never sees it."
-msgstr "Das System prüft den Fingerabdruck. Die App sieht ihn nie."
+msgid "The system checks your fingerprint, and the app never sees it. A finger can be held to the sensor by force, though: if your mail must never fall into other hands, use only the password."
+msgstr "Das System prüft den Fingerabdruck, die App sieht ihn nie. Ein Finger lässt sich aber auch mit Gewalt auf den Sensor drücken: Wenn deine E-Mails auf keinen Fall in fremde Hände geraten dürfen, nutze nur das Passwort."
 
 msgctxt "Say"
 msgid "Unlock with Touch ID"
@@ -5009,6 +5009,10 @@ msgstr "Keine Antwort von {} (DNS), wo die App die Adresse von Proton erfragt. D
 msgctxt "AuthScreen"
 msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
 msgstr "Keine Antwort von Proton über Tor. Tor ist in diesem Netz vielleicht blockiert oder braucht noch eine Minute für die Verbindung."
+
+msgctxt "AuthScreen"
+msgid "Touch ID no longer opens the app. Unlock it with the password, then turn Touch ID on again in the settings."
+msgstr "Touch ID öffnet die App nicht mehr. Entsperre sie mit dem Passwort und schalte Touch ID danach in den Einstellungen wieder ein."
 
 msgctxt "Say"
 msgid "Copy the journal"

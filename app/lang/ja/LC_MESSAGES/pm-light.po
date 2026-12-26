@@ -2540,8 +2540,8 @@ msgid "Set password"
 msgstr "パスワードを設定"
 
 msgctxt "Say"
-msgid "The system checks your fingerprint. The app never sees it."
-msgstr "指紋はシステムが確認します。アプリが指紋を見ることはありません。"
+msgid "The system checks your fingerprint, and the app never sees it. A finger can be held to the sensor by force, though: if your mail must never fall into other hands, use only the password."
+msgstr "指紋はシステムが確認し、アプリが指紋を見ることはありません。ただし、指を無理やりセンサーに当てさせられるおそれがあります。絶対に他人に見られてはならないメールがある場合は、パスワードだけを使ってください。"
 
 msgctxt "Say"
 msgid "Unlock with Touch ID"
@@ -5005,6 +5005,10 @@ msgstr "{}（DNS）から応答がありません。アプリはここにProton�
 msgctxt "AuthScreen"
 msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
 msgstr "Tor経由でProtonから応答がありません。このネットワークでTorがブロックされているか、接続にもう1分ほどかかる可能性があります。"
+
+msgctxt "AuthScreen"
+msgid "Touch ID no longer opens the app. Unlock it with the password, then turn Touch ID on again in the settings."
+msgstr "Touch IDではアプリを開けなくなりました。パスワードでロックを解除し、設定でTouch IDをもう一度オンにしてください。"
 
 msgctxt "Say"
 msgid "Copy the journal"

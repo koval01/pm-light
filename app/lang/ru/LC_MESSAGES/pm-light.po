@@ -2543,8 +2543,8 @@ msgid "Set password"
 msgstr "Установить пароль"
 
 msgctxt "Say"
-msgid "The system checks your fingerprint. The app never sees it."
-msgstr "Отпечаток проверяет система. Приложение его не видит."
+msgid "The system checks your fingerprint, and the app never sees it. A finger can be held to the sensor by force, though: if your mail must never fall into other hands, use only the password."
+msgstr "Отпечаток проверяет система, приложение его не видит. Но палец можно приложить к сканеру силой: если ваша почта ни в коем случае не должна попасть в чужие руки, используйте только пароль."
 
 msgctxt "Say"
 msgid "Unlock with Touch ID"
@@ -5009,6 +5009,10 @@ msgstr "Не отвечает {} (DNS), у которого приложение
 msgctxt "AuthScreen"
 msgid "No answer from Proton through Tor. Tor may be blocked on this network, or may need another minute to connect."
 msgstr "Proton не отвечает через Tor. Возможно, Tor заблокирован в этой сети или ему нужна ещё минута на подключение."
+
+msgctxt "AuthScreen"
+msgid "Touch ID no longer opens the app. Unlock it with the password, then turn Touch ID on again in the settings."
+msgstr "Touch ID больше не открывает приложение. Разблокируйте его паролем, затем снова включите Touch ID в настройках."
 
 msgctxt "Say"
 msgid "Copy the journal"

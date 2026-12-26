@@ -131,6 +131,12 @@ What this client defends against, how, and what it does not. It records the find
   passes and one lane: tests hold it to OpenSSL's output and open a session sealed by an older build, so an update of
   the crate cannot lock anyone out. It is deleted when Proton refuses it twice, 10 s
   apart, and not because Proton is away or struggling: then the app waits and keeps trying.
+- **Touch ID** (`app/src/session/touch_id.rs`). The key that opens the session is sealed to a key made in the Mac's
+  Secure Enclave, which never leaves the chip and works only for the fingers known when it was made. The keychain holds
+  what the chip wrapped, of no use without the chip and the finger. Up to 0.6.1 the key itself lay there and only the
+  program asked for the finger. The first unlock with the password after such a version changes the keys of the session
+  and of the mail on disk for every account, erases that mail to be read again, and deletes the open key. A copy taken before opens
+  that copy still: the secret of Proton's keys inside it changes only with the account's password.
 - **Taking over from a version up to 0.5** (`moving.rs`): its secrets lay under the app's former name. Each is written
   under the present one, read back, and only then deleted there; the count of wrong app passwords goes before any
   session. A store that refuses leaves everything as it was. Starting anew after a refusal deletes the former session, so
@@ -454,9 +460,10 @@ with no sanitizer in front of them.
   forbids every script, and the mail has been cleaned of them.
 - **Malware running as the user, an administrator, the kernel.** They can read process memory or the webview's. Core
   dumps are off and debuggers are refused where the system allows it, and that is all a client can do.
-- **Touch ID is a software gate.** The key that opens the session sits in the Keychain next to it, so reaching the
-  Keychain outside the app defeats the seal once Touch ID is on. A biometric access control needs a signed build with
-  a Developer ID, which this project does not have yet.
+- **A finger can be forced.** Touch ID is held by the chip, but a hand can be held to the sensor and a password cannot be
+  taken that way. The switch in the settings says so and advises the password alone for mail that must never be read.
+- **Touch ID's key stands on an attribute Apple does not document** (`toid`, which CryptoKit uses too). Were it to go,
+  Touch ID would stop opening the app, and the password would go on doing so.
 - **The toolkit's strings cannot be wiped.** A password typed into a Slint field lives in its strings until they are
   freed. The mail's webview frees a mail when the engine chooses.
 - **Password-protected mail** keeps its password as a plain string while sending.

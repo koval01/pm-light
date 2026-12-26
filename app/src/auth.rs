@@ -4,6 +4,7 @@
 
 mod locked;
 mod silence;
+mod touch;
 mod verification;
 
 pub use locked::{locked, refuses};
@@ -41,6 +42,7 @@ const ERROR_UNAVAILABLE: i32 = 5;
 const ERROR_SAID: i32 = 6;
 const ERROR_NO_DNS: i32 = 7;
 const ERROR_NO_TOR: i32 = 8;
+const ERROR_TOUCH_ID: i32 = 9;
 
 /// What to say about a failure, as `describeError` does in `main`: a code for words the window
 /// knows, or the server's own words, which explain more than a status.
@@ -374,22 +376,13 @@ pub fn connect(accounts: &'static Accounts, app: &App) {
         let auth = app.global::<Auth>();
         let password = Zeroizing::new(auth.get_lock_password().to_string());
         let service = accounts.open();
-        act(&accounts.open(), &app, async move { service.unlock_app(&password).await });
-    });
-    let weak = app.as_weak();
-    auth.on_touch_unlock(move || {
-        let Some(app) = weak.upgrade() else { return };
-        let reason = app.global::<Auth>().get_touch_reason().to_string();
-        let service = accounts.open();
         act(&accounts.open(), &app, async move {
-            let confirmed = tokio::task::spawn_blocking(move || session::touch_id::confirm(&reason)).await;
-            if !confirmed.unwrap_or(false) {
-                return Err(Error::Cancelled);
-            }
-            let key = session::unlock_key().ok_or(Error::WrongPassword)?;
-            service.unlock_with_key(key).await
+            let step = service.unlock_app(&password).await?;
+            touch::renew_what_lay_open(accounts, &password, &step).await;
+            Ok(step)
         });
     });
+    touch::listen(accounts, app);
     let weak = app.as_weak();
     auth.on_other_account(move || {
         if let Some(app) = weak.upgrade() {

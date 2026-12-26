@@ -2,7 +2,7 @@
 
 use super::{
     AuthStep, Error, Instant, Latency, LockState, Result, Service, Value, WRONG_PASSWORD_PAUSE, Zeroizing, now_seconds,
-    on_worker, vault,
+    on_worker, saved::SavedSession, vault,
 };
 
 impl Service {
@@ -11,13 +11,38 @@ impl Service {
     }
 
     pub async fn set_app_password(&self, password: &str) -> Result<()> {
-        let session = self.client.session().ok_or_else(|| Error::other("Sign in first"))?;
+        let since = self.rest.since();
         let salt = vault::new_salt();
         let phrase = Zeroizing::new(password.to_string());
         let key = on_worker(move || vault::derive_key(&phrase, &salt)).await?;
+        // Held to the end: an app locked meanwhile must not get a key back.
+        let _nothing_let_go_meanwhile = self.rest.saving.lock();
+        if !self.rest.still(since) {
+            return Err(Error::Cancelled);
+        }
+        let session = self.client.session().ok_or_else(|| Error::other("Sign in first"))?;
         *self.lock.lock() = LockState { key: Some(key), salt: salt.to_vec() };
-        self.persist(&session);
+        self.keep(&session);
         Ok(())
+    }
+
+    /// The mail on disk goes, and what is read from now on is sealed with a new key: the former one may have been read
+    /// by someone else, from a session that opened with a key lying beside it.
+    pub(crate) fn renew_mail_key(&self) {
+        let _nothing_saved_meanwhile = self.rest.saving.lock();
+        *self.mail_store.write() = None;
+        *self.store_key.lock() = None;
+        if let Some(dir) = self.mail_dir.lock().as_ref() {
+            crate::mail_store::erase(dir);
+        }
+        if self.key_secret.lock().is_some() {
+            self.open_mail_store();
+            if let Some(session) = self.client.session() {
+                self.keep(&session);
+            }
+        } else if let Some(saved) = self.read_saved() {
+            self.write_saved(SavedSession { store_key: None, ..saved });
+        }
     }
 
     pub async fn remove_app_password(&self, password: &str) -> Result<()> {

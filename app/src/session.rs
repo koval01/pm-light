@@ -15,7 +15,10 @@ pub const ACCOUNT: &str = "session";
 /// Which accounts there are, only while there are several.
 pub const ACCOUNTS: &str = "accounts";
 pub const ATTEMPTS: &str = "unlock-attempts";
+/// Where versions up to 0.6.1 kept the session's key in the clear for Touch ID. Only read about and deleted.
 pub const UNLOCK_KEY: &str = "unlock-key";
+/// The same key, sealed by the Mac's chip (`touch_id`).
+const TOUCH_KEY: &str = "touch-id-key";
 /// An entry of its own: the system would stop the start to ask about a key another build made, and every other
 /// keychain call would wait behind that question.
 pub const JOURNAL_KEY: &str = "journal-key-native";
@@ -136,66 +139,70 @@ pub fn account_list() -> Arc<dyn Keeper> {
     Arc::new(AccountList)
 }
 
+/// Turning Touch ID off, or the end of what it opened.
 pub fn forget_unlock_key() {
-    if let Some(entry) = entry_for(UNLOCK_KEY) {
-        let _ = entry.delete_credential();
+    for name in [UNLOCK_KEY, TOUCH_KEY] {
+        if let Some(entry) = entry_for(name) {
+            let _ = entry.delete_credential();
+        }
     }
 }
 
-pub fn store_unlock_key(key: &[u8]) -> bool {
-    entry_for(UNLOCK_KEY).is_some_and(|entry| entry.set_secret(key).is_ok())
+/// Whether an earlier version kept the key that opens the session beside it, for whoever could read the keychain.
+pub fn left_unlock_key() -> bool {
+    has(UNLOCK_KEY)
 }
 
-pub fn has_unlock_key() -> bool {
-    entry_for(UNLOCK_KEY).is_some_and(|entry| !matches!(entry.get_password(), Err(Error::NoEntry)))
+pub fn has_touch_id() -> bool {
+    has(TOUCH_KEY)
 }
 
-/// The key Touch ID hands back, once the system has confirmed the person.
-pub fn unlock_key() -> Option<vault::VaultKey> {
-    let stored = Zeroizing::new(entry_for(UNLOCK_KEY)?.get_secret().ok()?);
-    let key: [u8; vault::KEY_BYTES] = stored.as_slice().try_into().ok()?;
-    Some(Zeroizing::new(key))
+fn has(name: &str) -> bool {
+    entry_for(name).is_some_and(|entry| !matches!(entry.get_secret(), Err(Error::NoEntry)))
+}
+
+/// Keeps `key` for Touch ID in place of any before it. Asks for no finger.
+pub fn seal_for_touch_id(key: &vault::VaultKey) -> bool {
+    forget_unlock_key();
+    touch_id::seal(key).is_some_and(|kept| entry_for(TOUCH_KEY).is_some_and(|entry| entry.set_password(&kept).is_ok()))
+}
+
+/// Asks for the finger. What opens nothing any more is forgotten.
+pub fn open_with_touch_id(reason: &str) -> Result<vault::VaultKey, Refusal> {
+    let kept = entry_for(TOUCH_KEY).and_then(|entry| entry.get_password().ok()).ok_or(Refusal::ForGood)?;
+    touch_id::open(&kept, reason).inspect_err(|refusal| {
+        if *refusal == Refusal::ForGood {
+            forget_unlock_key();
+        }
+    })
+}
+
+/// Why Touch ID gave no key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// The person said no, or the system could not ask, as with the lid closed.
+    NotNow,
+    /// What was kept opens nothing any more: the fingers changed, or it comes from another Mac.
+    ForGood,
 }
 
 #[cfg(target_os = "macos")]
-pub mod touch_id {
-    use block2::RcBlock;
-    use objc2::runtime::Bool;
-    use objc2_foundation::{NSError, NSString};
-    use objc2_local_authentication::{LAContext, LAPolicy};
-    use std::sync::mpsc;
-
-    const POLICY: LAPolicy = LAPolicy::DeviceOwnerAuthenticationWithBiometrics;
-
-    pub fn available() -> bool {
-        // Safety: a fresh context, queried on this thread.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        unsafe { LAContext::new().canEvaluatePolicy_error(POLICY).is_ok() }
-    }
-
-    /// Waits for the system's own prompt: the fingerprint never reaches this program.
-    pub fn confirm(reason: &str) -> bool {
-        let (sender, answer) = mpsc::channel();
-        let reply = RcBlock::new(move |accepted: Bool, _: *mut NSError| {
-            let _ = sender.send(accepted.as_bool());
-        });
-        // Safety: the block lives until the call returns, and the system copies it.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        unsafe {
-            let context = LAContext::new();
-            context.evaluatePolicy_localizedReason_reply(POLICY, &NSString::from_str(reason), &reply);
-        }
-        answer.recv().unwrap_or(false)
-    }
-}
+pub mod touch_id;
 
 #[cfg(not(target_os = "macos"))]
 pub mod touch_id {
+    use super::Refusal;
+    use pm_light_core::vault::VaultKey;
+
     pub const fn available() -> bool {
         false
     }
 
-    pub const fn confirm(_: &str) -> bool {
-        false
+    pub const fn seal(_: &VaultKey) -> Option<String> {
+        None
+    }
+
+    pub const fn open(_: &str, _: &str) -> Result<VaultKey, Refusal> {
+        Err(Refusal::ForGood)
     }
 }

@@ -243,6 +243,19 @@ impl Accounts {
         }
     }
 
+    /// The app password stays, and all it guards on this machine gets new keys, as the former may have been read. For an
+    /// app that is open.
+    pub async fn renew_keys(&self, password: &str) -> Result<()> {
+        self.take_up_others();
+        self.open().renew_mail_key();
+        for seat in self.beside() {
+            seat.service.renew_mail_key();
+        }
+        self.open().set_app_password(password).await?;
+        self.share_lock();
+        Ok(())
+    }
+
     /// False, with nothing touched, when there is no app password.
     pub fn lock(&self) -> bool {
         if self.open().lock_key().is_none() {
