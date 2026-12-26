@@ -17,7 +17,7 @@ pub fn locked(accounts: &Accounts, app: &App) {
 pub(super) fn show(service: &Arc<Service>, app: &App) {
     show_step(app, STEP_LOCKED);
     let auth = app.global::<Auth>();
-    auth.set_touch_id(session::touch_id::available() && session::has_unlock_key());
+    auth.set_touch_id(session::touch_id::available() && session::has_touch_id());
     auth.set_frozen(i32::try_from(service.unlock_wait()).unwrap_or(i32::MAX));
 }
 

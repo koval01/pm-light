@@ -6,8 +6,16 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Security
+
+- Touch ID is now held by the Mac's Secure Enclave. Before, with Touch ID on, the key that opens the saved session lay in
+  the keychain beside it, so whoever could read the keychain needed neither the finger nor the app password. The first
+  unlock after the update asks for the password, changes these keys and reads the mail kept on disk anew. Touch ID stays
+  on. After a change of the fingers known to the Mac it has to be turned on again.
+
 ### Changed
 
+- The switch for Touch ID says that a finger can be forced, and advises the password alone for mail no one may ever read.
 - On Linux the app says at its start when the system gives the web engine's pages no sandbox, as Ubuntu does to the
   unpacked archive. Before, only the journal knew.
 

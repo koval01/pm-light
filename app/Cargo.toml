@@ -76,7 +76,11 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGEventSource", "CGEventTypes"] }
 objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "objc2-core-foundation"] }
 objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "WKPDFConfiguration", "WKPreferences", "WKSnapshotConfiguration", "WKWebView", "WKWebViewConfiguration", "WKWebsiteDataStore", "block2", "objc2-app-kit", "objc2-core-foundation"] }
-objc2-local-authentication = { version = "0.3", features = ["LAContext", "block2"] }
+objc2-local-authentication = { version = "0.3", features = ["LAContext"] }
+# The same versions keyring uses, for a key of the Mac's chip (session/touch_id.rs).
+core-foundation = "0.10"
+security-framework = "3"
+security-framework-sys = "2"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAppearance", "NSApplication", "NSBezierPath", "NSBitmapImageRep", "NSColor", "NSDockTile", "NSGraphics", "NSGraphicsContext", "NSImage", "NSImageRep", "NSPDFImageRep", "NSPasteboard", "NSResponder", "NSSharingService", "NSView", "NSWindow", "block2", "objc2-core-foundation", "objc2-quartz-core"] }
 objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationTrigger", "UNUserNotificationCenter", "block2"] }
 xattr = "1"

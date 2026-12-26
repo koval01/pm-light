@@ -1,6 +1,9 @@
-use crate::service::{
-    Service,
-    tests::{Memory, finishes, runtime, signed_in, signed_in_at, signed_in_offline},
+use crate::{
+    error::Error,
+    service::{
+        Service,
+        tests::{Memory, finishes, runtime, signed_in, signed_in_at, signed_in_offline},
+    },
 };
 
 #[test]
@@ -93,4 +96,65 @@ fn a_renewal_asked_of_the_service_takes_up_new_tokens() {
         let token = service.client.session().map(|session| session.access_token.clone());
         assert_eq!(token.as_deref() == Some("renewed-access"), !forbidden, "forbidden: {forbidden}");
     }
+}
+
+/// The password changes, and the lock comes while the new key is still being worked out: the lock wins.
+#[test]
+fn a_password_set_as_the_app_locks_puts_no_key_back() {
+    let (service, _) = signed_in();
+    // One worker, kept busy: however fast the machine is, the new key is not ready before the lock.
+    let working = tokio::runtime::Builder::new_multi_thread().max_blocking_threads(1).enable_all().build().unwrap();
+    working.block_on(async {
+        service.set_app_password("1234").await.unwrap();
+        let (locked, wait) = std::sync::mpsc::channel::<()>();
+        tokio::task::spawn_blocking(move || wait.recv());
+        let mut change = Box::pin(service.set_app_password("5678"));
+        assert!(futures::poll!(change.as_mut()).is_pending());
+        assert!(service.lock_now());
+        locked.send(()).unwrap();
+        assert!(matches!(change.await, Err(Error::Cancelled)));
+        assert!(service.lock_key().is_none(), "a locked app holds a key");
+        assert!(service.check_password("1234").await.is_ok());
+        assert!(service.check_password("5678").await.is_err());
+    });
+}
+
+#[test]
+fn a_renewed_mail_key_leaves_no_mail_under_the_former() {
+    let dir = std::env::temp_dir().join(format!("pm-light-renewed-{}", std::process::id()));
+    let (service, _) = signed_in();
+    runtime().block_on(async {
+        service.set_app_password("1234").await.unwrap();
+        service.use_mail_dir(Some(dir.clone()), None);
+        service.store().unwrap().put("mail", "one", &"words");
+        let former = service.store_key.lock().clone().unwrap();
+        service.renew_mail_key();
+        let kept = service.read_saved().unwrap().store_key.unwrap();
+        assert_ne!(service.store_key.lock().clone().unwrap(), former);
+        assert_eq!(super::super::saved::store_key(&kept), service.store_key.lock().clone(), "the new key is not kept");
+        let old = crate::mail_store::MailStore::open(&dir, &former).unwrap();
+        assert_eq!(old.get::<String>("mail", "one"), None);
+        service.store().unwrap().put("mail", "two", &"words");
+        assert_eq!(service.store().unwrap().get::<String>("mail", "two").as_deref(), Some("words"));
+    });
+    crate::mail_store::erase(&dir);
+}
+
+/// An account resting beside the one on screen: its keys are not open, and what is kept of it has the former key.
+#[test]
+fn a_resting_account_keeps_no_former_mail_key() {
+    let dir = std::env::temp_dir().join(format!("pm-light-resting-{}", std::process::id()));
+    let (service, _) = signed_in();
+    let working = runtime();
+    let _inside = working.enter();
+    working.block_on(service.set_app_password("1234")).unwrap();
+    service.use_mail_dir(Some(dir.clone()), None);
+    service.store().unwrap().put("mail", "one", &"words");
+    service.persist(&service.client.session().unwrap());
+    assert!(service.read_saved().unwrap().store_key.is_some());
+    *service.key_secret.lock() = None;
+    service.renew_mail_key();
+    let saved = service.read_saved().unwrap();
+    assert!(saved.store_key.is_none(), "the former key is still kept");
+    assert!(!saved.key_secret.is_empty() && !dir.exists());
 }

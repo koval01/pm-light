@@ -5,6 +5,7 @@ use crate::{
         SessionStore,
         tests::{Memory, sign_in_as},
     },
+    vault::{self, Envelope, VaultKey},
 };
 use std::collections::HashMap;
 
@@ -249,6 +250,30 @@ fn one_password_seals_and_locks_every_account() {
     assert!(accounts.lock());
     assert!(accounts.resting().iter().all(|(_, service)| !service.is_resting() && service.who().is_none()));
     assert!(!accounts.open().is_signed_in());
+}
+
+/// After a version that kept the session's key in the clear: that key opens nothing any more, and the password all.
+#[test]
+fn renewed_keys_leave_nothing_the_former_one_opens() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let slots = [FIRST.to_string(), open_slot(&accounts)];
+    runtime().block_on(accounts.open().set_app_password("1234")).unwrap();
+    accounts.share_lock();
+    let former = accounts.open().lock_key().unwrap();
+    let opens = |key: &VaultKey, slot: &str| {
+        let kept: Envelope = serde_json::from_str(&computer.stored(slot).unwrap()).unwrap();
+        vault::open(key, &kept).is_ok()
+    };
+    assert!(slots.iter().all(|slot| opens(&former, slot)));
+    runtime().block_on(accounts.renew_keys("1234")).unwrap();
+    let present = accounts.open().lock_key().unwrap();
+    for slot in &slots {
+        assert!(!opens(&former, slot), "{slot} still opens with the former key");
+        assert!(opens(&present, slot), "{slot} does not open with the new one");
+    }
+    assert!(accounts.lock());
+    assert!(matches!(runtime().block_on(accounts.open().unlock_app("1234")), Err(Error::Network(_))));
 }
 
 #[test]
