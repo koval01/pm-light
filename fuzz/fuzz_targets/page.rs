@@ -1,12 +1,16 @@
 //! A mail laid out and painted by the app's own engine (Blitz), as it is when the system's webview is not used: the
-//! HTML cleaned first, as the app does, then opened at a small and a large size and painted. As in the app, on one
-//! thread with `STACK` of stack, which the limits of `page.rs` count on.
+//! HTML cleaned first, as the app does, then opened at a small and a large size and painted, into pixels and onto a
+//! sheet of a PDF, as it is printed. As in the app, on one thread with `STACK` of stack, which the limits of `page.rs`
+//! count on.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
 use pm_light_core::{
     html::protect,
-    page::{Fonts, Page, STACK, Sight},
+    page::{
+        Fonts, Page, Rows, STACK, Sight,
+        pdf::{Pdf, Place},
+    },
 };
 use std::sync::{
     LazyLock, Mutex,
@@ -41,6 +45,9 @@ fn draw(html: &str, fonts: &Fonts) {
         if let Ok(mut page) = Page::open(&cleaned, fonts, sight) {
             let _ = page.paint(0, 64);
             let _ = page.link_at(10.0, 10.0);
+            let mut pdf = Pdf::default();
+            let _ = pdf.sheet((595.0, 842.0), &mut page, Rows { top: 0, count: 2000 }, Place { left: 0.0, top: 0.0 });
+            let _ = pdf.finish();
         }
     }
 }

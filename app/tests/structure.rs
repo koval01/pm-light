@@ -55,7 +55,6 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("app/src/soak.rs", 325),
     ("app/src/main.rs", 321),
     ("app/src/soak/actions.rs", 308),
-    ("core/src/page.rs", 338),
     ("app/src/settings/rows.rs", 332),
     ("app/src/settings/program_pages.rs", 331),
     ("core/src/proofs/seal.rs", 326),
