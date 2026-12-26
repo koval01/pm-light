@@ -256,7 +256,7 @@ impl PaintScene for Painter<'_, '_> {
         glyphs: impl Iterator<Item = Glyph> + Clone,
         _anti_aliasing: AntiAliasing,
     ) {
-        if !self.draws(transform) || font_size <= 0.0 {
+        if !self.draws(transform) {
             return;
         }
         let Some(face) = self.faces.face(font, normalized_coords) else { return };
