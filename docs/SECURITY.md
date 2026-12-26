@@ -65,7 +65,8 @@ What this client defends against, how, and what it does not. It records the find
   with the type that was found, `nosniff` and a policy that loads only from itself. Scripts are off, no navigation
   leaves it, nothing is kept on disk, and the engine goes when the sheet closes. This is no virus scanner:
   a file that passes is only a file that was recognised, and saving it and opening it elsewhere is not protected by this.
-- **Image metadata** leaves a picture attached from disk when the account asks, by `image_metadata.rs`. It goes by the
+- **Image metadata** leaves every picture sent when the account asks, attached, pasted into the text or carried over in a
+  forward: all are cleaned where files are uploaded, by `image_metadata.rs`. It goes by the
   file's first bytes and cuts the file by allowlist: JPEG segments, PNG and WebP chunks, and anything after the end. A file
   it cannot parse goes as it is, so a broken picture may keep its metadata. HEIC is not handled, as in Proton's client.
 - **Search patterns** run in the `regex` crate, which is linear in time, and are limited to 256 characters and 256 KiB
@@ -255,10 +256,10 @@ What this client defends against, how, and what it does not. It records the find
   the app did not ask: outside a Flatpak a mail's page process could read all the person could. Now every page's
   process sees the system's libraries and fonts and none of the person's files, and has no network of its own
   (`webviews/confined.rs`). WebKitGTK ends the whole program where the system refuses such a sandbox, so the app first
-  tries one around a program that does nothing; where that fails, pages are drawn without it and the journal says so.
-  Ubuntu refuses it to every program without an AppArmor profile: the `.deb` brings one for `/usr/bin/pm-light` that
-  allows user namespaces and changes nothing else, so the archive started by hand on Ubuntu has no sandbox. CI installs the
-  `.deb` on Ubuntu, looks at the page processes' namespaces, and fails if they share the program's. The engine's
+  tries one around a program that does nothing; where that fails, pages are drawn without it, and the journal and a note
+  at each start say so. Ubuntu refuses it to every program without an AppArmor profile: the `.deb` brings one for
+  `/usr/bin/pm-light` that allows user namespaces and changes nothing else, so the archive started by hand on Ubuntu has
+  no sandbox. CI installs the `.deb` on Ubuntu, looks at the page processes' namespaces, and fails if they share the program's. The engine's
   network process stays outside, by WebKitGTK's choice, and so does the app itself.
 - **The login item** starts the app from where it runs now, and is refused on macOS and Linux when a folder on the way
   to it may be written by anyone, as `/tmp` or `/Users/Shared`: another account could put its own program there once

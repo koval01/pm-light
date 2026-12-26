@@ -5407,6 +5407,10 @@ msgid "Back to the other account"
 msgstr "Zurück zum anderen Konto"
 
 msgctxt "App"
+msgid "The system gives web pages no sandbox here, so mail drawn by the web engine is less protected. On Ubuntu, installing the .deb package fixes this."
+msgstr "Das System bietet hier keine Sandbox für Webseiten. E-Mails, die die Web-Engine zeichnet, sind daher weniger geschützt. Unter Ubuntu behebt das die Installation des .deb-Pakets."
+
+msgctxt "App"
 msgid "Proton ended the session of one of your accounts. Add the account again to sign in."
 msgstr "Proton hat die Sitzung eines deiner Konten beendet. Füge das Konto erneut hinzu, um dich anzumelden."
 

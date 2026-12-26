@@ -46,20 +46,24 @@ fn slept(since_beat: Duration) -> Duration {
     if since_beat >= WAKE_GAP { since_beat } else { Duration::ZERO }
 }
 
+/// Calls `work` at every beat, for as long as the program runs, with how long the machine slept before it. A panic in it
+/// ends that one call.
+fn at_every(beat: Duration, work: impl Fn(Duration) + Send + 'static) -> std::io::Result<thread::JoinHandle<()>> {
+    thread::Builder::new().name("auto-lock".into()).spawn(move || {
+        let mut last = SystemTime::now();
+        loop {
+            thread::sleep(beat);
+            let since_beat = elapsed(last);
+            last = SystemTime::now();
+            guard::contain("the auto-lock", || work(slept(since_beat)));
+        }
+    })
+}
+
 /// On a thread of its own: beside the checks of the mail, the lock waited for as long as Proton took to answer.
 pub fn start(accounts: &'static Accounts, app: &App) {
     let app = app.as_weak();
-    let spawned = thread::Builder::new().name("auto-lock".into()).spawn(move || {
-        let mut last = SystemTime::now();
-        loop {
-            thread::sleep(BEAT);
-            let since_beat = elapsed(last);
-            last = SystemTime::now();
-            guard::contain("the auto-lock", || {
-                check(accounts, &app, preferences::get().auto_lock_minutes, slept(since_beat));
-            });
-        }
-    });
+    let spawned = at_every(BEAT, move |asleep| check(accounts, &app, preferences::get().auto_lock_minutes, asleep));
     if spawned.is_err() {
         log::error!("no auto-lock");
     }

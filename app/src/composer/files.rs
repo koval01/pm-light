@@ -47,7 +47,6 @@ pub(super) fn add_paths(service: &Arc<Service>, paths: Vec<PathBuf>) {
             left_out += 1;
             continue;
         };
-        let data = service.prepared_file(data);
         let name = path.file_name().map_or_else(String::new, |name| name.to_string_lossy().into_owned());
         let mime = mime_guess::from_path(&path).first_or_octet_stream().to_string();
         let size = data.len() as u64;
