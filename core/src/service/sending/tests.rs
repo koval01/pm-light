@@ -545,11 +545,20 @@ fn what_the_camera_wrote_stays_home_only_when_the_account_asks() {
     photo.splice(2..2, *b"\xff\xfe\x00\x09at home");
     let told = |data: &[u8]| data.windows(7).any(|window| window == b"at home");
     assert!(told(&photo));
+    // Pasted into the text, and beside it as a file, which is also how one of a forwarded mail goes.
+    let pasted = format!(r#"<p><img src="data:image/jpeg;base64,{}"></p>"#, STANDARD.encode(&photo));
     for remove_metadata in [true, false] {
         post.service.habits.write().remove_metadata = remove_metadata;
-        let prepared = post.service.prepared_file(photo.clone());
-        assert_eq!(told(&prepared), !remove_metadata);
-        assert_eq!(image::load_from_memory(&prepared).unwrap().width(), 8);
+        let files = vec![post.file("photo.jpg", "image/jpeg", &photo)];
+        let state = ComposeState { to: "bob@example.org".into(), files, ..letter(&pasted) };
+        post.send(&state, SendOptions::default()).unwrap();
+        let (_, received) = post.sent().in_the_clear("bob@example.org");
+        assert_eq!(received.len(), 2, "one in the text and one beside it");
+        for (name, data) in received {
+            assert_eq!(told(&data), !remove_metadata, "{name}");
+            assert_eq!(image::load_from_memory(&data).unwrap().width(), 8);
+        }
+        post.proton.lock().files.clear();
     }
 }
 

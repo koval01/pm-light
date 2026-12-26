@@ -9,8 +9,7 @@ mod verification;
 pub use locked::{locked, refuses};
 
 use crate::{
-    App, Auth, accounts, actions, composer, counts, guard, incoming, keyboard, preview, session, settings, sync,
-    verify, view,
+    App, Auth, accounts, actions, composer, counts, incoming, keyboard, preview, session, settings, sync, verify, view,
 };
 use pm_light_core::{
     AuthStep, Service,
@@ -165,7 +164,7 @@ fn apply(service: &Arc<Service>, app: &App, weak: &Weak<App>, step: AuthStep) {
             app.global::<Auth>().set_session_ended(false);
             accounts::opened(weak.clone());
             open_mailbox(service, weak);
-            guard::say_if_restarted(app);
+            crate::toasts::at_start(app);
         }
         AuthStep::Credentials => show_step(app, STEP_CREDENTIALS),
         AuthStep::Totp => show_step(app, STEP_CODE),

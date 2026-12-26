@@ -6,6 +6,16 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Changed
+
+- On Linux the app says at its start when the system gives the web engine's pages no sandbox, as Ubuntu does to the
+  unpacked archive. Before, only the journal knew.
+
+### Fixed
+
+- With "remove image metadata" on in the account, pictures pasted into a letter and pictures of a forwarded mail lose
+  their metadata too. Before, only files attached from disk did, so a pasted photo could tell where it was taken.
+
 ## [0.6.1] - 2026-12-26
 
 ### Security

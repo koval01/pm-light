@@ -99,8 +99,8 @@ pictures have thumbnails; a video's or a PDF's first page would need a decoder h
 
 Pictures are cut, not encoded again as in Proton's client, so their pixels stay as they are. A JPEG keeps only what drawing
 needs, with a one-entry `Exif` block when the photo is turned, and anything after its end goes. PNG and WebP keep a fixed
-list of chunks. Files attached from disk go through this; a picture pasted into the editor and files carried over in a
-forward do not.
+list of chunks. Tested against a Proton of our own: a photo pasted into the editor and one forwarded have not been sent
+from a build running.
 
 ## Attachments drawn in the window
 
