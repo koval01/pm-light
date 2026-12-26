@@ -33,7 +33,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/view.rs", 475),
     ("app/src/mail_view.rs", 468),
     ("app/src/actions.rs", 472),
-    ("app/src/auth.rs", 419),
+    ("app/src/auth.rs", 411),
     ("app/ui/proofs/check.slint", 454),
     ("app/src/page_view.rs", 447),
     ("core/src/mapping.rs", 431),

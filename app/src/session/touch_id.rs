@@ -95,7 +95,7 @@ fn open_with(kept: &str, context: &Retained<LAContext>) -> Result<VaultKey, Refu
 
 /// The journal gets who refused and a number, and no text of the system's.
 fn refused(what: &str, error: &CFError) -> Refusal {
-    let asking = error.domain().to_string() == ASKING;
+    let asking = error.domain() == ASKING;
     let error_code = error.code();
     log::warn!("Touch ID, {what}: {} {error_code}", if asking { "the question" } else { "the chip" });
     if asking { Refusal::NotNow } else { Refusal::ForGood }
@@ -105,8 +105,7 @@ fn refused(what: &str, error: &CFError) -> Refusal {
 fn wrapped(key: &SecKey) -> Option<Vec<u8>> {
     // Safety: the attributes of a key are a dictionary of strings to objects, and its count is raised for this view.
     // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    let all: CFDictionary<CFString, CFType> =
-        unsafe { CFDictionary::wrap_under_get_rule(key.attributes().as_concrete_TypeRef()) };
+    let all = unsafe { CFDictionary::<CFString, CFType>::wrap_under_get_rule(key.attributes().as_concrete_TypeRef()) };
     let found = all.find(CFString::from_static_string(WRAPPED))?.downcast::<CFData>()?;
     Some(found.to_vec())
 }
