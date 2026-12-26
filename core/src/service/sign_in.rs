@@ -4,6 +4,7 @@ use super::{
     Address, AddressInput, AuthInfo, AuthStep, Deserialize, Error, KeySaltRow, LockedKey, Login, Method, Result,
     Service, Session, Stage, StageListener, TWO_FACTOR_TOTP, Value, Zeroizing, api, json, number, on_worker, text,
 };
+use crate::mail_store::StoreKey;
 
 impl Service {
     pub async fn sign_in(&self, username: &str, password: &str) -> Result<AuthStep> {
@@ -163,22 +164,27 @@ impl Service {
         struct Salts {
             key_salts: Vec<KeySaltRow>,
         }
+        let since = self.rest.since();
         let (material, salts) =
             futures::try_join!(self.fetch_key_material(), self.client.get::<Salts>("/core/v4/keys/salts"))?;
         let crypto = self.crypto.clone();
         let (keys, rows) = material;
         let (keys_for_secret, password) = (keys.clone(), Zeroizing::new(password.to_string()));
         let secret = on_worker(move || crypto.key_secret(&password, &keys_for_secret, &salts.key_salts)).await?;
-        self.open(keys, rows, Zeroizing::new(secret)).await?;
+        self.open(keys, rows, Zeroizing::new(secret), None, since).await?;
         *self.login.lock() = Login::default();
         Ok(AuthStep::Ready)
     }
 
+    /// `since` is what `Rest::since` gave when this opening began. What was locked or left for another account meanwhile
+    /// is not put back: neither its keys, nor an unsealed session.
     pub(super) async fn open(
         &self,
         user_keys: Vec<LockedKey>,
         rows: Vec<Value>,
         secret: Zeroizing<Vec<u8>>,
+        store_key: Option<StoreKey>,
+        since: u64,
     ) -> Result<()> {
         let mut rows = rows;
         rows.sort_by_key(|row| row.get("Order").and_then(Value::as_u64).unwrap_or(0));
@@ -195,6 +201,13 @@ impl Service {
         let crypto = self.crypto.clone();
         let opening = secret.clone();
         on_worker(move || crypto.unlock(user_keys, inputs, &opening)).await?;
+        // Held to the end, so that nothing is let go of between the look and the writing.
+        let _nothing_let_go_meanwhile = self.rest.saving.lock();
+        if !self.rest.still(since) {
+            self.crypto.forget_keys();
+            return Err(Error::Cancelled);
+        }
+        let session = self.client.session().ok_or_else(|| Error::other("The session ended"))?;
         *self.addresses.write() = rows
             .iter()
             .map(|row| Address {
@@ -205,10 +218,12 @@ impl Service {
                 can_send: number(row, "Status") == 1 && number(row, "Send") == 1,
             })
             .collect();
-        let session = self.client.session().ok_or_else(|| Error::other("The session ended"))?;
         *self.key_secret.lock() = Some(secret);
+        if store_key.is_some() {
+            *self.store_key.lock() = store_key;
+        }
         self.open_mail_store();
-        self.persist(&session);
+        self.keep(&session);
         Ok(())
     }
 

@@ -33,7 +33,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/view.rs", 475),
     ("app/src/mail_view.rs", 468),
     ("app/src/actions.rs", 472),
-    ("app/src/auth.rs", 425),
+    ("app/src/auth.rs", 419),
     ("app/ui/proofs/check.slint", 454),
     ("app/src/page_view.rs", 447),
     ("core/src/mapping.rs", 431),
@@ -50,7 +50,6 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/mapping/settings.rs", 368),
     ("core/src/journal.rs", 367),
     ("core/src/print.rs", 341),
-    ("app/src/tray.rs", 332),
     ("core/src/html/hints.rs", 363),
     ("app/src/settings/filter_pages.rs", 360),
     ("app/src/soak.rs", 325),
@@ -62,7 +61,6 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/proofs/seal.rs", 326),
     ("core/src/service/sending.rs", 321),
     ("app/src/screen_tour.rs", 319),
-    ("app/src/palette.rs", 307),
 ];
 
 /// What only a build that asks for it has (docs/PROOFS.md): no default, and nothing that makes a release, turns it on.

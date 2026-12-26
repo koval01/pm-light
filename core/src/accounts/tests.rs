@@ -338,3 +338,55 @@ fn a_pin_of_no_account_or_a_second_one_is_passed_over() {
     let older: Known = serde_json::from_str(r#"{"open": "first", "beside": []}"#).unwrap();
     assert!(older.pinned.is_empty());
 }
+
+/// The accounts share one password: with a count of its own, each gave a guesser its free tries again.
+#[test]
+fn wrong_passwords_are_counted_for_all_accounts_together() {
+    let shared = Arc::new(Memory::default());
+    let account = |email: &str| {
+        let store = Arc::new(OneCount { own: Memory::default(), count: shared.clone() });
+        let service = Service::new("http://127.0.0.1:9", store, Box::new(|_| {})).unwrap();
+        sign_in_as(&service, email);
+        service
+    };
+    let (one, other) = (account("a@proton.me"), account("b@proton.me"));
+    let runtime = runtime();
+    runtime.block_on(one.set_app_password("1234")).unwrap();
+    assert!(other.follow_lock_of(&one));
+    assert_eq!(other.unlock_wait(), 0);
+    assert!(one.lock_now() && other.lock_now());
+    for _ in 0..5 {
+        assert!(matches!(runtime.block_on(one.unlock_app("0000")), Err(Error::WrongPassword)));
+    }
+    assert!(matches!(runtime.block_on(other.unlock_app("1234")), Err(Error::TooManyAttempts { .. })));
+    // Opened by the person, neither remembers.
+    one.forget_locked_session();
+    other.rest_beside(&one);
+    assert_eq!((one.unlock_wait(), other.unlock_wait()), (0, 0));
+}
+
+struct OneCount {
+    own: Memory,
+    count: Arc<Memory>,
+}
+
+impl SessionStore for OneCount {
+    fn load(&self) -> Option<String> {
+        self.own.load()
+    }
+    fn save(&self, value: &str) {
+        self.own.save(value);
+    }
+    fn clear(&self) {
+        self.own.clear();
+    }
+    fn load_attempts(&self) -> Option<String> {
+        self.count.load_attempts()
+    }
+    fn save_attempts(&self, value: &str) {
+        self.count.save_attempts(value);
+    }
+    fn clear_attempts(&self) {
+        self.count.clear_attempts();
+    }
+}

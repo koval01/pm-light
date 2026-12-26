@@ -142,11 +142,15 @@ fn open(accounts: &'static Accounts, app: &App) {
     });
 }
 
-fn chosen(accounts: &'static Accounts, app: &App, choice: &str) {
+pub fn close(app: &App) {
     if app.get_account_open() {
         crate::mail_view::covered(false);
     }
     app.set_account_open(false);
+}
+
+fn chosen(accounts: &'static Accounts, app: &App, choice: &str) {
+    close(app);
     match choice {
         "settings" => settings::open(&accounts.open(), app, "overview"),
         "all" => settings::open(&accounts.open(), app, "accounts"),

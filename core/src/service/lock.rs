@@ -43,10 +43,12 @@ impl Service {
 
     pub(super) fn with_attempts<T>(&self, use_them: impl FnOnce(&mut vault::Attempts) -> T) -> T {
         let mut attempts = self.attempts.lock();
-        use_them(attempts.get_or_insert_with(|| {
-            let saved = self.store.load_attempts();
-            saved.and_then(|value| serde_json::from_str(&value).ok()).unwrap_or_default()
-        }))
+        // Read each time: the accounts share one password and one count, and another may have added to it.
+        let saved = self.store.load_attempts().and_then(|value| serde_json::from_str(&value).ok());
+        if saved.is_some() {
+            *attempts = saved;
+        }
+        use_them(attempts.get_or_insert_default())
     }
 
     pub(super) fn reset_attempts(&self) {

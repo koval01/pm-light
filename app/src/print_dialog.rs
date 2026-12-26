@@ -141,6 +141,10 @@ pub fn labels(app: &App) -> PrintLabels {
 
 /// The sheet leaves first: the system's panel is a sheet on the same window.
 fn hand_over(prepared: PrintDocument) {
+    // Closed while it was made, by the person or by the lock: nothing is printed.
+    if OPEN.with_borrow(Option::is_none) {
+        return;
+    }
     close();
     if let Some(app) = actions::main_window() {
         print_view::print(&app, prepared);

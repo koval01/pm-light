@@ -97,8 +97,12 @@ fn the_journal_s_window_goes_when_the_app_locks_or_the_session_ends() {
     let clearing = body(&text, "pub fn clear_mailbox(");
     assert!(clearing.contains("journal_window::close()"), "the journal stays open");
     assert!(clearing.contains("dns_window::close()"), "the choice of a DNS server stays open");
-    for function in ["pub fn locked(", "pub fn session_ended("] {
-        assert!(body(&text, function).contains("clear_mailbox(app)"), "{function} leaves the mailbox on screen");
+    for dialog in ["print_dialog", "folder_names", "moment_picker"] {
+        assert!(clearing.contains(&format!("{dialog}::close()")), "{dialog} stays open over the lock");
+    }
+    let locking = fs::read_to_string(app().join("src/auth/locked.rs")).expect("the lock");
+    for (text, function) in [(&locking, "pub fn locked("), (&text, "pub fn session_ended(")] {
+        assert!(body(text, function).contains("clear_mailbox(app)"), "{function} leaves the mailbox on screen");
     }
     let switching = fs::read_to_string(app().join("src/accounts/switching.rs")).expect("the accounts");
     assert!(body(&switching, "fn show(").contains("clear_mailbox(app)"), "another account leaves it on screen");

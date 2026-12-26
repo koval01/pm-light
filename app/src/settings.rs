@@ -401,6 +401,9 @@ pub fn language_changed(ctx: &Ctx) {
 
 /// The mail goes while settings are open, and comes back after them.
 pub fn open(service: &Arc<Service>, app: &App, tab: &str) {
+    if crate::auth::refuses(app, "the settings") {
+        return;
+    }
     log::info!("settings: {tab}");
     let settings = app.global::<Settings>();
     if !settings.get_open() {

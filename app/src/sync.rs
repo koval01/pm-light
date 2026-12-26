@@ -1,7 +1,7 @@
 //! Keeps the mailbox current whether or not the window is on screen: this thread does the work
 //! itself, so a hidden window cannot delay a notification.
 
-use crate::{App, accounts::beside, actions, autolock, counts, notifications};
+use crate::{App, accounts::beside, actions, counts, notifications};
 use parking_lot::Mutex;
 use pm_light_core::{
     Service,
@@ -20,7 +20,7 @@ use tokio::runtime::Handle;
 const PERIOD: Duration = Duration::from_secs(30);
 const HEARTBEAT: Duration = Duration::from_secs(5);
 /// A heartbeat this late means the machine slept: `sleep` stops with it, the wall clock does not.
-const WAKE_GAP: Duration = Duration::from_secs(20);
+pub const WAKE_GAP: Duration = Duration::from_secs(20);
 /// Focus, waking and the menu may all ask at once.
 const MIN_INTERVAL: Duration = Duration::from_secs(5);
 
@@ -31,7 +31,7 @@ fn due(since_heartbeat: Duration, since_check: Duration, period: Duration) -> bo
     since_heartbeat >= WAKE_GAP || since_check >= period
 }
 
-fn elapsed(since: SystemTime) -> Duration {
+pub fn elapsed(since: SystemTime) -> Duration {
     since.elapsed().unwrap_or_default() // a clock moved backwards counts as no time
 }
 
@@ -124,7 +124,6 @@ struct Begun {
 
 fn beat(accounts: &'static Accounts, app: &Weak<App>, runtime: &Handle, heartbeat: SystemTime, begun: &mut Begun) {
     let since_heartbeat = elapsed(heartbeat);
-    autolock::check(accounts, app, if since_heartbeat >= WAKE_GAP { since_heartbeat } else { Duration::ZERO });
     // Offline, the light ping notices the moment Proton is back. Online, the mail check itself
     // proves the connection, so nothing is polled for nothing.
     if *LINK.lock() == Link::Offline {

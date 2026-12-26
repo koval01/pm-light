@@ -73,6 +73,11 @@ impl Service {
     /// being opened, new tokens go into what is kept already. With neither, nothing may be kept: the app is locked.
     pub(super) fn persist(&self, session: &Session) {
         let _one_at_a_time = self.rest.saving.lock();
+        self.keep(session);
+    }
+
+    /// `persist`, for a caller that holds `saving` already.
+    pub(super) fn keep(&self, session: &Session) {
         if self.rest.given_up() {
             return;
         }
@@ -138,9 +143,12 @@ impl Service {
         if self.key_secret.lock().is_some() {
             return AuthStep::Ready;
         }
-        self.restore()
-            .await
-            .unwrap_or_else(|error| AuthStep::Waiting { link: error.link().unwrap_or(Link::Unavailable) })
+        match self.restore().await {
+            Ok(step) => step,
+            // Locked while Proton was asked: it is the password that is waited for now.
+            Err(_) if self.lock_key().is_none() && self.app_lock_enabled() => AuthStep::Locked,
+            Err(error) => AuthStep::Waiting { link: error.link().unwrap_or(Link::Unavailable) },
+        }
     }
 
     /// Reopens the last session. Only Proton's refusal forgets it: a machine that starts offline,
@@ -169,6 +177,7 @@ impl Service {
         };
         log::info!("reopening the saved session");
         let opening = self.rest.with_tokens_alone();
+        self.rest.known_as(saved.who);
         // Tokens this process holds already are as new as the kept ones, or newer.
         if self.client.session().is_none() {
             self.client.take_up(saved.session.clone());
@@ -177,16 +186,9 @@ impl Service {
         let reopened = async {
             let (keys, rows) = self.fetch_key_material().await?;
             self.reach(Stage::Keys);
-            // Only now: whatever was let go of while Proton answered, the mail on disk keeps its key.
-            *self.store_key.lock() = saved.store_key.as_ref().and_then(|text| store_key(text));
-            self.open(keys, rows, secret).await
+            self.open(keys, rows, secret, saved.store_key.as_ref().and_then(|text| store_key(text)), opening).await
         };
         match reopened.await {
-            Ok(()) if !self.rest.still(opening) => {
-                log::info!("another account was asked for meanwhile");
-                self.let_go();
-                Err(Error::Cancelled)
-            }
             Ok(()) => {
                 log::info!("the session is open");
                 Ok(AuthStep::Ready)
