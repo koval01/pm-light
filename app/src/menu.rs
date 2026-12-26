@@ -12,7 +12,7 @@ use tray_icon::menu::{AboutMetadata, Menu, PredefinedMenuItem, Submenu};
 pub const COMPOSE: &str = "compose";
 pub const SYNC: &str = "sync";
 pub const PALETTE: &str = "palette";
-#[cfg(target_os = "macos")]
+/// Editing has a menu only on macOS, and what a locked app still does is the same list everywhere.
 pub const EDIT: &str = "edit:";
 
 /// What a page does by itself, and how the same thing is asked of a toolkit field.
