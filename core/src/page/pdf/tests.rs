@@ -125,6 +125,19 @@ fn a_gradient_that_turns_or_repeats_is_one_colour() {
 fn a_middle_colour_leaves_out_what_is_clear() {
     let of = |colours: &[Color]| paints::middle(colours.iter().copied()).to_rgba8().to_u8_array();
     assert_eq!(of(&[Color::from_rgb8(200, 0, 0), Color::from_rgb8(0, 0, 100)]), [100, 0, 50, 255]);
-    assert_eq!(of(&[Color::from_rgb8(200, 100, 0), Color::from_rgba8(0, 0, 0, 0)]), [200, 100, 0, 128]);
+    assert_eq!(of(&[Color::from_rgb8(200, 100, 0), Color::from_rgba8(255, 255, 255, 0)]), [200, 100, 0, 128]);
     assert_eq!(of(&[Color::from_rgba8(9, 9, 9, 0)]), [0, 0, 0, 0]);
+}
+
+#[test]
+fn letters_without_a_size_and_a_box_without_one_are_not_drawn() {
+    let fonts = |style: &str| count(&file(&format!(r#"<p style="{style}">words</p>"#)), b"/FontFile");
+    assert_eq!(fonts("font-size:9px"), 1);
+    assert_eq!(fonts("font-size:0"), 0);
+    let filled = |style: &str| {
+        let html = format!(r#"<div style="height:40px;background:linear-gradient(#f00,#00f);{style}"></div>"#);
+        count(&file(&html), b"/ShadingType")
+    };
+    assert_eq!(filled("transform:scale(1)"), 1);
+    assert_eq!(filled("transform:scale(0)"), 0);
 }

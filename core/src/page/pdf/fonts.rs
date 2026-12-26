@@ -78,10 +78,6 @@ impl Words {
                 words.read(&lines.text, &lines.layout);
             }
         }
-        // The longest first: one shape alone also begins every longer form of it.
-        for forms in words.0.values_mut() {
-            forms.sort_by_key(|(rest, _)| std::cmp::Reverse(rest.len()));
-        }
         words
     }
 
@@ -111,7 +107,9 @@ impl Words {
         let Some((shape, form)) = found else { return };
         let forms = self.0.entry(shape).or_default();
         if forms.len() < MOST_FORMS && !forms.iter().any(|(rest, _)| *rest == form.0) {
-            forms.push(form);
+            // The longest first: one shape alone also begins every longer form of it.
+            let at = forms.partition_point(|(rest, _)| rest.len() > form.0.len());
+            forms.insert(at, form);
         }
     }
 

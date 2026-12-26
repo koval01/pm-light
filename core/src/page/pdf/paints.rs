@@ -62,9 +62,6 @@ pub fn middle(colours: impl ExactSizeIterator<Item = Color>) -> Color {
         }
     }
     let [red, green, blue, alpha] = sum;
-    if alpha <= 0.0 {
-        return Color::TRANSPARENT;
-    }
     Color::new([red / alpha, green / alpha, blue / alpha, alpha / many])
 }
 

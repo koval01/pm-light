@@ -60,3 +60,23 @@ fn a_shape_no_line_holds_stands_for_nothing_and_is_still_drawn() {
     let (text, row) = Words::default().row(&data, &glyphs, 10.0);
     assert_eq!((text.as_str(), row.len()), ("", 2));
 }
+
+/// With shapes made up here, as not every system has the fonts whose letters take several.
+#[test]
+fn the_longest_form_that_fits_is_taken_and_every_shape_keeps_its_place() {
+    let data = FontData::new(vec![0_u8].into(), 0);
+    let mut words = Words::default();
+    for (rest, text) in [(vec![], "a"), (vec![8, 9], "abc"), (vec![8], "ab")] {
+        words.keep(Some(((data.data.id(), 0, 7), (rest, text.to_string()))));
+    }
+    let glyphs = [(7, 0.0, 5.0), (8, 10.0, 3.0), (7, 30.0, 5.0), (7, 35.0, 5.0), (8, 40.0, 5.0), (9, 45.0, 5.0)];
+    let glyphs = glyphs.map(|(id, x, y)| Glyph { id, x, y });
+    let (text, row) = words.row(&data, &glyphs, 10.0);
+    assert_eq!(text, "abaabc");
+    let ranges: Vec<_> = row.iter().map(|glyph| glyph.text_range.clone()).collect();
+    assert_eq!(ranges, [0..2, 0..2, 2..3, 3..6, 3..6, 3..6]);
+    let steps: Vec<f32> = row.iter().map(|glyph| glyph.x_advance).collect();
+    assert_eq!(steps, [1.0, 2.0, 0.5, 0.5, 0.5, 0.0]);
+    let raised: Vec<f32> = row.iter().map(|glyph| glyph.y_offset).collect();
+    assert_eq!(raised, [0.0, 0.2, 0.0, 0.0, 0.0, 0.0]);
+}
