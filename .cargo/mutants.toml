@@ -11,6 +11,9 @@ exclude_re = [
     'replace Road::look with \(\)',
     # The URL parser refuses an empty host for https before this guard is reached; it stays as the second look.
     'replace match guard !name.is_empty\(\) with true in link',
+    # What a build without the `proofs` feature has in its place: these tests are built with the feature, and what
+    # this change would put there is what stands there already.
+    'service/print\.rs:.*replace Service::codes_of -> Result<Codes> with Ok\(Default::default\(\)\)',
     # Built only for the fuzzer (the fuzzing feature), which the tests are not: what it reads is tested on its own.
     'replace read_for_fuzzing with \(\)',
 ]
