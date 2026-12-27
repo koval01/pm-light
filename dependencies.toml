@@ -18,6 +18,8 @@ repositories = [
 "jiff-static@1.1.1" = "released with jiff 1.1.1, which uses it at the same version"
 "rand@0.10.5" = "a panic, or in release a silent overflow, in WeightedIndex; a panic in index::sample_weighted"
 "tokio@1.54.2" = "panics in the runtime when a waker or a panic payload panics"
+"zbus@6.9.0" = "RUSTSEC-2026-0724: a message with an unknown header field cuts the program off from D-Bus"
+"zbus_macros@6.9.0" = "released with zbus 6.9.0, which uses it at the same version"
 
 # Under the numbers, and let in by a person, with where it comes from.
 [accepted]
@@ -57,8 +59,9 @@ repositories = [
 "tor-relay-selection" = "through arti-client"
 "tor-socksproto" = "ours"
 "utf_types" = "through ammonia, arti-client, ashpd, blitz-dom and 12 more"
-"zcheapstr" = "through ashpd, i-slint-backend-winit, notify-rust, rfd and 1 more"
-"zruntime" = "through notify-rust"
+"zcheapstr" = "through ashpd, i-slint-backend-winit, notify-rust"
+"zocket" = "through ashpd, i-slint-backend-winit, notify-rust"
+"zruntime" = "through ashpd, i-slint-backend-winit, notify-rust"
 
 # Every crate of the security area (cryptography, authentication, the network, parsers, encodings, compression),
 # read by a person and named here. A new one fails the check until it is.
@@ -71,7 +74,6 @@ repositories = [
 "arti-client" = "ours"
 "asn1-rs" = "through arti-client, rcgen, tor-linkspec, tor-netdir and 2 more"
 "async-compression" = "through arti-client, reqwest"
-"async-io" = "through ashpd, i-slint-backend-winit, keyring, rfd and 1 more"
 "asynchronous-codec" = "through arti-client, tor-linkspec, tor-netdir, tor-proto and 1 more"
 "aws-lc-rs" = "through arti-client, rcgen, reqwest, rustls and 5 more"
 "base16ct" = "through arti-client, p256, p384, proton-crypto-account and 2 more"
@@ -292,7 +294,6 @@ repositories = [
 "unicode-bidi" = "through i-slint-backend-winit, resvg, slint, slint-build"
 "universal-hash" = "through arti-client, chacha20poly1305, proton-crypto-account, tor-proto"
 "url" = "ours"
-"urlencoding" = "through rfd"
 "utf8_iter" = "through ammonia, arti-client, ashpd, blitz-dom and 12 more"
 "uuid" = "through ashpd, i-slint-backend-winit, infer, notify-rust and 2 more"
 "version-compare" = "through gdkx11, gtk, i-slint-backend-winit, slint and 3 more"
@@ -307,16 +308,14 @@ repositories = [
 "xmp-writer" = "through krilla"
 "yasna" = "through rcgen"
 "yazi" = "through i-slint-backend-winit, slint, slint-build"
-"zbus" = "through ashpd, i-slint-backend-winit, keyring, notify-rust and 2 more"
-"zbus_macros" = "through ashpd, i-slint-backend-winit, keyring, notify-rust and 2 more"
-"zbus_utils" = "through notify-rust"
+"zbus" = "through ashpd, i-slint-backend-winit, notify-rust"
+"zbus_macros" = "through ashpd, i-slint-backend-winit, notify-rust"
+"zbus_utils" = "through ashpd, i-slint-backend-winit, notify-rust"
 "zerocopy" = "through arti-client, ashpd, blitz-dom, blitz-html and 11 more"
 "zeroize" = "ours"
 "zeroize_derive" = "through argon2, arti-client, chacha20poly1305, cms and 23 more"
+"zocket" = "through ashpd, i-slint-backend-winit, notify-rust"
 "zstd" = "through arti-client, reqwest"
 "zstd-safe" = "through arti-client, reqwest"
 "zstd-sys" = "through arti-client, reqwest"
 "zune-core" = "through blitz-dom, blitz-html, blitz-paint, i-slint-backend-winit and 5 more"
-"zvariant" = "through ashpd, i-slint-backend-winit, keyring, rfd and 1 more"
-"zvariant_derive" = "through ashpd, i-slint-backend-winit, keyring, rfd and 1 more"
-"zvariant_utils" = "through ashpd, i-slint-backend-winit, keyring, rfd and 1 more"

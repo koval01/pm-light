@@ -959,14 +959,17 @@ windows-numerics	0.3.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs
 windows-registry	0.6.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-result	0.4.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
 windows-strings	0.5.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
+windows-sys	0.48.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-sys	0.52.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-sys	0.59.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-sys	0.60.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-sys	0.61.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
+windows-targets	0.48.5	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-targets	0.52.6	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-targets	0.53.5	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-threading	0.2.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
 windows-version	0.1.7	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
+windows_x86_64_msvc	0.48.5	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows_x86_64_msvc	0.52.6	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows_x86_64_msvc	0.53.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 winit	0.30.13	Apache-2.0	https://github.com/rust-windowing/winit	mwl
@@ -1014,7 +1017,7 @@ zerovec	0.11.9	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 zerovec-derive	0.11.7	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 zlib-rs	0.6.8	Zlib	https://github.com/trifectatechfoundation/zlib-rs	mwl
 zmij	1.0.23	MIT	https://github.com/dtolnay/zmij	mwl
-zocket	0.2.2	MIT	https://github.com/z-galaxy/zocket	l
+zocket	0.2.1	MIT	https://github.com/z-galaxy/zocket	l
 zruntime	0.2.5	MIT	https://github.com/z-galaxy/zruntime	l
 zstd	0.14.3	BSD-3-Clause	https://github.com/gyscos/zstd-rs	mwl
 zstd-safe	8.2.0	BSD-3-Clause	https://github.com/gyscos/zstd-rs	mwl
