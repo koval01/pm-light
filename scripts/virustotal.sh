@@ -35,10 +35,11 @@ send() {
     esac
     if [ "$(wc -c < "$file")" -gt "$small" ]; then
         to=$(ask --fail "$api/files/upload_url" | jq --exit-status --raw-output .data)
-        case $to in
-            https://www.virustotal.com/*) ;;
-            *) echo "VirusTotal named an address that is not its own" >&2 && return 1 ;;
-        esac
+        # Large files have a machine of their own there. The key goes along, so only to VirusTotal.
+        if ! [[ $to =~ ^https://[a-z0-9-]+\.virustotal\.com/ ]]; then
+            echo "VirusTotal named an address that is not its own: $(cut -d / -f 1-3 <<< "$to")" >&2
+            return 1
+        fi
     fi
     answer=$(ask --fail --form "file=@$file" "$to")
     jq --exit-status '.data.id' <<< "$answer" > /dev/null
