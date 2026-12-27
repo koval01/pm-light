@@ -6,7 +6,7 @@ use ashpd::{
     Error,
     desktop::{
         ResponseError,
-        print::{Orientation, PageSetup, PrintProxy, Settings},
+        print::{Orientation, PageSetup, PreparePrintOptions, PrintOptions, PrintProxy, Settings},
     },
 };
 use pm_light_core::print::paper::Paper;
@@ -38,7 +38,8 @@ pub fn print(job: Job) {
 
 async fn ask() -> Result<(Paper, u32), Error> {
     let portal = PrintProxy::new().await?;
-    let request = portal.prepare_print(None, TITLE, Settings::default(), PageSetup::default(), None, true).await?;
+    let options = PreparePrintOptions::default().set_modal(true);
+    let request = portal.prepare_print(None, TITLE, Settings::default(), PageSetup::default(), options).await?;
     let chosen = request.response()?;
     Ok((paper(&chosen.page_setup), chosen.token))
 }
@@ -58,7 +59,8 @@ fn hand_over(file: &[u8], token: u32) -> bool {
     let Ok(file) = in_memory(file) else { return false };
     tokio::spawn(async move {
         let sent = async {
-            let request = PrintProxy::new().await?.print(None, TITLE, &file, Some(token), true).await?;
+            let options = PrintOptions::default().set_token(token).set_modal(true);
+            let request = PrintProxy::new().await?.print(None, TITLE, &file, options).await?;
             request.response()
         };
         if sent.await.is_err() {
