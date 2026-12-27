@@ -127,10 +127,11 @@ left to a real run.
 
 ## Printing without a web engine
 
-A test sheet printed from macOS was measured with a ruler: its scale is true over the whole height. That was before the
-app drew the sheets itself, which moves none of them. Not yet seen: a sheet printed since, and the whole of it on Linux,
-where nobody has seen the portal's dialog, a turned sheet among them. In a black and white printout a coloured emoji may
-keep its colours. The print panel on macOS offers no scale, though the app's own print dialog speaks of one.
+Seen on macOS: a test sheet on A4 paper, whose punch mark a ruler found at 148 mm, a millimetre at most from its place;
+the choice of paper and orientation in the print panel; the marks on A5 saved as a PDF; a real mail of three sheets saved
+as a PDF. Not yet seen: the whole of it on Linux, where nobody has seen the portal's dialog, a turned sheet among them. In
+a black and white printout a coloured emoji may keep its colours. The print panel on macOS offers no scale, though the
+app's own print dialog speaks of one.
 
 ## Windows
 
