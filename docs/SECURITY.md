@@ -494,7 +494,9 @@ with no sanitizer in front of them.
   update. That is the price of the check, and Proton's Bridge pays it too. A daily check gives warning of it
   ([Where the keys come from](#where-the-keys-come-from)).
 - **Printing** puts each cleaned mail inside two nested shadow roots of a webview out of sight, so a mail's styles reach
-  only its own part of the printout.
+  only its own part of the printout. Without a web engine the heading and the mail are pages of their own, which keeps
+  them as far apart. A print panel still open on macOS when the mailbox locks draws no mail from then on, though what
+  it drew before may stay in its preview.
 - **Windows and Linux** have been run, on fewer computers than macOS: `docs/UNCHECKED.md` lists what was not seen there. On
   Windows there is no equivalent yet of the macOS debugger block. Without a Secret Service on
   Linux there is nowhere to keep the session or the journal's key, so sign-in does not survive a restart.

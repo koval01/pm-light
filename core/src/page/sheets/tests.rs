@@ -126,6 +126,12 @@ fn a_first_sheet_may_be_shorter_and_stays_empty_rather_than_cut_the_beginning() 
     assert_eq!(of(40, vec![whole_box(0, 60)]), [(0, 0), (0, 100), (100, 100), (200, 50)]);
     assert_eq!(of(40, vec![whole_box(0, 41)]), [(0, 40), (40, 100), (140, 100), (240, 10)]);
     assert_eq!(of(40, vec![line(0, 20), whole_box(20, 60)]), [(0, 20), (20, 100), (120, 100), (220, 30)]);
+    // Two columns out of step: no cut spares every line, so a page that fits whole on the next sheet goes there.
+    let columns = |lines: u32| -> Vec<Piece> { (0..lines).map(|at| line(at * 10, at * 10 + 20)).collect() };
+    let short = cut(100, 80, 100, columns(9)).expect("sheets");
+    assert_eq!(short, [Rows { top: 0, count: 0 }, Rows { top: 0, count: 100 }]);
+    assert!(of(80, columns(24))[0].1 > 0, "a longer one is cut anyway, and fills the sheet it begins on");
+    assert_eq!(cut(60, 80, 100, vec![line(50, 70)]), Some(vec![Rows { top: 0, count: 60 }]));
     // Taller than any sheet: it is cut wherever it stands.
     assert_eq!(of(40, vec![whole_box(0, 200)]), [(0, 40), (40, 100), (140, 100), (240, 10)]);
 }

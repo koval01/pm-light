@@ -81,8 +81,8 @@ impl Pieces {
 }
 
 /// The sheets of a page `height` high, each at most `tallest`, and the first at most `first`: what is left of a sheet
-/// begun already. That one is empty when what the page begins with fits only a whole one. `None` for more than
-/// `MOST_SHEETS`.
+/// begun already. That one is empty when what the page begins with fits only a whole one, or when the page has no place to
+/// be cut there and fits whole on the next. `None` for more than `MOST_SHEETS`.
 fn cut(height: u32, first: u32, tallest: u32, pieces: Vec<Piece>) -> Option<Vec<Rows>> {
     let pieces = Pieces::new(pieces, tallest);
     let mut sheets = Vec::new();
@@ -95,7 +95,8 @@ fn cut(height: u32, first: u32, tallest: u32, pieces: Vec<Piece>) -> Option<Vec<
         let begun = sheets.is_empty() && first < tallest;
         let furthest = top.saturating_add(if begun { first } else { tallest });
         let end = if furthest >= height { height } else { pieces.end_of(top, furthest) };
-        let end = if begun && pieces.opening_cut(end) { top } else { end };
+        let torn = height <= tallest && end < height && pieces.lines_at(end) > 0;
+        let end = if begun && (torn || pieces.opening_cut(end)) { top } else { end };
         sheets.push(Rows { top, count: end - top });
         top = end;
     }

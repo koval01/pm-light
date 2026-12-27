@@ -41,13 +41,17 @@ fn on_a_worker<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> 
 
 /// A page of the app's own font on one sheet.
 fn file(body: &str) -> Vec<u8> {
+    written(body).expect("a file")
+}
+
+fn written(body: &str) -> Option<Vec<u8>> {
     let html = format!("<!doctype html><html><body>{body}</body></html>");
     on_a_worker(move || {
         let mut page = Page::open(&html, &crate::page::tests::fonts(), crate::page::tests::PANE).expect("a page");
         let mut pdf = Pdf::default();
         let rows = Rows { top: 0, count: page.height() };
         assert!(pdf.sheet((595.0, 842.0), |sheet| sheet.put(&mut page, rows, Place { left: 60.0, top: 50.0 })));
-        pdf.finish().expect("a file")
+        pdf.finish()
     })
 }
 
@@ -88,7 +92,7 @@ fn every_sheet_is_a_page_and_one_without_a_size_is_refused() {
 #[test]
 fn what_paper_cannot_show_is_left_out_and_nothing_panics() {
     for style in [
-        "text-shadow:1px 1px 4px #000",
+        "text-shadow:1px 1px 0 #000",
         "box-shadow:0 0 9px #000",
         "opacity:0",
         "opacity:.5;border-radius:9px;overflow:hidden",
@@ -100,9 +104,17 @@ fn what_paper_cannot_show_is_left_out_and_nothing_panics() {
         "background:conic-gradient(#f00,#00f)",
         "background:linear-gradient(#f00,#f00 0%,#00f 0%)",
         "width:0;border:9px double #a00",
-        "filter:blur(4px)",
+        "filter:grayscale(1)",
     ] {
         assert!(file(&format!(r#"<div style="{style}">words <b>bold</b></div><p>after</p>"#)).len() > 500, "{style}");
+    }
+}
+
+/// Its words would be missing, and the file would look whole.
+#[test]
+fn a_page_with_something_blurred_gives_no_file() {
+    for style in ["filter:blur(4px)", "filter:grayscale(1) blur(4px)", "text-shadow:1px 1px 4px #000"] {
+        assert!(written(&format!(r#"<div style="{style}">words</div><p>after</p>"#)).is_none(), "{style}");
     }
 }
 

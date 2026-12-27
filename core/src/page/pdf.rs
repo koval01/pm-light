@@ -1,7 +1,8 @@
 //! A page put on paper: what Blitz would paint into pixels goes into a PDF as letters, lines and pictures, by krilla.
 //!
 //! It makes no connection and reads no file: letters come from the fonts the page was laid out with, pictures as the
-//! points Blitz made of them. What paper has no way to show is left out: blurred shadows and masks.
+//! points Blitz made of them. What paper has no way to show is left out: a box's blurred shadow and masks. A page with
+//! anything else blurred, which may be words, gives no file at all.
 
 mod fonts;
 mod painter;
@@ -35,6 +36,8 @@ pub struct Pdf {
     faces: Faces,
     /// Pictures are drawn without their colours.
     grey: bool,
+    /// Something that may be words was left out.
+    lost: bool,
 }
 
 /// One sheet, while pages are put on it.
@@ -42,6 +45,7 @@ pub struct Sheet<'s, 'd> {
     surface: &'s mut Surface<'d>,
     faces: &'s mut Faces,
     grey: bool,
+    lost: &'s mut bool,
 }
 
 impl Pdf {
@@ -56,13 +60,17 @@ impl Pdf {
         let Some(settings) = PageSettings::from_wh(narrow(width), narrow(height)) else { return false };
         let mut sheet = self.document.start_page_with(settings);
         let mut surface = sheet.surface();
-        fill(&mut Sheet { surface: &mut surface, faces: &mut self.faces, grey: self.grey });
+        fill(&mut Sheet { surface: &mut surface, faces: &mut self.faces, grey: self.grey, lost: &mut self.lost });
         true
     }
 
-    /// The file. Nothing when krilla could not write it.
+    /// The file. Nothing when krilla could not write it, or when words may be missing in it.
     #[must_use]
     pub fn finish(self) -> Option<Vec<u8>> {
+        if self.lost {
+            log::info!("something blurred on a page keeps it from being a PDF");
+            return None;
+        }
         self.document.finish().inspect_err(|_| log::warn!("a PDF could not be written")).ok()
     }
 }
@@ -91,6 +99,7 @@ impl Sheet<'_, '_> {
         let mut painter = Painter::new(surface, self.faces, &words, self.grey);
         page.paint_into(&mut painter, rows);
         painter.end();
+        *self.lost |= painter.lost;
         self.surface.pop();
         self.surface.pop();
     }

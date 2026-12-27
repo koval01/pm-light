@@ -36,11 +36,13 @@ pub struct Painter<'s, 'd> {
     layers: Vec<Layer>,
     hidden: usize,
     grey: bool,
+    /// Something was hidden that may be more than a shadow: Blitz blurs a shadow's letters and a mail's own alike.
+    pub lost: bool,
 }
 
 impl<'s, 'd> Painter<'s, 'd> {
     pub const fn new(surface: &'s mut Surface<'d>, faces: &'s mut Faces, words: &'s Words, grey: bool) -> Self {
-        Self { surface, faces, words, layers: Vec::new(), hidden: 0, grey }
+        Self { surface, faces, words, layers: Vec::new(), hidden: 0, grey, lost: false }
     }
 
     /// Takes off what is still on: krilla panics on a sheet left with a layer.
@@ -123,7 +125,7 @@ const fn rule(from: Fill) -> FillRule {
     }
 }
 
-/// Whether a filter only blurs: what is under it is a shadow.
+/// Whether a filter blurs.
 fn blurs(filter: &Filter) -> bool {
     filter.nodes().iter().any(|node| matches!(node.effect, FilterEffect::GaussianBlur(_)))
 }
@@ -144,6 +146,7 @@ impl PaintScene for Painter<'_, '_> {
         _backdrop_filter: Option<Arc<Filter>>,
     ) {
         if filter.is_some_and(|filter| blurs(&filter)) {
+            self.lost = true;
             return self.hide();
         }
         let Some(window) = paints::path(clip, transform) else { return self.hide() };

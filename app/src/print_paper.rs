@@ -2,7 +2,7 @@
 //! that file. A document Blitz does not take whole is printed by a webview instead, as is one with codes on it
 //! (`print_view.rs`).
 
-use crate::{App, actions, checks, guard, preferences, print_view, toasts};
+use crate::{App, actions, checks, guard, print_view, toasts};
 use pm_light_core::{
     page::{Fonts, STACK},
     print::{
@@ -30,12 +30,13 @@ struct Job {
 }
 
 /// On the window's thread.
-pub fn print(app: &App, document: PrintDocument) {
+pub fn print(app: &App, document: PrintDocument, options: PrintOptions) {
     if checks::refuses("the system's print panel") {
         return;
     }
     print_view::forget();
-    let options = preferences::get().print;
+    // One the engine still prepares would put its panel up over this one.
+    print_view::go_away();
     system::print(Job { document, options, asked: print_view::asked(), app: app.as_weak() });
 }
 
@@ -47,6 +48,11 @@ fn file_for(document: &PrintDocument, options: &PrintOptions, paper: Paper) -> O
 }
 
 impl Job {
+    /// Not once the mailbox closed or another printout was asked for. On the window's thread.
+    fn wanted(&self) -> bool {
+        print_view::asked() == self.asked
+    }
+
     /// Lays the document out on a thread of its own and calls `then` there.
     fn lay_out(self, paper: Paper, then: impl FnOnce(Self, Option<Vec<u8>>) + Send + 'static) {
         let work = move || {
@@ -62,7 +68,7 @@ impl Job {
     /// given back.
     fn finish(self, file: Option<Vec<u8>>, show: impl FnOnce(&App, Self, &[u8]) -> Result<(), Self> + Send + 'static) {
         let _ = slint::invoke_from_event_loop(move || {
-            let Some(app) = self.app.upgrade().filter(|_| print_view::asked() == self.asked) else { return };
+            let Some(app) = self.app.upgrade().filter(|_| self.wanted()) else { return };
             let shown = match file {
                 Some(file) => show(&app, self, &file),
                 None => Err(self),

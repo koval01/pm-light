@@ -129,9 +129,9 @@ left to a real run.
 
 Seen on macOS: a test sheet on A4 paper, whose punch mark a ruler found at 148 mm, a millimetre at most from its place;
 the choice of paper and orientation in the print panel; the marks on A5 saved as a PDF; a real mail of three sheets saved
-as a PDF. Not yet seen: the whole of it on Linux, where nobody has seen the portal's dialog, a turned sheet among them. In
-a black and white printout a coloured emoji may keep its colours. The print panel on macOS offers no scale, though the
-app's own print dialog speaks of one.
+as a PDF. Not yet seen: the whole of it on Linux, where nobody has seen the portal's dialog, a turned sheet among them;
+in the panel on macOS, the empty sheet for a paper the document cannot be laid out for, and that a panel still open when
+the mailbox locks draws no mail any more. In a black and white printout a coloured emoji may keep its colours.
 
 ## Windows
 

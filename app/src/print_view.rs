@@ -3,7 +3,7 @@
 
 use crate::App;
 use crate::webviews::{Held, Keeper, PageScriptsOff as _, Remedy, Tries};
-use pm_light_core::print::PrintDocument;
+use pm_light_core::print::{PrintDocument, PrintOptions};
 use slint::{ComponentHandle, Timer, TimerMode};
 use std::{
     cell::{Cell, RefCell},
@@ -54,7 +54,9 @@ pub fn own_page(url: &str) -> bool {
     url.starts_with("about:") || url.starts_with("data:")
 }
 
+/// The webview goes, and what its page still reports is no one's.
 pub fn go_away() {
+    MADE.set(MADE.get() + 1);
     WATCH.with(Timer::stop);
     drop(JOB.take());
     drop(VIEW.take());
@@ -121,11 +123,15 @@ fn place(prepared: &PrintDocument, app: &App, made: u64) {
 }
 
 /// Prints without a web engine where the app can, and by one elsewhere.
-pub fn print(app: &App, prepared: PrintDocument) {
+/// `options` are those it was prepared with: the preferences may have changed since.
+pub fn print(app: &App, prepared: PrintDocument, options: &PrintOptions) {
     #[cfg(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs")))]
-    crate::print_paper::print(app, prepared);
+    crate::print_paper::print(app, prepared, options.clone());
     #[cfg(not(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs"))))]
-    by_engine(app, prepared);
+    {
+        let _ = options;
+        by_engine(app, prepared);
+    }
 }
 
 /// The mailbox closed: what is still being laid out is not printed.

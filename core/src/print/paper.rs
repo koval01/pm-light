@@ -65,6 +65,26 @@ impl Paper {
     }
 }
 
+/// Where a block goes under the `used` rows of a sheet.
+fn place(used: u32) -> Place {
+    Place {
+        left: LEFT_MARGIN_MM * POINTS_TO_A_MM,
+        top: TOP_MARGIN_MM.mul_add(POINTS_TO_A_MM, f64::from(used) * POINTS_TO_A_PIXEL / SCALE),
+    }
+}
+
+/// The rows used once a gap is left for the next heading. Nothing when it would stand at the sheet's foot by itself.
+fn after_gap(used: u32, tallest: u32) -> Option<u32> {
+    let used = used + dots(GAP_MM);
+    (used + dots(LEAST_ROOM_MM) <= tallest).then_some(used)
+}
+
+/// The rows a page `height` high may take of a sheet: none of the last few, unless it ends in them.
+fn room(used: u32, height: u32, tallest: u32) -> u32 {
+    let room = tallest - used;
+    if room < dots(LEAST_ROOM_MM) && height > room { 0 } else { room }
+}
+
 fn open(html: &str, fonts: &Fonts, sight: Sight) -> Option<Page> {
     Page::open(html, fonts, sight).inspect_err(|refused| log::info!("a printout refused by Blitz: {refused:?}")).ok()
 }
@@ -124,8 +144,7 @@ impl Flow<'_> {
         loop {
             if let Some((page, rest)) = &mut self.laid {
                 if let Some(rows) = rest.next() {
-                    let top = TOP_MARGIN_MM.mul_add(POINTS_TO_A_MM, f64::from(used) * POINTS_TO_A_PIXEL / SCALE);
-                    sheet.put(page, rows, Place { left: LEFT_MARGIN_MM * POINTS_TO_A_MM, top });
+                    sheet.put(page, rows, place(used));
                     used += rows.count;
                 }
                 if !rest.as_slice().is_empty() {
@@ -135,11 +154,9 @@ impl Flow<'_> {
             }
             let Some(start) = self.blocks.as_slice().first().map(|block| block.start) else { return Some(()) };
             if used > 0 && start != Start::Here {
-                used += dots(GAP_MM);
-                // A heading does not stand at the foot of a sheet by itself.
-                if start == Start::Sheet || used + dots(LEAST_ROOM_MM) > tallest {
-                    return Some(());
-                }
+                let next = if start == Start::Sheet { None } else { after_gap(used, tallest) };
+                let Some(next) = next else { return Some(()) };
+                used = next;
             }
             let block = self.blocks.next()?;
             if !block.marks.is_empty() {
@@ -148,15 +165,14 @@ impl Flow<'_> {
                 sheet.put(&mut marks, rows, Place { left: 0.0, top: 0.0 });
             }
             let page = self.open(block.html)?;
-            let room = tallest - used;
-            let first = if room < dots(LEAST_ROOM_MM) && page.height() > room { 0 } else { room };
-            let rows = page.sheets(first, tallest)?;
+            let rows = page.sheets(room(used, page.height(), tallest), tallest)?;
             self.laid = Some((page, rows.into_iter()));
         }
     }
 }
 
-/// The file to print. Nothing when Blitz refuses a mail in it, it takes too many sheets, or there is no such paper.
+/// The file to print. Nothing when Blitz refuses a mail in it, something in one cannot be shown, it takes too many
+/// sheets, or there is no such paper.
 #[must_use]
 pub fn on_paper(document: &PrintDocument, options: &PrintOptions, paper: Paper, fonts: &Fonts) -> Option<Vec<u8>> {
     let blocks = blocks(document, options).into_iter();

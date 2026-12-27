@@ -2,6 +2,7 @@
 //! centres a file on what the printer can reach, which moved the marks by millimetres.
 
 use super::{super::file_for, Job, paper};
+use crate::{actions, toasts};
 use objc2::{
     AnyThread as _, DefinedClass as _, MainThreadMarker, MainThreadOnly, define_class, msg_send, rc::Retained,
 };
@@ -13,7 +14,8 @@ use std::cell::RefCell;
 
 struct Laid {
     size: NSSize,
-    file: Retained<PDFDocument>,
+    /// Nothing for a paper the document could not be laid out for: one empty sheet stands for it.
+    file: Option<Retained<PDFDocument>>,
 }
 
 pub struct Kept {
@@ -43,7 +45,7 @@ define_class!(
             let answer = unsafe { range.as_mut() };
             // Safety: a call without arguments.
             // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-            let count = unsafe { laid.file.pageCount() };
+            let count = laid.file.as_ref().map_or(1, |file| unsafe { file.pageCount() });
             answer.map(|range| *range = NSRange::new(1, count)).is_some()
         }
 
@@ -73,7 +75,7 @@ impl Sheets {
     pub fn new(thread: MainThreadMarker, job: Job, file: &[u8], paper: Paper) -> Result<Retained<Self>, Job> {
         let Some(file) = read(file) else { return Err(job) };
         let size = NSSize::new(paper.width, paper.height);
-        let made = Self::alloc(thread).set_ivars(Kept { job, laid: RefCell::new(Laid { size, file }) });
+        let made = Self::alloc(thread).set_ivars(Kept { job, laid: RefCell::new(Laid { size, file: Some(file) }) });
         // Safety: `initWithFrame:` is `NSView`'s own, takes a rectangle and gives the view back.
         // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
         Ok(unsafe { msg_send![super(made), initWithFrame: NSRect::new(NSPoint::ZERO, size)] })
@@ -83,11 +85,11 @@ impl Sheets {
         NSPrintOperation::currentOperation(self.mtm()).map(|operation| operation.printInfo().paperSize())
     }
 
-    /// The panel waits for its pages, so this does as well. A paper the document does not fit on leaves what was laid
-    /// out before: told of no page at all, the system never ends the printing.
+    /// The panel waits for its pages, so this does as well. A paper the document does not fit on gets an empty sheet,
+    /// not the sheets of another paper: told of no page at all, the system never ends the printing.
     fn lay_out(&self, size: NSSize) {
         let Kept { job, laid } = self.ivars();
-        if laid.borrow().size == size {
+        if laid.borrow().size == size || !job.wanted() {
             return;
         }
         let (document, options) = (&job.document, &job.options);
@@ -96,20 +98,28 @@ impl Sheets {
             let thread = std::thread::Builder::new().name("printout".into()).stack_size(STACK);
             thread.spawn_scoped(scope, work).ok()?.join().ok()?
         });
-        let Some(file) = file.and_then(|file| read(&file)) else {
-            log::warn!("the printout does not fit on the paper chosen");
-            return;
-        };
-        log::info!("the printout was laid out for another paper");
+        let file = file.and_then(|file| read(&file));
+        if file.is_some() {
+            log::info!("the printout was laid out for another paper");
+        } else {
+            log::warn!("the printout could not be laid out for the paper chosen");
+            actions::toast(toasts::FAILED);
+        }
         laid.replace(Laid { size, file });
     }
 
+    /// The sheet to draw now. None once the mailbox closed: the panel may still be open, and shows no mail then.
     fn page(&self) -> Option<Retained<PDFPage>> {
+        let Kept { job, laid } = self.ivars();
+        if !job.wanted() {
+            return None;
+        }
         let number = NSPrintOperation::currentOperation(self.mtm())?.currentPage();
         let index = usize::try_from(number).ok()?.checked_sub(1)?;
+        let laid = laid.borrow();
         // Safety: an index past the last page is answered with nothing.
         // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        unsafe { self.ivars().laid.borrow().file.pageAtIndex(index) }
+        laid.file.as_ref().and_then(|file| unsafe { file.pageAtIndex(index) })
     }
 }
 

@@ -65,11 +65,47 @@ fn what_cannot_be_printed_whole_is_not_printed_at_all() {
     assert_eq!(sheets(&["<p>one</p>", &endless], PrintOptions::default(), A4), None);
     let deep = "<div>".repeat(crate::page::DEEPEST + 10);
     assert_eq!(sheets(&["<p>one</p>", &deep], PrintOptions::default(), A4), None);
+    let blurred = r#"<div style="filter:blur(4px)">words</div><p>after</p>"#;
+    assert_eq!(sheets(&["<p>one</p>", blurred], PrintOptions::default(), A4), None);
+    let shadow = r#"<div style="box-shadow:0 0 9px #000">words</div>"#;
+    assert_eq!(sheets(&["<p>one</p>", shadow], PrintOptions::default(), A4), Some(2));
     for side in [0.0, -595.0, 199.0, 5_001.0, f64::NAN, f64::INFINITY] {
         assert_eq!(sheets(&["<p>one</p>"], PrintOptions::default(), Paper { width: side, ..A4 }), None, "{side}");
         assert_eq!(sheets(&["<p>one</p>"], PrintOptions::default(), Paper { height: side, ..A4 }), None, "{side}");
     }
     assert_eq!(sheets(&["<p>one</p>"], PrintOptions::default(), Paper { width: 200.0, height: 200.0 }), Some(1));
+}
+
+#[test]
+fn text_lies_between_the_margins() {
+    // 170 by 263 mm.
+    assert_eq!(A4.text(), Some(Sight { width: 1_927, height: 2_982, scale: SCALE }));
+    let at = |used: u32| [place(used).left, place(used).top].map(|points| (points * 100.0).round() / 100.0);
+    assert_eq!(at(0), [62.36, 51.02]);
+    assert_eq!(at(400), [62.36, 151.02]);
+}
+
+#[test]
+fn the_foot_of_a_sheet_is_left_free_to_the_row() {
+    let (tallest, gap, least) = (2_982, 90, 226);
+    assert_eq!(after_gap(100, tallest), Some(190));
+    assert_eq!(after_gap(tallest - gap - least, tallest), Some(tallest - least));
+    assert_eq!(after_gap(tallest - gap - least + 1, tallest), None);
+    assert_eq!(room(0, 9_999, tallest), tallest);
+    assert_eq!(room(tallest - least, 9_999, tallest), least);
+    assert_eq!(room(tallest - least + 1, least, tallest), 0);
+    assert_eq!(room(tallest - least + 1, least - 1, tallest), least - 1);
+}
+
+#[test]
+fn the_marks_are_on_the_sheet() {
+    let file = |hole_mark: bool| {
+        let options = PrintOptions { hole_mark, ..PrintOptions::default() };
+        let document = test_sheet(&options, &PrintLabels::default());
+        on_a_worker(move |fonts| on_paper(&document, &options, A4, fonts)).expect("a file")
+    };
+    assert_eq!(file(true), file(true));
+    assert_ne!(file(true), file(false));
 }
 
 /// The rows of the marks' page with ink on them at `x_mm` from the paper's left edge, in millimetres from its top.
@@ -79,6 +115,7 @@ fn inked(options: PrintOptions, x_mm: f64) -> Vec<f64> {
         let marks = super::super::marks(&options);
         let mut page = A4.marks(&document, &marks, fonts).expect("a page");
         let (width, height) = (page.sight().width, page.sight().height);
+        assert_eq!((width, height), (2_381, 3_367), "as large as the paper");
         let pixels = page.paint(0, height);
         let row = usize::try_from(width).expect("a width") * 4;
         let at = usize::try_from(dots(x_mm)).expect("a place") * 4;
