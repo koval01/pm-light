@@ -357,8 +357,8 @@ Beside them, on every push and on a timetable, all in CI:
   app's tests that strike its `unsafe` calls; Miri over the core's pure code; and `scripts/attacks.sh`, the hostile
   input above, sealed in a container.
 - **Fuzzing** of what strangers send (`fuzz/`), a minute a target on every push and ten minutes daily: mail and its
-  MIME, headers and HTML and CSS, its layout by the app's own engine, into pixels and onto a PDF, links, attachments,
-  scans of printed sheets, search, seal codes, signed files and S/MIME mail, DNS answers, what other programs send to
+  MIME, headers and HTML and CSS, its layout by the app's own engine, into pixels and onto a PDF, its printout, links,
+  attachments, scans of printed sheets, search, seal codes, signed files and S/MIME mail, DNS answers, what other programs send to
   the door to Tor, the sealed session and count of wrong passwords on disk, and OpenPGP: messages, the packets inside
   them, encrypted files, signatures and senders' keys. `pgp` also writes over letters made by GnuPG and fails if a
   signature is called good of another text. Where the code is not public, the targets reach it through the `fuzzing`

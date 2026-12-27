@@ -121,3 +121,10 @@ path = "fuzz_targets/page.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "printout"
+path = "fuzz_targets/printout.rs"
+test = false
+doc = false
+bench = false
