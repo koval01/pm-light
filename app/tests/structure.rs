@@ -310,8 +310,8 @@ fn every_webview_takes_its_place_from_one_function() {
             continue;
         }
         for (number, line) in text.lines().enumerate() {
-            // A `Rect` built in place, not a function that hands one back.
-            if line.contains("Rect {") && !line.contains("-> Rect {") {
+            // A `Rect` built in place, not a function that hands one back, or AppKit's of the same name.
+            if line.contains("Rect {") && !line.contains("-> Rect {") && !line.contains("-> NSRect {") {
                 elsewhere.push(format!("{name}:{}", number + 1));
             }
         }
