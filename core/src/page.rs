@@ -12,6 +12,7 @@ pub mod pdf;
 pub mod pictures;
 mod pointer;
 mod reach;
+pub mod sheets;
 mod symbols;
 
 use anyrender::{AntiAliasing, PaintScene as _, render_to_buffer};
