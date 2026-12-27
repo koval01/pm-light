@@ -2,7 +2,7 @@
 //! one, and chooses the printer, the paper and the copies.
 
 use crate::{
-    App, PrintWindow, SettingsRow, actions, modal, preferences, print_view,
+    App, PrintWindow, SettingsRow, actions, modal, preferences,
     settings::{
         rows::{field, segmented, switch},
         say,
@@ -146,8 +146,11 @@ fn hand_over(prepared: PrintDocument) {
         return;
     }
     close();
+    #[cfg(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs")))]
+    crate::print_paper::print(prepared);
+    #[cfg(not(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs"))))]
     if let Some(app) = actions::main_window() {
-        print_view::print(&app, prepared);
+        crate::print_view::print(&app, prepared);
     }
 }
 

@@ -62,7 +62,7 @@ wry = { version = "0.57", default-features = false, features = ["os-webview", "m
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
-rustix = { version = "1", default-features = false, features = ["std", "process"] }
+rustix = { version = "1", default-features = false, features = ["std", "fs", "process"] }
 
 # The allocator. jemalloc gives back at once what is freed, as `.cargo/config.toml` sets it; mimalloc held several times what
 # the program needed on macOS and Linux. The app's own memory is measured by `tests/memory_held.rs`.
@@ -81,7 +81,9 @@ objc2-local-authentication = { version = "0.3", features = ["LAContext"] }
 core-foundation = "0.10"
 security-framework = "3"
 security-framework-sys = "2"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAppearance", "NSApplication", "NSBezierPath", "NSBitmapImageRep", "NSColor", "NSDockTile", "NSGraphics", "NSGraphicsContext", "NSImage", "NSImageRep", "NSPDFImageRep", "NSPasteboard", "NSResponder", "NSSharingService", "NSView", "NSWindow", "block2", "objc2-core-foundation", "objc2-quartz-core"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAppearance", "NSApplication", "NSBezierPath", "NSBitmapImageRep", "NSColor", "NSDockTile", "NSGraphics", "NSGraphicsContext", "NSImage", "NSImageRep", "NSPDFImageRep", "NSPasteboard", "NSPrintInfo", "NSPrintOperation", "NSPrintPanel", "NSResponder", "NSSharingService", "NSView", "NSWindow", "block2", "objc2-core-foundation", "objc2-quartz-core"] }
+# The system's own print panel for the PDF of a printout (print_paper/panel.rs).
+objc2-pdf-kit = { version = "0.3.2", default-features = false, features = ["std", "PDFDocument", "objc2-app-kit"] }
 objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationTrigger", "UNUserNotificationCenter", "block2"] }
 xattr = "1"
 

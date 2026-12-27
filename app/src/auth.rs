@@ -184,6 +184,8 @@ pub fn clear_mailbox(app: &App) {
     crate::journal_window::close();
     crate::dns_window::close();
     crate::print_dialog::close();
+    #[cfg(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs")))]
+    crate::print_paper::forget();
     crate::folder_names::close();
     crate::moment_picker::close();
     crate::account_panel::close(app);

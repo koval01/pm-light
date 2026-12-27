@@ -125,6 +125,12 @@ A new letter follows `DraftMIMEType`, and any other takes the type of the mail i
 reply to HTML mail stays HTML whatever the setting says. Saved drafts were seen coming back. A real `text/plain` send is
 left to a real run.
 
+## Printing without a web engine
+
+Not yet seen: a sheet on real paper measured with a ruler, the macOS panel with another paper than the system's own
+chosen in it, and the whole of it on Linux, where nobody has seen the portal's dialog, a turned sheet among them. In a
+black and white printout a coloured emoji may keep its colours.
+
 ## Windows
 
 The author has run the app on Windows 11 and on Windows 10, and it works. On Windows 10 these were seen: signing in

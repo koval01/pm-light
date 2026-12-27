@@ -118,6 +118,11 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
         "the system tells of a pressed notification only to an Objective-C delegate, and making a class is unsafe in objc2",
     ),
     (
+        "app/src/print_paper/panel.rs",
+        3,
+        "PDFKit reads a file and prints it only through calls objc2 marks unsafe, and no crate wraps them",
+    ),
+    (
         "app/src/protection.rs",
         6,
         "the system's own protections of a process are C calls, and Rust marks taking a variable away unsafe",
