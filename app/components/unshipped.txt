@@ -15,6 +15,7 @@ cfg_aliases 0.2.2
 clang-sys 1.9.1
 cmake 0.1.58
 combine 4.6.9
+concurrent-queue 2.5.0
 crunchy 0.2.4
 csv 1.4.0
 csv-core 0.1.13
@@ -107,6 +108,8 @@ wasm-bindgen-shared 0.2.130
 web-sys 0.3.107
 winapi-i686-pc-windows-gnu 0.4.0
 winapi-x86_64-pc-windows-gnu 0.4.0
+windows-link 0.101.0
+windows-sys 0.101.0
 windows-sys 0.45.0
 windows-sys 0.48.0
 windows-targets 0.42.2

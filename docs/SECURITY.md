@@ -547,4 +547,7 @@ built in, and the second only slows the encoding of the app's own queries. It wa
 ends the process; the app's own code never asks a URL for its origin, and it was moved to 2.5.9. `cookie` 0.18.2
 could seal two private cookies with the same nonce in processes that fork (RUSTSEC-2026-0594). Only wry brings it, for
 the cookies of WebView2, without its `private` feature, so the sealing code is not even built; it was moved to 0.18.3
-regardless.
+regardless. `zbus` stopped reading from D-Bus at a message with a header field it did not know (RUSTSEC-2026-0724), so
+any program of the same person could cut the app off from the desktop until a restart: no notifications, no theme, no
+dialogs of the portal. Only 6.9.0 has the fix, so all that uses it was moved there: `ashpd`, `notify-rust` and the copy
+of Slint's window code in `vendor`. `rfd` speaks to the portal through libdbus since 0.17, which `keyring` already uses.

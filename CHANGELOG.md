@@ -12,6 +12,9 @@ A fixed vulnerability is always listed, with its advisory.
   the keychain beside it, so whoever could read the keychain needed neither the finger nor the app password. The first
   unlock after the update asks for the password, changes these keys and reads the mail kept on disk anew. Touch ID stays
   on. After a change of the fingers known to the Mac it has to be turned on again.
+- On Linux another program of the same person can no longer cut the app off from the desktop with one odd D-Bus message,
+  after which notifications, the theme and the desktop's own dialogs stopped until a restart
+  ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724), in `zbus`).
 
 ### Changed
 
