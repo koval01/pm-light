@@ -13,5 +13,8 @@ The crate as published on crates.io, with these changes:
   where a field of the sign-in had been. A field gone with its screen counts as having lost the focus.
 - `renderer/sw.rs` and `winitwindowadapter.rs`: on macOS a window nobody sees gives back the frame it does not show,
   and one taken off the screen both, which are drawn anew before it comes back. See `vendor/softbuffer/PATCHED.md`.
+- `Cargo.toml` and `xdg_desktop_settings.rs`: zbus 6.9 in place of 5, which has no fix for a message that cuts the
+  program off from D-Bus (RUSTSEC-2026-0724). The names follow zbus 6, which also tells an unknown method and a missing
+  service as errors of their own. Goes once Slint moves to zbus 6 itself.
 
 Slint is pinned to this exact version, so an upgrade means carrying these changes over.
