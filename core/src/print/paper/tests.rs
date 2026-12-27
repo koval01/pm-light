@@ -54,6 +54,9 @@ fn a_mail_begins_on_the_next_sheet_when_little_is_left_of_this_one() {
     // The second heading alone would fit into what is left here, about 15 mm and then about 25.
     assert_eq!(sheets(&[&box_of(230), ""], options(), A4), Some(2));
     assert_eq!(sheets(&[&box_of(220), ""], options(), A4), Some(1));
+    // Under that heading are about 15 mm: a short mail ends there, and a long one begins on a whole sheet.
+    assert_eq!(sheets(&[&box_of(220), "<p>two</p>"], options(), A4), Some(1));
+    assert_eq!(sheets(&[&box_of(220), &box_of(270)], options(), A4), Some(3));
 }
 
 #[test]

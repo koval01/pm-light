@@ -22,7 +22,7 @@ const LEFT_MARGIN_MM: f64 = 22.0;
 const RIGHT_MARGIN_MM: f64 = 18.0;
 /// Between two mails on one sheet.
 const GAP_MM: f64 = 8.0;
-/// With less of the sheet left than this, what follows begins on the next.
+/// With less of the sheet left than this, what does not end there begins on the next.
 const LEAST_ROOM_MM: f64 = 20.0;
 /// From smaller than A7 to larger than A0, in points: a printer that names anything else is not believed.
 const SIDES: std::ops::RangeInclusive<f64> = 200.0..=5_000.0;
@@ -134,8 +134,9 @@ impl Flow<'_> {
                 self.laid = None;
             }
             let Some(start) = self.blocks.as_slice().first().map(|block| block.start) else { return Some(()) };
-            if used > 0 {
-                used += if start == Start::Gap { dots(GAP_MM) } else { 0 };
+            if used > 0 && start != Start::Here {
+                used += dots(GAP_MM);
+                // A heading does not stand at the foot of a sheet by itself.
                 if start == Start::Sheet || used + dots(LEAST_ROOM_MM) > tallest {
                     return Some(());
                 }
@@ -147,7 +148,9 @@ impl Flow<'_> {
                 sheet.put(&mut marks, rows, Place { left: 0.0, top: 0.0 });
             }
             let page = self.open(block.html)?;
-            let rows = page.sheets(tallest - used, tallest)?;
+            let room = tallest - used;
+            let first = if room < dots(LEAST_ROOM_MM) && page.height() > room { 0 } else { room };
+            let rows = page.sheets(first, tallest)?;
             self.laid = Some((page, rows.into_iter()));
         }
     }

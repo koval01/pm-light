@@ -120,7 +120,26 @@ fn place(prepared: &PrintDocument, app: &App, made: u64) {
     });
 }
 
+/// Prints without a web engine where the app can, and by one elsewhere.
 pub fn print(app: &App, prepared: PrintDocument) {
+    #[cfg(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs")))]
+    crate::print_paper::print(app, prepared);
+    #[cfg(not(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs"))))]
+    by_engine(app, prepared);
+}
+
+/// The mailbox closed: what is still being laid out is not printed.
+pub fn forget() {
+    ASKED.set(ASKED.get() + 1);
+}
+
+/// The number of the printout asked for last.
+#[cfg(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs")))]
+pub fn asked() -> u64 {
+    ASKED.get()
+}
+
+pub fn by_engine(app: &App, prepared: PrintDocument) {
     if crate::checks::refuses("the system's print panel") {
         return;
     }

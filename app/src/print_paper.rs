@@ -10,7 +10,7 @@ use pm_light_core::{
         paper::{Paper, on_paper},
     },
 };
-use std::cell::Cell;
+use slint::ComponentHandle as _;
 
 #[cfg(target_os = "macos")]
 mod panel;
@@ -21,29 +21,22 @@ use panel as system;
 #[cfg(target_os = "linux")]
 use portal as system;
 
-thread_local! {
-    /// Numbers the printouts asked for: one that was laid out after the mailbox closed is not shown.
-    static ASKED: Cell<u64> = const { Cell::new(0) };
-}
-
 struct Job {
     document: PrintDocument,
     options: PrintOptions,
+    /// One that was laid out after the mailbox closed, or after another was asked for, is not shown.
     asked: u64,
-}
-
-/// The mailbox closed: what is still being laid out is not printed.
-pub fn forget() {
-    ASKED.set(ASKED.get().wrapping_add(1));
+    app: slint::Weak<App>,
 }
 
 /// On the window's thread.
-pub fn print(document: PrintDocument) {
+pub fn print(app: &App, document: PrintDocument) {
     if checks::refuses("the system's print panel") {
         return;
     }
-    forget();
-    system::print(Job { document, options: preferences::get().print, asked: ASKED.get() });
+    print_view::forget();
+    let options = preferences::get().print;
+    system::print(Job { document, options, asked: print_view::asked(), app: app.as_weak() });
 }
 
 impl Job {
@@ -64,10 +57,10 @@ impl Job {
     /// not taken.
     fn finish(self, file: Option<Vec<u8>>, show: impl FnOnce(&App, &[u8]) -> bool + Send + 'static) {
         let _ = slint::invoke_from_event_loop(move || {
-            let Some(app) = actions::main_window().filter(|_| ASKED.get() == self.asked) else { return };
+            let Some(app) = self.app.upgrade().filter(|_| print_view::asked() == self.asked) else { return };
             if !file.is_some_and(|file| show(&app, &file)) {
                 log::info!("printing by the web engine");
-                print_view::print(&app, self.document);
+                print_view::by_engine(&app, self.document);
             }
         });
     }
