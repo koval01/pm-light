@@ -1,5 +1,6 @@
-//! A document on sheets of paper, as a PDF of the paper's own size: laid out by Blitz, cut into sheets and written by
-//! krilla, with no web engine. The heading and the mail are pages of their own, since a mail's styles could otherwise
+//! A document on sheets of paper, as a PDF of the paper's own size.
+//!
+//! It is laid out by Blitz, cut into sheets and written by krilla, with no web engine. The heading and the mail are pages of their own, since a mail's styles could otherwise
 //! change who it says it is from. Run it on a thread with `STACK` of stack.
 
 use super::{BOTTOM_MARGIN_MM, MM_ON_PAPER, PrintDocument, PrintOptions, TOP_MARGIN_MM};
@@ -123,7 +124,7 @@ impl Flow<'_> {
         loop {
             if let Some((page, rest)) = &mut self.laid {
                 if let Some(rows) = rest.next() {
-                    let top = TOP_MARGIN_MM * POINTS_TO_A_MM + f64::from(used) * POINTS_TO_A_PIXEL / SCALE;
+                    let top = TOP_MARGIN_MM.mul_add(POINTS_TO_A_MM, f64::from(used) * POINTS_TO_A_PIXEL / SCALE);
                     sheet.put(page, rows, Place { left: LEFT_MARGIN_MM * POINTS_TO_A_MM, top });
                     used += rows.count;
                 }

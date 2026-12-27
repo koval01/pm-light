@@ -14,7 +14,11 @@ fn on_a_worker<T: Send + 'static>(work: impl FnOnce(&Fonts) -> T + Send + 'stati
 
 /// Mails that hold these, printed: how many sheets they took.
 fn sheets(mails: &[&str], options: PrintOptions, paper: Paper) -> Option<usize> {
-    let part = |html: &&str| PrintPart { marks: String::new(), head: "<h1>Head</h1>".into(), html: (*html).into() };
+    let part = |html: &&str| PrintPart {
+        marks: String::new(),
+        head: r#"<div class="print-head"><h1>Head</h1></div>"#.into(),
+        html: (*html).into(),
+    };
     let document = PrintDocument { parts: mails.iter().map(part).collect(), ..sample(&options) };
     let file = on_a_worker(move |fonts| on_paper(&document, &options, paper, fonts))?;
     Some(file.windows(9).filter(|window| *window == b"/MediaBox").count())
@@ -74,7 +78,7 @@ fn inked(options: PrintOptions, x_mm: f64) -> Vec<f64> {
         let row = usize::try_from(width).expect("a width") * 4;
         let at = usize::try_from(dots(x_mm)).expect("a place") * 4;
         let dark = pixels.chunks(row).enumerate().filter(|(_, row)| row[at] < 128);
-        dark.map(|(row, _)| f64::from(u32::try_from(row).expect("a row")) / f64::from(dots(100.0)) * 100.0).collect()
+        dark.map(|(row, _)| f64::from(u32::try_from(row).expect("a row")) * 25.4 / 96.0 / SCALE).collect()
     })
 }
 
@@ -105,4 +109,16 @@ fn the_sample_and_the_test_sheet_are_written() {
             assert!(file.starts_with(b"%PDF-"));
         }
     }
+}
+
+/// The mail is the same and only the choice differs: its picture is what loses its colours.
+#[test]
+fn pictures_lose_their_colours_when_asked_to() {
+    let file = |grayscale: bool| {
+        let options = PrintOptions { grayscale, ..PrintOptions::default() };
+        let document = sample(&PrintOptions::default());
+        on_a_worker(move |fonts| on_paper(&document, &options, A4, fonts)).expect("a file")
+    };
+    assert_eq!(file(false), file(false));
+    assert_ne!(file(false), file(true));
 }

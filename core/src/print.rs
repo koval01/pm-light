@@ -1,7 +1,7 @@
 //! What goes on paper: the content and the marks. `paper` lays them out, or a webview does.
-//! Paper size, orientation and scale stay in the system's print dialog: the page cannot set them
-//! on every engine, and no two printers agree anyway. Sizes are therefore never taken on trust:
-//! see `MM_ON_PAPER`, and the shift a person can calibrate with the test sheet.
+//!
+//! Paper size, orientation and scale stay in the system's print dialog, and no two printers agree. Sizes are therefore
+//! never taken on trust: see `MM_ON_PAPER`, and the shift a person can calibrate with the test sheet.
 
 use crate::{
     model::{Address, Message},
