@@ -127,9 +127,10 @@ left to a real run.
 
 ## Printing without a web engine
 
-Not yet seen: a sheet on real paper measured with a ruler, the macOS panel with another paper than the system's own
-chosen in it, and the whole of it on Linux, where nobody has seen the portal's dialog, a turned sheet among them. In a
-black and white printout a coloured emoji may keep its colours.
+A test sheet printed from macOS was measured with a ruler: its scale is true over the whole height. That was before the
+app drew the sheets itself, which moves none of them. Not yet seen: a sheet printed since, and the whole of it on Linux,
+where nobody has seen the portal's dialog, a turned sheet among them. In a black and white printout a coloured emoji may
+keep its colours. The print panel on macOS offers no scale, though the app's own print dialog speaks of one.
 
 ## Windows
 

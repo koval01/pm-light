@@ -119,8 +119,13 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/print_paper/panel.rs",
-        3,
-        "PDFKit reads a file and prints it only through calls objc2 marks unsafe, and no crate wraps them",
+        1,
+        "the print panel is put up by a call objc2 marks unsafe, as a delegate's selector may be wrong",
+    ),
+    (
+        "app/src/print_paper/panel/sheets.rs",
+        6,
+        "AppKit prints what a view of the app's draws, and PDFKit reads a file only through calls objc2 marks unsafe",
     ),
     (
         "app/src/protection.rs",

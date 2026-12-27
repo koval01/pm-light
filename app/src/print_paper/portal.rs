@@ -25,12 +25,12 @@ pub fn print(job: Job) {
     tokio::spawn(async move {
         match ask().await {
             Ok((paper, token)) => job.lay_out(paper, move |job, file| {
-                job.finish(file, move |_, file| hand_over(file, token));
+                job.finish(file, move |_, job, file| if hand_over(file, token) { Ok(()) } else { Err(job) });
             }),
             Err(Error::Response(ResponseError::Cancelled)) => log::info!("printing was cancelled"),
             Err(_) => {
                 log::info!("no portal to print with");
-                job.finish(None, |_, _| false);
+                job.finish(None, |_, job, _| Err(job));
             }
         }
     });

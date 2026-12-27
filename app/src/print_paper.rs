@@ -39,28 +39,37 @@ pub fn print(app: &App, document: PrintDocument) {
     system::print(Job { document, options, asked: print_view::asked(), app: app.as_weak() });
 }
 
+/// On a thread with a stack of its own: Blitz goes deep into a page.
+fn file_for(document: &PrintDocument, options: &PrintOptions, paper: Paper) -> Option<Vec<u8>> {
+    let file = guard::contain("a printout", || on_paper(document, options, paper, &Fonts::system()));
+    crate::memory::give_back();
+    file.flatten()
+}
+
 impl Job {
     /// Lays the document out on a thread of its own and calls `then` there.
     fn lay_out(self, paper: Paper, then: impl FnOnce(Self, Option<Vec<u8>>) + Send + 'static) {
         let work = move || {
-            let file =
-                guard::contain("a printout", || on_paper(&self.document, &self.options, paper, &Fonts::system()));
-            crate::memory::give_back();
-            then(self, file.flatten());
+            let file = file_for(&self.document, &self.options, paper);
+            then(self, file);
         };
         if std::thread::Builder::new().name("printout".into()).stack_size(STACK).spawn(work).is_err() {
             actions::toast(toasts::FAILED);
         }
     }
 
-    /// Hands the laid out file to `show` on the window's thread, and prints by a webview when there is none or it was
-    /// not taken.
-    fn finish(self, file: Option<Vec<u8>>, show: impl FnOnce(&App, &[u8]) -> bool + Send + 'static) {
+    /// Hands the laid out file to `show` on the window's thread, and prints by a webview when there is none or it is
+    /// given back.
+    fn finish(self, file: Option<Vec<u8>>, show: impl FnOnce(&App, Self, &[u8]) -> Result<(), Self> + Send + 'static) {
         let _ = slint::invoke_from_event_loop(move || {
             let Some(app) = self.app.upgrade().filter(|_| print_view::asked() == self.asked) else { return };
-            if !file.is_some_and(|file| show(&app, &file)) {
+            let shown = match file {
+                Some(file) => show(&app, self, &file),
+                None => Err(self),
+            };
+            if let Err(job) = shown {
                 log::info!("printing by the web engine");
-                print_view::by_engine(&app, self.document);
+                print_view::by_engine(&app, job.document);
             }
         });
     }

@@ -24,8 +24,9 @@ How the app is built and why. The client is unofficial and not affiliated with P
   and never as one picture. `core/src/print/paper.rs` puts the headings, the mails and the marks on paper of a given
   size. `core/src/page/sheets.rs` says where the sheets begin: never within a line, and within a picture or a table's
   cell only when it is taller than a sheet. So macOS and Linux print without a web engine (`app/src/print_paper.rs`):
-  macOS puts the file into its own print panel through PDFKit, and on Linux the desktop's portal asks for the paper first and is then given the file, in memory. A webview
-  prints what Blitz refuses, everything on Windows, and builds with codes on their printouts.
+  on macOS a view of the app's own draws the sheets into the system's print panel and lays them out anew when another
+  paper is chosen there, and on Linux the desktop's portal asks for the paper first and is then given the file, in
+  memory. A webview prints what Blitz refuses, everything on Windows, and builds with codes on their printouts.
 
 ## Layout
 
