@@ -1,4 +1,4 @@
-//! macOS: the PDF goes into the system's own print panel through PDFKit, as Preview does it.
+//! macOS: the PDF goes into the system's own print panel through `PDFKit`, as Preview does it.
 
 use super::Job;
 use crate::{App, modal};

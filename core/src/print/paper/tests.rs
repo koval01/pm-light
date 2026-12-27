@@ -42,7 +42,7 @@ fn a_mail_begins_a_sheet_of_its_own_only_when_asked_to() {
 /// A4 has 263 mm between its margins, and a heading takes less than twenty of them.
 #[test]
 fn a_mail_goes_on_under_its_heading_and_over_as_many_sheets_as_it_needs() {
-    for (mm, wanted) in [(230, 1), (300, 2), (540, 3)] {
+    for (mm, wanted) in [(230, 1), (257, 2), (300, 2), (540, 3)] {
         assert_eq!(sheets(&[&box_of(mm)], PrintOptions::default(), A4), Some(wanted), "{mm} mm");
     }
 }
@@ -51,7 +51,9 @@ fn a_mail_goes_on_under_its_heading_and_over_as_many_sheets_as_it_needs() {
 fn a_mail_begins_on_the_next_sheet_when_little_is_left_of_this_one() {
     let options = || PrintOptions { new_sheet_each: false, ..PrintOptions::default() };
     assert_eq!(sheets(&[&box_of(150), "<p>two</p>"], options(), A4), Some(1));
-    assert_eq!(sheets(&[&box_of(235), "<p>two</p>"], options(), A4), Some(2));
+    // The second heading alone would fit into what is left here, about 15 mm and then about 25.
+    assert_eq!(sheets(&[&box_of(230), ""], options(), A4), Some(2));
+    assert_eq!(sheets(&[&box_of(220), ""], options(), A4), Some(1));
 }
 
 #[test]
