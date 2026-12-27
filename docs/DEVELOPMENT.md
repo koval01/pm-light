@@ -200,7 +200,10 @@ of an hour of whole-program optimisation, is built only for a release. It starts
 `--check-window`, which maximises the window, makes it full screen and brings it back while CI photographs each: read
 the `window-*.png`, `picture.png` and the screens after a change that touches them. `security.yml` runs cargo-deny, gitleaks and zizmor,
 `codeql.yml` GitHub's code scanning, `scorecard.yml` the OpenSSF Scorecard, and pull requests get a dependency review.
-A release is a tag `v<version>` (`release.yml`). `main` is protected by `.github/rulesets/main.json`, applied with
+A release is a tag `v<version>` (`release.yml`). Once it is out, `virustotal.yml` hands its programs to VirusTotal with
+the secret `VIRUSTOTAL_API_KEY` and puts the links into the release's notes. A failure there leaves the release as it is:
+start it again by hand with the release's tag, which sends only what VirusTotal does not have.
+`main` is protected by `.github/rulesets/main.json`, applied with
 `gh api -X POST repos/koval01/pm-light/rulesets --input .github/rulesets/main.json`: changes come through pull
 requests that pass these checks, and only an admin may bypass it.
 
