@@ -530,6 +530,7 @@ objc2-io-surface	0.3.2	Zlib OR Apache-2.0 OR MIT	https://github.com/madsmtm/objc
 objc2-local-authentication	0.3.2	Zlib OR Apache-2.0 OR MIT	https://github.com/madsmtm/objc2	m
 objc2-metal	0.2.2	MIT	https://github.com/madsmtm/objc2	m
 objc2-metal	0.3.2	Zlib OR Apache-2.0 OR MIT	https://github.com/madsmtm/objc2	m
+objc2-pdf-kit	0.3.2	Zlib OR Apache-2.0 OR MIT	https://github.com/madsmtm/objc2	m
 objc2-quartz-core	0.2.2	MIT	https://github.com/madsmtm/objc2	m
 objc2-quartz-core	0.3.2	Zlib OR Apache-2.0 OR MIT	https://github.com/madsmtm/objc2	m
 objc2-security	0.3.2	Zlib OR Apache-2.0 OR MIT	https://github.com/madsmtm/objc2	m

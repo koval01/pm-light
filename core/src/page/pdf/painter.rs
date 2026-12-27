@@ -35,11 +35,14 @@ pub struct Painter<'s, 'd> {
     words: &'s Words,
     layers: Vec<Layer>,
     hidden: usize,
+    grey: bool,
+    /// Something was hidden that may be more than a shadow: Blitz blurs a shadow's letters and a mail's own alike.
+    pub lost: bool,
 }
 
 impl<'s, 'd> Painter<'s, 'd> {
-    pub const fn new(surface: &'s mut Surface<'d>, faces: &'s mut Faces, words: &'s Words) -> Self {
-        Self { surface, faces, words, layers: Vec::new(), hidden: 0 }
+    pub const fn new(surface: &'s mut Surface<'d>, faces: &'s mut Faces, words: &'s Words, grey: bool) -> Self {
+        Self { surface, faces, words, layers: Vec::new(), hidden: 0, grey, lost: false }
     }
 
     /// Takes off what is still on: krilla panics on a sheet left with a layer.
@@ -78,7 +81,7 @@ impl<'s, 'd> Painter<'s, 'd> {
 
     /// A picture repeated both ways, as a background is.
     fn tiles(&mut self, image: ImageBrushRef<'_>, brush: Affine) -> Option<Paint> {
-        let (picture, size) = drawable(image)?;
+        let (picture, size) = drawable(image, self.grey)?;
         let mut stream = self.surface.stream_builder();
         let mut tile = stream.surface();
         tile.draw_image(picture, size);
@@ -89,7 +92,9 @@ impl<'s, 'd> Painter<'s, 'd> {
 
     /// A picture that fills its shape once. Tiles would show their seams.
     fn once(&mut self, rule: FillRule, transform: Affine, brush: Affine, image: ImageBrushRef<'_>, shape: &impl Shape) {
-        let (Some(window), Some((picture, size))) = (paints::path(shape, transform), drawable(image)) else { return };
+        let (Some(window), Some((picture, size))) = (paints::path(shape, transform), drawable(image, self.grey)) else {
+            return;
+        };
         self.surface.push_clip_path(&window, &rule);
         self.surface.push_opacity(paints::share(image.sampler.alpha));
         self.surface.push_transform(&paints::transform(transform * brush));
@@ -100,9 +105,9 @@ impl<'s, 'd> Painter<'s, 'd> {
     }
 }
 
-fn drawable(image: ImageBrushRef<'_>) -> Option<(krilla::image::Image, Size)> {
+fn drawable(image: ImageBrushRef<'_>, grey: bool) -> Option<(krilla::image::Image, Size)> {
     let size = Size::from_wh(narrow(f64::from(image.image.width)), narrow(f64::from(image.image.height)))?;
-    Some((paints::picture(image.image)?, size))
+    Some((paints::picture(image.image, grey)?, size))
 }
 
 /// Whether the shape reaches past the picture painted in it, so that the picture is repeated.
@@ -120,7 +125,7 @@ const fn rule(from: Fill) -> FillRule {
     }
 }
 
-/// Whether a filter only blurs: what is under it is a shadow.
+/// Whether a filter blurs.
 fn blurs(filter: &Filter) -> bool {
     filter.nodes().iter().any(|node| matches!(node.effect, FilterEffect::GaussianBlur(_)))
 }
@@ -141,6 +146,7 @@ impl PaintScene for Painter<'_, '_> {
         _backdrop_filter: Option<Arc<Filter>>,
     ) {
         if filter.is_some_and(|filter| blurs(&filter)) {
+            self.lost = true;
             return self.hide();
         }
         let Some(window) = paints::path(clip, transform) else { return self.hide() };

@@ -119,8 +119,15 @@ pub fn gradient(from: &Gradient, moved: Affine) -> Option<Paint> {
     })
 }
 
+/// A point without its colour, as bright as the eye takes it, with a little more contrast: `grayscale(1) contrast(1.1)`
+/// of CSS, which Blitz hands over and the painter does not draw.
+pub fn grey([red, green, blue]: [u8; 3]) -> u8 {
+    let bright = (u32::from(red) * 2_126 + u32::from(green) * 7_152 + u32::from(blue) * 722) / 10_000;
+    u8::try_from((bright * 110).saturating_sub(1_275) / 100).unwrap_or(u8::MAX)
+}
+
 /// A picture's points in the order and the kind krilla takes. Nothing when there are not as many as its size says.
-pub fn picture(from: &ImageData) -> Option<Image> {
+pub fn picture(from: &ImageData, without_colour: bool) -> Option<Image> {
     let mut points = from.data.as_ref().to_vec();
     if points.is_empty() || from.format.size_in_bytes(from.width, from.height) != Some(points.len()) {
         return None;
@@ -135,6 +142,11 @@ pub fn picture(from: &ImageData) -> Option<Image> {
                 let whole = (u16::from(*part) * 255 + u16::from(*alpha) / 2) / u16::from(*alpha);
                 *part = u8::try_from(whole).unwrap_or(u8::MAX);
             }
+        }
+        if without_colour {
+            let [red, green, blue, alpha] = *point;
+            let bright = grey([red, green, blue]);
+            *point = [bright, bright, bright, alpha];
         }
     }
     Some(Image::from_rgba8(points, from.width, from.height))

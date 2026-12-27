@@ -140,14 +140,14 @@ pub fn labels(app: &App) -> PrintLabels {
 }
 
 /// The sheet leaves first: the system's panel is a sheet on the same window.
-fn hand_over(prepared: PrintDocument) {
+fn hand_over(prepared: PrintDocument, options: &PrintOptions) {
     // Closed while it was made, by the person or by the lock: nothing is printed.
     if OPEN.with_borrow(Option::is_none) {
         return;
     }
     close();
     if let Some(app) = actions::main_window() {
-        print_view::print(&app, prepared);
+        print_view::print(&app, prepared, options);
     }
 }
 
@@ -161,7 +161,7 @@ fn prepare(service: &Arc<Service>, app: &App) {
     tokio::spawn(async move {
         let prepared = service.print_document(scope, &options, &labels).await;
         let _ = slint::invoke_from_event_loop(move || match prepared {
-            Ok(prepared) => hand_over(prepared),
+            Ok(prepared) => hand_over(prepared, &options),
             Err(error) => {
                 log::warn!("a document could not be prepared: {}", error.kind());
                 set_busy(false);
@@ -220,6 +220,7 @@ fn heard(app: &App, id: &str, value: i32) {
 }
 
 pub fn close() {
+    print_view::forget();
     let Some(open) = OPEN.take() else { return };
     if let Some(app) = actions::main_window() {
         modal::dismiss(app.window(), open.window.window());
@@ -250,9 +251,9 @@ pub fn open(service: &Arc<Service>, app: &App) {
     let weak = app.as_weak();
     window.on_test_sheet(move || {
         keep_shift();
-        if let Some(app) = weak.upgrade() {
-            hand_over(test_sheet(&preferences::get().print, &labels(&app)));
-        }
+        let Some(app) = weak.upgrade() else { return };
+        let options = preferences::get().print;
+        hand_over(test_sheet(&options, &labels(&app)), &options);
     });
     let (sending, weak) = (service.clone(), app.as_weak());
     window.on_send(move || {

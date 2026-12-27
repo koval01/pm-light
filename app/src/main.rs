@@ -51,6 +51,8 @@ mod popup;
 mod preferences;
 mod preview;
 mod print_dialog;
+#[cfg(all(any(target_os = "macos", target_os = "linux"), not(feature = "proofs")))]
+mod print_paper;
 mod print_view;
 mod private_details;
 mod program;

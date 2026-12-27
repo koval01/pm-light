@@ -125,6 +125,14 @@ A new letter follows `DraftMIMEType`, and any other takes the type of the mail i
 reply to HTML mail stays HTML whatever the setting says. Saved drafts were seen coming back. A real `text/plain` send is
 left to a real run.
 
+## Printing without a web engine
+
+Seen on macOS: a test sheet on A4 paper, whose punch mark a ruler found at 148 mm, a millimetre at most from its place;
+the choice of paper and orientation in the print panel; the marks on A5 saved as a PDF; a real mail of three sheets saved
+as a PDF. Not yet seen: the whole of it on Linux, where nobody has seen the portal's dialog, a turned sheet among them;
+in the panel on macOS, the empty sheet for a paper the document cannot be laid out for, and that a panel still open when
+the mailbox locks draws no mail any more. In a black and white printout a coloured emoji may keep its colours.
+
 ## Windows
 
 The author has run the app on Windows 11 and on Windows 10, and it works. On Windows 10 these were seen: signing in

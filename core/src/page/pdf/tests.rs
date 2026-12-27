@@ -29,7 +29,7 @@ fn a_page_of_everything_is_written() {
         let mut page = Page::open(EVERYTHING, &Fonts::system(), sight).expect("a page");
         let mut pdf = Pdf::default();
         let rows = Rows { top: 0, count: page.height() };
-        assert!(pdf.sheet((500.0, 900.0), &mut page, rows, Place { left: 25.0, top: 25.0 }));
+        assert!(pdf.sheet((500.0, 900.0), |sheet| sheet.put(&mut page, rows, Place { left: 25.0, top: 25.0 })));
         assert!(pdf.finish().expect("a file").starts_with(b"%PDF-"));
     };
     std::thread::Builder::new().stack_size(STACK).spawn(work).expect("a thread").join().expect("no panic");
@@ -41,13 +41,17 @@ fn on_a_worker<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> 
 
 /// A page of the app's own font on one sheet.
 fn file(body: &str) -> Vec<u8> {
+    written(body).expect("a file")
+}
+
+fn written(body: &str) -> Option<Vec<u8>> {
     let html = format!("<!doctype html><html><body>{body}</body></html>");
     on_a_worker(move || {
         let mut page = Page::open(&html, &crate::page::tests::fonts(), crate::page::tests::PANE).expect("a page");
         let mut pdf = Pdf::default();
         let rows = Rows { top: 0, count: page.height() };
-        assert!(pdf.sheet((595.0, 842.0), &mut page, rows, Place { left: 60.0, top: 50.0 }));
-        pdf.finish().expect("a file")
+        assert!(pdf.sheet((595.0, 842.0), |sheet| sheet.put(&mut page, rows, Place { left: 60.0, top: 50.0 })));
+        pdf.finish()
     })
 }
 
@@ -74,10 +78,10 @@ fn every_sheet_is_a_page_and_one_without_a_size_is_refused() {
         let mut pdf = Pdf::default();
         let (rows, place) = (Rows { top: 0, count: 100 }, Place { left: 0.0, top: 0.0 });
         for size in [(0.0, 842.0), (595.0, -1.0), (f64::NAN, 842.0), (595.0, f64::INFINITY)] {
-            assert!(!pdf.sheet(size, &mut page, rows, place), "{size:?}");
+            assert!(!pdf.sheet(size, |sheet| sheet.put(&mut page, rows, place)), "{size:?}");
         }
         for _ in 0..3 {
-            assert!(pdf.sheet((595.0, 842.0), &mut page, rows, place));
+            assert!(pdf.sheet((595.0, 842.0), |sheet| sheet.put(&mut page, rows, place)));
         }
         pdf.finish().expect("a file")
     });
@@ -88,7 +92,7 @@ fn every_sheet_is_a_page_and_one_without_a_size_is_refused() {
 #[test]
 fn what_paper_cannot_show_is_left_out_and_nothing_panics() {
     for style in [
-        "text-shadow:1px 1px 4px #000",
+        "text-shadow:1px 1px 0 #000",
         "box-shadow:0 0 9px #000",
         "opacity:0",
         "opacity:.5;border-radius:9px;overflow:hidden",
@@ -100,9 +104,17 @@ fn what_paper_cannot_show_is_left_out_and_nothing_panics() {
         "background:conic-gradient(#f00,#00f)",
         "background:linear-gradient(#f00,#f00 0%,#00f 0%)",
         "width:0;border:9px double #a00",
-        "filter:blur(4px)",
+        "filter:grayscale(1)",
     ] {
         assert!(file(&format!(r#"<div style="{style}">words <b>bold</b></div><p>after</p>"#)).len() > 500, "{style}");
+    }
+}
+
+/// Its words would be missing, and the file would look whole.
+#[test]
+fn a_page_with_something_blurred_gives_no_file() {
+    for style in ["filter:blur(4px)", "filter:grayscale(1) blur(4px)", "text-shadow:1px 1px 4px #000"] {
+        assert!(written(&format!(r#"<div style="{style}">words</div><p>after</p>"#)).is_none(), "{style}");
     }
 }
 
@@ -140,4 +152,23 @@ fn letters_without_a_size_and_a_box_without_one_are_not_drawn() {
     };
     assert_eq!(filled("transform:scale(1)"), 1);
     assert_eq!(filled("transform:scale(0)"), 0);
+}
+
+#[test]
+fn a_picture_without_colours_is_as_bright_as_it_was() {
+    assert_eq!([[0, 0, 0], [255, 255, 255]].map(paints::grey), [0, 255]);
+    assert_eq!([[255, 0, 0], [0, 255, 0], [0, 0, 255]].map(paints::grey), [46, 187, 7]);
+    assert_eq!(paints::grey([128, 128, 128]), 128);
+    let written = |grey: bool| {
+        on_a_worker(move || {
+            let mut page =
+                Page::open(EVERYTHING, &crate::page::tests::fonts(), crate::page::tests::PANE).expect("a page");
+            let mut pdf = Pdf::new(grey);
+            let rows = Rows { top: 0, count: page.height() };
+            assert!(pdf.sheet((595.0, 842.0), |sheet| sheet.put(&mut page, rows, Place { left: 0.0, top: 0.0 })));
+            pdf.finish().expect("a file")
+        })
+    };
+    assert_eq!(written(false), written(false));
+    assert_ne!(written(false), written(true));
 }

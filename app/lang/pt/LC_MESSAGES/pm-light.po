@@ -3220,8 +3220,8 @@ msgid "Size"
 msgstr "Tamanho"
 
 msgctxt "Say"
-msgid "Paper size, orientation and scale are set in the system's print dialog. To place marks exactly, print a test sheet and compare it with a ruler."
-msgstr "O tamanho do papel, a orientação e a escala são definidos na janela de impressão do sistema. Para posicionar as marcas com exatidão, imprima uma folha de teste e compare-a com uma régua."
+msgid "Paper size and orientation are set in the system's print dialog. To place marks exactly, print a test sheet and compare it with a ruler."
+msgstr "O tamanho do papel e a orientação são definidos na janela de impressão do sistema. Para posicionar as marcas com exatidão, imprima uma folha de teste e compare-a com uma régua."
 
 msgctxt "Say"
 msgid "Technical details"

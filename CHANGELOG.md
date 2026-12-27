@@ -18,6 +18,9 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Changed
 
+- macOS and Linux print without a web engine: text goes to the printer as text, a line is never cut between two sheets,
+  and fold and hole marks are drawn at their true size. The print panel on macOS offers the paper and its orientation,
+  and the mail is laid out for what is chosen.
 - The switch for Touch ID says that a finger can be forced, and advises the password alone for mail no one may ever read.
 - On Linux the app says at its start when the system gives the web engine's pages no sandbox, as Ubuntu does to the
   unpacked archive. Before, only the journal knew.

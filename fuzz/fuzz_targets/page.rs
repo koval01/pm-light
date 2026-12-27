@@ -46,14 +46,17 @@ fn draw(html: &str, fonts: &Fonts) {
             let _ = page.paint(0, 64);
             let _ = page.link_at(10.0, 10.0);
             let mut pdf = Pdf::default();
-            let sheets = page.sheets(2000).unwrap_or_default();
+            let sheets = page.sheets(500, 2000).unwrap_or_default();
             let reached = sheets.iter().fold(0, |end, sheet| {
-                assert!(sheet.top == end && (1..=2000).contains(&sheet.count), "a gap, an overlap or no height");
+                assert!(
+                    sheet.top == end && sheet.count <= 2000 && (sheet.count > 0 || end == 0),
+                    "a gap, an overlap or no height"
+                );
                 end + sheet.count
             });
             assert!(sheets.is_empty() || reached == page.height(), "the sheets end before the page or after it");
             for rows in sheets.into_iter().take(2) {
-                let _ = pdf.sheet((595.0, 842.0), &mut page, rows, Place { left: 0.0, top: 0.0 });
+                let _ = pdf.sheet((595.0, 842.0), |sheet| sheet.put(&mut page, rows, Place { left: 0.0, top: 0.0 }));
             }
             let _ = pdf.finish();
         }

@@ -62,7 +62,7 @@ wry = { version = "0.57", default-features = false, features = ["os-webview", "m
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
-rustix = { version = "1", default-features = false, features = ["std", "process"] }
+rustix = { version = "1", default-features = false, features = ["std", "fs", "process"] }
 
 # The allocator. jemalloc gives back at once what is freed, as `.cargo/config.toml` sets it; mimalloc held several times what
 # the program needed on macOS and Linux. The app's own memory is measured by `tests/memory_held.rs`.
@@ -72,8 +72,8 @@ tikv-jemallocator = { version = "0.8", default-features = false }
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSData", "NSDictionary", "NSError", "NSGeometry", "NSProcessInfo", "NSString", "NSURL"] }
-objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGEventSource", "CGEventTypes"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSData", "NSDictionary", "NSError", "NSGeometry", "NSProcessInfo", "NSRange", "NSString", "NSURL"] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGContext", "CGEventSource", "CGEventTypes"] }
 objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "objc2-core-foundation"] }
 objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "WKPDFConfiguration", "WKPreferences", "WKSnapshotConfiguration", "WKWebView", "WKWebViewConfiguration", "WKWebsiteDataStore", "block2", "objc2-app-kit", "objc2-core-foundation"] }
 objc2-local-authentication = { version = "0.3", features = ["LAContext"] }
@@ -81,7 +81,9 @@ objc2-local-authentication = { version = "0.3", features = ["LAContext"] }
 core-foundation = "0.10"
 security-framework = "3"
 security-framework-sys = "2"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAppearance", "NSApplication", "NSBezierPath", "NSBitmapImageRep", "NSColor", "NSDockTile", "NSGraphics", "NSGraphicsContext", "NSImage", "NSImageRep", "NSPDFImageRep", "NSPasteboard", "NSResponder", "NSSharingService", "NSView", "NSWindow", "block2", "objc2-core-foundation", "objc2-quartz-core"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAppearance", "NSApplication", "NSBezierPath", "NSBitmapImageRep", "NSColor", "NSDockTile", "NSGraphics", "NSGraphicsContext", "NSImage", "NSImageRep", "NSPDFImageRep", "NSPasteboard", "NSPrintInfo", "NSPrintOperation", "NSPrintPanel", "NSResponder", "NSSharingService", "NSView", "NSWindow", "block2", "objc2-core-foundation", "objc2-core-graphics", "objc2-quartz-core"] }
+# The system's own print panel for the PDF of a printout (print_paper/panel.rs).
+objc2-pdf-kit = { version = "0.3.2", default-features = false, features = ["std", "PDFDocument", "PDFPage", "objc2-app-kit", "objc2-core-graphics"] }
 objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationTrigger", "UNUserNotificationCenter", "block2"] }
 xattr = "1"
 
@@ -107,8 +109,8 @@ gdkx11 = "0.18"
 # Named only for the cipher keyring talks to the keeper of secrets with. keyring's own switch for it, `crypto-rust`, puts
 # a second library for the same into Cargo.lock, never built and with a flaw known in it (RUSTSEC-2026-0724).
 dbus-secret-service = { version = "4", default-features = false, features = ["crypto-rust"] }
-# To ask the desktop to start the app with the system from inside Flatpak's sandbox.
-ashpd = { version = "0.14", default-features = false, features = ["tokio", "background"] }
+# The desktop's portals: starting with the system from inside Flatpak's sandbox, and printing.
+ashpd = { version = "0.14", default-features = false, features = ["tokio", "background", "print"] }
 # Slint's own fontique. Core opens fontconfig at run time for Blitz, which turns that on in the fontconfig crate both
 # share, and Slint's then finds none of the functions it links to: it has to open fontconfig the same way.
 # The app itself asks it whether a Japanese font is installed (japanese.rs).

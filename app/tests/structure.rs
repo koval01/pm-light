@@ -118,6 +118,16 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
         "the system tells of a pressed notification only to an Objective-C delegate, and making a class is unsafe in objc2",
     ),
     (
+        "app/src/print_paper/panel.rs",
+        1,
+        "the print panel is put up by a call objc2 marks unsafe, as a delegate's selector may be wrong",
+    ),
+    (
+        "app/src/print_paper/panel/sheets.rs",
+        6,
+        "AppKit prints what a view of the app's draws, and PDFKit reads a file only through calls objc2 marks unsafe",
+    ),
+    (
         "app/src/protection.rs",
         6,
         "the system's own protections of a process are C calls, and Rust marks taking a variable away unsafe",
@@ -300,8 +310,8 @@ fn every_webview_takes_its_place_from_one_function() {
             continue;
         }
         for (number, line) in text.lines().enumerate() {
-            // A `Rect` built in place, not a function that hands one back.
-            if line.contains("Rect {") && !line.contains("-> Rect {") {
+            // A `Rect` built in place, not a function that hands one back, or AppKit's of the same name.
+            if line.contains("Rect {") && !line.contains("-> Rect {") && !line.contains("-> NSRect {") {
                 elsewhere.push(format!("{name}:{}", number + 1));
             }
         }

@@ -51,6 +51,12 @@ impl Pieces {
         end
     }
 
+    /// Whether a cut runs through what the page begins with.
+    fn opening_cut(&self, cut: u32) -> bool {
+        let mut opening = self.by_top.iter().take_while(|piece| piece.top <= SLACK);
+        opening.any(|piece| piece.bottom > cut.saturating_add(SLACK))
+    }
+
     /// How many lines a cut runs through.
     fn lines_at(&self, cut: u32) -> usize {
         let begun = self.starts.partition_point(|start| *start < cut);
@@ -74,8 +80,10 @@ impl Pieces {
     }
 }
 
-/// The sheets of a page `height` high, each at most `tallest`. `None` for more than `MOST_SHEETS`.
-fn cut(height: u32, tallest: u32, pieces: Vec<Piece>) -> Option<Vec<Rows>> {
+/// The sheets of a page `height` high, each at most `tallest`, and the first at most `first`: what is left of a sheet
+/// begun already. That one is empty when what the page begins with fits only a whole one, or when the page has no place to
+/// be cut there and fits whole on the next. `None` for more than `MOST_SHEETS`.
+fn cut(height: u32, first: u32, tallest: u32, pieces: Vec<Piece>) -> Option<Vec<Rows>> {
     let pieces = Pieces::new(pieces, tallest);
     let mut sheets = Vec::new();
     let mut top = 0;
@@ -84,8 +92,11 @@ fn cut(height: u32, tallest: u32, pieces: Vec<Piece>) -> Option<Vec<Rows>> {
         if sheets.len() == MOST_SHEETS {
             return None;
         }
-        let furthest = top.saturating_add(tallest);
+        let begun = sheets.is_empty() && first < tallest;
+        let furthest = top.saturating_add(if begun { first } else { tallest });
         let end = if furthest >= height { height } else { pieces.end_of(top, furthest) };
+        let torn = height <= tallest && end < height && pieces.lines_at(end) > 0;
+        let end = if begun && (torn || pieces.opening_cut(end)) { top } else { end };
         sheets.push(Rows { top, count: end - top });
         top = end;
     }
@@ -130,10 +141,11 @@ fn pieces(document: &BaseDocument, scale: f64) -> Vec<Piece> {
 }
 
 impl Page {
-    /// The page in sheets, each `tallest` of the screen's pixels high at most. `None` when they would be too many.
+    /// The page in sheets, each `tallest` of the screen's pixels high at most, and the first `first`. `None` when they
+    /// would be too many.
     #[must_use]
-    pub fn sheets(&self, tallest: u32) -> Option<Vec<Rows>> {
-        cut(self.height(), tallest, pieces(&self.document, self.scale))
+    pub fn sheets(&self, first: u32, tallest: u32) -> Option<Vec<Rows>> {
+        cut(self.height(), first, tallest, pieces(&self.document, self.scale))
     }
 }
 
