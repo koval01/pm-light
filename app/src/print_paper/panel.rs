@@ -7,6 +7,7 @@ use objc2_app_kit::NSPrintInfo;
 use objc2_foundation::{NSCopying as _, NSData, NSString};
 use objc2_pdf_kit::{PDFDocument, PDFPrintScalingMode};
 use pm_light_core::print::paper::Paper;
+use slint::ComponentHandle as _;
 
 /// For the paper the system prints on unless told otherwise. The panel may still choose another.
 pub fn print(job: Job) {
@@ -30,12 +31,11 @@ fn show(app: &App, file: &[u8]) -> bool {
     // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
     let document = unsafe { PDFDocument::initWithData(PDFDocument::alloc(), &data) };
     let Some(document) = document else { return false };
-    let scaling = PDFPrintScalingMode::PageScaleNone;
+    let (info, scale) = (Some(&*info), PDFPrintScalingMode::PageScaleNone);
     // Safety: a call without pointers, on the main thread, as its marker shows.
     // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    let operation =
-        unsafe { document.printOperationForPrintInfo_scalingMode_autoRotate(Some(&info), scaling, false, thread) };
-    let Some(operation) = operation else { return false };
+    let made = unsafe { document.printOperationForPrintInfo_scalingMode_autoRotate(info, scale, false, thread) };
+    let Some(operation) = made else { return false };
     // Not the subject: a queue is read by others.
     operation.setJobTitle(Some(&NSString::from_str("PM Light")));
     // Safety: no delegate is named, so there is no selector to be wrong and nothing to be handed on.

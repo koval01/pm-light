@@ -25,7 +25,7 @@ pub fn print(job: Job) {
     tokio::spawn(async move {
         match ask().await {
             Ok((paper, token)) => job.lay_out(paper, move |job, file| {
-                job.finish(file, move |_, file| hand_over(file.to_vec(), token));
+                job.finish(file, move |_, file| hand_over(file, token));
             }),
             Err(Error::Response(ResponseError::Cancelled)) => log::info!("printing was cancelled"),
             Err(_) => {
@@ -54,8 +54,8 @@ fn paper(setup: &PageSetup) -> Paper {
 }
 
 /// True once the file is on its way: what becomes of it there is told by a toast.
-fn hand_over(file: Vec<u8>, token: u32) -> bool {
-    let Ok(file) = in_memory(&file) else { return false };
+fn hand_over(file: &[u8], token: u32) -> bool {
+    let Ok(file) = in_memory(file) else { return false };
     tokio::spawn(async move {
         let sent = async {
             let request = PrintProxy::new().await?.print(None, TITLE, &file, Some(token), true).await?;
