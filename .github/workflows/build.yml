@@ -274,11 +274,11 @@ jobs:
         run: |
           # An ordinary build makes no macOS bundle.
           if [ "$RELEASE" = true ]; then
-            scripts/pack-release.sh v0.0.0-check built packed
+            scripts/pack-release.sh v0.0.0 built packed
           else
-            scripts/pack-release.sh v0.0.0-check built packed --no-macos
+            scripts/pack-release.sh v0.0.0 built packed --no-macos
           fi
-      # The packages on clean Debian, Ubuntu and Fedora, with nothing but their own installer: what they declare has to
+      # The packages on clean Debian, Ubuntu, Fedora and Arch, with nothing but their own installer: what they declare has to
       # be all the program needs to start and draw a mail.
       - name: The Linux packages install and start
         run: scripts/linux-packages.sh packed

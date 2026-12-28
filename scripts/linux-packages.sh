@@ -4,7 +4,10 @@
 # with network only to fetch its packages. Docker must be running.
 #
 #   scripts/linux-packages.sh            builds the program, packs it with pack-linux.sh, then installs the packages
-#   scripts/linux-packages.sh <folder>   installs the .deb and .rpm already in that folder, as CI does
+#   scripts/linux-packages.sh <folder>   installs the .deb and .rpm already in that folder, as CI does, and on Arch
+#                                        what its PKGBUILD makes of the .deb: Arch is for x64 only
+#
+# On Debian and Ubuntu it starts once more without the library of the tray icon, which the package only recommends.
 #
 # A system fails if the installer refuses, if the program misses a library, if it quits by itself, or if the mail
 # picture is not drawn through WebKitGTK.
@@ -13,9 +16,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 debian_like=(debian:stable ubuntu:24.04)
 fedora_like=(fedora:latest)
+arch_like=()
+[ "$#" -eq 0 ] || arch_like=(archlinux:base-devel)
 builder=ubuntu:24.04
 
-images=("${debian_like[@]}" "${fedora_like[@]}")
+images=("${debian_like[@]}" "${fedora_like[@]}" "${arch_like[@]}")
 had=()
 for image in "${images[@]}"; do
     docker image inspect "$image" >/dev/null 2>&1 && had+=("$image")
@@ -75,6 +80,7 @@ fi
 deb=$(find "$folder" -maxdepth 1 -name '*.deb' | head -n 1)
 rpm=$(find "$folder" -maxdepth 1 -name '*.rpm' | head -n 1)
 [ -n "$deb" ] && [ -n "$rpm" ] || { echo "No .deb and .rpm in $folder"; exit 1; }
+[ "$#" -eq 0 ] || [ -f "$folder/PKGBUILD" ] || { echo "No PKGBUILD in $folder"; exit 1; }
 
 # The same for every system once the package is in: no library missing, a start, and the mail drawn twice.
 # shellcheck disable=SC2016 # expanded by the shell in each container
@@ -105,6 +111,11 @@ for image in "${debian_like[@]}"; do
         apt-get install -y -qq /pm-light.deb > /tmp/install.log 2>&1 || { tail -20 /tmp/install.log; exit 1; }
         echo \"-- installed \$(dpkg-query -W -f '\${Version}' pm-light)\"
         apt-get install -y -qq --no-install-recommends xvfb xauth > /tmp/tools.log 2>&1 || { tail -20 /tmp/tools.log; exit 1; }
+        $start
+        apt-get remove -y -qq libayatana-appindicator3-1 > /tmp/remove.log 2>&1 || { tail -20 /tmp/remove.log; exit 1; }
+        ! ldconfig -p | grep appindicator || { echo '-- the library of the tray icon is still there'; exit 1; }
+        rm -f /tmp/picture.png* /tmp/ended
+        echo '-- without the library of the tray icon:'
         $start" || failed=1
 done
 for image in "${fedora_like[@]}"; do
@@ -113,6 +124,20 @@ for image in "${fedora_like[@]}"; do
         dnf install -y -q /pm-light.rpm > /tmp/install.log 2>&1 || { tail -20 /tmp/install.log; exit 1; }
         echo \"-- installed \$(rpm -q --qf '%{VERSION}' pm-light)\"
         dnf install -y -q /usr/bin/xvfb-run /usr/bin/xauth /usr/bin/ldd /usr/bin/timeout > /tmp/tools.log 2>&1 || { tail -20 /tmp/tools.log; exit 1; }
+        $start" || failed=1
+done
+for image in "${arch_like[@]}"; do
+    echo "== $image"
+    # As a person does it, who is not root: makepkg refuses root. It takes the .deb beside the PKGBUILD for the one to
+    # download, and still checks its sum.
+    docker run --rm -v "$deb:/given/$(basename "$deb"):ro" -v "$folder/PKGBUILD:/given/PKGBUILD:ro" "$image" bash -euc "
+        pacman -Syu --noconfirm > /tmp/update.log 2>&1 || { tail -20 /tmp/update.log; exit 1; }
+        useradd -m person
+        echo 'person ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/person
+        install -o person -m644 /given/* -t /home/person
+        su person -c 'cd && makepkg -si --noconfirm' > /tmp/install.log 2>&1 || { tail -20 /tmp/install.log; exit 1; }
+        echo \"-- installed \$(pacman -Q pm-light-bin)\"
+        pacman -S --noconfirm --needed xorg-server-xvfb xorg-xauth > /tmp/tools.log 2>&1 || { tail -20 /tmp/tools.log; exit 1; }
         $start" || failed=1
 done
 exit $failed
