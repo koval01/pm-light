@@ -1,4 +1,5 @@
 use super::*;
+use proton_crypto_account::proton_crypto::crypto::AccessKeyInfo;
 use serde_json::{Value, json};
 
 const ALICE: &str = include_str!("../pgp_letters/sender-ecc.pub.asc");
