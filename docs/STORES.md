@@ -6,6 +6,7 @@ each place needs. All of them hand out the files of a release, built by CI, and 
 | Place                  | What it takes                                   | State             |
 | ---------------------- | ----------------------------------------------- | ----------------- |
 | AUR, `pm-light-bin`    | a PKGBUILD around the `.deb`                    | not submitted yet |
+| Arch, without the AUR  | the same PKGBUILD, a file of each release       | from 0.8.0 on     |
 | Homebrew, an own tap   | a cask around the macOS archive                 | offered           |
 | Winget                 | three manifests around the Windows archive      | in review         |
 | Microsoft Store        | an MSIX package, which the Store signs          | not submitted yet |
@@ -25,8 +26,8 @@ That writes the PKGBUILD, the cask and the manifests, with the version and the s
 
 Each needs an account, and is a person's step:
 
-- **AUR.** Copy `recipes/aur/pm-light-bin/PKGBUILD` into a clone of `ssh://aur@aur.archlinux.org/pm-light-bin.git`, run
-  `makepkg --printsrcinfo > .SRCINFO`, commit both and push.
+- **AUR.** It takes no new accounts for now (December 2026). Copy `recipes/aur/pm-light-bin/PKGBUILD` into a clone of
+  `ssh://aur@aur.archlinux.org/pm-light-bin.git`, run `makepkg --printsrcinfo > .SRCINFO`, commit both and push.
 - **Homebrew.** The official casks take only apps that Apple has notarized, which this one is not. Our own repository
   [koval01/homebrew-tap](https://github.com/koval01/homebrew-tap) serves the same:
   `brew install --cask koval01/tap/pm-light`. After a release, copy `recipes/homebrew/Casks/pm-light.rb` into its

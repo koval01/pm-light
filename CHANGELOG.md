@@ -6,6 +6,11 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- A release carries a `PKGBUILD`, with which `makepkg -si` installs PM Light on Arch Linux.
+- On a Mac, `brew install --cask koval01/tap/pm-light` installs it.
+
 ## [0.7.0] - 2026-12-28
 
 ### Security

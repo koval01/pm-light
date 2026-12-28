@@ -4,6 +4,7 @@ manifests for Winget. Each names the release's own files with the SHA-256 sums t
 nothing is built again and nothing is typed by hand.
 
     scripts/store-recipes.py <tag> <SHA256SUMS of that release> <folder to write>
+    scripts/store-recipes.py --pkgbuild <tag> <SHA256SUMS>    prints the PKGBUILD alone, which a release carries
     scripts/store-recipes.py --self-test
 
 Nothing is sent anywhere: submitting is a person's step, described in docs/STORES.md.
@@ -161,10 +162,14 @@ def recipes(tag, listed):
     of = lambda end: listed[f"pm-light-{tag}-{end}"]
     folder = f"winget/manifests/k/koval01/PMLight/{version}"
     return {
-        "aur/pm-light-bin/PKGBUILD": pkgbuild(tag, version, of("linux-x64.deb")),
+        "aur/pm-light-bin/PKGBUILD": pkgbuild_of(tag, listed),
         "homebrew/Casks/pm-light.rb": cask(version, of("macos.zip")),
         **{f"{folder}/{name}": text for name, text in winget(tag, version, of("windows-x64.zip")).items()},
     }
+
+
+def pkgbuild_of(tag, listed):
+    return pkgbuild(tag, version_of(tag), listed[f"pm-light-{tag}-linux-x64.deb"])
 
 
 def write(files, out):
@@ -203,6 +208,8 @@ def self_test():
     for line in ("xyz  file", "a" * 63 + "  file", "a" * 64 + "  ../file", "a" * 64 + "  a b", "a" * 64 + "  a'b"):
         assert refuses(sums, line), line
     assert refuses(recipes, "v1.2.3", sums(text.splitlines()[0])), "a release without all its programs"
+    assert pkgbuild_of("v1.2.3", sums(text)) == aur
+    assert refuses(pkgbuild_of, "v1.2.3", sums(text.splitlines()[1])), "a release without its .deb"
     with tempfile.TemporaryDirectory() as folder:
         write({"a/b": "c"}, pathlib.Path(folder))
         assert (pathlib.Path(folder) / "a/b").read_text(encoding="utf-8") == "c"
@@ -214,6 +221,9 @@ def main(arguments):
         return self_test()
     if len(arguments) != 3:
         sys.exit(__doc__)
+    if arguments[0] == "--pkgbuild":
+        _, tag, listed = arguments
+        return print(pkgbuild_of(tag, sums(pathlib.Path(listed).read_text(encoding="utf-8"))), end="")
     tag, listed, out = arguments
     write(recipes(tag, sums(pathlib.Path(listed).read_text(encoding="utf-8"))), pathlib.Path(out))
 

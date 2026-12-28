@@ -67,7 +67,10 @@ the macOS one is not notarized, so the system stops the first start:
   Windows 11; on Windows 10 it has run only on CI's machines.
 - **Linux:** install the `.deb` on Debian or Ubuntu (`sudo apt install ./pm-light-<version>-linux-x64.deb`) or the
   `.rpm` on Fedora (`sudo dnf install ./pm-light-<version>-linux-x64.rpm`), and the system brings the libraries it
-  needs; PM Light is then in the menu, and offered for `mailto:` links. On any other distribution, install the
+  needs; PM Light is then in the menu, and offered for `mailto:` links. On Arch, from 0.8.0 on, download the release's
+  `PKGBUILD` into an empty folder and run `makepkg -si` there: it fetches the `.deb`, checks its sum and makes Arch's
+  own package of it, with the libraries it needs. A new version is installed the same way. On any other distribution,
+  install the
   `.flatpak` (`flatpak install --user ./pm-light-<version>-linux-x64.flatpak`): it brings everything with it and runs
   in a sandbox, and needs only Flatpak itself. A new version is installed the same way. Or unpack the `.tar.gz` and start `pm-light`,
   with the libraries listed below installed by hand. The packages need glibc 2.39 or newer, as on Ubuntu 24.04 and
