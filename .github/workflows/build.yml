@@ -32,6 +32,26 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # macOS's runners are the slowest, and the checks one after another took the whole hour there. Its lints run here,
+  # beside its tests, and are required to merge as the builds are (.github/rulesets/main.json).
+  lints:
+    name: Lints on macos-latest
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+        with:
+          tool: cargo-deny
+      - name: Lints
+        run: scripts/check.sh lints
+
   build:
     name: Build on ${{ matrix.os }}
     strategy:
@@ -70,7 +90,7 @@ jobs:
 
       - name: Checks
         shell: bash
-        run: scripts/check.sh
+        run: scripts/check.sh ${{ runner.os == 'macOS' && 'tests' || 'all' }}
 
       - name: Build
         shell: bash
@@ -228,7 +248,7 @@ jobs:
   # after a whole release build, as it once did.
   pack:
     name: Packing for a release
-    needs: build
+    needs: [lints, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
