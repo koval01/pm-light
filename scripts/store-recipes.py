@@ -55,9 +55,8 @@ arch=('x86_64')
 url='{REPOSITORY}'
 license=('AGPL-3.0-only')
 depends=('cairo' 'dbus' 'fontconfig' 'gcc-libs' 'gdk-pixbuf2' 'glib2' 'glibc' 'gtk3' 'hicolor-icon-theme'
-         'libsoup3' 'libxkbcommon' 'libxkbcommon-x11' 'pango' 'webkit2gtk-4.1')
-optdepends=('libayatana-appindicator: the icon in the tray'
-            'org.freedesktop.secrets: staying signed in after the app is closed')
+         'libayatana-appindicator' 'libsoup3' 'libxkbcommon' 'libxkbcommon-x11' 'pango' 'webkit2gtk-4.1')
+optdepends=('org.freedesktop.secrets: staying signed in after the app is closed')
 provides=('pm-light')
 conflicts=('pm-light')
 options=('!strip' '!debug')
