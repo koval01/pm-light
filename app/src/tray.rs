@@ -6,7 +6,7 @@ pub mod chosen;
 mod unread;
 
 use self::chosen::handle;
-use crate::{App, mail_picture, menu, popup::Entry, view};
+use crate::{App, guard, mail_picture, menu, popup::Entry, view};
 use image::ImageFormat;
 use slint::{ComponentHandle, Weak};
 use std::cell::RefCell;
@@ -129,9 +129,10 @@ pub fn install(app: &App) {
     if let Some(folder) = crate::sandbox::shared_folder() {
         builder = builder.with_temp_dir_path(folder.join("tray-icon"));
     }
-    match builder.build() {
-        Ok(tray) => TRAY.set(Some(tray)),
-        Err(_) => log::error!("no tray icon"),
+    // On Linux the icon's library is opened only now, and one that is not installed is a panic in libappindicator-sys.
+    match guard::contain("the tray icon", || builder.build()) {
+        Some(Ok(tray)) => TRAY.set(Some(tray)),
+        Some(Err(_)) | None => log::error!("no tray icon"),
     }
     let weak = app.as_weak();
     TrayIconEvent::set_event_handler(Some(move |event| {

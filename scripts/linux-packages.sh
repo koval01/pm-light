@@ -6,6 +6,8 @@
 #   scripts/linux-packages.sh            builds the program, packs it with pack-linux.sh, then installs the packages
 #   scripts/linux-packages.sh <folder>   installs the .deb and .rpm already in that folder, as CI does
 #
+# On Debian and Ubuntu it starts once more without the library of the tray icon, which the package only recommends.
+#
 # A system fails if the installer refuses, if the program misses a library, if it quits by itself, or if the mail
 # picture is not drawn through WebKitGTK.
 set -euo pipefail
@@ -105,6 +107,11 @@ for image in "${debian_like[@]}"; do
         apt-get install -y -qq /pm-light.deb > /tmp/install.log 2>&1 || { tail -20 /tmp/install.log; exit 1; }
         echo \"-- installed \$(dpkg-query -W -f '\${Version}' pm-light)\"
         apt-get install -y -qq --no-install-recommends xvfb xauth > /tmp/tools.log 2>&1 || { tail -20 /tmp/tools.log; exit 1; }
+        $start
+        apt-get remove -y -qq libayatana-appindicator3-1 > /tmp/remove.log 2>&1 || { tail -20 /tmp/remove.log; exit 1; }
+        ! ldconfig -p | grep appindicator || { echo '-- the library of the tray icon is still there'; exit 1; }
+        rm -f /tmp/picture.png* /tmp/ended
+        echo '-- without the library of the tray icon:'
         $start" || failed=1
 done
 for image in "${fedora_like[@]}"; do
