@@ -29,6 +29,8 @@ Each needs an account, and is a person's step:
 
 - **AUR.** It takes no new accounts for now (December 2026). Copy `recipes/aur/pm-light-bin/PKGBUILD` into a clone of
   `ssh://aur@aur.archlinux.org/pm-light-bin.git`, run `makepkg --printsrcinfo > .SRCINFO`, commit both and push.
+- **Arch, without the AUR.** `scripts/pack-release.sh` writes the `PKGBUILD` into the release. A trial release, whose tag
+  has a `-`, gets none: Arch allows no `-` in a version.
 - **FlatPark.** [Their recipe](https://github.com/flatpark/flatpark/tree/main/registry/io.github.koval01.pm-light) takes
   the program out of a release's `.deb`, by its SHA-256, and follows new releases by itself, pre-releases too. Read on
   2026-12-28: it adds a tray library they built, and the folder the tray icon is handed over in, and changes nothing else.

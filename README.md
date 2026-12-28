@@ -69,14 +69,16 @@ the macOS one is not notarized, so the system stops the first start:
   - **Debian, Ubuntu:** `sudo apt install ./pm-light-<version>-linux-x64.deb`, and on **Fedora**
     `sudo dnf install ./pm-light-<version>-linux-x64.rpm`. The system brings the libraries it needs, and PM Light is then
     in the menu, and offered for `mailto:` links. The packages need glibc 2.39 or newer, as on Ubuntu 24.04 and Debian 13.
-  - **Arch**, from 0.8.0 on: download the release's `PKGBUILD` into an empty folder and run `makepkg -si` there. It fetches
-    the `.deb`, checks its sum and makes Arch's own package of it.
+  - **Arch**, from 0.8.0 on: download the release's `PKGBUILD` into an empty folder and run `makepkg -si` there, with
+    `base-devel` installed (`sudo pacman -S --needed base-devel`). It fetches the `.deb`, checks its sum and makes Arch's
+    own package of it.
   - **Any other distribution:** `flatpak install --user ./pm-light-<version>-linux-x64.flatpak`. It brings everything with
     it, runs in a sandbox, and needs only Flatpak itself.
-  - **With updates by themselves:** [FlatPark](https://flatpark.org/apps/io.github.koval01.pm-light/), a community's
+  - **With updates through Flatpak:** [FlatPark](https://flatpark.org/apps/io.github.koval01.pm-light/), a community's
     collection of Flatpaks apart from Flathub, hands out the `.deb` of the release in a Flatpak of its own:
     `flatpak remote-add --user --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo`, then
-    `flatpak install --user flatpark io.github.koval01.pm-light`.
+    `flatpak install --user flatpark io.github.koval01.pm-light`. New versions come with `flatpak update`, or by
+    themselves where the desktop updates Flatpaks.
   - **By hand:** unpack the `.tar.gz` and start `pm-light`, with the libraries listed below installed.
 
   A file from the release is brought to a new version by installing the new one the same way.
