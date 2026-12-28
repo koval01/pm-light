@@ -130,7 +130,7 @@ pub fn install(app: &App) {
         builder = builder.with_temp_dir_path(folder.join("tray-icon"));
     }
     // On Linux the icon's library is opened only now, and one that is not installed is a panic in libappindicator-sys.
-    match guard::contain("the tray icon", || builder.build()) {
+    match guard::contain_quietly("the tray icon", || builder.build()) {
         Some(Ok(tray)) => TRAY.set(Some(tray)),
         Some(Err(_)) | None => log::error!("no tray icon"),
     }

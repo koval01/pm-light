@@ -50,6 +50,17 @@ fn calls_inside_calls_are_counted() {
 }
 
 #[test]
+fn a_quiet_call_is_contained_and_quiet_only_while_it_runs() {
+    assert_eq!(contain_quietly("a test", || (QUIET.get(), CONTAINED.get())), Some((true, 1)));
+    assert!(!QUIET.get(), "or later failures would never reach the window");
+    let nothing: Option<()> = contain_quietly("a test", || panic!("the system lacks a library"));
+    assert_eq!(nothing, None);
+    assert!(!QUIET.get(), "after a panic too");
+    assert_eq!(CONTAINED.get(), 0);
+    assert_eq!(contain("a test", || QUIET.get()), Some(false), "an ordinary contained call is not quiet");
+}
+
+#[test]
 fn only_a_bare_panic_on_the_window_thread_ends_the_program() {
     assert!(ends_the_program("main", 0));
     assert!(!ends_the_program("main", 1), "inside a call from the system, the call ends, not the program");

@@ -417,7 +417,7 @@ screen, and it never touches the real Keychain entries.
   app under a virtual screen with the journal echoed, which showed it.
 - **The tray icon's library may be missing.** `libappindicator-sys` opens it when the icon is made, and panics when it is
   not installed: a package that is only recommended ended the app at its start. `tray.rs` makes the icon inside
-  `guard::contain`, and `scripts/linux-packages.sh` starts the app once without that library.
+  `guard::contain_quietly`, and `scripts/linux-packages.sh` starts the app once without that library.
 - **GTK on Linux.** Menus, the tray and webviews are GTK's, the window is winit's: `gtk_loop.rs` starts GTK before
   them and hands its events on every 16 ms. wry needs its `x11` feature for a webview in the window, or refuses every
   one. WebKitGTK's switch for page scripts also stops the app's calls into the page: `webviews::PageScriptsOff`.
