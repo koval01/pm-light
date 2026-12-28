@@ -63,8 +63,8 @@ fn print(armored: &str) -> String {
     new_pgp_provider().public_key_import(armored, DataEncoding::Armor).unwrap().key_fingerprint().to_string()
 }
 
-fn keys(keys: &[(u32, &str)]) -> std::result::Result<Vec<(u32, String)>, &'static str> {
-    Ok(keys.iter().map(|(flags, key)| (*flags, print(key))).collect())
+fn keys(keys: &[(u32, &str)]) -> Vec<(u32, String)> {
+    keys.iter().map(|(flags, key)| (*flags, print(key))).collect()
 }
 
 const BOTH: [Purpose; 2] = [Purpose::Encrypting, Purpose::Verifying];
@@ -72,8 +72,12 @@ const BOTH: [Purpose; 2] = [Purpose::Encrypting, Purpose::Verifying];
 #[test]
 fn someone_at_proton_has_the_keys_of_their_address() {
     for purpose in BOTH {
-        assert_eq!(seen(&answer(&[(GOOD, ALICE), (1, RSA)], true), purpose), keys(&[(GOOD, ALICE), (1, RSA)]));
-        assert_eq!(seen(&answer(&[(GOOD, ALICE)], false), purpose), keys(&[(GOOD, ALICE)]), "whoever takes the mail");
+        assert_eq!(seen(&answer(&[(GOOD, ALICE), (1, RSA)], true), purpose), Ok(keys(&[(GOOD, ALICE), (1, RSA)])));
+        assert_eq!(
+            seen(&answer(&[(GOOD, ALICE)], false), purpose),
+            Ok(keys(&[(GOOD, ALICE)])),
+            "whoever takes the mail"
+        );
     }
 }
 
@@ -92,9 +96,9 @@ fn someone_elsewhere_has_none() {
 fn encryption_turned_off_is_for_letters_to_them_and_not_for_their_signature() {
     let off = answer(&[(BARRED, ALICE)], true);
     assert_eq!(seen(&off, Purpose::Encrypting), Err("off"));
-    assert_eq!(seen(&off, Purpose::Verifying), keys(&[(BARRED, ALICE)]));
+    assert_eq!(seen(&off, Purpose::Verifying), Ok(keys(&[(BARRED, ALICE)])));
     let half = answer(&[(BARRED, ALICE), (GOOD, RSA)], true);
-    assert_eq!(seen(&half, Purpose::Encrypting), keys(&[(GOOD, RSA)]));
+    assert_eq!(seen(&half, Purpose::Encrypting), Ok(keys(&[(GOOD, RSA)])));
 }
 
 #[test]
@@ -104,10 +108,10 @@ fn the_keys_of_a_whole_domain_and_old_unverified_ones_count_only_without_the_add
         |mine: &[(u32, &str)]| with(answer(mine, true), "Unverified", json!({ "Keys": rows(&[(GOOD, OTHER)], 0) }));
     for purpose in BOTH {
         for given in [catch_all(&[]), old(&[])] {
-            assert_eq!(seen(&given, purpose), keys(&[(GOOD, OTHER)]));
+            assert_eq!(seen(&given, purpose), Ok(keys(&[(GOOD, OTHER)])));
         }
         for given in [catch_all(&[(GOOD, ALICE)]), old(&[(GOOD, ALICE)])] {
-            assert_eq!(seen(&given, purpose), keys(&[(GOOD, ALICE)]));
+            assert_eq!(seen(&given, purpose), Ok(keys(&[(GOOD, ALICE)])));
         }
     }
 }
@@ -136,7 +140,7 @@ fn someone_at_proton_without_a_usable_key_is_not_taken_for_someone_elsewhere() {
 fn a_key_that_cannot_be_read_does_not_take_the_others_along() {
     let given = answer(&[(GOOD, "not a key"), (GOOD, ALICE)], true);
     for purpose in BOTH {
-        assert_eq!(seen(&given, purpose), keys(&[(GOOD, ALICE)]));
+        assert_eq!(seen(&given, purpose), Ok(keys(&[(GOOD, ALICE)])));
     }
 }
 

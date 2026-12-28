@@ -1,5 +1,7 @@
-//! Somebody else's keys, as Proton's server names them. Which of them count is settled by Proton's own crate, by the
-//! rules of its web client. What it leaves open is settled here, and always against sending in the clear.
+//! Somebody else's keys, as Proton's server names them.
+//!
+//! Which of them count is settled by Proton's own crate, by the rules of its web client. What it leaves open is settled
+//! here, and always against sending in the clear.
 
 use super::new_pgp_provider;
 use crate::{
