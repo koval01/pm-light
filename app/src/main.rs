@@ -146,14 +146,14 @@ fn connect_window(accounts: &'static Accounts, app: &App) {
         }
     });
     tray::listen(app);
-    // Closing the window leaves the app in the tray, and its webview goes with the window.
+    // Closing the window leaves the app in the tray, when it has an icon there, and its webview goes with the window.
     let weak = app.as_weak();
     app.window().on_close_requested(move || {
         popup::close();
         if let Some(app) = weak.upgrade() {
             window_place::remember(&app);
         }
-        if preferences::get().close_to_tray {
+        if preferences::get().close_to_tray && tray::brings_back() {
             log::info!("the window closed, the app stays in the tray");
         } else {
             log::info!("the window closed, the app quits");
@@ -284,7 +284,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         app.invoke_begin_splash();
         startup::carry_over();
         // The login item starts the app in the tray: the window had to exist for what lives on it.
-        if startup::started_hidden() {
+        if startup::started_hidden() && tray::brings_back() {
             drop(app.hide());
         }
     });
