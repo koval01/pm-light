@@ -30,6 +30,8 @@ static SAID: AtomicBool = AtomicBool::new(false);
 thread_local! {
     /// How many calls from the system this thread is inside of now.
     static CONTAINED: Cell<u32> = const { Cell::new(0) };
+    /// Whether this thread is inside of `contain_quietly`.
+    static QUIET: Cell<bool> = const { Cell::new(false) };
 }
 
 /// Runs a call from the system into the app, `what` a fixed word for the journal. A panic in it ends only this call: the
@@ -43,6 +45,15 @@ pub fn contain<T>(what: &'static str, work: impl FnOnce() -> T) -> Option<T> {
         log::error!("a call from the system for {what} panicked, and only it ended");
     }
     done.ok()
+}
+
+/// The same for what fails where the system lacks a part the app can do without: the journal has it, and the window does
+/// not call it a failure of the app.
+pub fn contain_quietly<T>(what: &'static str, work: impl FnOnce() -> T) -> Option<T> {
+    let before = QUIET.replace(true);
+    let done = contain(what, work);
+    QUIET.set(before);
+    done
 }
 
 /// Whether a panic on `thread` ends this copy of the program: on the window's thread, unless inside `contain`.
@@ -152,7 +163,9 @@ pub fn install() {
             #[expect(clippy::exit, reason = "a panic on the window's thread ends this copy of the program")]
             std::process::exit(101);
         }
-        let _ = slint::invoke_from_event_loop(recover);
+        if !QUIET.get() {
+            let _ = slint::invoke_from_event_loop(recover);
+        }
     }));
 }
 
