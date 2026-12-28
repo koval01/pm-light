@@ -48,7 +48,8 @@ What this client defends against, how, and what it does not. It records the find
   before anything is checked; BER is rewritten as DER by a bounded reader of its own, so the strict parser sees only
   DER. SHA-1, MD5 and RSA under 2048 bits are refused rather than checked, and an algorithm not known is never called
   good. Signed attributes must name the content's type and digest exactly once, or the signature says nothing of the
-  file. Every name in a certificate is shown without control characters or marks that reorder text. The signatures
+  file. A signature that holds a copy of its content is checked against the file or the part of the mail beside it, not
+  against that copy, which could be another letter than the one shown. Every name in a certificate is shown without control characters or marks that reorder text. The signatures
   in the tests are made by OpenSSL (`scripts/signed-fixtures.sh`), with keys made up for them alone.
 - **Signed PDFs** (`proofs/signed/pdf.rs`): the PDF is not parsed. Each signature is found by its `/ByteRange`, which must
   start at the start of the file and end inside it, and the hole it leaves must be exactly one hexadecimal string, with

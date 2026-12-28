@@ -98,7 +98,7 @@ pub struct Signer {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
     pub signers: Vec<Signer>,
-    /// The signed content, when the signature holds it (`.p7m`, S/MIME of one part).
+    /// The content the signature holds (`.p7m`, S/MIME of one part). What stood beside it was checked instead, if any.
     pub attached: Option<Vec<u8>>,
     pub content_length: usize,
     /// The `From` of a signed mail, to set beside the certificate's address.
@@ -126,8 +126,8 @@ pub enum Failure {
 
 /// Checks a signature: CMS as DER, PEM or Base64, a whole S/MIME mail, or a PDF with the signatures it holds.
 ///
-/// `content` is the file a detached signature signs; it is not needed when the signature holds its content, and a PDF
-/// is its own.
+/// `content` is the file the signature signs; it is not needed when the signature holds its content, and a PDF is
+/// its own.
 ///
 /// # Errors
 /// When the input is not a signature that can be read; a signature that is read always gives a report, whatever it
@@ -209,7 +209,9 @@ fn read(bytes: &[u8], external: Option<&[u8]>) -> Result<Report, Failure> {
 
     let encapsulated = &signed.encap_content_info;
     let attached = encapsulated.econtent.as_ref().map(|content| content.value().to_vec());
-    let content = attached.as_deref().or(external).ok_or(Failure::NoContent)?;
+    // What stands beside a signature is what the person sees, so it goes before a copy the signature holds: a copy that
+    // differs would vouch for something else.
+    let content = external.or(attached.as_deref()).ok_or(Failure::NoContent)?;
     let signers = signed
         .signer_infos
         .0

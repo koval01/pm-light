@@ -1,5 +1,6 @@
 use super::{crlf, is_mail, two_parts};
 use crate::proofs::signed::{Failure, Verdict, check};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 
 fn fixture(name: &str) -> Vec<u8> {
     std::fs::read(format!("{}/src/proofs/signed/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
@@ -38,6 +39,22 @@ fn a_sender_that_tries_tricks_is_shown_without_them() {
 #[test]
 fn a_mail_changed_after_signing_is_a_change() {
     assert_eq!(verdicts(&fixture("smime-changed.eml")), Ok(vec![Verdict::Changed]));
+}
+
+/// A mail whose visible part is `part`, and whose signature holds the letter it signs.
+fn with_a_letter_inside_the_signature(part: &[u8]) -> Vec<u8> {
+    let signature = STANDARD.encode(fixture("ec256-attached.p7m"));
+    let head = "Content-Type: multipart/signed; protocol=\"application/pkcs7-signature\"; boundary=b\r\n\r\n--b\r\n";
+    let between = "\r\n--b\r\nContent-Type: application/pkcs7-signature\r\nContent-Transfer-Encoding: base64\r\n\r\n";
+    [head.as_bytes(), part, between.as_bytes(), signature.as_bytes(), b"\r\n--b--\r\n"].concat()
+}
+
+#[test]
+fn a_signature_of_a_letter_inside_it_does_not_vouch_for_the_one_shown() {
+    let changed = with_a_letter_inside_the_signature(&fixture("letter-changed.txt"));
+    assert_eq!(verdicts(&changed), Ok(vec![Verdict::Changed]));
+    let honest = with_a_letter_inside_the_signature(&fixture("letter.txt"));
+    assert_eq!(verdicts(&honest), Ok(vec![Verdict::Intact]));
 }
 
 #[test]
