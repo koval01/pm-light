@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 #
-# What CodeRabbit does here: it reads a pull request and writes what it finds. It changes, approves and merges nothing:
-# that is a person's to decide (AGENTS.md, "AI").
+# What CodeRabbit does here: it reads a pull request and writes what it finds. By itself it changes, approves and merges
+# nothing: that is a person's to decide (AGENTS.md, "AI").
 language: en-US
 tone_instructions: >-
   Be brief and factual. Report only what can go wrong and how: the input, the place, the outcome.
@@ -9,7 +9,8 @@ tone_instructions: >-
 
 reviews:
   profile: chill
-  # The description of a pull request is the author's, and says what AI did in it.
+  # The description of a pull request is the author's, and says what AI did in it. Only an author who writes
+  # "@coderabbitai summary" there, or "@coderabbitai" in the title, asks the bot to fill that place in.
   high_level_summary: false
   sequence_diagrams: false
   estimate_code_review_effort: false
