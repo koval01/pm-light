@@ -32,11 +32,15 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # macOS's runners are the slowest, and the checks one after another took the whole hour there. Its lints run here,
-  # beside its tests, and are required to merge as the builds are (.github/rulesets/main.json).
+  # The checks one after another took the whole hour on macOS and Windows. Their lints run here, beside their tests, and
+  # are required to merge as the builds are (.github/rulesets/main.json).
   lints:
-    name: Lints on macos-latest
-    runs-on: macos-latest
+    name: Lints on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,6 +54,7 @@ jobs:
         with:
           tool: cargo-deny
       - name: Lints
+        shell: bash
         run: scripts/check.sh lints
 
   build:
@@ -90,7 +95,7 @@ jobs:
 
       - name: Checks
         shell: bash
-        run: scripts/check.sh ${{ runner.os == 'macOS' && 'tests' || 'all' }}
+        run: scripts/check.sh ${{ runner.os == 'Linux' && 'all' || 'tests' }}
 
       - name: Build
         shell: bash

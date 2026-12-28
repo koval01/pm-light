@@ -17,7 +17,7 @@
 #
 #   scripts/check.sh            # all of it
 #   scripts/check.sh lints      # dependencies, format and lints alone
-#   scripts/check.sh tests      # the tests alone: CI runs the two halves at the same time on macOS (build.yml)
+#   scripts/check.sh tests      # the tests alone: CI runs the two halves at the same time on macOS and Windows
 set -euo pipefail
 cd "$(dirname "$0")/.."
 part=${1:-all}

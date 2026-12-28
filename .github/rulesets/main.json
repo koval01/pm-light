@@ -52,6 +52,9 @@
             "context": "Lints on macos-latest"
           },
           {
+            "context": "Lints on windows-latest"
+          },
+          {
             "context": "Build on windows-latest"
           },
           {
