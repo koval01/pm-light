@@ -515,6 +515,8 @@ with no sanitizer in front of them.
   heuristics. CI hands every release to VirusTotal, only after it is public, and its notes link the reports, whatever
   they say. The app itself sends nothing there. The links are no proof that a file is good: `SHA256SUMS` and the signed
   record of the build say where it came from.
+- **The `PKGBUILD` of a release** is a script that `makepkg` runs on the person's computer. It names the `.deb` by its SHA-256,
+  and is itself in `SHA256SUMS` and in the signed provenance, as the programs are. VirusTotal is not given it.
 
 ### Advisories in dependencies
 

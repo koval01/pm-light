@@ -6,6 +6,11 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Added
+
+- A release carries a `PKGBUILD`, with which `makepkg -si` installs PM Light on Arch Linux.
+- On a Mac, `brew install --cask koval01/tap/pm-light` installs it.
+
 ### Fixed
 
 - On Linux without the library of the tray icon (`libayatana-appindicator`) the app ended at its start. It now runs
