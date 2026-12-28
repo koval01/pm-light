@@ -7,6 +7,7 @@ each place needs. All of them hand out the files of a release, built by CI, and 
 | ---------------------- | ----------------------------------------------- | ----------------- |
 | AUR, `pm-light-bin`    | a PKGBUILD around the `.deb`                    | not submitted yet |
 | Arch, without the AUR  | the same PKGBUILD, a file of each release       | from 0.8.0 on     |
+| FlatPark               | their own Flatpak around the `.deb`             | offered           |
 | Homebrew, an own tap   | a cask around the macOS archive                 | offered           |
 | Winget                 | three manifests around the Windows archive      | in review         |
 | Microsoft Store        | an MSIX package, which the Store signs          | not submitted yet |
@@ -28,6 +29,10 @@ Each needs an account, and is a person's step:
 
 - **AUR.** It takes no new accounts for now (December 2026). Copy `recipes/aur/pm-light-bin/PKGBUILD` into a clone of
   `ssh://aur@aur.archlinux.org/pm-light-bin.git`, run `makepkg --printsrcinfo > .SRCINFO`, commit both and push.
+- **FlatPark.** [Their recipe](https://github.com/flatpark/flatpark/tree/main/registry/io.github.koval01.pm-light) takes
+  the program out of a release's `.deb`, by its SHA-256, and follows new releases by itself, pre-releases too. Read on
+  2026-12-28: it adds a tray library they built, and the folder the tray icon is handed over in, and changes nothing else.
+  The asset's name must keep ending in `-linux-x64.deb`.
 - **Homebrew.** The official casks take only apps that Apple has notarized, which this one is not. Our own repository
   [koval01/homebrew-tap](https://github.com/koval01/homebrew-tap) serves the same:
   `brew install --cask koval01/tap/pm-light`. After a release, copy `recipes/homebrew/Casks/pm-light.rb` into its
