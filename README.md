@@ -61,6 +61,8 @@ the macOS one is not notarized, so the system stops the first start:
 
 - **macOS:** open System Settings, Privacy & Security, and choose Open Anyway for PM Light. Or take the
   download's quarantine mark off: `xattr -dr com.apple.quarantine "/Applications/PM Light.app"`.
+  [Homebrew](https://brew.sh) installs it too: `brew install --cask koval01/tap/pm-light`. The first start is stopped
+  just the same.
 - **Windows:** SmartScreen warns of an unknown publisher: More info, then Run anyway. The author has run it on
   Windows 11; on Windows 10 it has run only on CI's machines.
 - **Linux:** install the `.deb` on Debian or Ubuntu (`sudo apt install ./pm-light-<version>-linux-x64.deb`) or the
