@@ -9,7 +9,9 @@ use crate::{
     send::{PublicKeyRow, encryption_is_off},
 };
 use proton_crypto_account::{
-    keys::{APIPublicAddressKeyGroup, APIPublicKey, PublicAddressKeyGroup, RecipientType, SKLKeyData},
+    keys::{
+        APIPublicAddressKeyGroup, APIPublicKey, PublicAddressKeyGroup, PublicAddressKeys, RecipientType, SKLKeyData,
+    },
     proton_crypto::crypto::{DataEncoding, PGPProviderSync, PublicKey},
 };
 
@@ -56,9 +58,7 @@ pub fn their_keys(mut answer: AllKeys, purpose: Purpose) -> Result<Theirs> {
     let at_proton = answer.proton_mx;
 
     let keys = answer.import(&pgp).map_err(Error::crypto)?;
-    if !agrees(&keys.address) || !keys.catch_all.as_ref().is_none_or(agrees) {
-        log::warn!("the keys of a person are not those of the list signed for them");
-    }
+    log::info!("the keys of a person are those of the list signed for them: {}", as_signed(&keys));
 
     let chosen = keys.into_inbox_keys(purpose == Purpose::Verifying);
     if chosen.recipient_type == RecipientType::Internal {
@@ -98,6 +98,10 @@ fn count(answer: &AllKeys) -> usize {
         + answer.unverified_keys.as_ref().map_or(0, |group| group.keys.len())
 }
 
+fn as_signed<K: PublicKey>(keys: &PublicAddressKeys<K>) -> bool {
+    agrees(&keys.address) && keys.catch_all.as_ref().is_none_or(agrees)
+}
+
 /// Whether the keys are exactly those of the list their owner signed: the same prints, flags and primary key, in any
 /// order. An address given up has a list that names none.
 fn agrees<K: PublicKey>(group: &PublicAddressKeyGroup<K>) -> bool {
@@ -110,7 +114,9 @@ fn agrees<K: PublicKey>(group: &PublicAddressKeyGroup<K>) -> bool {
         fingerprint: key.public_keys.key_fingerprint(),
         sha265_fingerprints: key.public_keys.sha256_key_fingerprints(),
     });
-    list.signed_key_list_data().is_ok_and(|listed| in_order(listed.0) == in_order(given.collect()))
+    // Counted before they are put in order: the list is as long as the server likes.
+    list.signed_key_list_data()
+        .is_ok_and(|listed| listed.0.len() == group.keys.len() && in_order(listed.0) == in_order(given.collect()))
 }
 
 fn in_order(mut keys: Vec<SKLKeyData>) -> Vec<SKLKeyData> {

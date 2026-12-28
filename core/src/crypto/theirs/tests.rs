@@ -205,6 +205,20 @@ fn a_key_the_signed_list_does_not_have_so_is_noticed() {
 }
 
 #[test]
+fn the_keys_of_the_whole_domain_have_a_list_of_their_own() {
+    let signed = |answer: Value| {
+        as_signed(&serde_json::from_value::<AllKeys>(answer).unwrap().import(&new_pgp_provider()).unwrap())
+    };
+    let honest = group(&[(GOOD, OTHER)]);
+    let unsigned = with(honest.clone(), "SignedKeyList", Value::Null);
+    let alice = answer(&[(GOOD, ALICE)], true);
+    assert!(signed(alice.clone()));
+    assert!(signed(with(alice.clone(), "CatchAll", honest)));
+    assert!(!signed(with(alice.clone(), "CatchAll", unsigned.clone())));
+    assert!(!signed(with(alice, "Address", unsigned)));
+}
+
+#[test]
 fn an_address_given_up_has_a_list_without_keys() {
     let mut given_up = group(&[(GOOD, ALICE)]);
     given_up["SignedKeyList"]["Data"] = Value::Null;

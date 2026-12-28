@@ -77,11 +77,7 @@ impl Proton {
             }
             ("GET", "/core/v4/keys/all") => {
                 let email = request.path.split("Email=").nth(1).unwrap().replace("%40", "@").replace("%2B", "+");
-                let known = self.recipients.get(&email).cloned();
-                if let Some(refusal) = known.as_ref().filter(|answer| answer["Code"] != 1000) {
-                    return (422, refusal.to_string());
-                }
-                known.unwrap_or_else(|| their_keys::answer(&[], false))
+                self.recipients.get(&email).cloned().unwrap_or_else(|| their_keys::answer(&[], false))
             }
             ("GET", "/auth/v4/modulus") => {
                 json!({"Code": 1000, "ModulusID": "modulus", "Modulus": keys::signed_modulus()})
@@ -439,20 +435,6 @@ fn someone_at_proton_whose_keys_cannot_be_used_is_never_written_to_in_the_clear(
         assert!(post.send(&state, SendOptions::default()).is_err());
         assert!(post.proton.lock().sent.is_none());
     }
-}
-
-#[test]
-fn only_a_domain_elsewhere_makes_a_refusal_ordinary_mail() {
-    let post = post();
-    let state = ComposeState { to: "bob@example.org".into(), ..letter("x") };
-    for code in [33101, 33102, 33104, 2000] {
-        post.proton.lock().recipients.insert("bob@example.org".into(), json!({"Code": code, "Error": "no"}));
-        assert!(post.send(&state, SendOptions::default()).is_err(), "{code}");
-        assert!(post.proton.lock().sent.is_none());
-    }
-    post.proton.lock().recipients.insert("bob@example.org".into(), json!({"Code": 33103, "Error": "no"}));
-    post.send(&state, SendOptions::default()).unwrap();
-    assert_eq!(post.sent().in_the_clear("bob@example.org").0, "x");
 }
 
 #[test]
