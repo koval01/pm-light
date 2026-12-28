@@ -37,8 +37,7 @@ pub(super) fn detached<P: PGPProviderSync>(
     signature: &[u8],
     sender_keys: &[String],
 ) -> (Result<(), VerificationError>, bool) {
-    let senders: Vec<P::PublicKey> =
-        sender_keys.iter().filter_map(|key| pgp.public_key_import(key, DataEncoding::Armor).ok()).collect();
+    let senders = super::theirs::readable(pgp, sender_keys);
     let checked = pgp
         .new_verifier()
         .with_verification_keys(&senders)

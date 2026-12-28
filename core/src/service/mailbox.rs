@@ -3,11 +3,18 @@
 use super::rows::RowOpens;
 use super::{
     Arc, Attachment, Deserialize, Engine, Error, Folder, KEPT_THREADS, ListOptions, MailStore, Message, MessageMeta,
-    MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES, OPENED_MESSAGES, Ordering, PathBuf, PublicKeyRow, Result,
-    STANDARD, Service, StreamExt, Value, api, encoded, images::settle_inline, is_inline_image, mail_store, on_worker,
-    safety, send, stream, text, to_data_url,
+    MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES, OPENED_MESSAGES, Ordering, PathBuf, Result, STANDARD, Service,
+    StreamExt, Value, api, encoded, images::settle_inline, is_inline_image, mail_store, on_worker, safety, send,
+    stream, text, to_data_url,
 };
-use crate::{crypto::SignatureStatus, html::placed::Placed, view::StoredList};
+use crate::{
+    crypto::{
+        SignatureStatus,
+        theirs::{AllKeys, Purpose, Theirs, their_keys},
+    },
+    html::placed::Placed,
+    view::StoredList,
+};
 use std::path::Path;
 
 mod arrivals;
@@ -16,6 +23,8 @@ mod opening;
 
 /// Never grouped, as `ALWAYS_MESSAGE_LABELS` in Proton's client.
 const ALWAYS_MESSAGES: [&str; 2] = ["drafts", "sent"];
+/// Proton's answer about someone whose domain is not kept at Proton (`KEY_GET_DOMAIN_EXTERNAL`).
+const DOMAIN_ELSEWHERE: i64 = 33103;
 const MAIL: &str = "mail";
 const LIST: &str = "list";
 
@@ -124,15 +133,15 @@ impl Service {
         }
     }
 
-    pub(super) async fn public_keys(&self, email: &str) -> Result<(u8, Vec<PublicKeyRow>)> {
-        #[derive(Deserialize, Default)]
-        #[serde(rename_all = "PascalCase", default)]
-        struct Reply {
-            recipient_type: u8,
-            keys: Vec<PublicKeyRow>,
+    /// Someone's keys at Proton. Never others: to find those, Proton asks the server of the person's domain, which
+    /// would so learn that a letter is being read or written.
+    pub(super) async fn keys_of(&self, email: &str, purpose: Purpose) -> Result<Theirs> {
+        let path = format!("/core/v4/keys/all?InternalOnly=1&Email={}", encoded(email));
+        match self.client.get::<AllKeys>(&path).await {
+            Ok(answer) => on_worker(move || their_keys(answer, purpose)).await,
+            Err(Error::Api { code: DOMAIN_ELSEWHERE, .. }) => Ok(Theirs::Outside),
+            Err(error) => Err(error),
         }
-        let reply: Reply = self.client.get(&format!("/core/v4/keys?Email={}", encoded(email))).await?;
-        Ok((reply.recipient_type, reply.keys))
     }
 
     /// Who may vouch for this sender. A failed lookup means "unknown", not "forged".
@@ -141,8 +150,10 @@ impl Service {
         if let Some(known) = self.sender_keys.lock().get(&key) {
             return known.clone();
         }
-        let keys = self.public_keys(email).await.map(|(_, keys)| send::trusted_keys_of(&keys));
-        let keys = keys.unwrap_or_default();
+        let keys = match self.keys_of(email, Purpose::Verifying).await {
+            Ok(Theirs::Inside(keys)) => send::trusted_keys_of(&keys),
+            _ => Vec::new(),
+        };
         self.sender_keys.lock().insert(key, keys.clone());
         keys
     }

@@ -2,10 +2,10 @@
 
 use super::{
     Address, Attachment, ComposeLabels, ComposeMode, ComposeState, Deserialize, Engine, Error, Form, Message, Method,
-    Outgoing, OwnAddress, Part, PasswordProtection, RECIPIENT_INTERNAL, Recipient, Result, STANDARD, SavedDraft,
-    SendOptions, Service, SimpleFilter, Uploaded, Value, api, compose, encoded, join_all, json, on_worker, send, sieve,
-    text,
+    Outgoing, OwnAddress, Part, PasswordProtection, Recipient, Result, STANDARD, SavedDraft, SendOptions, Service,
+    SimpleFilter, Uploaded, Value, api, compose, encoded, join_all, json, on_worker, send, sieve, text,
 };
+use crate::crypto::theirs::{Purpose, Theirs};
 
 impl Service {
     /// Holds a file's bytes until the draft is saved, so they cross the IPC boundary only once.
@@ -226,16 +226,15 @@ impl Service {
     }
 
     pub(super) async fn recipient_key(&self, email: String) -> Result<Recipient> {
-        let (kind, keys) = self.public_keys(&email).await?;
-        if kind != RECIPIENT_INTERNAL {
-            return Ok(Recipient { email, public_key: None });
-        }
-        let public_key = send::encryption_key_of(&keys).map(str::to_string);
-        // Ordinary mail inside Proton is only for those who turned encryption off themselves. With no key that can be
-        // used, the letter stays here instead of going out open.
-        if public_key.is_none() && !send::encryption_is_off(&keys) {
-            return Err(Error::other("This person's keys cannot be used for encryption"));
-        }
+        let public_key = match self.keys_of(&email, Purpose::Encrypting).await? {
+            // With no key that can be used, the letter stays here instead of going out open.
+            Theirs::Inside(keys) => Some(
+                send::encryption_key_of(&keys)
+                    .ok_or_else(|| Error::other("This person's keys cannot be used for encryption"))?
+                    .to_string(),
+            ),
+            Theirs::EncryptionOff | Theirs::Outside => None,
+        };
         Ok(Recipient { email, public_key })
     }
 

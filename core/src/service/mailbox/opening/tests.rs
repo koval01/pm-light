@@ -1,5 +1,5 @@
 use super::super::super::tests::{mailbox_at, runtime};
-use crate::crypto::{SignatureStatus, tests::letters};
+use crate::crypto::{SignatureStatus, tests::letters, theirs::tests as their_keys};
 use crate::model::Message;
 use crate::test_server::serve;
 use std::sync::Arc;
@@ -22,12 +22,12 @@ fn opened_with_subject(body: &str, senders: &[&str], subject: &str) -> Arc<Messa
         "Sender": {"Address": "sender@example.org"},
     }})
     .to_string();
-    let keys: Vec<_> = senders.iter().map(|key| serde_json::json!({"Flags": 3, "PublicKey": key})).collect();
-    let keys = serde_json::json!({"Code": 1000, "RecipientType": 2, "Keys": keys}).to_string();
+    let senders: Vec<_> = senders.iter().map(|key| (3, *key)).collect();
+    let keys = their_keys::answer(&senders, true).to_string();
     let server = serve(move |path, _| {
         if path.starts_with("/mail/v4/messages/m1") {
             Some((200, message.clone()))
-        } else if path.starts_with("/core/v4/keys") {
+        } else if path.starts_with("/core/v4/keys/all?InternalOnly=1&Email=") {
             Some((200, keys.clone()))
         } else {
             None

@@ -79,7 +79,7 @@ extra traffic.
 | `allowForwardedMessages` for flag 2^35                    | Web        | fixed                                                               |
 | Key order: the mail's address, other addresses, user keys | protonlite | assumption                                                          |
 | Signature: none, nothing to check with, valid, invalid    | Web        | fixed                                                               |
-| Sender keys from `/core/v4/keys`, except compromised ones | Go, Web    | fixed: pinned contact keys are not considered                       |
+| Sender keys as in Sending, except compromised ones        | Web        | fixed: pinned contact keys are not considered                       |
 | Attachments: key and data packets                         | Go, Web    | matches                                                             |
 | An attachment's `Signature`, in armor, over the file      | Web        | fixed: a key that is not the sender's is no failure here            |
 
@@ -126,7 +126,10 @@ extra traffic.
 | `POST /mail/v4/messages/{id}`: JSON                                  | Go      | matches; Web sends a form                    |
 | `DeliveryTime`, `AutoSaveContacts`                                   | Web     | fixed                                        |
 | Choosing the recipient key by `Flags`                                | Web     | fixed                                        |
-| `GET /core/v4/keys?Email=`                                           | Go      | assumption: Web moved to `/core/v4/keys/all` |
+| `GET /core/v4/keys/all?InternalOnly=1&Email=`, code 33103: elsewhere | Web     | matches; Web also asks others' servers (WKD) |
+| Which of those keys count: `into_inbox_keys` of Proton's crate       | Web     | matches `getPublicKeysEmailHelper`           |
+| Someone whose domain is at Proton, but without a key: not sent       | none    | Web sends it as ordinary mail                |
+| The keys against `SignedKeyList.Data`                                | Web     | a difference is only noted in the journal    |
 | `POST /mail/v4/attachments`: fields and the part name `blob`         | Go      | fixed                                        |
 | A picture in the text: `Disposition` `inline`, its `ContentID`, and `cid:` in the body | Go, Web | fixed, seen live                             |
 | `DELETE /mail/v4/attachments/{id}?MessageID=` for a file taken out   | Web     | fixed, seen live                             |

@@ -1,0 +1,120 @@
+//! Somebody else's keys, as Proton's server names them. Which of them count is settled by Proton's own crate, by the
+//! rules of its web client. What it leaves open is settled here, and always against sending in the clear.
+
+use super::new_pgp_provider;
+use crate::{
+    error::{Error, Result},
+    send::{PublicKeyRow, encryption_is_off},
+};
+use proton_crypto_account::{
+    keys::{APIPublicAddressKeyGroup, APIPublicKey, PublicAddressKeyGroup, RecipientType, SKLKeyData},
+    proton_crypto::crypto::{DataEncoding, PGPProviderSync, PublicKey},
+};
+
+/// The answer of `GET /core/v4/keys/all`.
+pub use proton_crypto_account::keys::APIPublicAddressKeys as AllKeys;
+
+/// Far more than anyone has. Reading a key costs time, and the server chooses how many it sends.
+const MOST_KEYS: usize = 100;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Purpose {
+    Encrypting,
+    /// Someone who turned encryption off still signs their mail.
+    Verifying,
+}
+
+/// Who someone is to the sender of a letter.
+#[derive(Clone, Debug)]
+pub enum Theirs {
+    /// Someone at Proton. With no keys here none could be used, and nothing may go to them in the clear.
+    Inside(Vec<PublicKeyRow>),
+    /// Someone at Proton who turned encryption off themselves.
+    EncryptionOff,
+    /// Someone elsewhere, who gets ordinary mail.
+    Outside,
+}
+
+pub(super) fn readable<P: PGPProviderSync>(pgp: &P, armored: &[String]) -> Vec<P::PublicKey> {
+    armored.iter().filter_map(|key| pgp.public_key_import(key, DataEncoding::Armor).ok()).collect()
+}
+
+pub fn their_keys(mut answer: AllKeys, purpose: Purpose) -> Result<Theirs> {
+    let named = count(&answer);
+    if named > MOST_KEYS {
+        return Err(Error::other("Proton named too many keys for one person"));
+    }
+    let pgp = new_pgp_provider();
+    // Proton's crate gives up over one key it cannot read, where its web client leaves out that key alone.
+    for keys in groups(&mut answer) {
+        keys.retain(|key| pgp.public_key_import(&key.public_key, DataEncoding::Armor).is_ok());
+    }
+    let some_unreadable = count(&answer) < named;
+    let turned_off = encryption_is_off(&answer.address_keys.keys.iter().map(row_of).collect::<Vec<_>>());
+    let at_proton = answer.proton_mx;
+
+    let keys = answer.import(&pgp).map_err(Error::crypto)?;
+    if !agrees(&keys.address) || !keys.catch_all.as_ref().is_none_or(agrees) {
+        log::warn!("the keys of a person are not those of the list signed for them");
+    }
+
+    let chosen = keys.into_inbox_keys(purpose == Purpose::Verifying);
+    if chosen.recipient_type == RecipientType::Internal {
+        let rows = chosen.public_keys.iter().map(|key| {
+            let armored = pgp.public_key_export(&key.public_keys, DataEncoding::Armor).map_err(Error::crypto)?;
+            let public_key = String::from_utf8(armored.as_ref().to_vec()).map_err(Error::crypto)?;
+            Ok(PublicKeyRow { flags: key.flags.to_u32(), public_key })
+        });
+        return Ok(Theirs::Inside(rows.collect::<Result<_>>()?));
+    }
+    // A key that could not be read may be the very one the letter should have been encrypted to.
+    Ok(if some_unreadable {
+        Theirs::Inside(Vec::new())
+    } else if chosen.is_internal_with_disabled_e2ee && turned_off {
+        Theirs::EncryptionOff
+    } else if at_proton {
+        Theirs::Inside(Vec::new())
+    } else {
+        Theirs::Outside
+    })
+}
+
+fn row_of(key: &APIPublicKey) -> PublicKeyRow {
+    PublicKeyRow { flags: key.flags.to_u32(), public_key: key.public_key.clone() }
+}
+
+fn groups(answer: &mut AllKeys) -> impl Iterator<Item = &mut Vec<APIPublicKey>> {
+    let catch_all = answer.catch_all_keys.as_mut().map(|group| &mut group.keys);
+    let unverified = answer.unverified_keys.as_mut().map(|group| &mut group.keys);
+    std::iter::once(&mut answer.address_keys.keys).chain(catch_all).chain(unverified)
+}
+
+fn count(answer: &AllKeys) -> usize {
+    let of = |group: &APIPublicAddressKeyGroup| group.keys.len();
+    of(&answer.address_keys)
+        + answer.catch_all_keys.as_ref().map_or(0, of)
+        + answer.unverified_keys.as_ref().map_or(0, |group| group.keys.len())
+}
+
+/// Whether the keys are exactly those of the list their owner signed: the same prints, flags and primary key, in any
+/// order. An address given up has a list that names none.
+fn agrees<K: PublicKey>(group: &PublicAddressKeyGroup<K>) -> bool {
+    let Some(list) = group.signed_key_list.as_ref().filter(|list| list.data.is_some()) else {
+        return group.keys.is_empty();
+    };
+    let given = group.keys.iter().map(|key| SKLKeyData {
+        primary: key.primary,
+        flags: key.flags,
+        fingerprint: key.public_keys.key_fingerprint(),
+        sha265_fingerprints: key.public_keys.sha256_key_fingerprints(),
+    });
+    list.signed_key_list_data().is_ok_and(|listed| in_order(listed.0) == in_order(given.collect()))
+}
+
+fn in_order(mut keys: Vec<SKLKeyData>) -> Vec<SKLKeyData> {
+    keys.sort_by_cached_key(|key| (key.fingerprint.to_string(), key.flags.to_u32(), key.primary));
+    keys
+}
+
+#[cfg(test)]
+pub(crate) mod tests;
