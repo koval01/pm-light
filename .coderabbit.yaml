@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# What CodeRabbit does here: it reads a pull request and writes what it finds. It changes, approves and merges nothing:
+# that is a person's to decide (AGENTS.md, "AI").
+language: en-US
+tone_instructions: >-
+  Be brief and factual. Report only what can go wrong and how: the input, the place, the outcome.
+  No praise, no style remarks, nothing that clippy or rustfmt already says.
+
+reviews:
+  profile: chill
+  # The description of a pull request is the author's, and says what AI did in it.
+  high_level_summary: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: false
+  in_progress_fortune: false
+  # A later push is read again only when asked: reviews are few.
+  auto_review:
+    auto_incremental_review: false
+  auto_approvals:
+    enabled: false
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+
+  # Others' code, translations and what a script writes.
+  path_filters:
+    - "!vendor/**"
+    - "!app/lang/**"
+    - "!app/components/**"
+    - "!site/lang/**"
+    - "!**/*.png"
+    - "!**/*.svg"
+    - "!Cargo.lock"
+
+  path_instructions:
+    - path: "**/*.rs"
+      instructions: |
+        Mail, file names, links, HTML and Proton's answers are hostile input. Look first for a size, depth or count
+        without a limit, a check that lets something through when it fails, and a panic someone else can trigger.
+        A secret, an address, a subject, a file name, mail text or a server's message may not reach a log, an error
+        shown in one, an argument or a URL.
+        A new `unsafe` block needs a reason why nothing else will do. Network goes through Tor when it is on, with no
+        way around it.
+    - path: "core/**/*.rs"
+      instructions: |
+        Key objects never leave `crypto.rs`, and cryptography is never written here, only called.
+    - path: "**/tests.rs"
+      instructions: |
+        A test must fail on broken code. Point out one that would pass with the code it guards removed, and a guard
+        tested only for what it lets through. `unwrap`, `expect` and indexing are allowed here.
+    - path: ".github/workflows/**"
+      instructions: |
+        Actions are pinned by commit, permissions are the least that work, and no text from an issue or a pull request
+        reaches a shell. A check made weaker is a finding.
+
+chat:
+  art: false
+  # It answers when it is asked.
+  auto_reply: false
+
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - AGENTS.md
+      - docs/DEVELOPMENT.md
+      - docs/SECURITY.md
+
+issue_enrichment:
+  auto_enrich:
+    enabled: false
+  planning:
+    enabled: false
+  labeling:
+    auto_apply_labels: false
