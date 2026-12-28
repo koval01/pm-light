@@ -98,7 +98,7 @@ pub struct Signer {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
     pub signers: Vec<Signer>,
-    /// The signed content, when the signature holds it (`.p7m`, S/MIME of one part).
+    /// The content the signature holds (`.p7m`, S/MIME of one part). What stood beside it was checked instead, if any.
     pub attached: Option<Vec<u8>>,
     pub content_length: usize,
     /// The `From` of a signed mail, to set beside the certificate's address.
