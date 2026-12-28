@@ -6,12 +6,15 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
 ### Security
 
 - Touch ID is now held by the Mac's Secure Enclave. Before, with Touch ID on, the key that opens the saved session lay in
   the keychain beside it, so whoever could read the keychain needed neither the finger nor the app password. The first
   unlock after the update asks for the password, changes these keys and reads the mail kept on disk anew. Touch ID stays
-  on. After a change of the fingers known to the Mac it has to be turned on again.
+  on. After a change of the fingers known to the Mac it has to be turned on again
+  ([GHSA-jgjq-vmpp-chj9](https://github.com/koval01/pm-light/security/advisories/GHSA-jgjq-vmpp-chj9)).
 - On Linux another program of the same person can no longer cut the app off from the desktop with one odd D-Bus message,
   after which notifications, the theme and the desktop's own dialogs stopped until a restart
   ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724), in `zbus`).
@@ -379,7 +382,8 @@ The first release. The builds are not signed by Apple or Microsoft, and the macO
 - An hour of random use on macOS, Windows and Linux, with every connection traced on Linux, reaches only Proton and
   Quad9, or through Tor only Tor's relays and directories.
 
-[Unreleased]: https://github.com/koval01/pm-light/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/koval01/pm-light/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/koval01/pm-light/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/koval01/pm-light/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/koval01/pm-light/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/koval01/pm-light/compare/v0.4.0...v0.5.0
