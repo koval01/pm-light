@@ -9,7 +9,7 @@ A fixed vulnerability is always listed, with its advisory.
 ### Fixed
 
 - On Linux without the library of the tray icon (`libayatana-appindicator`) the app ended at its start. It now runs
-  without the icon.
+  without the icon, and closing the window then quits the app instead of hiding it where nothing brings it back.
 
 ## [0.7.0] - 2026-12-28
 

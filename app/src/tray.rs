@@ -95,6 +95,11 @@ pub fn wanted() -> bool {
     crate::preferences::get().tray_icon(cfg!(target_os = "macos"))
 }
 
+/// Whether a hidden window can be brought back: by the icon that is there, or by the Dock.
+pub fn brings_back() -> bool {
+    cfg!(target_os = "macos") || TRAY.with_borrow(Option::is_some)
+}
+
 /// The icon taken away, as the settings ask.
 pub fn remove() {
     TRAY.set(None);

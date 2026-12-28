@@ -1,6 +1,11 @@
 use super::*;
 
 #[test]
+fn without_an_icon_only_the_dock_brings_a_window_back() {
+    assert_eq!(brings_back(), cfg!(target_os = "macos"));
+}
+
+#[test]
 fn builds_plain_and_marked_choice_entries() {
     let options = [String::from("System"), String::from("English"), String::from("Deutsch")];
     assert_eq!(
