@@ -110,9 +110,9 @@ fn a_signature_that_holds_its_letter_needs_no_other() {
         let report = check(&fixture(name), None).unwrap();
         assert_eq!(verdicts(&report), [Verdict::Intact], "{name}");
         assert_eq!(report.attached, Some(letter()), "{name}");
-        // A file given beside it changes nothing: the letter inside is what was signed.
-        let beside = check(&fixture(name), Some(b"something else")).unwrap();
-        assert_eq!(verdicts(&beside), [Verdict::Intact], "{name}");
+        // A file given beside it is what is asked about: the letter inside does not vouch for another.
+        assert_eq!(verdicts(&detached(name)), [Verdict::Intact], "{name}");
+        assert_eq!(verdicts(&of_changed_letter(name)), [Verdict::Changed], "{name}");
     }
 }
 
