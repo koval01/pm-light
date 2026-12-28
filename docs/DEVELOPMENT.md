@@ -195,7 +195,8 @@ fenced off whole. Before a change is pushed: `scripts/check.sh`, `scripts/platfo
 window, a look at the bundle running.
 
 `.github/workflows/build.yml` does the same on macOS, Windows and Linux on every push to main and every pull request,
-with the dependencies cached from main. There it starts the debug build the tests made; the release profile, a quarter
+with the dependencies cached from main. On macOS and Windows, the slowest, `check.sh lints` and `check.sh tests`
+run at the same time as two jobs, both required. Every system starts the debug build the tests made; the release profile, a quarter
 of an hour of whole-program optimisation, is built only for a release. It starts the app on each with `--check-picture`, which draws a made-up mail through the system's web engine, and
 `--check-window`, which maximises the window, makes it full screen and brings it back while CI photographs each: read
 the `window-*.png`, `picture.png` and the screens after a change that touches them. `security.yml` runs cargo-deny, gitleaks and zizmor,
