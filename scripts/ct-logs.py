@@ -15,7 +15,6 @@ import subprocess
 import tempfile
 import urllib.request
 
-SOURCE = "https://www.gstatic.com/ct/log_list/v3/"
 KEY = """-----BEGIN PUBLIC KEY-----
 MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAsu0BHGnQ++W2CTdyZyxv
 HHRALOZPlnu/VMVgo2m+JZ8MNbAOH2cgXb8mvOj8flsX/qPMuKIaauO+PwROMjiq
@@ -32,13 +31,18 @@ K0RlqbFDl2JXMBquwlQpm8u5wrsic1ksIv9z8x9zh4PJqNpCah0ciemI3YGRQqSe
 -----END PUBLIC KEY-----
 """
 OUT = pathlib.Path(__file__).parent.parent / "core/src/transparency/logs.json"
+# The list is about 70 KB.
+MOST = 4 * 1024 * 1024
 # What comes before the point in the key of a log on P-256, as nearly all of them are.
 P256 = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d030107034200")
 
 
-def fetch(name: str) -> bytes:
-    with urllib.request.urlopen(SOURCE + name, timeout=30) as answer:
-        return answer.read(4 * 1024 * 1024)
+def fetch() -> tuple[bytes, bytes]:
+    """The list and its signature."""
+    with urllib.request.urlopen("https://www.gstatic.com/ct/log_list/v3/log_list.json", timeout=30) as answer:
+        listed = answer.read(MOST)
+    with urllib.request.urlopen("https://www.gstatic.com/ct/log_list/v3/log_list.sig", timeout=30) as answer:
+        return listed, answer.read(MOST)
 
 
 def check(listed: bytes, signature: bytes) -> None:
@@ -53,8 +57,8 @@ def check(listed: bytes, signature: bytes) -> None:
 
 
 def main() -> None:
-    listed = fetch("log_list.json")
-    check(listed, fetch("log_list.sig"))
+    listed, signature = fetch()
+    check(listed, signature)
     parsed = json.loads(listed)
     logs = []
     for operator in parsed["operators"]:
