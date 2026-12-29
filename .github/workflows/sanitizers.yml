@@ -24,6 +24,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # The same as in fuzz.yml, which says why it has a date.
+  NIGHTLY: nightly-2026-12-28
 
 jobs:
   core:
@@ -35,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Nightly compiler with its sources
-        run: rustup toolchain install nightly --profile minimal --component rust-src
+        run: rustup toolchain install "$NIGHTLY" --profile minimal --component rust-src
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: sanitizer-core
@@ -54,7 +56,7 @@ jobs:
           ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:detect_stack_use_after_return=1:detect_odr_violation=1:fast_unwind_on_malloc=0
           # What Stylo leaks on purpose, and nothing else: each file says why.
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan.supp
-        run: cargo +nightly test --locked -Zbuild-std -p pm-light-core --features proofs --lib --target x86_64-unknown-linux-gnu
+        run: cargo "+$NIGHTLY" test --locked -Zbuild-std -p pm-light-core --features proofs --lib --target x86_64-unknown-linux-gnu
 
   app:
     name: App's unsafe calls under AddressSanitizer on ${{ matrix.os }}
@@ -79,7 +81,7 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
             libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libdbus-1-dev
       - name: Nightly compiler
-        run: rustup toolchain install nightly --profile minimal
+        run: rustup toolchain install "$NIGHTLY" --profile minimal
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: sanitizer-app
@@ -104,7 +106,7 @@ jobs:
               --config 'profile.dev.package.tor-keymgr.rustflags=["-Cllvm-args=-asan-globals=0"]' \
               --config 'profile.dev.package.tor-hsclient.rustflags=["-Cllvm-args=-asan-globals=0"]'
           fi
-          cargo +nightly test "$@" --locked -p pm-light --bins --test zoom --target "$TARGET"
+          cargo "+$NIGHTLY" test "$@" --locked -p pm-light --bins --test zoom --target "$TARGET"
 
   # The hostile mail, HTML, CSS and files, which never run on a machine of a person: built with network, then run
   # in a container with none, a read-only file system, no capabilities and hard limits (scripts/attacks.sh).
@@ -136,8 +138,8 @@ jobs:
           persist-credentials: false
       - name: Nightly compiler with Miri
         run: |
-          rustup toolchain install nightly --profile minimal --component miri,rust-src
-          cargo +nightly miri setup
+          rustup toolchain install "$NIGHTLY" --profile minimal --component miri,rust-src
+          cargo "+$NIGHTLY" miri setup
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: miri
@@ -157,6 +159,6 @@ jobs:
           MIRIFLAGS: -Zmiri-disable-isolation -Zmiri-tree-borrows
           MODULE: ${{ matrix.module }}
         run: |
-          cargo +nightly miri test --locked -p pm-light-core --lib -- "$MODULE::" \
+          cargo "+$NIGHTLY" miri test --locked -p pm-light-core --lib -- "$MODULE::" \
             --skip mime::tests::a_flood_of_parts_is_cut_off \
             --skip mime::tests::nesting_past_the_limit_stops_instead_of_overflowing_the_stack

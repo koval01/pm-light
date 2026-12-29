@@ -249,6 +249,10 @@ pasted codes. It is a workspace of its own and needs a nightly compiler: `cargo 
 every target for a minute on each push and for ten once a day (`.github/workflows/fuzz.yml`). A new parser of outside
 input gets a target there.
 
+The nightly compiler of the fuzzers and the sanitizers has a date, `NIGHTLY` in `fuzz.yml` and `sanitizers.yml`: a new
+one may refuse a dependency, and then fails every pull request at once. To raise it, write a later date into both and
+let their checks pass.
+
 Threats, findings and known limits are in `docs/SECURITY.md`: update it with every security change.
 
 ## The account check
