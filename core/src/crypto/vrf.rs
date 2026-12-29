@@ -22,10 +22,10 @@ pub fn place(key: &[u8; 32], name: &[u8], proof: &[u8; PROOF]) -> Option<[u8; 64
     let c = Scalar::from_bytes_mod_order(widened(challenge)?);
     let s = Option::<Scalar>::from(Scalar::from_canonical_bytes(response.try_into().ok()?))?;
 
-    let h = to_curve(key, name)?;
+    let named = to_curve(key, name)?;
     let u = EdwardsPoint::mul_base(&s) - point(*key)? * c;
-    let v = h * s - gamma * c;
-    let points = [h, gamma, u, v].map(|point| point.compress().to_bytes());
+    let v = named * s - gamma * c;
+    let points = [named, gamma, u, v].map(|point| point.compress().to_bytes());
     let expected = hashed(CHALLENGE, &points.each_ref().map(<[u8; 32]>::as_slice));
     if !expected.starts_with(challenge) {
         return None;
@@ -52,7 +52,7 @@ fn widened(challenge: &[u8; 16]) -> Option<[u8; 32]> {
 /// Every hash of the suite begins with its number, 3, and the step's, and ends with a zero.
 fn hashed(step: u8, parts: &[&[u8]]) -> [u8; 64] {
     let start = Sha512::new().chain_update([3, step]);
-    parts.iter().fold(start, |hash, part| hash.chain_update(part)).chain_update([0]).finalize().into()
+    parts.iter().fold(start, Digest::chain_update).chain_update([0]).finalize().into()
 }
 
 #[cfg(test)]

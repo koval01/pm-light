@@ -65,7 +65,7 @@ fn a_hash_that_cannot_be_read_is_refused() {
         for change in [
             Epoch { tree_hash: bad.clone(), ..epoch() },
             Epoch { chain_hash: bad.clone(), ..epoch() },
-            Epoch { prev_chain_hash: bad.clone(), ..epoch() },
+            Epoch { prev_chain_hash: bad, ..epoch() },
         ] {
             assert_eq!(change.check(THEN + 3600, &logs()).unwrap_err(), Fault::Unreadable);
         }

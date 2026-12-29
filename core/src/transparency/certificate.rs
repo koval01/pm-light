@@ -12,7 +12,7 @@ const MOST_CERTIFICATES: usize = 8;
 /// The longest that Proton lets pass between two roots, in seconds.
 const OLDEST: u64 = 72 * 60 * 60;
 
-/// The owners of the roots in Mozilla's list, by the number Proton gives each authority: Let's Encrypt and ZeroSSL.
+/// The owners of the roots in Mozilla's list, by the number Proton gives each authority: Let's Encrypt and `ZeroSSL`.
 const fn owners(issuer: u8) -> &'static [&'static str] {
     match issuer {
         0 => &["ISRG"],
