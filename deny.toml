@@ -65,7 +65,7 @@ allow-build-scripts = [
     "icu_normalizer_data", "icu_properties_data", "icu_segmenter_data", "inotify-sys", "javascriptcore-rs-sys",
     "jni", "jni-macros", "jni-sys@0.3", "khronos_api", "libc", "libdbus-sys", "liblzma-sys", "libm", "libmimalloc-sys",
     "libsqlite3-sys", "mac-notification-sys", "memoffset", "mime_guess", "muda", "naga", "nix", "ntapi",
-    "num-bigint-dig", "num-traits", "objc-sys", "objc2@0.6", "objc2-exception-helper", "orbclient", "pango-sys",
+    "num-bigint-dig", "num-traits", "objc-sys", "objc2@0.6", "objc2-exception-helper", "oid-registry", "orbclient", "pango-sys",
     "parking_lot_core", "paste", "portable-atomic", "portable-atomic-util", "prettyplease", "proc-macro-error",
     "proc-macro-error-attr", "proc-macro2", "pulldown-cmark", "quote", "radium", "rayon-core",
     "reed-solomon-erasure", "rfd", "rspolib", "rustix", "rustls", "rustversion", "selectors", "serde",
