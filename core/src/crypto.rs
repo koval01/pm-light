@@ -7,9 +7,6 @@ pub(crate) mod signature;
 pub mod theirs;
 pub(crate) mod vrf;
 
-pub use signature::SignatureStatus;
-use signature::status_of;
-
 use crate::error::{Error, Result};
 use parking_lot::RwLock;
 #[cfg(feature = "proofs")]
@@ -27,6 +24,8 @@ use proton_crypto_account::{
     salts::{KeySecret, Salt, Salts},
 };
 use serde::Deserialize;
+pub use signature::SignatureStatus;
+use signature::status_of;
 use std::{
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},

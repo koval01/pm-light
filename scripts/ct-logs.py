@@ -15,7 +15,6 @@ import pathlib
 import subprocess
 import sys
 import tempfile
-import urllib.request
 
 KEY = """-----BEGIN PUBLIC KEY-----
 MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAsu0BHGnQ++W2CTdyZyxv
@@ -33,18 +32,17 @@ K0RlqbFDl2JXMBquwlQpm8u5wrsic1ksIv9z8x9zh4PJqNpCah0ciemI3YGRQqSe
 -----END PUBLIC KEY-----
 """
 OUT = pathlib.Path(__file__).parent.parent / "core/src/transparency/logs.json"
+SOURCE = "https://www.gstatic.com/ct/log_list/v3/log_list"
 # The list is about 70 KB.
 MOST = 4 * 1024 * 1024
 # What comes before the point in the key of a log on P-256, as nearly all of them are.
 P256 = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d030107034200")
 
 
-def fetch() -> tuple[bytes, bytes]:
-    """The list and its signature."""
-    with urllib.request.urlopen("https://www.gstatic.com/ct/log_list/v3/log_list.json", timeout=30) as answer:
-        listed = answer.read(MOST)
-    with urllib.request.urlopen("https://www.gstatic.com/ct/log_list/v3/log_list.sig", timeout=30) as answer:
-        return listed, answer.read(MOST)
+def fetch(address: str) -> bytes:
+    # curl, held to HTTPS and following no redirects: urllib would open a file:// address as well.
+    ask = ["curl", "--proto", "=https", "--fail", "--silent", "--show-error", "--max-time", "30"]
+    return subprocess.run([*ask, "--max-filesize", str(MOST), address], check=True, capture_output=True).stdout
 
 
 def openssl(*arguments: object) -> None:
@@ -121,7 +119,7 @@ def test() -> None:
 
 
 def main() -> None:
-    kept = renewed(*fetch(), KEY)
+    kept = renewed(fetch(SOURCE + ".json"), fetch(SOURCE + ".sig"), KEY)
     OUT.write_text(json.dumps(kept, indent=1) + "\n")
     print(f"{len(kept['logs'])} logs of version {kept['version']}, published {kept['published']}")
 
