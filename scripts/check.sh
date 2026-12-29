@@ -62,6 +62,7 @@ if [ "$part" != lints ]; then
     python3 -I scripts/upstream.py --test
     python3 -I scripts/dependencies.py --test
     python3 -I scripts/proton-keys.py --test
+    python3 -I scripts/ct-logs.py --test
     python3 -I scripts/store-recipes.py --self-test
     python3 -I scripts/pack-msix.py --self-test
 fi

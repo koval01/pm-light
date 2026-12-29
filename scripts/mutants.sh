@@ -52,13 +52,13 @@ FILES=(
     core/src/service/protection.rs
     core/src/crypto/certified.rs
     core/src/crypto/theirs.rs
+    core/src/crypto/vrf.rs
     core/src/service/mailbox/keys.rs
     core/src/transparency.rs
     core/src/transparency/certificate.rs
     core/src/transparency/logs.rs
     core/src/transparency/timestamps.rs
     core/src/transparency/tree.rs
-    core/src/transparency/vrf.rs
     core/src/proofs/signed.rs
     core/src/proofs/signed/ber.rs
     core/src/proofs/signed/algorithm.rs

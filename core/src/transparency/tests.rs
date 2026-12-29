@@ -1,5 +1,5 @@
 use super::*;
-use logs::tests::logs;
+use logs::tests::{logs, logs_of};
 
 /// When Proton had the certificate of its epoch 1509, in March 2024.
 const THEN: u64 = 1_709_529_634;
@@ -25,6 +25,13 @@ fn an_epoch_of_protons_is_taken() {
     let root = epoch().check(THEN + 3600, &logs()).unwrap();
     assert_eq!(crate::hex(&root.hash), epoch().tree_hash);
     assert_eq!(root.issued, 1_709_526_053);
+}
+
+#[test]
+fn an_epoch_is_not_judged_by_an_old_list_of_logs() {
+    let now = THEN + 3600;
+    assert!(epoch().check(now, &logs_of(now - 70 * 86_400)).is_ok());
+    assert_eq!(epoch().check(now, &logs_of(now - 70 * 86_400 - 1)).unwrap_err(), Fault::OldLogs);
 }
 
 #[test]

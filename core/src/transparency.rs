@@ -10,7 +10,6 @@ mod certificate;
 pub mod logs;
 mod timestamps;
 mod tree;
-mod vrf;
 
 pub use tree::{Claim, Proof};
 
@@ -46,6 +45,9 @@ pub enum Fault {
     Logs,
     #[error("the root is too old")]
     Old,
+    /// Says nothing of the root: only a newer version of the app could tell.
+    #[error("the list of public logs is too old")]
+    OldLogs,
 }
 
 /// The state of the tree at one time, as Proton gives it.
@@ -73,6 +75,9 @@ pub struct Root {
 impl Epoch {
     /// `now` is in seconds since 1970.
     pub fn check(&self, now: u64, logs: &Logs) -> Result<Root, Fault> {
+        if !logs.is_fresh(now) {
+            return Err(Fault::OldLogs);
+        }
         let read = |text: &str| from_hex::<32>(text).ok_or(Fault::Unreadable);
         let (hash, before, chain) = (read(&self.tree_hash)?, read(&self.prev_chain_hash)?, read(&self.chain_hash)?);
         if sha256(&[&before, &hash]) != chain {
@@ -91,7 +96,7 @@ fn sha256(parts: &[&[u8]]) -> [u8; 32] {
 }
 
 /// Exactly `N` bytes written as hexadecimal, or nothing.
-fn from_hex<const N: usize>(text: &str) -> Option<[u8; N]> {
+pub(crate) fn from_hex<const N: usize>(text: &str) -> Option<[u8; N]> {
     if text.len() != N * 2 {
         return None;
     }

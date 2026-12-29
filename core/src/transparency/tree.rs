@@ -3,7 +3,8 @@
 //! A leaf's way down is the first 28 bytes of the name's place and the number of the list, so the lists of a name lie
 //! side by side, one after another.
 
-use super::{Fault, PLACES_KEY, Root, from_hex, sha256, vrf};
+use super::{Fault, PLACES_KEY, Root, from_hex, sha256};
+use crate::crypto::vrf;
 use serde::Deserialize;
 
 /// One step for each bit of the way.

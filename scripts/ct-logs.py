@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Renews the Certificate Transparency logs that Key Transparency trusts (core/src/transparency/logs.json).
 
-    scripts/ct-logs.py
+    scripts/ct-logs.py          writes the list anew
+    scripts/ct-logs.py --test   checks its own rules, without the network
 
 They come from the list Google publishes for Chrome. Its signature is checked with openssl by the key below, which was
 published beside the list. Run it before every release: the app stops trusting a list older than 70 days.
@@ -12,6 +13,7 @@ import hashlib
 import json
 import pathlib
 import subprocess
+import sys
 import tempfile
 import urllib.request
 
@@ -45,38 +47,84 @@ def fetch() -> tuple[bytes, bytes]:
         return listed, answer.read(MOST)
 
 
-def check(listed: bytes, signature: bytes) -> None:
+def openssl(*arguments: object) -> None:
+    subprocess.run(["openssl", *map(str, arguments)], check=True, capture_output=True)
+
+
+def check(listed: bytes, signature: bytes, key: str) -> None:
     with tempfile.TemporaryDirectory() as folder:
         at = pathlib.Path(folder)
-        for name, content in (("key", KEY.encode()), ("list", listed), ("signature", signature)):
+        for name, content in (("key", key.encode()), ("list", listed), ("signature", signature)):
             (at / name).write_bytes(content)
-        subprocess.run(
-            ["openssl", "dgst", "-sha256", "-verify", at / "key", "-signature", at / "signature", at / "list"],
-            check=True,
-        )
+        openssl("dgst", "-sha256", "-verify", at / "key", "-signature", at / "signature", at / "list")
 
 
-def main() -> None:
-    listed, signature = fetch()
-    check(listed, signature)
+def renewed(listed: bytes, signature: bytes, key: str) -> dict:
+    """What the app keeps of the list, once its signature and the logs' numbers hold."""
+    check(listed, signature, key)
     parsed = json.loads(listed)
     logs = []
     for operator in parsed["operators"]:
         for log in operator["logs"] + operator["tiled_logs"]:
             if not log["state"].keys() & {"usable", "qualified", "readonly"}:
                 continue
-            key = base64.b64decode(log["key"], validate=True)
-            if hashlib.sha256(key).digest() != base64.b64decode(log["log_id"], validate=True):
-                raise SystemExit(f"{log['description']}: its number is not the hash of its key")
-            if not key.startswith(P256) or len(key) != len(P256) + 65:
+            log_key = base64.b64decode(log["key"], validate=True)
+            if hashlib.sha256(log_key).digest() != base64.b64decode(log["log_id"], validate=True):
+                raise ValueError(f"{log['description']}: its number is not the hash of its key")
+            if not log_key.startswith(P256) or len(log_key) != len(P256) + 65:
                 print(f"left out, not on P-256: {log['description']}")
                 continue
-            point = base64.b64encode(key.removeprefix(P256)).decode()
+            point = base64.b64encode(log_key.removeprefix(P256)).decode()
             logs.append({"name": log["description"], "id": log["log_id"], "point": point})
-    kept = {"version": parsed["version"], "published": parsed["log_list_timestamp"], "logs": logs}
+    return {"version": parsed["version"], "published": parsed["log_list_timestamp"], "logs": logs}
+
+
+def test() -> None:
+    def log(name: str, key: bytes, state: str, number: bytes | None = None) -> dict:
+        number = number or hashlib.sha256(key).digest()
+        texts = [base64.b64encode(part).decode() for part in (key, number)]
+        return {"description": name, "key": texts[0], "log_id": texts[1], "state": {state: {}}}
+
+    def listing(*logs: dict) -> bytes:
+        operators = [{"logs": logs[:1], "tiled_logs": logs[1:]}]
+        return json.dumps({"version": "1", "log_list_timestamp": "now", "operators": operators}).encode()
+
+    def refused(error: type[Exception], *arguments: object) -> None:
+        try:
+            renewed(*arguments)
+        except error:
+            return
+        raise SystemExit("self-test: took what it has to refuse")
+
+    with tempfile.TemporaryDirectory() as folder:
+        at = pathlib.Path(folder)
+        openssl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", at / "secret")
+        openssl("ec", "-in", at / "secret", "-pubout", "-out", at / "public")
+        public = (at / "public").read_text()
+
+        def signed(content: bytes) -> bytes:
+            (at / "list").write_bytes(content)
+            openssl("dgst", "-sha256", "-sign", at / "secret", "-out", at / "signature", at / "list")
+            return (at / "signature").read_bytes()
+
+        good = P256 + bytes([4]) + bytes(64)
+        content = listing(log("a", good, "usable"), log("b", good, "retired"), log("c", good + b"0", "usable"))
+        signature = signed(content)
+        kept = renewed(content, signature, public)
+        if [one["name"] for one in kept["logs"]] != ["a"] or len(base64.b64decode(kept["logs"][0]["point"])) != 65:
+            raise SystemExit("self-test: kept other logs than it should")
+        refused(subprocess.CalledProcessError, content + b" ", signature, public)
+        refused(subprocess.CalledProcessError, content, signature, KEY)
+        wrong = listing(log("a", good, "usable", bytes(32)))
+        refused(ValueError, wrong, signed(wrong), public)
+    print("self-test passed")
+
+
+def main() -> None:
+    kept = renewed(*fetch(), KEY)
     OUT.write_text(json.dumps(kept, indent=1) + "\n")
-    print(f"{len(logs)} logs of version {parsed['version']}, published {parsed['log_list_timestamp']}")
+    print(f"{len(kept['logs'])} logs of version {kept['version']}, published {kept['published']}")
 
 
 if __name__ == "__main__":
-    main()
+    test() if sys.argv[1:] == ["--test"] else main()

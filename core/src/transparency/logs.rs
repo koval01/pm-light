@@ -6,14 +6,14 @@ use std::{collections::HashMap, sync::LazyLock};
 
 /// How long a list may be trusted, in seconds, as in Proton's web client. After that a new log could be missing, and
 /// an honest certificate would look like a false one.
-const LASTS: i64 = 70 * 24 * 60 * 60;
+const LASTS: u64 = 70 * 24 * 60 * 60;
 
 static BUILT_IN: LazyLock<Logs> = LazyLock::new(|| Logs::read(include_str!("logs.json")).unwrap_or_default());
 
 /// The logs' keys on the curve P-256, by the logs' numbers.
 #[derive(Debug, Default)]
 pub struct Logs {
-    published: i64,
+    published: u64,
     keys: HashMap<[u8; 32], Vec<u8>>,
 }
 
@@ -24,8 +24,7 @@ impl Logs {
     }
 
     /// Whether the list still says which logs there are. `now` is in seconds since 1970.
-    #[must_use]
-    pub const fn is_fresh(&self, now: i64) -> bool {
+    pub(super) const fn is_fresh(&self, now: u64) -> bool {
         now.saturating_sub(self.published) <= LASTS
     }
 
@@ -50,7 +49,7 @@ impl Logs {
             .iter()
             .map(|log| Some((STANDARD.decode(&log.id).ok()?.try_into().ok()?, STANDARD.decode(&log.point).ok()?)));
         let published: jiff::Timestamp = listed.published.parse().ok()?;
-        Some(Self { published: published.as_second(), keys: keys.collect::<Option<_>>()? })
+        Some(Self { published: published.as_second().try_into().ok()?, keys: keys.collect::<Option<_>>()? })
     }
 }
 

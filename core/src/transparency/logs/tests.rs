@@ -1,5 +1,10 @@
 use super::*;
 
+/// The same logs, listed at another time.
+pub fn logs_of(published: u64) -> Logs {
+    Logs { published, ..logs() }
+}
+
 /// The logs that signed the samples, two of them long closed.
 pub fn logs() -> Logs {
     Logs::read(include_str!("../samples/logs.json")).unwrap()
@@ -30,6 +35,7 @@ fn a_broken_list_is_refused_whole() {
     };
     let id = STANDARD.encode([1; 32]);
     assert!(list("2026-12-28T13:41:29Z", &id, "BAAA").is_some_and(|logs| logs.key(&[1; 32]).is_some()));
+    assert!(list("1969-12-28T13:41:29Z", &id, "BAAA").is_none());
     assert!(list("yesterday", &id, "BAAA").is_none());
     assert!(list("2026-12-28T13:41:29Z", "AQEB", "BAAA").is_none());
     assert!(list("2026-12-28T13:41:29Z", &id, "?").is_none());

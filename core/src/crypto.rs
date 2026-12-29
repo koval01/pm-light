@@ -5,6 +5,7 @@
 pub mod certified;
 pub(crate) mod signature;
 pub mod theirs;
+pub(crate) mod vrf;
 
 pub use signature::SignatureStatus;
 use signature::status_of;

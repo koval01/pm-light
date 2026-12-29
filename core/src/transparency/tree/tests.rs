@@ -1,5 +1,5 @@
 use super::*;
-use crate::transparency::vrf::tests::EXAMPLES;
+use crate::crypto::vrf::tests::EXAMPLES;
 use sha2::{Digest, Sha256};
 
 const LIST: &str = r#"[{"Primary":1}]"#;
