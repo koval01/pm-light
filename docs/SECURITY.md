@@ -469,7 +469,9 @@ with no sanitizer in front of them.
 - **The toolkit's strings cannot be wiped.** A password typed into a Slint field lives in its strings until they are
   freed. The mail's webview frees a mail when the engine chooses.
 - **Password-protected mail** keeps its password as a plain string while sending.
-- **Key trust is the server's word.** Recipient keys come from `/core/v4/keys`, with no key transparency check.
+- **Key trust is the server's word.** Recipient keys come from `/core/v4/keys/all`. They are compared with the list their
+  owner signed, but the server gives that list too, and a difference is only noted in the journal: there is no key
+  transparency check yet.
 - **A lost refresh reply.** If a lock or a dropped connection discards rotated tokens, Proton may refuse the old ones.
   The client cannot tell that from a revoked session, so the person signs in again, with an explanation.
 - **The journal's reach.** Whoever can read the Keychain entry can read the journal. A file erased from an SSD can

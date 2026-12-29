@@ -3,15 +3,16 @@
 use super::rows::RowOpens;
 use super::{
     Arc, Attachment, Deserialize, Engine, Error, Folder, KEPT_THREADS, ListOptions, MailStore, Message, MessageMeta,
-    MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES, OPENED_MESSAGES, Ordering, PathBuf, PublicKeyRow, Result,
-    STANDARD, Service, StreamExt, Value, api, encoded, images::settle_inline, is_inline_image, mail_store, on_worker,
-    safety, send, stream, text, to_data_url,
+    MimeAttachment, OPENED_AHEAD_TOGETHER, OPENED_BYTES, OPENED_MESSAGES, Ordering, PathBuf, Result, STANDARD, Service,
+    StreamExt, Value, api, images::settle_inline, is_inline_image, mail_store, on_worker, safety, stream, text,
+    to_data_url,
 };
 use crate::{crypto::SignatureStatus, html::placed::Placed, view::StoredList};
 use std::path::Path;
 
 mod arrivals;
 pub(super) mod counting;
+mod keys;
 mod opening;
 
 /// Never grouped, as `ALWAYS_MESSAGE_LABELS` in Proton's client.
@@ -122,29 +123,6 @@ impl Service {
             }),
             None => threads.clear(),
         }
-    }
-
-    pub(super) async fn public_keys(&self, email: &str) -> Result<(u8, Vec<PublicKeyRow>)> {
-        #[derive(Deserialize, Default)]
-        #[serde(rename_all = "PascalCase", default)]
-        struct Reply {
-            recipient_type: u8,
-            keys: Vec<PublicKeyRow>,
-        }
-        let reply: Reply = self.client.get(&format!("/core/v4/keys?Email={}", encoded(email))).await?;
-        Ok((reply.recipient_type, reply.keys))
-    }
-
-    /// Who may vouch for this sender. A failed lookup means "unknown", not "forged".
-    pub(super) async fn sender_keys_of(&self, email: &str) -> Vec<String> {
-        let key = email.to_lowercase();
-        if let Some(known) = self.sender_keys.lock().get(&key) {
-            return known.clone();
-        }
-        let keys = self.public_keys(email).await.map(|(_, keys)| send::trusted_keys_of(&keys));
-        let keys = keys.unwrap_or_default();
-        self.sender_keys.lock().insert(key, keys.clone());
-        keys
     }
 
     /// A message read before. Its body cannot change, only the flags on it, and those come from

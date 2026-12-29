@@ -1,4 +1,4 @@
-# Fuzzing the code that reads what strangers send: mail, its encryption and signatures, its HTML and
+# Fuzzing the code that reads what strangers send: mail, its encryption, signatures and keys, its HTML and
 # CSS, its layout, links, attachments, pictures, scans of printed sheets, pasted codes, DNS answers, what other
 # programs send to the door to Tor, and what lies on disk under the app password.
 # A workspace of its own, built only by cargo-fuzz on a nightly compiler: `cargo +nightly fuzz run <target>` from the
@@ -104,6 +104,13 @@ bench = false
 [[bin]]
 name = "sealed_session"
 path = "fuzz_targets/sealed_session.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "their_keys"
+path = "fuzz_targets/their_keys.rs"
 test = false
 doc = false
 bench = false

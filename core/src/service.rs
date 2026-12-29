@@ -40,7 +40,7 @@ use crate::{
         UserChoices,
     },
     safety,
-    send::{self, PasswordProtection, PublicKeyRow, Recipient, Uploaded},
+    send::{self, PasswordProtection, Recipient, Uploaded},
     sieve::{self, SimpleFilter},
     text::{escape, to_text},
     vault, vcard,
@@ -67,7 +67,6 @@ use std::{
 use url::form_urlencoded;
 use zeroize::Zeroizing;
 
-const RECIPIENT_INTERNAL: u8 = 1;
 const AUTH_LOG_ENTRIES: u32 = 20;
 /// `CONTACT_CARD_TYPE`: signed but readable by the server, which is all a name and address need.
 const CARD_SIGNED: u8 = 2;

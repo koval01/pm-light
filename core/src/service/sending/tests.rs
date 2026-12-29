@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::{
-    crypto::{RawSessionKey, engine, tests as keys},
+    crypto::{RawSessionKey, engine, tests as keys, theirs::tests as their_keys},
     html,
     model::OutgoingFile,
     service::tests::{finishes, signed_in_at},
@@ -75,9 +75,9 @@ impl Proton {
                 assert!(self.files.remove(path.rsplit('/').next().unwrap()).is_some(), "there was no such file");
                 json!({"Code": 1000})
             }
-            ("GET", "/core/v4/keys") => {
+            ("GET", "/core/v4/keys/all") => {
                 let email = request.path.split("Email=").nth(1).unwrap().replace("%40", "@").replace("%2B", "+");
-                self.recipients.get(&email).cloned().unwrap_or_else(|| json!({"Code": 1000, "RecipientType": 2}))
+                self.recipients.get(&email).cloned().unwrap_or_else(|| their_keys::answer(&[], false))
             }
             ("GET", "/auth/v4/modulus") => {
                 json!({"Code": 1000, "ModulusID": "modulus", "Modulus": keys::signed_modulus()})
@@ -125,7 +125,7 @@ impl Post {
     fn at_proton(&self, email: &str) -> Arc<dyn crate::crypto::Crypto> {
         let theirs = engine();
         let key = keys::unlock_example(&*theirs);
-        let row = json!({"Code": 1000, "RecipientType": 1, "Keys": [{"Flags": 3, "PublicKey": key}]});
+        let row = their_keys::answer(&[(3, &key)], true);
         self.proton.lock().recipients.insert(email.into(), row);
         theirs
     }
@@ -428,8 +428,8 @@ fn a_letter_refused_at_the_last_step_can_be_sent_again_with_its_files() {
 #[test]
 fn someone_at_proton_whose_keys_cannot_be_used_is_never_written_to_in_the_clear() {
     let post = post();
-    for keys in [json!([]), json!([{"Flags": 1, "PublicKey": "obsolete"}])] {
-        let row = json!({"Code": 1000, "RecipientType": 1, "Keys": keys});
+    for keys in [vec![], vec![(1, post.key.as_str())], vec![(3, "not a key")], vec![(5, post.key.as_str())]] {
+        let row = their_keys::answer(&keys, true);
         post.proton.lock().recipients.insert("alice@proton.me".into(), row);
         let state = ComposeState { to: "alice@proton.me, bob@example.org".into(), ..letter("secret") };
         assert!(post.send(&state, SendOptions::default()).is_err());
@@ -440,7 +440,7 @@ fn someone_at_proton_whose_keys_cannot_be_used_is_never_written_to_in_the_clear(
 #[test]
 fn someone_at_proton_who_turned_encryption_off_gets_ordinary_mail() {
     let post = post();
-    let row = json!({"Code": 1000, "RecipientType": 1, "Keys": [{"Flags": 7, "PublicKey": "barred"}]});
+    let row = their_keys::answer(&[(7, &post.key)], true);
     post.proton.lock().recipients.insert("alice@proton.me".into(), row);
     post.send(&ComposeState { to: "alice@proton.me".into(), ..letter("x") }, SendOptions::default()).unwrap();
     assert_eq!(post.sent().in_the_clear("alice@proton.me").0, "x");

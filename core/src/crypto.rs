@@ -4,6 +4,7 @@
 #[cfg(feature = "proofs")]
 pub mod certified;
 pub(crate) mod signature;
+pub mod theirs;
 
 pub use signature::SignatureStatus;
 use signature::status_of;
@@ -265,8 +266,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
     }
 
     fn decrypt_message(&self, armored: &str, address_id: &str, sender_keys: &[String]) -> Result<Decrypted> {
-        let senders: Vec<P::PublicKey> =
-            sender_keys.iter().filter_map(|key| self.pgp.public_key_import(key, DataEncoding::Armor).ok()).collect();
+        let senders = theirs::readable(&self.pgp, sender_keys);
         let keyring = self.keyring.read();
         let verified = self
             .pgp
@@ -426,8 +426,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
 
     #[cfg(feature = "proofs")]
     fn clearsigned_text(&self, armored: &str, armored_keys: &[String]) -> Option<String> {
-        let keys: Vec<P::PublicKey> =
-            armored_keys.iter().filter_map(|key| self.pgp.public_key_import(key, DataEncoding::Armor).ok()).collect();
+        let keys = theirs::readable(&self.pgp, armored_keys);
         if keys.is_empty() {
             return None;
         }
