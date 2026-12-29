@@ -51,6 +51,7 @@ pub mod text;
 pub mod timing;
 pub mod tls;
 pub mod tor;
+pub mod transparency;
 pub mod vault;
 pub mod vcard;
 pub mod view;

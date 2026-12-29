@@ -359,8 +359,8 @@ Beside them, on every push and on a timetable, all in CI:
   input above, sealed in a container.
 - **Fuzzing** of what strangers send (`fuzz/`), a minute a target on every push and ten minutes daily: mail and its
   MIME, headers and HTML and CSS, its layout by the app's own engine, into pixels and onto a PDF, its printout, links,
-  attachments, scans of printed sheets, search, seal codes, signed files and S/MIME mail, DNS answers, what other programs send to
-  the door to Tor, the sealed session and count of wrong passwords on disk, and OpenPGP: messages, the packets inside
+  attachments, scans of printed sheets, search, Key Transparency's epochs, proofs and certificates, seal codes, signed
+  files and S/MIME mail, DNS answers, what other programs send to the door to Tor, the sealed session and count of wrong passwords on disk, and OpenPGP: messages, the packets inside
   them, encrypted files, signatures and senders' keys. `pgp` also writes over letters made by GnuPG and fails if a
   signature is called good of another text. Where the code is not public, the targets reach it through the `fuzzing`
   feature of the core, which only the fuzz workspace turns on. The same feature makes a scan read at 1 million pixels
@@ -368,7 +368,7 @@ Beside them, on every push and on a timetable, all in CI:
   took over ten seconds and counted as a hang. The time at the full sizes is held in a release build by
   `scan::tests::hostile`, under 2.5 s.
 - **Mutants** (`mutants.yml`, `scripts/mutants.sh`): cargo-mutants breaks the code that guards something, one place
-  at a time, and fails if no test notices: TLS, the vault, signed files, DNS and its servers, the door to Tor, file names and kinds,
+  at a time, and fails if no test notices: TLS, the vault, Key Transparency, signed files, DNS and its servers, the door to Tor, file names and kinds,
   the HTML and CSS cleaners, `mailto:`, the mail store, the client's kept answers and connections, the app password and
   the settings guarded by the account password. It breaks the lines a pull request changes, and every line weekly. It
   finds tests that are missing, not vulnerabilities. Its first run over these files left 145 of 726 changes unnoticed;
@@ -470,8 +470,8 @@ with no sanitizer in front of them.
   freed. The mail's webview frees a mail when the engine chooses.
 - **Password-protected mail** keeps its password as a plain string while sending.
 - **Key trust is the server's word.** Recipient keys come from `/core/v4/keys/all`. They are compared with the list their
-  owner signed, but the server gives that list too, and a difference is only noted in the journal: there is no key
-  transparency check yet.
+  owner signed, but the server gives that list too, and a difference is only noted in the journal. The check against
+  Proton's Key Transparency is written (`core/src/transparency.rs`) and not in use yet: nothing asks for a proof.
 - **A lost refresh reply.** If a lock or a dropped connection discards rotated tokens, Proton may refuse the old ones.
   The client cannot tell that from a revoked session, so the person signs in again, with an explanation.
 - **The journal's reach.** Whoever can read the Keychain entry can read the journal. A file erased from an SSD can

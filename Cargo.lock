@@ -7320,6 +7320,7 @@ dependencies = [
  "chacha20poly1305",
  "cms",
  "cssparser 0.37.0",
+ "curve25519-dalek 5.1.0",
  "der 0.7.10",
  "encoding_rs",
  "flate2",
@@ -7376,6 +7377,7 @@ dependencies = [
  "vello_cpu",
  "webpki-roots",
  "x509-cert",
+ "x509-parser",
  "zeroize",
 ]
 
