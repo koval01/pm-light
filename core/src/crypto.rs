@@ -5,9 +5,7 @@
 pub mod certified;
 pub(crate) mod signature;
 pub mod theirs;
-
-pub use signature::SignatureStatus;
-use signature::status_of;
+pub(crate) mod vrf;
 
 use crate::error::{Error, Result};
 use parking_lot::RwLock;
@@ -26,6 +24,8 @@ use proton_crypto_account::{
     salts::{KeySecret, Salt, Salts},
 };
 use serde::Deserialize;
+pub use signature::SignatureStatus;
+use signature::status_of;
 use std::{
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},

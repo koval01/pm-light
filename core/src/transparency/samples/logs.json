@@ -1,0 +1,36 @@
+{
+ "version": "for tests",
+ "published": "2026-12-28T13:41:29Z",
+ "logs": [
+  {
+   "name": "Google Argon2026h2",
+   "id": "1219ENGn9XfCx+lf1wC/+YLJM1pl4dCzAXMXwMjFaXc=",
+   "point": "BCo6Z4v+ugyGK0pRiukX/nuhdnP9vGVLwye/TfNfoMopgBEgMnjWfvk0YIx1oPU1UJyh00lNE9U7ag7qRZ0kEyI="
+  },
+  {
+   "name": "Sectigo Elephant2026h2",
+   "id": "r2eIO1ewTt2Pptl+9i6o64EKx3Fg8CReVdYML+eFhzo=",
+   "point": "BDv7eFMJKKLu/M5AnIYfbXwCmyFCZmzqFAG/LMw/ErZ5xxSgFWOZKtS47PGA+wn83Q+8XFY5kGKW7TVIcUTEbZg="
+  },
+  {
+   "name": "Sectigo Tiger2026h2",
+   "id": "yKPEf8ezrbk1awE/anoSbeM6TkOlxkb5l605dZkdz5o=",
+   "point": "BHyRVA/xUZKJ72SAPWU9Sd8rwOBKUqd4p52yFaTEw0daAnub4LmqYXkO8GIlmghEtRC9QftgRAvj+W1H8BeOJZw="
+  },
+  {
+   "name": "IPng Networks Halloumi2026h2a",
+   "id": "JuNkblhpISO8ND9HJDWbN5LNJFqI2BXTkzP9mRirRyM=",
+   "point": "BIhoeMzLHbpE4K3ZPYjyMM/Tn1PU0FYuDMbn6Zp5a8794ryXMVYa0k+F0EnkKBeS5RVSFOjy+CM62JddgVFp/a0="
+  },
+  {
+   "name": "Google 'Xenon 2024' log",
+   "id": "dv+IPwq2+5VRwmHM9Ye6NLSkzbsp3GhCCp/mZ0xaOnQ=",
+   "point": "BLlg4DQeNeRlAJNPkAm9WuxE3YwPzu0RPipZRpoxtseZ99zvPc2PhsI1pT7cKbq78lTiqAyDCFEG3iFtNlCOOE0="
+  },
+  {
+   "name": "DigiCert 'Yeti 2024' log",
+   "id": "SLDja9qmRzQP5WoC+p0w6xxSActW3SyB2bu/qznYhHM=",
+   "point": "BFe4wW8wpH8u5PDQ2WBiE5XjeuNOU8OzuHOFwRgNIw5YhNJ475uzHiwa3sGPgRsZRFi3AHdgIBpy2ILerp6xxks="
+  }
+ ]
+}

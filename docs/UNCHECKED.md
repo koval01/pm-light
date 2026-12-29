@@ -18,6 +18,8 @@ affiliated with Proton AG.
   2026-12-24.
 - **Taking over from a version up to 0.5** under the new identifier: the system's questions about the former secrets on
   macOS, the two questions when the earlier version is open or the store refuses, starting with the system afterwards.
+- **Key Transparency:** a real proof from Proton's tree. The certificates and one epoch in the tests are Proton's own,
+  the proofs are made from the examples of the VRF's draft; nothing in the app asks for a proof yet.
 - **Private details:** the question whether they are covered, after a first sign-in and after an update, and its four
   switches in Settings. Only the choice itself and the drawn question were tested.
 - **Writing:** sending of every kind except one external address and password mail, which were seen working:

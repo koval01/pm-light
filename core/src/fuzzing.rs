@@ -15,3 +15,8 @@ pub fn tor_door(bytes: &[u8], with_passwords: bool) {
 pub fn pgp_packets(bytes: &[u8]) {
     crate::crypto::signature::read_for_fuzzing(bytes);
 }
+
+/// What Key Transparency reads: the state of Proton's tree, a proof from it and the certificate of its root.
+pub fn transparency(bytes: &[u8]) {
+    crate::transparency::read_for_fuzzing(bytes);
+}
