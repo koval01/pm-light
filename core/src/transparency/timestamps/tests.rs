@@ -1,6 +1,6 @@
 use super::*;
 use crate::transparency::logs::tests::logs;
-use webpki::types::{CertificateDer, pem::PemObject};
+use rustls::pki_types::{CertificateDer, pem::PemObject};
 
 const CHAIN: &[u8] = include_bytes!("../samples/epoch-6500.pem");
 /// When the first of the two logs signed it, one second before the other.

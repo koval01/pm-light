@@ -1,11 +1,9 @@
 //! The certificate that makes the root of the tree public: from an authority Proton uses, for this root, and logged.
 
 use super::{Fault, logs::Logs, timestamps};
+use rustls::pki_types::{CertificateDer, TrustAnchor, UnixTime, pem::PemObject};
 use std::time::Duration;
-use webpki::{
-    ALL_VERIFICATION_ALGS, EndEntityCert, KeyUsage,
-    types::{CertificateDer, TrustAnchor, UnixTime, pem::PemObject},
-};
+use webpki::{ALL_VERIFICATION_ALGS, EndEntityCert, KeyUsage};
 use x509_parser::{certificate::X509Certificate, prelude::FromDer};
 
 /// A chain of three is about 7 KB.

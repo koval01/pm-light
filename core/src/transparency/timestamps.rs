@@ -5,11 +5,11 @@
 //! is checked by `rustls-webpki`, and both certificate and extension are read by `x509-parser`.
 
 use super::{Fault, logs::Logs, sha256};
-use webpki::{aws_lc_rs::ECDSA_P256_SHA256, types::SignatureVerificationAlgorithm};
+use webpki::aws_lc_rs::ECDSA_P256_SHA256;
 use x509_parser::{
     asn1_rs::{Any, Class, FromDer},
     certificate::X509Certificate,
-    extensions::{ParsedExtension, SignedCertificateTimestamp},
+    extensions::{ParsedExtension, SignedCertificateTimestamp, X509Extension},
     oid_registry::OID_CT_LIST_SCT,
 };
 
@@ -22,7 +22,7 @@ const EXTENSIONS: u8 = 0xa3;
 /// One log's word is enough, as for Proton's web client.
 pub fn check(certificate: &X509Certificate<'_>, issuer_key: &[u8], now: u64, logs: &Logs) -> Result<(), Fault> {
     let extension = certificate.get_extension_unique(&OID_CT_LIST_SCT).map_err(|_| Fault::Unreadable)?;
-    let Some(ParsedExtension::SCT(signed)) = extension.map(|found| found.parsed_extension()) else {
+    let Some(ParsedExtension::SCT(signed)) = extension.map(X509Extension::parsed_extension) else {
         return Err(Fault::Logs);
     };
     let logged = without_logs(certificate.tbs_certificate.as_ref()).ok_or(Fault::Unreadable)?;
