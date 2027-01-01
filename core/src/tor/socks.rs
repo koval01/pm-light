@@ -7,8 +7,12 @@
 //! closes the connection.
 
 use super::Tor;
-use crate::error::{Error, Result};
+use crate::{
+    error::{Error, Result},
+    failure::failure,
+};
 use std::{
+    io,
     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
     sync::Weak,
     time::Duration,
@@ -17,6 +21,7 @@ use subtle::ConstantTimeEq;
 use tokio::{
     io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
     net::{TcpListener, TcpStream},
+    task::JoinSet,
 };
 use tor_socksproto::{
     Buffer, Handshake, NextStep, SocksAddr, SocksAuth, SocksCmd, SocksProxyHandshake, SocksRequest, SocksStatus,
@@ -29,6 +34,12 @@ impl<T: AsyncRead + AsyncWrite + Unpin> Wire for T {}
 
 /// A client that does not finish asking in this time is not one of ours.
 const HANDSHAKE: Duration = Duration::from_secs(10);
+/// More connections than this at once are none of ours: the next one waits until another ends, so that no program on
+/// this machine can use up the files the app may have open.
+const MOST_OPEN: usize = 128;
+/// After the system refuses to hand over a connection. Asking again at once, while it has no files left to give,
+/// would only keep a processor busy.
+const REFUSED_PAUSE: Duration = Duration::from_secs(1);
 /// Quad9's resolver, the only address that may be asked for by number.
 const QUAD9: [IpAddr; 4] = [
     IpAddr::V4(Ipv4Addr::new(9, 9, 9, 9)),
@@ -94,20 +105,37 @@ pub(super) fn listen_now() -> Result<(SocketAddr, TcpListener)> {
     Ok((address, TcpListener::from_std(listener)?))
 }
 
-/// Serves until the listener's task is dropped.
+/// Serves until its task is dropped, and the connections it let in end with it.
 pub(super) async fn serve(listener: TcpListener, tor: Weak<Tor>, entry: Entry) {
+    serve_from(|| listener.accept(), tor, entry).await;
+}
+
+async fn serve_from<F>(mut accept: impl FnMut() -> F, tor: Weak<Tor>, entry: Entry)
+where
+    F: Future<Output = io::Result<(TcpStream, SocketAddr)>>,
+{
+    let mut open = JoinSet::new();
     loop {
-        let Ok((stream, peer)) = listener.accept().await else { continue };
-        // Only this machine, and the bind already says so; this is the second look.
-        if !peer.ip().is_loopback() {
-            continue;
-        }
-        let (tor, entry) = (tor.clone(), entry.clone());
-        tokio::spawn(async move {
-            if let Err(error) = handle(stream, &tor, &entry).await {
-                log::debug!("Tor door: a connection ended: {}", error.kind());
+        let accepted = tokio::select! {
+            Some(_) = open.join_next() => continue,
+            accepted = accept(), if open.len() < MOST_OPEN => accepted,
+        };
+        match accepted {
+            // Only this machine, and the bind already says so; this is the second look.
+            Ok((stream, peer)) if peer.ip().is_loopback() => {
+                let (tor, entry) = (tor.clone(), entry.clone());
+                open.spawn(async move {
+                    if let Err(error) = handle(stream, &tor, &entry).await {
+                        log::debug!("Tor door: a connection ended: {}", error.kind());
+                    }
+                });
             }
-        });
+            Ok(_) => {}
+            Err(error) => {
+                log::warn!("Tor door: no connection could be taken: {}", failure(&error));
+                tokio::time::sleep(REFUSED_PAUSE).await;
+            }
+        }
     }
 }
 
@@ -129,16 +157,13 @@ pub(super) async fn handle(mut stream: TcpStream, tor: &Weak<Tor>, entry: &Entry
         Target::Name(name) => name.clone(),
         Target::Address(address) => address.to_string(),
     };
-    let mut onward = match tor.connect(purpose, &host, port).await {
-        Ok(onward) => onward,
+    let (mut onward, mut cut) = match tor.connect(purpose, &host, port).await {
+        Ok(connected) => connected,
         Err(error) => {
             reply(&mut stream, &request, SocksStatus::HOST_UNREACHABLE).await?;
             return Err(error);
         }
     };
-    // Taken with the stream: a circuit given up after this point ends the stream too.
-    let mut cut = tor.cut_signal();
-    cut.mark_unchanged();
     drop(tor);
     reply(&mut stream, &request, SocksStatus::SUCCEEDED).await?;
     tokio::select! {
@@ -240,3 +265,6 @@ async fn reply(stream: &mut impl Wire, request: &SocksRequest, status: SocksStat
     stream.write_all(&answer).await?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;

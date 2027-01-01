@@ -4,6 +4,7 @@
 
 use crate::webviews::{Held, Keeper, Remedy, Tries};
 use crate::{App, Auth};
+use pm_light_core::tor::PageDoor;
 use slint::ComponentHandle;
 use std::{
     cell::{Cell, RefCell},
@@ -123,7 +124,8 @@ struct Asked {
     page: Url,
     /// The secret its reports carry.
     nonce: String,
-    door: Option<SocketAddr>,
+    /// The way through Tor, open for as long as the page is asked for.
+    door: Option<PageDoor>,
     report: Rc<dyn Fn(Outcome)>,
 }
 
@@ -167,13 +169,17 @@ pub fn open(app: &App, page: &Url, report: impl Fn(Outcome) + 'static) -> bool {
     } else {
         None
     };
+    let address = door.as_ref().map(PageDoor::address);
     OPENED.set(OPENED.get() + 1);
     app.global::<Auth>().set_verify_note("".into());
     let nonce = new_nonce();
     ASKED.set(Some(Asked { page: page.clone(), nonce: nonce.clone(), door, report: Rc::new(report) }));
-    let made = make(app, page, door, &nonce);
+    let made = make(app, page, address, &nonce);
     let opened = made.is_some();
     VIEW.set(made);
+    if !opened {
+        close();
+    }
     opened
 }
 
@@ -226,14 +232,15 @@ fn engine_ended(remedy: Remedy) {
     let auth = app.global::<Auth>();
     if !TRIES.with_borrow_mut(|tries| tries.again(OPENED.get(), Instant::now())) {
         crate::webviews::given_up(&KEEPER);
-        drop(VIEW.take());
+        close();
         auth.set_verify_failed(true);
         auth.set_verify_note(crate::settings::say(&app, "verify.engineStopped").into());
         return;
     }
-    let Some((page, door, nonce)) =
-        ASKED.with_borrow(|asked| asked.as_ref().map(|asked| (asked.page.clone(), asked.door, asked.nonce.clone())))
-    else {
+    let Some((page, door, nonce)) = ASKED.with_borrow(|asked| {
+        let asked = asked.as_ref()?;
+        Some((asked.page.clone(), asked.door.as_ref().map(PageDoor::address), asked.nonce.clone()))
+    }) else {
         return;
     };
     auth.set_verify_note(crate::settings::say(&app, "verify.reloaded").into());
@@ -259,12 +266,10 @@ pub fn place(app: &App) {
     });
 }
 
+/// The page goes, and the door it came through closes with what it was asked for.
 pub fn close() {
     drop(VIEW.take());
     drop(ASKED.take());
-    if let Some(tor) = crate::tor_link::tor() {
-        tor.close_page_door();
-    }
 }
 
 /// The page by way of Tor's door, with WebRTC unable to go around it. Without a door, as it always was.
