@@ -47,6 +47,7 @@ FILES=(
     core/src/client/answers.rs
     core/src/client/connection.rs
     core/src/client/kept.rs
+    core/src/client/renewal.rs
     core/src/service/lock.rs
     core/src/service/sensitive.rs
     core/src/service/protection.rs

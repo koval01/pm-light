@@ -1,7 +1,7 @@
 //! What Proton's answers mean, whatever their HTTP status says: its own code, the human verification it asks for,
 //! the items of a batch it did not act on, and when to ask again.
 
-use super::{CODE_BATCH, CODE_HUMAN_VERIFICATION, CODE_OK, DEFAULT_RETRY_SECONDS};
+use super::{CODE_BATCH, CODE_HUMAN_VERIFICATION, CODE_OK, DEFAULT_RETRY_SECONDS, MAX_RETRY_SECONDS};
 use crate::error::{Error, HumanVerification, Result};
 use serde_json::Value;
 
@@ -10,6 +10,15 @@ pub(super) fn retry_delay(header: Option<&str>) -> f64 {
         .and_then(|value| value.parse::<f64>().ok())
         .filter(|seconds| seconds.is_finite() && *seconds >= 0.0)
         .unwrap_or(DEFAULT_RETRY_SECONDS)
+}
+
+/// How long to wait before asking again, if Proton asks for that and for no longer than a person would wait.
+pub(super) fn wait_asked_for(response: &reqwest::Response) -> Option<f64> {
+    if !matches!(response.status().as_u16(), 429 | 503) {
+        return None;
+    }
+    let header = response.headers().get("retry-after").and_then(|value| value.to_str().ok());
+    Some(retry_delay(header)).filter(|delay| *delay <= MAX_RETRY_SECONDS)
 }
 
 pub(super) fn verification_in(body: &Value) -> Option<HumanVerification> {

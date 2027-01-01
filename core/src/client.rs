@@ -13,7 +13,7 @@ use serde_json::Value;
 use std::{
     collections::HashMap,
     sync::{
-        Arc,
+        Arc, Weak,
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::{Duration, Instant},
@@ -27,7 +27,7 @@ mod limits;
 mod silence;
 mod together;
 pub use answers::first_batch_failure;
-use answers::{check, refuses_session, retry_delay};
+use answers::{check, wait_asked_for};
 pub(crate) use connection::http_client_with;
 use kept::KeptAnswer;
 use together::Together;
@@ -110,6 +110,8 @@ struct Transport {
 }
 
 pub struct Client {
+    /// Itself, for work that must outlive the request that began it.
+    me: Weak<Self>,
     transport: std::sync::OnceLock<Transport>,
     /// Where Proton is when it is reached directly; Tor's route has its own.
     direct_base: String,
@@ -144,9 +146,13 @@ fn random_hex() -> String {
     crate::hex(&bytes)
 }
 
+fn uid_of(session: Option<&Session>) -> Option<&str> {
+    session.map(|session| session.uid.as_str())
+}
+
 impl Client {
     /// Reached directly, as before Tor existed: for tests and for programs borrowing the app's session.
-    pub fn new(base: &str) -> Result<Self> {
+    pub fn new(base: &str) -> Result<Arc<Self>> {
         let client = Self::undecided(base);
         client.decide(&Way::Direct(Server::default()))?;
         Ok(client)
@@ -154,8 +160,9 @@ impl Client {
 
     /// No way to Proton yet: every request fails until `decide` is called.
     #[must_use]
-    pub fn undecided(base: &str) -> Self {
-        Self {
+    pub fn undecided(base: &str) -> Arc<Self> {
+        Arc::new_cyclic(|me| Self {
+            me: me.clone(),
             transport: std::sync::OnceLock::new(),
             direct_base: base.trim_end_matches('/').to_string(),
             session: Mutex::new(None),
@@ -170,7 +177,7 @@ impl Client {
             changes_asked: AtomicU64::new(0),
             requests: std::sync::OnceLock::new(),
             leaving: AtomicBool::new(false),
-        }
+        })
     }
 
     /// Chooses how Proton is reached, once. A second choice is refused: changing it takes a new start of the app.
@@ -236,6 +243,7 @@ impl Client {
         Ok(self.transport()?.dns.clone())
     }
 
+    /// The listener runs while it is held here: it may read the session, and never change it or name another listener.
     pub fn on_session_change(&self, listener: SessionListener) {
         *self.listener.lock() = Some(listener);
     }
@@ -258,10 +266,11 @@ impl Client {
     }
 
     pub fn set_session(&self, session: Option<Session>) {
-        if session.is_none() {
+        let before = std::mem::replace(&mut *self.session.lock(), session.clone());
+        // Another account, or none: what was answered to the one before is not for it.
+        if session.is_none() || uid_of(before.as_ref()) != uid_of(session.as_ref()) {
             self.forget_answers();
         }
-        (*self.session.lock()).clone_from(&session);
         match session {
             Some(session) => self.tell(SessionChange::Renewed(&session)),
             None => self.tell(SessionChange::Ended(Ending::Chosen)),
@@ -269,8 +278,8 @@ impl Client {
     }
 
     pub fn end_session(&self, ending: Ending) {
-        self.forget_answers();
         *self.session.lock() = None;
+        self.forget_answers();
         self.tell(SessionChange::Ended(ending));
     }
 
@@ -282,8 +291,8 @@ impl Client {
 
     /// Lets go of the session in this process only. It stays valid on the server and in the store.
     pub fn drop_session(&self) {
-        self.forget_answers();
         *self.session.lock() = None;
+        self.forget_answers();
     }
 
     /// Carries a challenge a person already completed on Proton's page into the next login.
@@ -300,7 +309,8 @@ impl Client {
         *self.verification.lock() = None;
     }
 
-    fn headers_for(&self, no_auth: bool) -> reqwest::header::HeaderMap {
+    /// Without a session these are a sign-in's, the one thing a completed challenge is for.
+    fn headers_for(&self, session: Option<&Session>, signing_in: bool) -> HeaderMap {
         let mut headers = HeaderMap::new();
         let mut set = |name: &'static str, value: &str| {
             if let Ok(value) = value.parse() {
@@ -308,18 +318,40 @@ impl Client {
             }
         };
         set("x-pm-appversion", APP_VERSION);
-        if let Some(verification) = self.verification.lock().as_ref() {
+        if signing_in && let Some(verification) = self.verification.lock().as_ref() {
             set("x-pm-human-verification-token", &verification.token);
             set("x-pm-human-verification-token-type", &verification.method);
         }
-        if !no_auth && let Some(session) = self.session.lock().as_ref() {
+        if let Some(session) = session {
             set("x-pm-uid", &session.uid);
             set("authorization", &format!("Bearer {}", session.access_token));
         }
         headers
     }
 
-    /// One attempt, retried once after a rate limit or an expired access token.
+    /// What is looked at and noted before a request leaves, and whether it may.
+    fn may_go(&self, method: &Method, path: &str, body: Option<u64>) -> Result<()> {
+        // A read already out may have been answered before this change: the next read goes on its own.
+        if *method != Method::GET {
+            self.reads.forget();
+            self.changes_asked.fetch_add(1, Ordering::Relaxed);
+        }
+        let refused = self.changes_forbidden() && *method != Method::GET;
+        if let Some(requests) = self.requests.get() {
+            requests.record(method.as_str(), path, body, refused);
+        }
+        if refused {
+            log::info!("{method} {}: refused, a check changes nothing", clean_path(path));
+            return Err(Error::RefusedInCheck);
+        }
+        // Anything else would run on into the host's name, and take the session's headers to another one.
+        if !path.starts_with('/') {
+            return Err(Error::other("a request to Proton without a path"));
+        }
+        Ok(())
+    }
+
+    /// One attempt, made again once after a rate limit and once after an expired access token, for the same account only.
     async fn send_with(
         &self,
         method: Method,
@@ -329,29 +361,21 @@ impl Client {
         body: Option<u64>,
         attach: &(dyn Fn(reqwest::RequestBuilder) -> reqwest::RequestBuilder + Send + Sync),
     ) -> Result<Response> {
-        // A read already out may have been answered before this change: the next read goes on its own.
-        if method != Method::GET {
-            self.reads.forget();
-            self.changes_asked.fetch_add(1, Ordering::Relaxed);
-        }
-        let refused = self.changes_forbidden() && method != Method::GET;
-        if let Some(requests) = self.requests.get() {
-            requests.record(method.as_str(), path, body, refused);
-        }
-        if refused {
-            log::info!("{method} {}: refused, a check changes nothing", clean_path(path));
-            return Err(Error::RefusedInCheck);
-        }
+        self.may_go(&method, path, body)?;
         let transport = self.transport()?;
         let url = format!("{}{path}", transport.base);
-        let mut retried = false;
+        let asking = if no_auth { None } else { self.session() };
+        let (mut waited, mut renewed) = (false, false);
         loop {
-            let token = self.session.lock().as_ref().map(|s| s.access_token.clone());
+            let session = if no_auth { None } else { self.session() };
+            if asking.is_some() && uid_of(asking.as_ref()) != uid_of(session.as_ref()) {
+                return Err(Error::Cancelled);
+            }
             let request = transport
                 .http
                 .client()
                 .request(method.clone(), &url)
-                .headers(self.headers_for(no_auth))
+                .headers(self.headers_for(session.as_ref(), no_auth))
                 .header("accept", accept);
             let started = Instant::now();
             let response = attach(request).send().await.inspect_err(|error| {
@@ -364,24 +388,20 @@ impl Client {
                 requests.answered(method.as_str(), path, status);
             }
             silence::heard_back(transport, took);
-            if retried {
-                return Ok(response);
-            }
-            if status == 429 || status == 503 {
-                let header = response.headers().get("retry-after").and_then(|v| v.to_str().ok());
-                let delay = retry_delay(header);
-                if delay <= MAX_RETRY_SECONDS {
-                    log::info!("{status} from Proton, trying again in {delay} s");
-                    tokio::time::sleep(Duration::from_secs_f64(delay)).await;
-                    retried = true;
-                    continue;
-                }
+            if !waited && let Some(delay) = wait_asked_for(&response) {
+                log::info!("{status} from Proton, trying again in {delay} s");
+                tokio::time::sleep(Duration::from_secs_f64(delay)).await;
+                waited = true;
+                continue;
             }
             // A 401 from the refresh itself is an answer. Refreshing again would wait for its own lock.
-            let refreshable = path != REFRESH_PATH && !no_auth && token.is_some();
-            if status == 401 && refreshable && !self.refresh_forbidden.load(Ordering::Relaxed) {
-                Box::pin(self.refresh(token.as_deref())).await?;
-                retried = true;
+            let refreshable = !renewed && path != REFRESH_PATH && !self.refresh_forbidden.load(Ordering::Relaxed);
+            if status == 401
+                && refreshable
+                && let Some(used) = session
+            {
+                self.refresh_apart(used).await.map_err(|_| Error::Cancelled)??;
+                renewed = true;
                 continue;
             }
             return Ok(response);
@@ -404,7 +424,13 @@ impl Client {
     async fn finish(&self, response: Response, batch: bool) -> Result<Value> {
         let status = response.status().as_u16();
         let bytes = connection::whole(response, LARGEST_ANSWER).await?;
-        let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        let read = serde_json::from_slice::<Value>(&bytes);
+        // A page in place of an answer is no success, whatever its status says.
+        if read.is_err() && !bytes.is_empty() && (200..300).contains(&status) {
+            log::warn!("Proton answered {status} with something that is not JSON");
+            return Err(Error::other("unexpected reply: not JSON"));
+        }
+        let body = read.unwrap_or(Value::Null);
         check(status, &body, batch).inspect_err(|error| {
             let code =
                 body.get("Code").and_then(Value::as_i64).map_or_else(|| "none".to_string(), |code| code.to_string());
@@ -423,9 +449,10 @@ impl Client {
         if keep && let Some(kept) = self.kept_answer(path) {
             return Self::parse(kept.answer()?);
         }
+        let asked = self.moment();
         let answer = self.reads.ask(path, || self.call(Method::GET, path, Options::default())).await;
         if keep {
-            self.keep(path, &answer);
+            self.keep(path, &answer, &asked);
         }
         Self::parse(answer?)
     }
@@ -493,44 +520,6 @@ impl Client {
         let attach = |request: reqwest::RequestBuilder| request.multipart(form());
         let response = self.send_with(Method::POST, path, API_ACCEPT, false, None, &attach).await?;
         Self::parse(self.finish(response, true).await?)
-    }
-
-    /// Concurrent 401s share one round trip: whoever waited finds the token already new.
-    async fn refresh(&self, used_token: Option<&str>) -> Result<()> {
-        let _guard = self.refreshing.lock().await;
-        let Some(session) = self.session() else {
-            return Err(Error::SessionEnded);
-        };
-        if used_token != Some(session.access_token.as_str()) {
-            return Ok(());
-        }
-        log::info!("the access token expired, renewing it");
-        match self.renew(&session).await {
-            Err(error) if refuses_session(&error) => self.confirm_refusal(&session).await,
-            other => other.inspect_err(|error| log::warn!("no new token yet: {}", error.kind())),
-        }
-    }
-
-    /// Only a second refusal ends the session. Losing the network, or Proton having a bad moment,
-    /// leaves it as it is: the next request tries again.
-    async fn confirm_refusal(&self, session: &Session) -> Result<()> {
-        if self.leaving.load(Ordering::Relaxed) {
-            return Err(Error::Cancelled);
-        }
-        log::warn!("Proton refused the token, asking once more");
-        tokio::time::sleep(REFUSAL_RECHECK).await;
-        // Locked or signed out meanwhile: this is no longer the session in question.
-        if self.session().as_ref() != Some(session) || self.leaving.load(Ordering::Relaxed) {
-            return Err(Error::Cancelled);
-        }
-        match self.renew(session).await {
-            Err(error) if refuses_session(&error) => {
-                log::warn!("Proton refused the token twice, the session is over");
-                self.end_session(Ending::Refused);
-                Err(Error::SessionEnded)
-            }
-            other => other,
-        }
     }
 }
 

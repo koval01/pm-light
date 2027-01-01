@@ -1,4 +1,4 @@
-use super::*;
+use super::{answers::retry_delay, *};
 use crate::error::Link;
 use crate::test_server::{script, serve};
 use serde_json::json;
@@ -10,7 +10,7 @@ const FINE: &str = r#"{"Code":1000}"#;
 
 /// A client holding a session, and a record of what it reported about it.
 pub(super) fn holding_a_session(base: &str) -> (Arc<Client>, Arc<Mutex<Vec<String>>>) {
-    let client = Arc::new(Client::new(base).unwrap());
+    let client = Client::new(base).unwrap();
     client.set_session(Some(Session {
         uid: "uid".into(),
         access_token: "access".into(),
@@ -365,7 +365,7 @@ fn serialises_for_the_interface() {
     assert_eq!(value["message"], "Bad");
 }
 
-fn signed_in_at(base: &str) -> Client {
+fn signed_in_at(base: &str) -> Arc<Client> {
     let client = Client::new(base).unwrap();
     client.set_session(Some(Session {
         uid: "uid".into(),

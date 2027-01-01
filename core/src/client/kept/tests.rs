@@ -9,7 +9,7 @@ const PATH: &str = "/core/v4/settings";
 fn holding_an_answer(age: Duration, status: u16, body: &'static str) -> (Arc<Client>, crate::test_server::Server) {
     let server = serve(move |_, _| Some((status, body)));
     let (client, _) = holding_a_session(&server.base);
-    client.keep(PATH, &Ok(json!({"Kept": true})));
+    client.keep(PATH, &Ok(json!({"Kept": true})), &client.moment());
     client.kept.lock().get_mut(PATH).unwrap().at = Instant::now().checked_sub(age).unwrap();
     (client, server)
 }

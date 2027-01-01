@@ -1,7 +1,7 @@
 //! Answers to settings, kept for a while: they change rarely and are read on every visit to a tab. A kept answer is
 //! shown at once, and past a minute it is asked for again behind the scenes.
 
-use super::{API_ACCEPT, Client};
+use super::{API_ACCEPT, Client, uid_of};
 use crate::error::{Error, Result};
 use serde_json::Value;
 use std::time::{Duration, Instant};
@@ -54,6 +54,13 @@ impl Kept {
     }
 }
 
+/// Whose session it was and how many changes had been asked, when a read went out.
+#[derive(PartialEq, Eq)]
+pub(super) struct Moment {
+    uid: Option<String>,
+    changes: u64,
+}
+
 /// Whether answers to `path` are kept.
 pub(super) fn is_kept(path: &str) -> bool {
     KEPT_PATHS.iter().any(|kept| path.starts_with(kept))
@@ -81,9 +88,17 @@ impl Client {
         Some(body)
     }
 
-    pub(super) fn keep(&self, path: &str, answer: &Result<Value>) {
-        if let Some(body) = Kept::of(answer) {
-            self.kept.lock().insert(path.to_string(), KeptAnswer { body, at: Instant::now() });
+    pub(super) fn moment(&self) -> Moment {
+        Moment { uid: uid_of(self.session.lock().as_ref()).map(str::to_string), changes: self.changes_asked() }
+    }
+
+    /// Keeps the answer to a read that went out at `asked`, unless the account or a setting may have changed since.
+    pub(super) fn keep(&self, path: &str, answer: &Result<Value>, asked: &Moment) {
+        let Some(body) = Kept::of(answer) else { return };
+        // Looked at under the lock: a change that comes later empties what is put in here.
+        let mut kept = self.kept.lock();
+        if self.moment() == *asked {
+            kept.insert(path.to_string(), KeptAnswer { body, at: Instant::now() });
         }
     }
 
@@ -94,7 +109,7 @@ impl Client {
             .http
             .client()
             .get(format!("{}{path}", transport.base))
-            .headers(self.headers_for(false))
+            .headers(self.headers_for(self.session().as_ref(), false))
             .header("accept", API_ACCEPT);
         let (kept, path) = (self.kept.clone(), path.to_string());
         tokio::spawn(async move {

@@ -411,6 +411,11 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Medium   | Any trusted certificate for proton.me was accepted                                                     | Proton's keys are pinned                                |
 | Medium   | Secrets stayed in memory: passwords, and the key secret in saved sessions                              | `Zeroizing` on each path                                |
 | Medium   | A token refresh landing during a lock could save the session unsealed, or bring it back into memory    | Secrets go first, and a refresh after a lock is dropped |
+| Medium   | A token refresh still out while the person signed in to another account put the old account's tokens in the place of the new ones, and a second refusal of the old tokens could end the new session. A lock between two lines of code could be undone the same way (found by reading, in an outside review; never seen) | The session is replaced in one step, and only if it is still the one the answer is about |
+| Low      | A request waiting out a rate limit or a token refresh was made again with whatever session was there by then, another account's included | It is given up if the account changed |
+| Low      | A setting read for one account, answered after a change of account, was kept and could be shown in the next one | Kept only for the account that asked, and only if nothing was changed since |
+| Low      | The proof of a completed human verification went with every request made during the sign-in, all to Proton | Only with the sign-in's own requests |
+| Low      | A page that is not JSON, answered with status 200, counted as success for a change | An error |
 | Medium   | On Windows, two mails opened in a row could send the mail view's earlier page to Edge, unasked         | The view's own pages never go out as links              |
 | Medium   | A file taken out of a letter after a save stayed in the draft at Proton, which the letter was then sent from | What the draft holds and the letter does not is deleted before sending, and a refused deletion stops it |
 | Medium   | A letter to someone at Proton with no usable key went out as ordinary mail, and nothing said so        | It is not sent, unless that person turned encryption off |
