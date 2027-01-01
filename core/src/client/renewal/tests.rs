@@ -127,14 +127,9 @@ async fn a_request_given_up_midway_does_not_lose_the_new_tokens() {
         })
     });
     let (client, changes) = holding_a_session(&server.base);
-    let given_up = async {
-        while server.seen.lock().len() < 2 {
-            tokio::time::sleep(Duration::from_millis(5)).await;
-        }
-    };
     tokio::select! {
         _ = client.get::<Value>("/x") => panic!("the request was to be given up before its answer"),
-        () = given_up => {}
+        () = server.asked(2) => {}
     }
     for _ in 0..200 {
         if !changes.lock().is_empty() {
@@ -228,9 +223,7 @@ async fn an_answer_from_before_a_change_is_not_kept_after_it() {
     });
     let (client, _) = holding_a_session(&server.base);
     let change = async {
-        while server.seen.lock().is_empty() {
-            tokio::time::sleep(Duration::from_millis(5)).await;
-        }
+        server.asked(1).await;
         client.act(Method::PUT, "/core/v4/settings/weekstart").await
     };
     let (read, changed) = tokio::join!(client.get::<Value>(SETTINGS), change);

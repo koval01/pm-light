@@ -119,9 +119,7 @@ async fn signing_out_during_the_second_look_is_not_read_as_a_refusal() {
         let client = client.clone();
         async move { get(&client).await }
     });
-    while server.seen.lock().len() < 2 {
-        tokio::time::sleep(Duration::from_millis(5)).await;
-    }
+    server.asked(2).await;
     tokio::time::sleep(REFUSAL_RECHECK / 4).await;
     client.set_leaving(true);
     assert!(matches!(request.await.unwrap(), Err(Error::Cancelled)));

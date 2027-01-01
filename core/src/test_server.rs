@@ -16,6 +16,19 @@ pub struct Server {
     pub seen: Arc<Mutex<Vec<String>>>,
 }
 
+impl Server {
+    /// Waits until this many requests have come. A test whose request never comes fails here and does not hang.
+    pub async fn asked(&self, times: usize) {
+        for _ in 0..2000 {
+            if self.seen.lock().len() >= times {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+        panic!("{} requests came, not {times}", self.seen.lock().len());
+    }
+}
+
 /// A request as it came, the body in bytes: an upload is not text.
 pub struct Request {
     pub method: String,
