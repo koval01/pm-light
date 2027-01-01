@@ -194,6 +194,15 @@ fn the_inbox_count_is_set_in_one_place() {
     assert_eq!((shown, total.matches("tray::show_unread(").count()), (1, 1), "the icons are written to elsewhere");
 }
 
+/// Windows repaints the taskbar's button only when more than its own picture changes: the count came late and stayed.
+#[test]
+fn the_count_on_windows_changes_both_pictures_of_the_window() {
+    let source = fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/tray/unread.rs")).expect("it");
+    let after = source.split_once("fn taskbar(app: &App, count: u64)").expect("the taskbar's count").1;
+    let body = after.split("\n}\n").next().unwrap_or_default();
+    assert!(body.contains(".set_taskbar_icon(") && body.contains(".set_window_icon("), "{body}");
+}
+
 /// Every screen of the window, with its file's name.
 fn screens() -> Vec<(String, String)> {
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui");
