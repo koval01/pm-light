@@ -81,13 +81,13 @@ mod windows {
     use std::ffi::c_void;
     use windows_sys::Win32::System::{
         ErrorReporting::{WER_FAULT_REPORTING_FLAG_NOHEAP, WerSetFlags},
-        LibraryLoader::{LOAD_LIBRARY_SEARCH_SYSTEM32, SetDefaultDllDirectories},
         SystemServices::{PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY, PROCESS_MITIGATION_IMAGE_LOAD_POLICY},
         Threading::{
             PROCESS_MITIGATION_POLICY, ProcessExtensionPointDisablePolicy, ProcessImageLoadPolicy,
             SetProcessMitigationPolicy,
         },
     };
+    use winsafe::{SetDefaultDllDirectories, co::LOAD_LIBRARY_SEARCH};
 
     /// No libraries from a network share or from a low-integrity folder, and system ones first.
     const NO_REMOTE_IMAGES: u32 = 1;
@@ -112,9 +112,7 @@ mod windows {
         let mut missing = Vec::new();
         // A library asked for later by name comes from System32 alone, never from the program's folder or the
         // current one: the build's flag does this for those named in the program itself.
-        // Safety: a plain call with a defined flag.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        if unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32) } == 0 {
+        if SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH::SYSTEM32).is_err() {
             missing.push("libraries could not be kept to the system's folder");
         }
         // A crash report goes to Microsoft or a local dump with the heap left out: that is where

@@ -48,8 +48,8 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/protection.rs",
-        4,
-        "no released crate makes Windows' calls for a library's folder, a crash report's heap and a policy, nor macOS's against debuggers",
+        3,
+        "no released crate makes Windows' calls for a crash report's heap and a policy, nor macOS's against debuggers",
     ),
     (
         "app/src/session/touch_id.rs",
@@ -84,7 +84,7 @@ fn unsafe_blocks(text: &str) -> (usize, Vec<usize>) {
 }
 
 /// How many blocks are left in all. It is lowered with every one that goes, and never raised.
-const UNSAFE_LEFT: usize = 44;
+const UNSAFE_LEFT: usize = 43;
 
 #[test]
 fn unsafe_is_denied_to_the_app_and_only_ever_grows_less() {

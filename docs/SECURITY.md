@@ -353,7 +353,7 @@ Beside them, on every push and on a timetable, all in CI:
   Onionoo, over HTTPS, which its self-test proves. Every `unsafe` block was read against its `// Safety:` comment:
   three comments said more than was true and were corrected with the code, and each carries the mark below it. That
   reading was not enough for the maintainer, as it cannot rule undefined behaviour out: the blocks go, and known crates
-  make the calls (`docs/DEVELOPMENT.md`, rule 7). 44 of 57 are left in the app, and the compiler refuses a new one. A
+  make the calls (`docs/DEVELOPMENT.md`, rule 7). 43 of 57 are left in the app, and the compiler refuses a new one. A
   marked finding still comes in Semgrep's SARIF, flagged as suppressed, and GitHub opened an alert for it anyway: the
   workflow leaves those out before the upload and says how many. Every rule still runs, so a block added later is an
   alert until someone reads it and marks it.
