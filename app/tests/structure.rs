@@ -77,19 +77,14 @@ fn the_proofs_are_off_unless_a_build_asks() {
     }
 }
 
-/// The files where `unsafe` has been read and each block says why it is sound: how many blocks each has, and why no
-/// safe way does the same. The numbers may only go down. The core has none, and forbids it.
+/// What `unsafe` is left in the app: a debt to be paid off, not a permission. The goal is none outside the tests. Each
+/// line says how many blocks a file has, and what stands in the way of a crate that does the same safely. The numbers
+/// may only go down, and no file is added. The core has none, and forbids it.
 const UNSAFE_READ: &[(&str, usize, &str)] = &[
-    ("app/src/idle.rs", 2, "Windows tells how long nobody touched the computer only through its C interface"),
     (
         "app/src/incoming.rs",
         3,
         "links opened with the app come to a method of winit's delegate, and adding one is the Objective-C runtime's C call",
-    ),
-    (
-        "app/src/mail_picture/check/ending.rs",
-        3,
-        "ending a process on Windows is a C call; for the picture check alone, and a program started for it would be worse",
     ),
     (
         "app/src/mail_picture/macos.rs",
@@ -100,7 +95,7 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ("app/src/mail_view/layer.rs", 3, "WebKit's snapshot and AppKit's PNG, which objc2 marks unsafe"),
     (
         "app/src/memory.rs",
-        7,
+        5,
         "reading a process's memory and its name are C calls, and no crate already here wraps them",
     ),
     ("app/src/memory/freed.rs", 1, "mimalloc's own call to give memory back, which its crate does not wrap"),
@@ -110,8 +105,6 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
         "the C libraries' own calls to give memory back, which no crate already here wraps",
     ),
     ("app/src/menu.rs", 1, "sending an editing action to the page, whose selector objc2 cannot check"),
-    ("app/src/modal.rs", 3, "the window's handle comes as a bare pointer, and a sheet on Windows is made of C calls"),
-    ("app/src/notifications.rs", 1, "the name Windows shows notifications under is set by a C call"),
     (
         "app/src/notifications/pressed/macos.rs",
         1,
@@ -129,8 +122,8 @@ const UNSAFE_READ: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/protection.rs",
-        6,
-        "the system's own protections of a process are C calls, and Rust marks taking a variable away unsafe",
+        4,
+        "no released crate makes Windows' calls for a library's folder, a crash report's heap and a policy, nor macOS's against debuggers",
     ),
     (
         "app/src/session/touch_id.rs",
@@ -260,6 +253,22 @@ fn unsafe_blocks(text: &str) -> (usize, Vec<usize>) {
         }
     }
     (blocks, unexplained)
+}
+
+/// How many blocks are left in all. It is lowered with every one that goes, and never raised.
+const UNSAFE_LEFT: usize = 44;
+
+#[test]
+fn unsafe_is_denied_to_the_app_and_only_ever_grows_less() {
+    let left: usize = UNSAFE_READ.iter().map(|(_, count, _)| count).sum();
+    assert_eq!(left, UNSAFE_LEFT, "blocks may be moved nowhere and added nowhere");
+    let main = fs::read_to_string(root().join("app/src/main.rs")).expect("the app");
+    assert!(main.contains("#![cfg_attr(not(test), deny(unsafe_code))]"), "the compiler no longer refuses it");
+    for (name, text) in sources().expect("the sources").iter().filter(|(name, _)| !is_test_file(name)) {
+        let excused = text.contains("expect(unsafe_code");
+        let listed = UNSAFE_READ.iter().any(|(file, ..)| file == name);
+        assert_eq!(excused, listed, "{name}: `unsafe_code` is set aside for the listed files alone");
+    }
 }
 
 #[test]

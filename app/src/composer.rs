@@ -461,7 +461,9 @@ fn show(service: &Arc<Service>, state: ComposeState) {
         });
         return;
     }
-    let Ok(window) = ComposeWindow::new() else { return };
+    let Some(Ok(window)) = actions::main_window().map(|app| modal::over(app.window(), ComposeWindow::new)) else {
+        return;
+    };
     crate::look::dress(&window.global::<crate::Theme>());
     let from = state.from.clone().or_else(|| service.addresses().first().map(|address| address.email.clone()));
     window.set_from(from.unwrap_or_default().as_str().into());

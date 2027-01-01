@@ -2,6 +2,7 @@
 //! on Linux, AppKit and WebKit on macOS. It keeps holes it could return, and an editor closed on Linux left some 16 MB.
 
 #[cfg(target_os = "macos")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: a C library's own call")]
 pub fn give_back() {
     unsafe extern "C" {
         fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize;
@@ -13,6 +14,7 @@ pub fn give_back() {
 
 /// glibc's own call. Another C library on Linux has none.
 #[cfg(all(target_os = "linux", target_env = "gnu"))]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: a C library's own call")]
 pub fn give_back() {
     // Safety: takes no pointers, and glibc locks each of its arenas while it looks through it, so any thread may call it
     // at any time. Zero leaves nothing spare at the heap's end.

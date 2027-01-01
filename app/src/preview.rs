@@ -164,7 +164,7 @@ fn open_window(app: &App, file: &Attachment) -> Option<u64> {
     if OPEN.with_borrow(Option::is_some) {
         return None;
     }
-    let Ok(window) = PreviewWindow::new() else { return None };
+    let Ok(window) = modal::over(app.window(), PreviewWindow::new) else { return None };
     look::dress(&window.global::<crate::Theme>());
     window.set_name(file.name.as_str().into());
     window.set_state(LOADING);

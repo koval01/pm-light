@@ -21,6 +21,18 @@ fn variables_that_change_the_web_engine_are_told_apart() {
     }
 }
 
+#[test]
+fn the_program_starts_again_without_the_variables_that_change_the_web_engine() {
+    let named = ["WEBVIEW2_USER_DATA_FOLDER".into(), "WebView2_Additional_Browser_Arguments".into()];
+    let again = without_them(std::path::Path::new("pm-light"), &named);
+    assert_eq!(again.get_program(), "pm-light");
+    let taken: Vec<_> = again.get_envs().collect();
+    assert_eq!(taken.len(), named.len(), "{taken:?}");
+    for name in &named {
+        assert!(taken.contains(&(name.as_os_str(), None)), "{name:?} is still there");
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn a_crash_leaves_no_core_file() {

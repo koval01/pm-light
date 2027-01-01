@@ -243,6 +243,7 @@ fn system_menu(entries: &[Entry]) -> Option<Menu> {
 }
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: muda takes the window as a bare pointer")]
 fn show_in(window: &slint::Window, entries: &[Entry]) {
     let Some(menu) = system_menu(entries) else { return };
     let window = window.window_handle();

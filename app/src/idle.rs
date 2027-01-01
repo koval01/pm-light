@@ -48,22 +48,13 @@ mod system {
 #[cfg(windows)]
 mod system {
     use std::time::Duration;
-    use windows_sys::Win32::{
-        System::SystemInformation::GetTickCount,
-        UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO},
-    };
+    use winsafe::{GetLastInputInfo, GetTickCount64};
 
     pub fn since_last_input() -> Option<Duration> {
-        let mut info = LASTINPUTINFO { cbSize: u32::try_from(size_of::<LASTINPUTINFO>()).ok()?, dwTime: 0 };
-        // Safety: the structure is ours, of the size it says, and lives for the call.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        if unsafe { GetLastInputInfo(&raw mut info) } == 0 {
-            return None;
-        }
-        // Safety: takes nothing.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let now = unsafe { GetTickCount() };
-        Some(super::between_ticks(info.dwTime, now))
+        let last = GetLastInputInfo().ok()?;
+        // The time of the last input comes in the 32 bits Windows once counted in, so the time now is cut to them.
+        let now = u32::try_from(GetTickCount64() & u64::from(u32::MAX)).ok()?;
+        Some(super::between_ticks(last.dwTime, now))
     }
 }
 

@@ -5,6 +5,8 @@
 //! with a paid signature. So the chip's key is kept here, wrapped by the chip for itself alone, and handed back to it
 //! as the attribute `toid`: `SecKeyCopyAttributes` gives it under that name, which Apple's headers leave out.
 
+#![expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: Touch ID by calls marked unsafe")]
+
 use super::Refusal;
 use core_foundation::{
     base::{CFType, TCFType},

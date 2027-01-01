@@ -3,6 +3,10 @@
 
 /// Goes first: everything after this runs with the protections in place. The journal has not
 /// started yet, so what did not take is handed back to be written there.
+#[cfg_attr(
+    all(target_os = "macos", not(debug_assertions)),
+    expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: no crate here keeps debuggers out")
+)]
 pub fn harden_process() -> Vec<&'static str> {
     #[cfg(not(target_os = "windows"))]
     let mut missing = Vec::new();
@@ -40,14 +44,42 @@ fn changes_the_engine(variable: &std::ffi::OsStr) -> bool {
     variable.as_encoded_bytes().get(..PREFIX.len()).is_some_and(|start| start.eq_ignore_ascii_case(PREFIX))
 }
 
+/// This program once more, as it was started, without those variables.
+#[cfg(any(target_os = "windows", test))]
+fn without_them(program: &std::path::Path, variables: &[std::ffi::OsString]) -> std::process::Command {
+    let mut again = std::process::Command::new(program);
+    again.args(crate::program::arguments());
+    for variable in variables {
+        again.env_remove(variable);
+    }
+    again
+}
+
+/// Starts the program again where such a variable is set, and says whether it did: this copy then has nothing more to
+/// do. The new copy has none of them, so it goes on. Where it cannot be started, no copy runs.
 #[cfg(target_os = "windows")]
+pub fn started_again_without_them() -> std::io::Result<bool> {
+    let named: Vec<_> = std::env::vars_os().map(|(name, _)| name).filter(|name| changes_the_engine(name)).collect();
+    if named.is_empty() {
+        return Ok(false);
+    }
+    let program = crate::program::file().ok_or(std::io::ErrorKind::NotFound)?;
+    without_them(&program, &named).spawn()?;
+    Ok(true)
+}
+
+#[cfg(target_os = "windows")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: no crate here has these protections")]
 mod windows {
     use std::ffi::c_void;
     use windows_sys::Win32::System::{
         ErrorReporting::{WER_FAULT_REPORTING_FLAG_NOHEAP, WerSetFlags},
         LibraryLoader::{LOAD_LIBRARY_SEARCH_SYSTEM32, SetDefaultDllDirectories},
         SystemServices::{PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY, PROCESS_MITIGATION_IMAGE_LOAD_POLICY},
-        Threading::{ProcessExtensionPointDisablePolicy, ProcessImageLoadPolicy, SetProcessMitigationPolicy},
+        Threading::{
+            PROCESS_MITIGATION_POLICY, ProcessExtensionPointDisablePolicy, ProcessImageLoadPolicy,
+            SetProcessMitigationPolicy,
+        },
     };
 
     /// No libraries from a network share or from a low-integrity folder, and system ones first.
@@ -56,6 +88,18 @@ mod windows {
     const PREFER_SYSTEM32_IMAGES: u32 = 1 << 2;
     /// None of the old ways by which Windows puts another program's library into this one.
     const DISABLE_EXTENSION_POINTS: u32 = 1;
+
+    // Either policy is 32 bits of switches and nothing else.
+    const _: () = assert!(size_of::<PROCESS_MITIGATION_IMAGE_LOAD_POLICY>() == size_of::<u32>());
+    const _: () = assert!(size_of::<PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY>() == size_of::<u32>());
+
+    /// Whether Windows took these switches of a policy.
+    fn takes(policy: PROCESS_MITIGATION_POLICY, switches: u32) -> bool {
+        let buffer = (&raw const switches).cast::<c_void>();
+        // Safety: the buffer is ours, of the size given and of the policy's own (above), and alive for the call.
+        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
+        unsafe { SetProcessMitigationPolicy(policy, buffer, size_of::<u32>()) != 0 }
+    }
 
     pub fn harden() -> Vec<&'static str> {
         let mut missing = Vec::new();
@@ -73,33 +117,21 @@ mod windows {
         if unsafe { WerSetFlags(WER_FAULT_REPORTING_FLAG_NOHEAP) } < 0 {
             missing.push("crash reports could not be kept from the heap");
         }
-        let mut policy = PROCESS_MITIGATION_IMAGE_LOAD_POLICY::default();
-        policy.Anonymous.Flags = NO_REMOTE_IMAGES | NO_LOW_LABEL_IMAGES | PREFER_SYSTEM32_IMAGES;
-        let size = size_of::<PROCESS_MITIGATION_IMAGE_LOAD_POLICY>();
-        let buffer = (&raw const policy).cast::<c_void>();
-        // Safety: the buffer is the policy's own structure, of its own size, alive for the call.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let set = unsafe { SetProcessMitigationPolicy(ProcessImageLoadPolicy, buffer, size) };
-        if set == 0 {
+        let images = NO_REMOTE_IMAGES | NO_LOW_LABEL_IMAGES | PREFER_SYSTEM32_IMAGES;
+        if !takes(ProcessImageLoadPolicy, images) {
             missing.push("the library loading policy was not taken");
         }
-        let mut policy = PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY::default();
-        policy.Anonymous.Flags = DISABLE_EXTENSION_POINTS;
-        let size = size_of::<PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY>();
-        let buffer = (&raw const policy).cast::<c_void>();
-        // Safety: the buffer is the policy's own structure, of its own size, alive for the call.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let set = unsafe { SetProcessMitigationPolicy(ProcessExtensionPointDisablePolicy, buffer, size) };
-        if set == 0 {
+        if !takes(ProcessExtensionPointDisablePolicy, DISABLE_EXTENSION_POINTS) {
             missing.push("the old ways to put a library in were not closed");
-        }
-        for (variable, _) in std::env::vars_os().filter(|(name, _)| super::changes_the_engine(name)) {
-            // Safety: Windows guards its variables itself, and no other thread runs yet.
-            // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-            unsafe { std::env::remove_var(&variable) };
         }
         missing
     }
+}
+
+#[cfg(not(target_os = "windows"))]
+#[expect(clippy::unnecessary_wraps, reason = "on Windows the new start may fail")]
+pub const fn started_again_without_them() -> std::io::Result<bool> {
+    Ok(false)
 }
 
 /// macOS naps hidden apps and stretches their timers by minutes, which would delay notifications.
