@@ -6,6 +6,14 @@ A fixed vulnerability is always listed, with its advisory.
 
 ## [Unreleased]
 
+### Security
+
+- On Linux another program of the same person can no longer cut the app off from the desktop, or have it take gigabytes of
+  memory, with one D-Bus message ([RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740) and
+  [RUSTSEC-2026-0752](https://rustsec.org/advisories/RUSTSEC-2026-0752), in `zbus`).
+- The library that cleans a mail's HTML, `ammonia`, is updated to 4.2.9, which fixes RUSTSEC-2026-0756. The app was not
+  open to it: it does not use the part that failed.
+
 ### Added
 
 - A release carries a `PKGBUILD`, with which `makepkg -si` installs PM Light on Arch Linux.

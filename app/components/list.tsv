@@ -11,7 +11,7 @@ ahash	0.7.8	MIT OR Apache-2.0	https://github.com/tkaitchuck/ahash	mwlp
 ahash	0.8.12	MIT OR Apache-2.0	https://github.com/tkaitchuck/ahash	l
 aho-corasick	1.1.5	Unlicense OR MIT	https://github.com/BurntSushi/aho-corasick	mwl
 allocator-api2	0.2.21	MIT OR Apache-2.0	https://github.com/zakarumych/allocator-api2	mwl
-ammonia	4.2.7	MIT OR Apache-2.0	https://github.com/rust-ammonia/ammonia	mwl
+ammonia	4.2.9	MIT OR Apache-2.0	https://github.com/rust-ammonia/ammonia	mwl
 amplify	4.9.0	MIT	https://github.com/rust-amplify/rust-amplify	mwl
 amplify_derive	4.0.1	Apache-2.0	https://github.com/rust-amplify/amplify-derive	mwl
 amplify_num	0.5.4	Apache-2.0	https://github.com/rust-amplify/amplify-num	mwl
@@ -956,21 +956,22 @@ windows-core	0.62.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mw
 windows-future	0.3.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
 windows-implement	0.60.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
 windows-interface	0.59.3	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
-windows-link	0.101.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-link	0.2.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
 windows-numerics	0.3.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
 windows-registry	0.6.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-result	0.4.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
 windows-strings	0.5.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
-windows-sys	0.101.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
+windows-sys	0.48.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-sys	0.52.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-sys	0.59.0	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-sys	0.60.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-sys	0.61.2	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
+windows-targets	0.48.5	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-targets	0.52.6	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-targets	0.53.5	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows-threading	0.2.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	mwl
 windows-version	0.1.7	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
+windows_x86_64_msvc	0.48.5	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows_x86_64_msvc	0.52.6	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 windows_x86_64_msvc	0.53.1	MIT OR Apache-2.0	https://github.com/microsoft/windows-rs	w
 winit	0.30.13	Apache-2.0	https://github.com/rust-windowing/winit	mwl
@@ -1001,9 +1002,9 @@ yazi	0.2.2	Apache-2.0 OR MIT	https://github.com/dfrg/yazi	mwl
 yeslogic-fontconfig-sys	6.0.1	MIT	https://github.com/yeslogic/fontconfig-rs	l
 yoke	0.8.4	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 yoke-derive	0.8.4	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
-zbus	6.9.0	MIT	https://github.com/z-galaxy/zbus/	l
-zbus_macros	6.9.0	MIT	https://github.com/z-galaxy/zbus/	l
-zbus_utils	6.2.0	MIT	https://github.com/z-galaxy/zbus/	l
+zbus	6.12.0	MIT	https://github.com/z-galaxy/zbus/	l
+zbus_macros	6.12.0	MIT	https://github.com/z-galaxy/zbus/	l
+zbus_utils	6.3.0	MIT	https://github.com/z-galaxy/zbus/	l
 zcheapstr	1.4.0	MIT	https://github.com/z-galaxy/zcheapstr/	l
 zeno	0.3.3	Apache-2.0 OR MIT	https://github.com/dfrg/zeno	mwl
 zerocopy	0.7.35	BSD-2-Clause OR Apache-2.0 OR MIT	https://github.com/google/zerocopy	mwl
@@ -1019,8 +1020,8 @@ zerovec	0.11.9	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 zerovec-derive	0.11.7	Unicode-3.0	https://github.com/unicode-org/icu4x	mwl
 zlib-rs	0.6.8	Zlib	https://github.com/trifectatechfoundation/zlib-rs	mwl
 zmij	1.0.23	MIT	https://github.com/dtolnay/zmij	mwl
-zocket	0.2.1	MIT	https://github.com/z-galaxy/zocket	l
-zruntime	0.2.5	MIT	https://github.com/z-galaxy/zruntime	l
+zocket	0.3.0	MIT	https://github.com/z-galaxy/zocket	l
+zruntime	0.3.1	MIT	https://github.com/z-galaxy/zruntime	l
 zstd	0.14.3	BSD-3-Clause	https://github.com/gyscos/zstd-rs	mwl
 zstd-safe	8.2.0	BSD-3-Clause	https://github.com/gyscos/zstd-rs	mwl
 zstd-sys	2.1.2+zstd.1.5.7	BSD-3-Clause	https://github.com/gyscos/zstd-rs	mwl

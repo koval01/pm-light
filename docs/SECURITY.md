@@ -556,5 +556,9 @@ could seal two private cookies with the same nonce in processes that fork (RUSTS
 the cookies of WebView2, without its `private` feature, so the sealing code is not even built; it was moved to 0.18.3
 regardless. `zbus` stopped reading from D-Bus at a message with a header field it did not know (RUSTSEC-2026-0724), so
 any program of the same person could cut the app off from the desktop until a restart: no notifications, no theme, no
-dialogs of the portal. Only 6.9.0 has the fix, so all that uses it was moved there: `ashpd`, `notify-rust` and the copy
-of Slint's window code in `vendor`. `rfd` speaks to the portal through libdbus since 0.17, which `keyring` already uses.
+dialogs of the portal. Only 6.9.0 had the fix, so all that uses it was moved there: `ashpd`, `notify-rust` and the copy
+of Slint's window code in `vendor`. It was then moved to 6.12.0, as a message of 1 MiB could
+still take up to 3 GiB in a service or end the connection (RUSTSEC-2026-0740), and a service could lock itself up
+(RUSTSEC-2026-0752); on Linux the app reads from the person's own bus. `ammonia` from 4.2.0 panicked on a style nested
+too deep (RUSTSEC-2026-0756), only where it is told to filter styles. The app does not tell it to, as it cleans CSS
+itself, and it was moved to 4.2.9 regardless. `rfd` speaks to the portal through libdbus since 0.17, which `keyring` already uses.
