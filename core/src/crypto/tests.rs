@@ -94,7 +94,7 @@ pub fn unlock_example(crypto: &dyn Crypto) -> String {
 /// What the server makes of ordinary mail: the package names its key openly.
 pub fn open_with_named_key(key: &RawSessionKey, data: &[u8]) -> Vec<u8> {
     let pgp = new_pgp_provider();
-    let key = pgp.session_key_import(&key.key, algorithm_of(key.algorithm)).unwrap();
+    let key = key.import(&pgp).unwrap();
     pgp.new_decryptor().with_session_key(key).decrypt(data, DataEncoding::Bytes).unwrap().into_vec()
 }
 
@@ -141,6 +141,21 @@ fn a_wrong_password_opens_nothing() {
 fn an_account_without_a_salt_uses_the_password_itself() {
     let secret = engine().key_secret("plain", &[locked_user_key()], &[]).unwrap();
     assert_eq!(secret, b"plain");
+}
+
+/// The next one in the list was called primary in its place.
+#[test]
+fn a_primary_key_that_did_not_open_leaves_no_other_called_primary() {
+    let crypto = engine();
+    let secret = crypto.key_secret(PASSWORD, &[locked_user_key()], &salts()).unwrap();
+    let broken =
+        LockedKey { id: KeyId::from("broken"), private_key: ArmoredPrivateKey::from("not a key"), ..locked_user_key() };
+    let second = LockedKey { primary: false, ..locked_user_key() };
+    crypto.unlock(vec![second, broken], vec![], &secret).unwrap();
+    let opened: Vec<_> = crypto.key_fingerprints().iter().map(|key| key.primary).collect();
+    assert_eq!(opened, [false]);
+    crypto.unlock(vec![locked_user_key()], vec![], &secret).unwrap();
+    assert!(crypto.key_fingerprints().iter().all(|key| key.primary));
 }
 
 #[test]
@@ -218,7 +233,7 @@ fn a_session_key_can_be_recovered_from_its_key_packet() {
     let a = f.crypto.encrypt_attachment(b"x", ADDRESS).unwrap();
     let recovered = f.crypto.session_key(&a.key_packets, ADDRESS).unwrap();
     assert_eq!(recovered.key, a.session_key.key);
-    assert_eq!(recovered.algorithm, AES256);
+    assert_eq!(recovered.algorithm, session_key::Algorithm::Aes256);
 }
 
 #[test]
@@ -329,7 +344,7 @@ fn an_outside_recipient_makes_the_package_carry_the_key() {
     let recipients = [Recipient { email: "x@gmail.com".into(), public_key: None }];
     let package = package_for(&f, &recipients, None);
     assert_eq!(package["Type"], send::SCHEME_CLEAR);
-    assert_eq!(package["BodyKey"]["Algorithm"], AES256);
+    assert_eq!(package["BodyKey"]["Algorithm"], "aes256");
     assert!(package["AttachmentKeys"]["A"]["Key"].is_string());
 }
 
@@ -417,7 +432,7 @@ fn with_expired_keys() -> impl Crypto {
         public_key: pgp.public_key_import(EXPIRED_PUBLIC, DataEncoding::Armor).unwrap(),
     };
     let addresses = vec![AddressKeyring { id: ADDRESS.to_string(), keys: vec![key] }];
-    Engine { pgp, srp: new_srp_provider(), keyring: RwLock::new(Keyring { users: Vec::new(), addresses }) }
+    Engine { pgp, srp: new_srp_provider(), keyring: RwLock::new(Keyring { addresses, ..Keyring::default() }) }
 }
 
 /// Mail outlives the key it was encrypted to: a key that ran out still opens what came before.
