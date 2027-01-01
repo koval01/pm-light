@@ -193,7 +193,7 @@ async fn a_completed_challenge_goes_with_a_sign_in_and_nothing_else() {
     });
     let _: Value = client.post_unauthenticated("/auth/v4/info", json!({})).await.unwrap();
     let _: Value = client.get("/x").await.unwrap();
-    let heads = heads.lock();
+    let heads = heads.lock().clone();
     let (sign_in, other) = (heads.first().unwrap(), heads.get(1).unwrap());
     assert!(sign_in.contains("x-pm-human-verification-token: solved") && !sign_in.contains("authorization:"));
     assert!(other.contains("authorization: bearer access") && !other.contains("human-verification"));

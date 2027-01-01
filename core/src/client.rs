@@ -146,8 +146,8 @@ fn random_hex() -> String {
     crate::hex(&bytes)
 }
 
-fn uid_of(session: Option<&Session>) -> Option<&str> {
-    session.map(|session| session.uid.as_str())
+fn same_account(one: Option<&Session>, other: Option<&Session>) -> bool {
+    one.map(|session| &session.uid) == other.map(|session| &session.uid)
 }
 
 impl Client {
@@ -268,7 +268,7 @@ impl Client {
     pub fn set_session(&self, session: Option<Session>) {
         let before = std::mem::replace(&mut *self.session.lock(), session.clone());
         // Another account, or none: what was answered to the one before is not for it.
-        if session.is_none() || uid_of(before.as_ref()) != uid_of(session.as_ref()) {
+        if session.is_none() || !same_account(before.as_ref(), session.as_ref()) {
             self.forget_answers();
         }
         match session {
@@ -368,7 +368,7 @@ impl Client {
         let (mut waited, mut renewed) = (false, false);
         loop {
             let session = if no_auth { None } else { self.session() };
-            if asking.is_some() && uid_of(asking.as_ref()) != uid_of(session.as_ref()) {
+            if asking.is_some() && !same_account(asking.as_ref(), session.as_ref()) {
                 return Err(Error::Cancelled);
             }
             let request = transport

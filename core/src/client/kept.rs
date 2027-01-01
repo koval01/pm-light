@@ -1,7 +1,7 @@
 //! Answers to settings, kept for a while: they change rarely and are read on every visit to a tab. A kept answer is
 //! shown at once, and past a minute it is asked for again behind the scenes.
 
-use super::{API_ACCEPT, Client, uid_of};
+use super::{API_ACCEPT, Client};
 use crate::error::{Error, Result};
 use serde_json::Value;
 use std::time::{Duration, Instant};
@@ -89,7 +89,7 @@ impl Client {
     }
 
     pub(super) fn moment(&self) -> Moment {
-        Moment { uid: uid_of(self.session.lock().as_ref()).map(str::to_string), changes: self.changes_asked() }
+        Moment { uid: self.session.lock().as_ref().map(|session| session.uid.clone()), changes: self.changes_asked() }
     }
 
     /// Keeps the answer to a read that went out at `asked`, unless the account or a setting may have changed since.
