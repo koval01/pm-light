@@ -13,9 +13,11 @@ A fixed vulnerability is always listed, with its advisory.
   [RUSTSEC-2026-0752](https://rustsec.org/advisories/RUSTSEC-2026-0752), in `zbus`).
 - The library that cleans a mail's HTML, `ammonia`, is updated to 4.2.9, which fixes RUSTSEC-2026-0756. The app was not
   open to it: it does not use the part that failed.
-- A file that is not what its sender signed is left out when a mail is forwarded, and the letter says that a file could
-  not be added. Before, it went on under your own good signature.
-- The app's copy of the key each letter and file is encrypted with is wiped from memory after use.
+- A file whose signature is found not to fit it is left out when a mail is forwarded, and the letter says that a file
+  could not be added. Before, it went on under your own good signature. A file whose signature cannot be checked goes on
+  as before.
+- The buffer that holds the key of a letter or a file while it is sent is wiped from memory after use. For a person
+  outside Proton the key also goes into the request to Proton as text, which is not wiped.
 
 ### Added
 

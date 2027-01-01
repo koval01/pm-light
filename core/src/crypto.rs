@@ -17,7 +17,7 @@ use proton_crypto_account::{
     proton_crypto::{
         crypto::{
             AccessKeyInfo, DataEncoding, Decryptor, DecryptorSync, Encryptor, EncryptorSync, PGPMessage,
-            PGPProviderSync, SessionKeyAlgorithm, Signer, SignerSync, UnixTimestamp, VerificationError, VerifiedData,
+            PGPProviderSync, SessionKeyAlgorithm, Signer, SignerSync, UnixTimestamp, VerifiedData,
         },
         new_pgp_provider, new_srp_provider,
         srp::SRPProvider,
@@ -283,14 +283,8 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
     }
 
     fn file_signature(&self, data: &[u8], signature: &str, sender_keys: &[String]) -> SignatureStatus {
-        match signature::detached(&self.pgp, data, signature.as_bytes(), sender_keys) {
-            (Ok(()), true) => SignatureStatus::Valid,
-            // No key of the sender's, or a key that is not theirs: a forwarded file may still carry the signature of
-            // whoever made it.
-            (_, false) | (Err(VerificationError::NoVerifier(_)), true) => SignatureStatus::Unknown,
-            // There is a signature, and one that cannot be read is no better than one that does not fit.
-            (Err(_), true) => SignatureStatus::Invalid,
-        }
+        let (checked, senders_known) = signature::detached(&self.pgp, data, signature.as_bytes(), sender_keys);
+        signature::status_of_file(&checked, senders_known)
     }
 
     fn mime_signature(&self, data: &[u8], signature: &[u8], sender_keys: &[String]) -> SignatureStatus {

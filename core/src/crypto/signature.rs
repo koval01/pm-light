@@ -31,6 +31,28 @@ pub(super) const fn status_of(
     }
 }
 
+/// The same for a file with a signature beside it, which a forwarded one may still carry from whoever made it: a key that
+/// is not the sender's leaves it unknown.
+pub(super) const fn status_of_file(
+    result: &std::result::Result<(), VerificationError>,
+    senders_known: bool,
+) -> SignatureStatus {
+    if !senders_known {
+        return SignatureStatus::Unknown;
+    }
+    match result {
+        Ok(()) => SignatureStatus::Valid,
+        Err(VerificationError::NoVerifier(_)) => SignatureStatus::Unknown,
+        // There is a signature, and one that cannot be read is no better than one that does not fit.
+        Err(
+            VerificationError::NotSigned(_)
+            | VerificationError::Failed(..)
+            | VerificationError::BadContext(..)
+            | VerificationError::RuntimeError(_),
+        ) => SignatureStatus::Invalid,
+    }
+}
+
 /// Whether one of `sender_keys` made the armored `signature` over `data`, and whether any of those keys could be read.
 pub(super) fn detached<P: PGPProviderSync>(
     pgp: &P,

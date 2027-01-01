@@ -441,7 +441,7 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Low      | A sender's logo in SVG could name picture files on this computer, which were then read and drawn, and could ask for a picture of any size (whether Proton lets such a logo through was not tried) | Logos are drawn with nothing to look files up with, at the size they are shown |
 | Low      | The onion address's issuer was looked for among all the certificates sent, one that had signed nothing included | Only an issuer that signed the certificate counts |
 | Low      | A file encrypted in a way Proton's packages have no name for was passed on as AES-256, and could not be opened by whoever got it | Refused (`crypto/session_key.rs`) |
-| Low      | The app's copy of a letter's or a file's key stayed in memory after it was sent | Wiped when dropped |
+| Low      | The buffer with a letter's or a file's key stayed in memory after it was sent | Wiped when dropped. The text of the request to Proton, which names the key when someone outside Proton gets the letter, is not |
 | Low      | When the account's primary key did not open, another was called primary in its place | The primary key is known by its id |
 | Low      | A sender's display name could add lines to a contact's vCard                                           | Line breaks are escaped, control characters dropped     |
 | Low      | `CON` and other device names, invisible characters and padding survived in saved file names            | Handled, and a long name keeps its extension            |
