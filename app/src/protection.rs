@@ -1,6 +1,9 @@
 //! What a program can do for itself against the rest of the machine. It cannot stop an administrator
 //! or the kernel, and a webview's memory belongs to the system.
 
+#[cfg(any(target_os = "windows", test))]
+use crate::startup::HIDDEN;
+
 /// Goes first: everything after this runs with the protections in place. The journal has not
 /// started yet, so what did not take is handed back to be written there.
 #[cfg_attr(
@@ -44,11 +47,15 @@ fn changes_the_engine(variable: &std::ffi::OsStr) -> bool {
     variable.as_encoded_bytes().get(..PREFIX.len()).is_some_and(|start| start.eq_ignore_ascii_case(PREFIX))
 }
 
-/// This program once more, as it was started, without those variables.
+/// This program once more, as it was started, without those variables. What the system said of this start, as the Store
+/// does of one at sign-in, the next copy is not told: that it is to stay hidden goes as a word.
 #[cfg(any(target_os = "windows", test))]
-fn without_them(program: &std::path::Path, variables: &[std::ffi::OsString]) -> std::process::Command {
+fn without_them(program: &std::path::Path, variables: &[std::ffi::OsString], hidden: bool) -> std::process::Command {
     let mut again = std::process::Command::new(program);
-    again.args(crate::program::arguments());
+    again.args(crate::program::arguments().filter(|word| word != HIDDEN));
+    if hidden {
+        again.arg(HIDDEN);
+    }
     for variable in variables {
         again.env_remove(variable);
     }
@@ -64,7 +71,7 @@ pub fn started_again_without_them() -> std::io::Result<bool> {
         return Ok(false);
     }
     let program = crate::program::file().ok_or(std::io::ErrorKind::NotFound)?;
-    without_them(&program, &named).spawn()?;
+    without_them(&program, &named, crate::startup::started_hidden()).spawn()?;
     Ok(true)
 }
 

@@ -192,25 +192,13 @@ fn connect_reading(accounts: &'static Accounts, app: &App) {
     page_view::wire(app);
 }
 
-/// Which program this is, for the journal.
-fn say_which() {
-    let commit: String = env!("BUILD_COMMIT").chars().take(COMMIT_SHOWN).collect();
-    let how = if guard::is_restart() { "start again after a panic" } else { "start" };
-    log::info!(
-        "{how}: version {} ({commit}), {} {}",
-        env!("CARGO_PKG_VERSION"),
-        std::env::consts::OS,
-        std::env::consts::ARCH
-    );
-}
-
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let unprotected = protection::harden_process();
     if protection::started_again_without_them()? {
         return Ok(());
     }
     guard::start_journal();
-    say_which();
+    guard::say_which();
     for what in unprotected {
         log::warn!("{what}");
     }
