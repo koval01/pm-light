@@ -13,13 +13,16 @@ repositories = [
 # A version younger than 14 days, let in by a person because it brings fixes, CVE fixes among them: "name@version" and
 # what it fixes. Nothing else shortens the wait.
 [fixes]
-"ammonia@4.2.7" = "RUSTSEC-2026-0716: a link that runs JavaScript let through where the tags math and set are allowed"
+"ammonia@4.2.9" = "RUSTSEC-2026-0756: a style nested too deep ends the thread that cleans it, where the crate filters styles"
 "jiff@1.1.1" = "a deadlock of a logger that asks the time, and dates rounded the wrong way"
 "jiff-static@1.1.1" = "released with jiff 1.1.1, which uses it at the same version"
 "rand@0.10.5" = "a panic, or in release a silent overflow, in WeightedIndex; a panic in index::sample_weighted"
 "tokio@1.54.2" = "panics in the runtime when a waker or a panic payload panics"
-"zbus@6.9.0" = "RUSTSEC-2026-0724: a message with an unknown header field cuts the program off from D-Bus"
-"zbus_macros@6.9.0" = "released with zbus 6.9.0, which uses it at the same version"
+"zbus@6.12.0" = "RUSTSEC-2026-0740 and 0752: one message takes up to 3 GiB or cuts the program off from D-Bus; a deadlock in a service"
+"zbus_macros@6.12.0" = "released with zbus 6.12.0, which uses it at the same version"
+"zbus_utils@6.3.0" = "released with zbus 6.12.0, which needs it"
+"zocket@0.3.0" = "needed by zbus 6.12.0; a connection cut short no longer passes for one that ended"
+"zruntime@0.3.1" = "needed by zbus 6.12.0"
 
 # Under the numbers, and let in by a person, with where it comes from.
 [accepted]
