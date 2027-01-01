@@ -1,5 +1,6 @@
 use super::*;
 use crate::{client::tests::holding_a_session, test_server::serve};
+use parking_lot::Mutex;
 use serde_json::json;
 use std::{sync::Arc, time::Duration};
 
@@ -40,6 +41,27 @@ async fn an_older_answer_is_given_and_renewed_behind_it() {
     settle().await;
     assert_eq!(*server.seen.lock(), [PATH]);
     assert_eq!(body_of(client.kept_answer(PATH)), Some(json!({"Code": 1000, "Kept": false})));
+}
+
+/// The quiet answer was on its way while a setting was changed and read anew.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_late_renewal_does_not_replace_a_newer_answer() {
+    let holder: Arc<Mutex<Option<Arc<Client>>>> = Arc::default();
+    let held = holder.clone();
+    let server = serve(move |_, _| {
+        let client = held.lock().clone().unwrap();
+        client.kept.lock().clear();
+        client.keep(PATH, &Ok(json!({"Kept": "new"})), &client.moment());
+        Some((200, r#"{"Code":1000,"Kept":"old"}"#))
+    });
+    let (client, _) = holding_a_session(&server.base);
+    *holder.lock() = Some(client.clone());
+    client.keep(PATH, &Ok(json!({"Kept": "old"})), &client.moment());
+    client.kept.lock().get_mut(PATH).unwrap().at = Instant::now().checked_sub(KEPT_ANSWER_FRESH * 2).unwrap();
+    assert_eq!(body_of(client.kept_answer(PATH)), Some(json!({"Kept": "old"})));
+    settle().await;
+    assert_eq!(*server.seen.lock(), [PATH]);
+    assert_eq!(body_of(client.kept_answer(PATH)), Some(json!({"Kept": "new"})));
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -67,3 +67,6 @@ pub fn first_batch_failure(body: &Value) -> Option<String> {
     let code = failed.get("Code").and_then(Value::as_i64).unwrap_or(0);
     Some(failed.get("Error").and_then(Value::as_str).map_or_else(|| format!("code {code}"), str::to_string))
 }
+
+#[cfg(test)]
+mod tests;

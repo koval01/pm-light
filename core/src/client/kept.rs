@@ -81,9 +81,10 @@ impl Client {
         }
         let body = answer.body.clone();
         if answer.at.elapsed() > KEPT_ANSWER_FRESH {
-            answer.at = Instant::now();
+            let asked = Instant::now();
+            answer.at = asked;
             drop(kept);
-            self.renew_quietly(path);
+            self.renew_quietly(path, asked);
         }
         Some(body)
     }
@@ -102,8 +103,9 @@ impl Client {
         }
     }
 
-    /// Nobody waits on this, so anything but a clean answer just leaves the kept one in place.
-    fn renew_quietly(&self, path: &str) {
+    /// Nobody waits on this, so anything but a clean answer just leaves the kept one in place. `asked` is when the kept
+    /// answer was marked as being renewed, and tells it from one that took its place since.
+    fn renew_quietly(&self, path: &str, asked: Instant) {
         let Ok(transport) = self.transport() else { return };
         let request = transport
             .http
@@ -119,9 +121,10 @@ impl Client {
             }
             let Ok(bytes) = super::connection::whole(response, super::LARGEST_ANSWER).await else { return };
             let Ok(body) = serde_json::from_slice::<Value>(&bytes) else { return };
-            // Emptied meanwhile means a change or a sign-out: this answer may be from before it.
+            // Gone or another one meanwhile means a change, a sign-out or another account: this answer may be from
+            // before it.
             let mut kept = kept.lock();
-            if let Some(answer) = kept.get_mut(&path) {
+            if let Some(answer) = kept.get_mut(&path).filter(|answer| answer.at == asked) {
                 answer.body = Kept::Answer(body);
             }
         });
