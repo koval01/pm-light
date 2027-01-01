@@ -16,7 +16,7 @@ fn hops() -> Vec<Hop> {
 
 /// Five slow answers from Proton: what `judge` is then asked with.
 fn found_slow(tor: &Tor) -> u64 {
-    (0..5).filter_map(|_| tor.heard_back(Duration::from_secs(9))).next().expect("five slow answers were not enough")
+    (0..5).find_map(|_| tor.heard_back(Duration::from_secs(9))).expect("five slow answers were not enough")
 }
 
 /// Whether each purpose has got a new client, and has been told, since `before`.
@@ -115,7 +115,7 @@ async fn what_was_built_over_circuits_given_up_is_built_again() {
     })
     .await;
     assert_eq!(built.ok(), Some("over the new"));
-    assert!(given.len() == 2 && given[0] > MS * 4500 && given[1] <= given[0] - MS * 50, "{given:?}");
+    assert!(given.len() == 2 && given[0] > MS * 4500 && given[1] + MS * 50 <= given[0], "{given:?}");
     assert!(!cut.has_changed().unwrap());
     cuts.send_modify(|count| *count += 1);
     assert!(cut.has_changed().unwrap(), "a cut after the stream was built is not seen by whoever uses it");
