@@ -26,8 +26,10 @@ B = {
         )
     ],
     "over-unheeded": [("app/src/composer/saving.rs", ".filter(|draft| !draft.over)", ".filter(|_| true)")],
-    "core-wrong-code": [("core/src/service/sending.rs", "SAVED_TOO_LATE: i64 = 15034", "SAVED_TOO_LATE: i64 = 15033")],
-    "core-codes-mixed": [("core/src/service/sending.rs", "if code == its_code", "if [15034, 11114, 2500].contains(&code) && its_code > 0")],
+    "core-wrong-code": [("core/src/service/sending.rs", "&[15034, 2500]", "&[15033, 2500]")],
+    "core-apps-save": [("core/src/service/sending.rs", "&[15034, 2500]", "&[15034]")],
+    "core-apps-file": [("core/src/service/sending.rs", "&[11114, 11109]", "&[11114]")],
+    "core-codes-mixed": [("core/src/service/sending.rs", "if its_codes.contains(&code)", "if [15034, 11114, 11109, 2500].contains(&code) && !its_codes.is_empty()")],
     "went-whatever": [("app/src/composer/saving.rs", "!draft.tries.is_empty() && draft.tries.iter().all(same)", "{ let _ = same; true }")],
     "went-empty": [("app/src/composer/saving.rs", "!draft.tries.is_empty() && ", "")],
     "went-options": [("app/src/composer/saving.rs", "chosen.is_none_or(|chosen| chosen == options)", "chosen.is_none_or(|_| *options == *options)")],
