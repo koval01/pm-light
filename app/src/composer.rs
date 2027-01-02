@@ -24,6 +24,7 @@ use std::{cell::RefCell, sync::Arc, time::Duration};
 mod editor;
 mod files;
 pub mod leaving;
+mod saving;
 
 const AUTOSAVE: Duration = Duration::from_millis(2500);
 const WIDTH: f32 = 720.0;
@@ -40,6 +41,8 @@ const FAILED_NO_ONE: i32 = 3;
 const FAILED_TIME: i32 = 4;
 const FAILED_PAST: i32 = 5;
 const FAILED_FILES: i32 = 6;
+/// It went already, and what is in the window is a new draft.
+const FAILED_WENT: i32 = 7;
 
 /// What Proton's own client offers.
 const EXPIRY_HOURS: [u64; 5] = [0, 1, 24, 168, 672];
@@ -50,6 +53,10 @@ struct Draft {
     state: ComposeState,
     people: People,
     changed: bool,
+    /// It went, or was put away or thrown away: the window is about to go, and nothing more is done with the letter.
+    over: bool,
+    /// What was sent without word that it went, each as it was: see `saving::went_before`.
+    tries: Vec<(ComposeState, SendOptions)>,
 }
 
 /// The webview goes before its window, or X11 ends the program: see `a_webview_is_let_go_before_its_window`.
@@ -61,7 +68,7 @@ struct Open {
 
 static DRAFT: Mutex<Option<Draft>> = Mutex::new(None);
 static CONTACTS: Mutex<Vec<ContactEmail>> = Mutex::new(Vec::new());
-/// One save at a time: two racing would create two drafts.
+/// Saving, sending and throwing away, one at a time: two saves racing would create two drafts.
 static SAVING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 thread_local! {
@@ -90,36 +97,6 @@ fn touched() {
     });
 }
 
-/// What the person typed since the last save goes to Proton as a draft.
-async fn save(service: Arc<Service>) {
-    let _one_at_a_time = SAVING.lock().await;
-    let Some(snapshot) = DRAFT.lock().as_mut().map(|draft| {
-        draft.changed = false;
-        draft.state.clone()
-    }) else {
-        return;
-    };
-    set_status(STATUS_SAVING);
-    let result = service.save_draft(&snapshot).await;
-    let status = match result {
-        Ok(saved) => {
-            let mut guard = DRAFT.lock();
-            let Some(draft) = guard.as_mut() else { return };
-            files::settle_saved(&mut draft.state, &snapshot.files, saved);
-            let status = if draft.changed { STATUS_IDLE } else { STATUS_SAVED };
-            drop(guard);
-            status
-        }
-        Err(error) => {
-            log::warn!("a draft was not saved: {}", error.kind());
-            DRAFT.lock().iter_mut().for_each(|draft| draft.changed = true);
-            STATUS_FAILED
-        }
-    };
-    let _ = slint::invoke_from_event_loop(show_files);
-    set_status(status);
-}
-
 fn on_page_message(service: &Arc<Service>, message: &str) {
     let Some((kind, text)) = message.split_once(':') else { return };
     match kind {
@@ -140,7 +117,7 @@ fn on_page_message(service: &Arc<Service>, message: &str) {
             }
         }),
         "send" => send(service),
-        "save" => drop(tokio::spawn(save(service.clone()))),
+        "save" => drop(tokio::spawn(saving::save(service.clone()))),
         "close" => leaving::close(service),
         _ => {}
     }
@@ -362,51 +339,7 @@ fn send(service: &Arc<Service>) {
             open.window.set_failed(0);
         }
     });
-    let service = service.clone();
-    tokio::spawn(async move {
-        // Waits for a running save: its draft id is the one to send.
-        let _settled = SAVING.lock().await;
-        let id = DRAFT.lock().as_ref().and_then(|draft| draft.state.draft_id.clone());
-        let existing = DRAFT.lock().as_ref().map(|draft| (draft.state.existing.clone(), draft.state.files.clone()));
-        let mut state = state;
-        state.draft_id = id;
-        if let Some((existing, files)) = existing {
-            state.existing = existing;
-            state.files = files;
-        }
-        let settings = service.mail_settings().await.ok();
-        let delay = settings.as_ref().map_or(0, |settings| settings.delay_send_seconds);
-        let scheduled = chosen.deliver_at.is_some();
-        let started = std::time::Instant::now();
-        let options = SendOptions {
-            auto_save_contacts: settings.as_ref().map(|settings| settings.auto_save_contacts),
-            delay_seconds: Some(delay),
-            ..chosen
-        };
-        match service.send_composed(&state, options).await {
-            Ok(id) if delay > 0 && !scheduled => {
-                leaving::for_good(&service, Some(id.clone()), 0);
-                crate::undo_send::offer(id, delay);
-            }
-            Ok(id) => {
-                let what = if scheduled { "scheduled" } else { "sent" };
-                log::info!("a message was {what} in {} ms", started.elapsed().as_millis());
-                let notice = if scheduled { crate::toasts::SCHEDULED } else { crate::toasts::SENT };
-                leaving::for_good(&service, Some(id), notice);
-            }
-            Err(error) => {
-                log::warn!("a message was not sent: {}", error.kind());
-                let _ = slint::invoke_from_event_loop(|| {
-                    OPEN.with_borrow(|open| {
-                        if let Some(open) = open {
-                            open.window.set_sending(false);
-                            open.window.set_failed(FAILED_SEND);
-                        }
-                    });
-                });
-            }
-        }
-    });
+    drop(tokio::spawn(saving::send(service.clone(), state, chosen)));
 }
 
 /// A saved draft goes only after a second press, asked for inside this window: a system alert would
@@ -421,14 +354,7 @@ fn discard(service: &Arc<Service>, confirmed: bool) {
         });
         return;
     }
-    let service = service.clone();
-    tokio::spawn(async move {
-        let deleted = match &id {
-            Some(id) => service.delete_permanently(std::slice::from_ref(id), "drafts").await.is_ok(),
-            None => false,
-        };
-        leaving::for_good(&service, id.filter(|_| deleted), 0);
-    });
+    drop(tokio::spawn(saving::discard(service.clone())));
 }
 
 pub fn set_from(service: &Service, email: &str) {
@@ -475,7 +401,7 @@ fn show(service: &Arc<Service>, state: ComposeState) {
     let begins_at_top = people.is_empty();
     window.set_plain(state.plain);
     let body = editor::page_for(&state, service.habits().right_to_left, window.get_dark());
-    *DRAFT.lock() = Some(Draft { state, people, changed: false });
+    *DRAFT.lock() = Some(Draft { state, people, changed: false, over: false, tries: Vec::new() });
     show_people(&window);
     let _ = window.show();
     let service = service.clone();
@@ -655,10 +581,10 @@ fn open_page(service: &Arc<Service>, window: ComposeWindow, body: &str, begins_a
     connect_actions(service, &window);
 
     let autosave = Timer::default();
-    let saving = service.clone();
+    let keeping = service.clone();
     autosave.start(TimerMode::SingleShot, AUTOSAVE, move || {
         if DRAFT.lock().as_ref().is_some_and(|draft| draft.changed) {
-            drop(tokio::spawn(save(saving.clone())));
+            drop(tokio::spawn(saving::save(keeping.clone())));
         }
     });
     autosave.stop();

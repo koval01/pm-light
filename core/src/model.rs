@@ -223,7 +223,7 @@ pub struct MessageChanges {
 }
 
 /// A file handed over with `stage_file`, so its bytes need not travel as JSON.
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OutgoingFile {
     pub name: String,

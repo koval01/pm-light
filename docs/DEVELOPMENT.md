@@ -279,6 +279,10 @@ every mail of the inbox, every folder, the search, a new letter, a reply and a f
 smallest window, maximised and full screen, the looks and palettes, the reader below the list, compact rows, zoom, and
 Russian and German. The app and `scripts/photograph-tour.sh` take turns through a file, so no picture is taken early.
 
+Started with `letter` ticked, that workflow does one thing instead: `core/examples/live_sent.rs` sends one letter from
+the test account to itself and asks Proton to save it, take a file for it, send it and delete it once more. The answers'
+codes are what `service/sending.rs` tells a letter that went already by, and no source names all of them alike.
+
 `live_tidy` keeps that account fit for the check: a Sieve filter sends to spam all mail not from Proton, and
 `--import` fills the inbox with made-up letters through Proton's import call (`core/src/import.rs`), so the check
 always has mail to open: a thread, a reply, a long letter, attachments, an inline picture, Cyrillic, remote images.
@@ -472,7 +476,15 @@ screen, and it never touches the real Keychain entries.
   and a mail that leaves the screen is let go (`let_go_of_mail`). Otherwise a conversation's id reaches Proton as a
   message's and is refused, which the long run counts.
 - **The composer's editor.** Anything entering it goes through `html::for_editor`. A `<textarea>` drops the first newline
-  of its text, so a plain letter is written with one more.
+  of its text, so a plain letter is written with one more. The page tells the letter a moment after the last key, and a
+  command of its keys comes at once: whatever it asks for goes through `ask`, which tells what was typed last first.
+- **A draft is made before anything else can fail.** `save_draft` and `send_composed` write its id into the letter they
+  are given, and the composer takes it over after a failure too: a try without it makes another draft, and Proton, which
+  refuses to send one draft twice, would send both. Saving, sending, closing and throwing away take turns (`SAVING`):
+  a save marks the letter as saved when it begins, so whoever looks without waiting is told wrong if it fails.
+- **A failed send may have gone.** The answer can be lost on its way. Proton then refuses the draft with a code of its
+  own (`Error::AlreadySent`), and only a letter equal to every try since is called sent (`saving::went_before`): one
+  changed since did not go, and becomes a new draft.
 - **Slint's compiler and the stack.** It walks the window's tree deep enough to overflow a 1 MB main thread, which is
   what Windows gives one: `build.rs` runs it on a thread with 64 MB. Reproduce on macOS with `ulimit -s 1024`.
 - **Linux needs `libxkbcommon-x11`.** winit opens it at run time and panics without it, before any window: the app

@@ -408,6 +408,10 @@ msgid "Saving…"
 msgstr "Wird gespeichert …"
 
 msgctxt "ComposeWindow"
+msgid "Already sent. This is a new draft."
+msgstr "Bereits gesendet. Das ist ein neuer Entwurf."
+
+msgctxt "ComposeWindow"
 msgid "Could not save"
 msgstr "Speichern fehlgeschlagen"
 

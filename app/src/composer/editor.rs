@@ -17,15 +17,21 @@ use std::{
 };
 use wry::{DragDropEvent, Rect, http::Request};
 
+/// The letter is told a moment after the last key, so what was typed within that moment is told first (`tellLast`) when
+/// the page asks for something or the person leaves it: a letter sent by its keys would lose its last words.
 const SCRIPT: &str = r#"
 const area = document.getElementById("area");
 const post = (kind, text) => window.ipc.postMessage(kind + ":" + text);
-let timer;
+let timer = 0;
 const plain = area.tagName === "TEXTAREA";
 const body = () => plain ? area.value : area.innerHTML;
-const report = () => { clearTimeout(timer); timer = setTimeout(() => post("body", body()), 150); };
+const tell = () => { clearTimeout(timer); timer = 0; post("body", body()); };
+const tellLast = () => { if (timer) tell(); };
+const report = () => { clearTimeout(timer); timer = setTimeout(tell, 150); };
+const ask = (kind) => { tellLast(); post(kind, ""); };
 area.addEventListener("input", report);
 area.addEventListener("focus", () => post("focus", ""));
+area.addEventListener("blur", tellLast);
 if (!plain) area.addEventListener("paste", (event) => {
   event.preventDefault();
   const rich = event.clipboardData.getData("text/html");
@@ -35,15 +41,15 @@ if (!plain) area.addEventListener("paste", (event) => {
 });
 document.addEventListener("keydown", (event) => {
   const command = event.metaKey || event.ctrlKey;
-  if (event.key === "Escape") post("close", "");
-  if (command && event.key === "Enter") { event.preventDefault(); post("send", ""); }
-  if (command && event.key === "s") { event.preventDefault(); post("save", ""); }
+  if (event.key === "Escape") ask("close");
+  if (command && event.key === "Enter") { event.preventDefault(); ask("send"); }
+  if (command && event.key === "s") { event.preventDefault(); ask("save"); }
 });
 window.format = (command, value) => {
   if (plain) return;
   area.focus();
   document.execCommand(command, false, value);
-  post("body", area.innerHTML);
+  tell();
 };
 window.replaceBody = (text) => { if (plain) area.value = text; else area.innerHTML = text; };
 "#;

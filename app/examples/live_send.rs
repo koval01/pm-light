@@ -56,7 +56,7 @@ fn outgoing(subject: &str, recipient: &str) -> Outgoing {
     }
 }
 
-async fn send(service: &Service, mail: &Outgoing, allowed: &str) -> Result<String, String> {
+async fn send(service: &Service, mail: &mut Outgoing, allowed: &str) -> Result<String, String> {
     let recipients = mail.to.iter().chain(&mail.cc).chain(&mail.bcc);
     if recipients.into_iter().any(|r| r != allowed) {
         return Err("refusing: a recipient is not the allowed address".into());
@@ -87,14 +87,14 @@ async fn run() -> Result<(), String> {
         size: data.len() as u64,
         staged_id,
     }];
-    say(&format!("plain mail with a file: sent {}", !send(&service, &mail, &allowed).await?.is_empty()));
+    say(&format!("plain mail with a file: sent {}", !send(&service, &mut mail, &allowed).await?.is_empty()));
 
     let protected_subject = format!("PM Light protected test {stamp}");
     let mut protected = outgoing(&protected_subject, &allowed);
     protected.password = Some(format!("pm-light-{stamp}"));
     protected.password_hint = Some("test".into());
     protected.expires_in = Some(24 * 3600);
-    say(&format!("password, 24h expiry: sent {}", !send(&service, &protected, &allowed).await?.is_empty()));
+    say(&format!("password, 24h expiry: sent {}", !send(&service, &mut protected, &allowed).await?.is_empty()));
 
     for round in 1..=WAIT_ROUNDS {
         tokio_sleep(WAIT_STEP).await;

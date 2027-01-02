@@ -37,7 +37,7 @@ pub enum ComposeMode {
     Draft,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ComposeState {
     pub mode: ComposeMode,
@@ -97,7 +97,7 @@ pub struct ComposeLabels {
 }
 
 /// Choices made when sending, beyond the message itself.
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SendOptions {
     pub deliver_at: Option<u64>,

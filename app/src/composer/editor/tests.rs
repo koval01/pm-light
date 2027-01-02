@@ -58,3 +58,14 @@ fn every_editor_page_has_a_nonce_of_its_own() {
     assert_ne!(first, "0".repeat(32));
     assert_ne!(first, nonce(page("", false)));
 }
+
+/// Sent by its keys within a moment of the last one typed, a letter went without its last words.
+#[test]
+fn what_was_typed_last_is_told_before_anything_is_asked() {
+    assert!(SCRIPT.contains(r#"const ask = (kind) => { tellLast(); post(kind, ""); };"#));
+    for kind in ["send", "save", "close"] {
+        assert!(SCRIPT.contains(&format!(r#"ask("{kind}")"#)), "{kind} is asked some other way");
+        assert!(!SCRIPT.contains(&format!(r#"post("{kind}""#)), "{kind} passes the last words by");
+    }
+    assert!(SCRIPT.contains(r#"addEventListener("blur", tellLast)"#), "a button of the window is pressed next");
+}

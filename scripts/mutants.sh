@@ -27,6 +27,7 @@ FILES=(
     core/src/proofs/scan/sizes.rs
     core/src/send.rs
     core/src/service/sending.rs
+    core/src/service/sending/beginning.rs
     core/src/compose/pictures.rs
     core/src/mail_store.rs
     core/src/mime.rs

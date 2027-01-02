@@ -6,6 +6,8 @@ Every call and rule was checked against source code, not memory. Sources:
 - **SRP**: [go-srp](https://github.com/ProtonMail/go-srp).
 - **Web**: [WebClients/applications/mail](https://github.com/ProtonMail/WebClients/tree/main/applications/mail), the
   official web client, and its OpenPGP library `pmcrypto`: the reference for the protocol and for behaviour.
+- **Apps**: [clients/project/mail/rust](https://github.com/ProtonMail/clients/tree/main/project/mail/rust), the core of
+  Proton's mail apps for phones.
 
 Status words: **matches** — as in the source; **fixed** — the check found a difference and the code now follows the
 source; **assumption** — the sources disagree or say nothing, and the decision is described.
@@ -136,6 +138,7 @@ extra traffic.
 | `DELETE /mail/v4/attachments/{id}?MessageID=` for a file taken out   | Web     | fixed, seen live                             |
 | `Attachments` in the reply to a saved draft: what it holds now       | Web     | fixed, seen live                             |
 | Someone inside Proton with no usable key: not sent                   | Web     | fixed                                        |
+| A message that went already: 15034 or 2500 to saving, 11114 (Web) or 11109 (Apps) to a file, 2500 to sending | Web, Apps | fixed; a changed letter becomes a new draft, as in Web, the same one is sent, as in Apps |
 | `DelaySeconds`, `POST /mail/v4/messages/{id}/cancel_send`            | Web     | matches                                      |
 | Batches of 150 IDs                                                   | Go      | matches                                      |
 | Reply from the address in `AddressID`, prefixes `Re:` and `Fw:`      | Web     | fixed                                        |

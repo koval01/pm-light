@@ -4,9 +4,10 @@
 use super::{DRAFT, FAILED_FILES, OPEN, touched};
 use crate::{FileRow, view};
 use pm_light_core::{
+    Error, Result,
     compose::ComposeState,
     file_kind,
-    model::{Message, OutgoingFile, SavedDraft},
+    model::{Attachment, Message, OutgoingFile, SavedDraft},
     service::Service,
 };
 use slint::{ModelRc, VecModel};
@@ -82,6 +83,14 @@ pub(super) async fn carried_over(service: &Service, message: &Message) -> (Vec<O
         }
     }
     (files, whole)
+}
+
+/// The files of a letter that went, for the new draft made of it: all of them, or none and why.
+pub(super) async fn brought_back(service: &Service, id: &str, saved: &[Attachment]) -> Result<Vec<OutgoingFile>> {
+    let mut message = service.message(id).await?.as_ref().clone();
+    message.attachments = saved.iter().map(|file| Attachment { inline: false, ..file.clone() }).collect();
+    let (files, whole) = carried_over(service, &message).await;
+    if whole { Ok(files) } else { Err(Error::other("A file of the letter that went could not be read")) }
 }
 
 pub(super) fn take_out(state: &mut ComposeState, index: usize) {

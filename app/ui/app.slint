@@ -2845,10 +2845,10 @@ export component ComposeWindow inherits Window {
         if root.failed == 4 { return Say.text("error.badTime"); }
         if root.failed == 5 { return Say.text("error.pastTime"); }
         if root.failed == 6 { return Say.text("error.filesLeftOut"); }
+        if root.failed == 7 { return @tr("Already sent. This is a new draft."); }
         if root.status == 1 { return @tr("Saving…"); }
         if root.status == 2 { return @tr("Saved"); }
-        if root.status == 3 { return @tr("Could not save"); }
-        return @tr("Not saved");
+        return root.status == 3 ? @tr("Could not save") : @tr("Not saved");
     }
 
     title: root.subject == "" ? @tr("New message") : root.subject;
