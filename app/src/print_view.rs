@@ -1,15 +1,19 @@
-//! Sends a prepared document to the system's print panel. It gets a webview of its own, out of sight,
-//! which goes as soon as the panel closes: a mail may be plain text, or several, with no page to print.
+//! Sends a prepared document to the system's print panel. It gets a webview of its own, out of sight, which goes as
+//! soon as the panel closes: a mail may be plain text, or several, with no page to print. On Windows the panel is the
+//! engine's and stands in the page itself, so the page has a window there (`window.rs`).
 
 use crate::App;
 use crate::webviews::{Held, Keeper, PageScriptsOff as _, Remedy, Tries};
 use pm_light_core::print::{PrintDocument, PrintOptions};
-use slint::{ComponentHandle, Timer, TimerMode};
+use slint::{ComponentHandle, Timer};
 use std::{
     cell::{Cell, RefCell},
     time::{Duration, Instant},
 };
 use wry::PageLoadEvent;
+
+#[cfg(target_os = "windows")]
+mod window;
 
 const POLICY: &str = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:";
 /// As in the reader: a mail's `:host` lands on an inner element, and nothing of it reaches the marks.
@@ -20,7 +24,7 @@ const PLACE: &str = "(frame=>doc=>{const root=document.createElement('div');root
 const SETTLES: Duration = Duration::from_millis(150);
 const CHECK_PANEL: Duration = Duration::from_millis(500);
 /// Elsewhere there is no asking whether the panel is still open.
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 const PANEL_MAY_TAKE: Duration = Duration::from_secs(600);
 
 thread_local! {
@@ -60,6 +64,20 @@ pub fn go_away() {
     WATCH.with(Timer::stop);
     drop(JOB.take());
     drop(VIEW.take());
+    // After its webview, as everywhere: a window takes its children along.
+    #[cfg(target_os = "windows")]
+    window::close();
+}
+
+/// The window of the printout has another size.
+#[cfg(target_os = "windows")]
+fn place_page() {
+    let Some(area) = window::place() else { return };
+    VIEW.with_borrow(|view| {
+        if let Some(view) = view {
+            crate::webviews::place_at(view, area);
+        }
+    });
 }
 
 #[cfg(target_os = "macos")]
@@ -71,7 +89,7 @@ fn panel_is_open(app: &App) -> bool {
 fn when_panel_closes(app: &App) {
     let weak = app.as_weak();
     WATCH.with(|timer| {
-        timer.start(TimerMode::Repeated, CHECK_PANEL, move || {
+        timer.start(slint::TimerMode::Repeated, CHECK_PANEL, move || {
             if weak.upgrade().is_none_or(|app| !panel_is_open(&app)) {
                 go_away();
             }
@@ -79,9 +97,13 @@ fn when_panel_closes(app: &App) {
     });
 }
 
-#[cfg(not(target_os = "macos"))]
+/// The person closes the window the panel stands in.
+#[cfg(target_os = "windows")]
+const fn when_panel_closes(_app: &App) {}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 fn when_panel_closes(_app: &App) {
-    WATCH.with(|timer| timer.start(TimerMode::SingleShot, PANEL_MAY_TAKE, go_away));
+    WATCH.with(|timer| timer.start(slint::TimerMode::SingleShot, PANEL_MAY_TAKE, go_away));
 }
 
 fn ask_system(weak: slint::Weak<App>) {
@@ -134,9 +156,11 @@ pub fn print(app: &App, prepared: PrintDocument, options: &PrintOptions) {
     }
 }
 
-/// The mailbox closed: what is still being laid out is not printed.
+/// The mailbox closed: what is still being laid out is not printed, and a printout in sight goes with the mail.
 pub fn forget() {
     ASKED.set(ASKED.get() + 1);
+    #[cfg(target_os = "windows")]
+    go_away();
 }
 
 /// The number of the printout asked for last.
@@ -160,6 +184,9 @@ pub fn by_engine(app: &App, prepared: PrintDocument) {
 fn engine_ended(_remedy: Remedy) {
     let Some(prepared) = JOB.with_borrow(Clone::clone) else {
         if VIEW.with_borrow(Option::is_some) {
+            // The panel stood in the page, and went with it.
+            #[cfg(target_os = "windows")]
+            go_away();
             crate::actions::toast(crate::toasts::FAILED);
         }
         return;
@@ -175,7 +202,23 @@ fn engine_ended(_remedy: Remedy) {
     make(&app, prepared);
 }
 
+#[cfg(target_os = "windows")]
 fn make(app: &App, prepared: PrintDocument) {
+    let weak = app.as_weak();
+    window::with(app, move |window| {
+        if let Some(app) = weak.upgrade() {
+            make_in(&app, prepared, &window.window().window_handle(), window::bounds(window), true);
+        }
+    });
+}
+
+#[cfg(not(target_os = "windows"))]
+fn make(app: &App, prepared: PrintDocument) {
+    let area = crate::webviews::area("printing", 0.0, 0.0, 1.0, 1.0);
+    make_in(app, prepared, &app.window().window_handle(), area, false);
+}
+
+fn make_in(app: &App, prepared: PrintDocument, parent: &slint::WindowHandle, area: wry::Rect, in_sight: bool) {
     let made = MADE.get() + 1;
     MADE.set(made);
     JOB.set(Some(prepared.clone()));
@@ -196,16 +239,24 @@ fn make(app: &App, prepared: PrintDocument) {
             })
             .with_html(page())
             .with_incognito(true)
-            .with_bounds(crate::webviews::area("printing", 0.0, 0.0, 1.0, 1.0))
-            .with_visible(false)
-            .build_as_child(&app.window().window_handle())
+            .with_bounds(area)
+            .with_visible(in_sight)
+            .build_as_child(parent)
     });
     match built {
         Ok(view) => {
             crate::webviews::scripts_settled(&view);
             VIEW.set(Some(view));
         }
-        Err(error) => log::warn!("no webview to print with: {}", crate::webviews::failure(&error)),
+        Err(error) => {
+            log::warn!("no webview to print with: {}", crate::webviews::failure(&error));
+            // The window would wait for a page that never comes.
+            #[cfg(target_os = "windows")]
+            {
+                go_away();
+                crate::actions::toast(crate::toasts::NO_ENGINE);
+            }
+        }
     }
 }
 

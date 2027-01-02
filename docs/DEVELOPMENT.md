@@ -328,6 +328,9 @@ screen, and it never touches the real Keychain entries.
   remedy, held more in the same measurement: 785 MB against 521. A `WebContext` with a folder,
   kept after the last page, keeps WebKitGTK's network process alive (one without a folder does not): on Linux none is
   kept, and the picture check's `engine_left=0` holds it to that.
+- **WebView2's print panel.** It is drawn inside the page that asks for it: in a webview out of sight it is out of sight
+  too, and nothing fails. The page gets a window of its own (`print_view/window.rs`). With the page's scripts off nothing
+  tells when the panel closes, so the person closes the window.
 - **Verification page.** Proton's `frame-ancestors` forbids an iframe, and that is respected. The page runs at the top of
   a native child webview (`verify.rs`) and reports only by navigating to `pm-light-verify://`. Navigation
   checks also see frames on macOS.

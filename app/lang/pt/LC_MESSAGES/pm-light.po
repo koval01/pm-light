@@ -3160,6 +3160,10 @@ msgid "Start each message on a new sheet"
 msgstr "Começar cada mensagem em uma nova folha"
 
 msgctxt "Say"
+msgid "Preparing to print…"
+msgstr "Preparando a impressão…"
+
+msgctxt "Say"
 msgid "Save ink"
 msgstr "Economizar tinta"
 

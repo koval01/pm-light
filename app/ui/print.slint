@@ -95,3 +95,43 @@ export component PrintWindow inherits Window {
         }
     }
 }
+
+// A printout on Windows, where the web engine's print panel stands in the page. The page covers all of it; until it is
+// there, the window says that it is on its way.
+export component PrintPageWindow inherits Window {
+    out property <length> page-x: page.absolute-position.x;
+    out property <length> page-y: page.absolute-position.y;
+    out property <length> page-width: page.width;
+    out property <length> page-height: page.height;
+    callback dismissed();
+    callback moved();
+    public function begin() { keys.focus(); }
+
+    changed page-width => { root.moved(); }
+    changed page-height => { root.moved(); }
+
+    title: Say.text("print.title");
+    preferred-width: 860px;
+    preferred-height: 640px;
+    min-width: 420px;
+    min-height: 320px;
+    background: Theme.panel;
+    default-font-family: Theme.font;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.dismissed();
+                return accept;
+            }
+            return reject;
+        }
+        page := Rectangle {
+            Text {
+                text: Say.text("print.preparing");
+                color: Theme.muted;
+                font-size: 13px;
+            }
+        }
+    }
+}
