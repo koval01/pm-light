@@ -39,6 +39,9 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- On Linux with Wayland, as KDE and GNOME have it, the window of the `.deb`, the `.rpm` and the package for Arch went
+  where no web engine can be put into it: the editor, a PDF and Proton's check that a person is signing in did not open.
+  The window goes through XWayland now, as the Flatpak's always did.
 - Through Tor, a slow circuit to Proton no longer interrupts Proton's check that a person is signing in: only the slow
   connections are made anew.
 - After one failed request for a sender's keys, their signatures stayed unchecked until the app was started again. Now

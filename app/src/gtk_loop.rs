@@ -17,8 +17,8 @@ thread_local! {
 /// the app runs on Wayland all the same, and mail is read.
 const DISPLAYS: &str = "x11,*";
 
-/// Before the window, which follows GTK to its display, and before anything of GTK's is made. False when there is no display GTK can open: the app then runs without what
-/// needs GTK, as far as it can.
+/// Before the window, which follows GTK to its display, and before anything of GTK's is made. False when there is no
+/// display GTK can open: the app then runs without what needs GTK, as far as it can.
 pub fn start() -> bool {
     gtk::gdk::set_allowed_backends(DISPLAYS);
     let started = gtk::init().is_ok();

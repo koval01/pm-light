@@ -417,6 +417,10 @@ screen, and it never touches the real Keychain entries.
   until `modal::after_show`. It also puts the window on screen after the first frame, which tears a sheet off its parent.
 - **Editing keys in Slint fields.** Slint knows Copy and Paste by their letter, so they die on a Cyrillic layout. The macOS
   menu bar takes them and `menu::edit` hands them on, and `shortcuts.rs` does the same on Windows.
+- **A webview fits only into a window of X11.** On a Wayland desktop winit took Wayland and `wry` refused the window, so
+  nothing but a mail drawn by Blitz was shown; the Flatpak, which has no Wayland socket, hid it. `gtk_loop::start` lets
+  GTK open X11 first, and `backend::pick` sends the window after it. GTK and the window on different displays end the app
+  inside `wry`.
 - **`rfd` without a parent.** On macOS the alert then comes from another process, and the main thread waits behind it.
 - **WebKit reduced to drawing.** `keep_to_drawing` must set its switches on a configuration before the webview exists:
   changed on a live page they do nothing or leave it blank. Drawing stays on WebKit's GPU path. Turning that off saved
