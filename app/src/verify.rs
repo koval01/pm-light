@@ -4,6 +4,7 @@
 
 use crate::webviews::{Held, Keeper, Remedy, Tries};
 use crate::{App, Auth};
+use pm_light_core::tor::PageDoor;
 use slint::ComponentHandle;
 use std::{
     cell::{Cell, RefCell},
@@ -14,6 +15,8 @@ use std::{
 };
 use url::Url;
 use wry::{PageLoadEvent, ProxyConfig, ProxyEndpoint, Rect, WebViewBuilder};
+
+mod webrtc;
 
 const PAGE_HOST: &str = "verify.proton.me";
 const OUTCOME_SCHEME: &str = "pm-light-verify";
@@ -123,7 +126,8 @@ struct Asked {
     page: Url,
     /// The secret its reports carry.
     nonce: String,
-    door: Option<SocketAddr>,
+    /// The way through Tor, open for as long as the page is asked for.
+    door: Option<PageDoor>,
     report: Rc<dyn Fn(Outcome)>,
 }
 
@@ -167,13 +171,17 @@ pub fn open(app: &App, page: &Url, report: impl Fn(Outcome) + 'static) -> bool {
     } else {
         None
     };
+    let address = door.as_ref().map(PageDoor::address);
     OPENED.set(OPENED.get() + 1);
     app.global::<Auth>().set_verify_note("".into());
     let nonce = new_nonce();
     ASKED.set(Some(Asked { page: page.clone(), nonce: nonce.clone(), door, report: Rc::new(report) }));
-    let made = make(app, page, door, &nonce);
+    let made = make(app, page, address, &nonce);
     let opened = made.is_some();
     VIEW.set(made);
+    if !opened {
+        close();
+    }
     opened
 }
 
@@ -226,14 +234,13 @@ fn engine_ended(remedy: Remedy) {
     let auth = app.global::<Auth>();
     if !TRIES.with_borrow_mut(|tries| tries.again(OPENED.get(), Instant::now())) {
         crate::webviews::given_up(&KEEPER);
-        drop(VIEW.take());
-        auth.set_verify_failed(true);
-        auth.set_verify_note(crate::settings::say(&app, "verify.engineStopped").into());
+        give_up(&app);
         return;
     }
-    let Some((page, door, nonce)) =
-        ASKED.with_borrow(|asked| asked.as_ref().map(|asked| (asked.page.clone(), asked.door, asked.nonce.clone())))
-    else {
+    let Some((page, door, nonce)) = ASKED.with_borrow(|asked| {
+        let asked = asked.as_ref()?;
+        Some((asked.page.clone(), asked.door.as_ref().map(PageDoor::address), asked.nonce.clone()))
+    }) else {
         return;
     };
     auth.set_verify_note(crate::settings::say(&app, "verify.reloaded").into());
@@ -245,10 +252,25 @@ fn engine_ended(remedy: Remedy) {
         }),
         Remedy::Remake => {
             drop(VIEW.take());
-            let made = make(&app, &page, door, &nonce);
-            VIEW.set(made);
+            remade(&app, make(&app, &page, door, &nonce));
         }
     }
+}
+
+/// The page in its new webview. Without one the door must not stay open behind an empty screen.
+fn remade(app: &App, made: Option<Held>) {
+    if made.is_none() {
+        return give_up(app);
+    }
+    VIEW.set(made);
+}
+
+/// No page any more, nor its way through Tor: the screen says so, and offers the check in the browser.
+fn give_up(app: &App) {
+    close();
+    let auth = app.global::<Auth>();
+    auth.set_verify_failed(true);
+    auth.set_verify_note(crate::settings::say(app, "verify.engineStopped").into());
 }
 
 pub fn place(app: &App) {
@@ -259,36 +281,18 @@ pub fn place(app: &App) {
     });
 }
 
+/// The page goes, and the door it came through closes with what it was asked for.
 pub fn close() {
     drop(VIEW.take());
     drop(ASKED.take());
-    if let Some(tor) = crate::tor_link::tor() {
-        tor.close_page_door();
-    }
 }
 
 /// The page by way of Tor's door, with WebRTC unable to go around it. Without a door, as it always was.
-fn through_tor(builder: WebViewBuilder<'_>, door: Option<std::net::SocketAddr>) -> WebViewBuilder<'_> {
+fn through_tor(builder: WebViewBuilder<'_>, door: Option<SocketAddr>) -> WebViewBuilder<'_> {
     let Some(door) = door else { return builder };
     let endpoint = ProxyEndpoint { host: door.ip().to_string(), port: door.port().to_string() };
     let builder = crate::switches::without_peer_connections(builder).with_proxy_config(ProxyConfig::Socks5(endpoint));
-    windows_without_webrtc(builder, door)
-}
-
-/// WebView2 takes its proxy and WebRTC's policy as arguments of its environment. wry writes these defaults itself
-/// when none are given, so they are written out here with the two that matter added.
-#[cfg(target_os = "windows")]
-fn windows_without_webrtc(builder: WebViewBuilder<'_>, door: std::net::SocketAddr) -> WebViewBuilder<'_> {
-    use wry::WebViewBuilderExtWindows;
-    builder.with_additional_browser_args(format!(
-        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --proxy-server=socks5://{door} \
-         --force-webrtc-ip-handling-policy=disable_non_proxied_udp --webrtc-ip-handling-policy=disable_non_proxied_udp"
-    ))
-}
-
-#[cfg(not(target_os = "windows"))]
-const fn windows_without_webrtc(builder: WebViewBuilder<'_>, _door: std::net::SocketAddr) -> WebViewBuilder<'_> {
-    builder
+    webrtc::kept_to(builder, door)
 }
 
 #[cfg(test)]
