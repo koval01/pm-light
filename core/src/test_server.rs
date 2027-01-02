@@ -16,6 +16,19 @@ pub struct Server {
     pub seen: Arc<Mutex<Vec<String>>>,
 }
 
+impl Server {
+    /// Waits until this many requests have come. A test whose request never comes fails here and does not hang.
+    pub async fn asked(&self, times: usize) {
+        for _ in 0..2000 {
+            if self.seen.lock().len() >= times {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+        panic!("{} requests came, not {times}", self.seen.lock().len());
+    }
+}
+
 /// A request as it came, the body in bytes: an upload is not text.
 pub struct Request {
     pub method: String,
@@ -89,6 +102,14 @@ pub fn serve<B: AsRef<str>>(answer: impl Fn(&str, usize) -> Option<(u16, B)> + S
 
 /// The same for a test that has to see what was sent, and not only where.
 pub fn serve_whole<B: AsRef<str>>(answer: impl Fn(&Request, usize) -> Option<(u16, B)> + Send + 'static) -> Server {
+    serve_asking("0", answer)
+}
+
+/// The same, with every answer asking to come back in `wait` seconds.
+pub fn serve_asking<B: AsRef<str>>(
+    wait: &'static str,
+    answer: impl Fn(&Request, usize) -> Option<(u16, B)> + Send + 'static,
+) -> Server {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
     let seen = Arc::new(Mutex::new(Vec::new()));
@@ -102,7 +123,7 @@ pub fn serve_whole<B: AsRef<str>>(answer: impl Fn(&Request, usize) -> Option<(u1
             let body = body.as_ref();
             let length = body.len();
             let reply = format!(
-                "HTTP/1.1 {status} X\r\nRetry-After: 0\r\nConnection: close\r\n\
+                "HTTP/1.1 {status} X\r\nRetry-After: {wait}\r\nConnection: close\r\n\
                  Content-Length: {length}\r\n\r\n{body}"
             );
             let _ = stream.write_all(reply.as_bytes());

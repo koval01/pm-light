@@ -348,8 +348,14 @@ screen, and it never touches the real Keychain entries.
 - **Verification page.** Proton's `frame-ancestors` forbids an iframe, and that is respected. The page runs at the top of
   a native child webview (`verify.rs`) and reports only by navigating to `pm-light-verify://`. Navigation
   checks also see frames on macOS.
-- **A refused refresh.** Only 400/401/422 on `/auth/v4/refresh` end a session, and only when repeated (`client.rs`).
+- **A refused refresh.** Only 400/401/422 on `/auth/v4/refresh` end a session, and only when repeated (`client/renewal.rs`).
   Everything else is a `Link`: the session stays, and the window is told how the connection stands.
+- **A late answer about a session.** A request can be out for minutes, and the person may lock, sign out or sign in to
+  another account meanwhile. So the session changes only in one step, if it is still the one asked about
+  (`Client::replace`), a request is made again only for the account that asked, and an answer is kept only for that
+  account. Looking first and writing after leaves a gap between the two.
+- **Renewing tokens outlives its request.** Proton may take the old tokens back as it gives the new ones, so a request
+  dropped midway, by a timeout or `abort`, would lose both. The renewal is a task of its own (`refresh_apart`).
 - **DNS.** `core/src/dns.rs` asks one server per start: Quad9 over DoH, with its addresses built in, unless the person
   chose another in `dns_window.rs` (`dns/server.rs`: Cloudflare, Google, OpenDNS, their own, the system's). Quad9 speaks
   HTTP/2 only. Never add a fallback from one to another, to the system's resolver or to the usual trust store: the

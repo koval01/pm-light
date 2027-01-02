@@ -35,7 +35,7 @@ source only; see [What only the live server can confirm](#what-only-the-live-ser
 | 9001: `HumanVerificationToken`, `HumanVerificationMethods`, `WebUrl`                                                          | Go, protonlite                  | matches                                                                         |
 | Human verification headers                                                                                                    | Go, Web                         | assumption: Go sends all methods comma-separated, Web one; we send one          |
 | 401 → refresh; only 400/401/422 on refresh rule the session invalid; 409, 429, 5xx mean later                                 | Web (`refreshHandlers.ts`)      | matches, and a refusal is asked once more after 10 s before anything is deleted |
-| 429 and 503 with `Retry-After`, 10 s by default                                                                               | Go                              | fixed                                                                           |
+| 429 and 503 with `Retry-After`, 10 s by default                                                                               | Go                              | fixed, once for each request, beside one renewal of an expired token            |
 | Codes 1000, 1001 for batches only, parsing `Responses`                                                                        | Go                              | fixed                                                                           |
 
 ## Human verification
