@@ -168,7 +168,7 @@ def menus_open_at_the_first_click(app, button, wait):
     if opened:
         system.shot(app.out / f"menu-{button}-{wait}.png")
         system.key("escape")
-    expect(opened, f"no menu after a click {wait} s after the pointer came")
+    expect(opened, f"no menu after the click; under the pointer: {system.under_the_pointer()}; the app: {app.process.pid}")
     expect(soon(lambda: not system.menu_open(app.process.pid)), "the menu stayed after Escape")
     app.ask("state")
 

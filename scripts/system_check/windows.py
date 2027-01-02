@@ -13,6 +13,8 @@ user32 = ctypes.WinDLL("user32")
 user32.FindWindowExW.restype = wintypes.HWND
 user32.FindWindowExW.argtypes = [wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
 user32.GetForegroundWindow.restype = wintypes.HWND
+user32.WindowFromPoint.restype = wintypes.HWND
+user32.WindowFromPoint.argtypes = [wintypes.POINT]
 EACH = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 KEYS = {"escape": 0x1B, "return": 0x0D, "down": 0x28, "alt": 0x12, "f4": 0x73}
 NAME = "PM Light"
@@ -117,6 +119,16 @@ def close_named(text):
 
 def in_front(pid):
     return owner(user32.GetForegroundWindow()) == pid
+
+
+def under_the_pointer():
+    """The window that would get a click now, for the report of one that came to nothing."""
+    at = wintypes.POINT()
+    user32.GetCursorPos(ctypes.byref(at))
+    window = user32.WindowFromPoint(at)
+    text = ctypes.create_unicode_buffer(200)
+    user32.GetClassNameW(wintypes.HWND(window), text, 200)
+    return f"{text.value} of process {owner(window)}"
 
 
 def menu_open(pid):

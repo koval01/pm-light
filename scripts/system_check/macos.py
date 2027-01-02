@@ -142,6 +142,11 @@ def in_front(pid):
     return front == pid
 
 
+def under_the_pointer():
+    """What is in front now, for the report of a click that came to nothing."""
+    return f"front windows {listed()[:4]}"
+
+
 def menu_open(pid):
     return any(owner == pid and layer == MENU for owner, layer, _ in listed())
 
