@@ -89,8 +89,6 @@ export component IconButton {
     in property <float> strength: 1;
     in property <bool> enabled: true;
     in property <string> hint;
-    // Where the hint opens: below, or to the left for a button at the window's right edge.
-    in property <bool> hint-left;
     // Clicked, and the pointer has not left since: the button may be gone from sight, and the hint must not come back.
     private property <bool> used;
     callback clicked;
