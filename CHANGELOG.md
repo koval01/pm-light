@@ -18,12 +18,18 @@ A fixed vulnerability is always listed, with its advisory.
 - A file whose signature is found not to fit it is left out when a mail is forwarded, and the letter says that a file
   could not be added. Before, it went on under your own good signature. A file whose signature cannot be checked goes on
   as before.
+- A small mail made for it could take gigabytes of memory when it was opened, by one long text in its styles repeated for
+  every element. Such text now has a limit. A mail with tens of thousands of pictures no longer takes long to open.
+- Changing accounts at the very moment the app password was set could leave the accounts' saved sessions without it. Every
+  account now takes the password that was set, and the app locking at that moment locks them all.
 - The buffer that holds the key of a letter or a file while it is sent is wiped from memory after use. For a person
   outside Proton the key also goes into the request to Proton as text, which is not wiped.
 - Through Tor, a connection that was still being made when new circuits were asked for stayed on the old one. It is made
   again over the new one now.
 - The way through Tor for Proton's check that a person is signing in now closes with the page, along with every
   connection through it. Before, connections already open went on, and it stayed open when the page could not be shown.
+- That way now asks for a password, new each time the page opens. Before, another program on the computer could use it to
+  reach Proton, and nothing else, for as long as the page was open.
 
 ### Added
 

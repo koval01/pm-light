@@ -46,6 +46,7 @@ FILES=(
     core/src/tor/connections.rs
     core/src/tor/circuits.rs
     core/src/tor/page_door.rs
+    core/src/tor/connect.rs
     core/src/client/answers.rs
     core/src/client/connection.rs
     core/src/client/kept.rs
@@ -128,6 +129,8 @@ run "cd /work/src && CARGO_NET_OFFLINE=true cargo mutants -p pm-light-core --fea
     status=$?
 
 # 0: every change was caught; 2: some were not; 3: some ran out of time; 4: the tests fail on the code as it is.
-missed="$OUT/mutants.out/missed.txt"
-[ -s "$missed" ] && { echo "Not caught by any test:"; cat "$missed"; }
+# Read in the container too: the code under test can write there, and a link it left would name a file of this computer.
+run 'missed=/out/mutants.out/missed.txt
+    if [ -s "$missed" ]; then echo "Not caught by any test:"; cat "$missed"; fi' --network none --cap-drop ALL \
+    --security-opt no-new-privileges --user "$(id -u):$(id -g)"
 exit "${status:-0}"

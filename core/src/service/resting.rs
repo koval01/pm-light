@@ -16,6 +16,8 @@ pub(super) struct Rest {
     /// Counts each time everything open was let go of, for an opening that was still under way.
     let_go: AtomicU64,
     who: Mutex<Option<Who>>,
+    /// The newest change of the app password this account has taken, counted over all accounts. Outlives the lock.
+    lock_change: AtomicU64,
     /// The person went back from signing in here, so an answer still on its way keeps nothing.
     given_up: AtomicBool,
 }
@@ -49,6 +51,11 @@ impl Rest {
 
     pub(super) fn given_up(&self) -> bool {
         self.given_up.load(Ordering::SeqCst)
+    }
+
+    /// Whether `change` of the app password is none that a newer one has overtaken, and if so takes note of it.
+    pub(super) fn newest_lock(&self, change: u64) -> bool {
+        self.lock_change.fetch_max(change, Ordering::SeqCst) <= change
     }
 
     /// Whether nothing was let go of since.
@@ -132,6 +139,8 @@ impl Service {
     /// Takes up the tokens kept for an account that is not on screen, sealed as `open`'s are. False when there are
     /// none, or when they are sealed with another password: opening the account then asks for what it needs.
     pub fn rest_beside(&self, open: &Self) -> bool {
+        // A lock that comes meanwhile waits, and then finds the key here to take away.
+        let _one_at_a_time = self.rest.saving.lock();
         self.share_lock_of(open);
         // The app is open: whatever wrong passwords were counted here before are forgiven.
         *self.attempts.lock() = None;
@@ -146,29 +155,41 @@ impl Service {
         true
     }
 
-    /// The app password was set, changed or taken away on `open`, and holds for this account from now on too.
-    /// False when what is kept could not be read: it stays as it is.
-    pub fn follow_lock_of(&self, open: &Self) -> bool {
+    /// The app password was set, changed or taken away on another account, which left `lock`, and holds for this one
+    /// from now on too. False when what is kept could not be read, or the password was changed again since: it stays
+    /// as it is. Two changes one right after the other may come here in any order, and the newer one counts.
+    pub fn follow_lock(&self, lock: &LockState) -> bool {
         let _one_at_a_time = self.rest.saving.lock();
+        if !self.rest.newest_lock(lock.change) {
+            return false;
+        }
         let Some(mut saved) = self.read_saved() else {
-            log::warn!("a resting account kept its former lock");
+            // Nothing is kept of an account still being added: it is sealed from its first moment. A store that did not
+            // answer looks the same, and an account with its tokens alone has something there, under the former lock.
+            if !self.rest.tokens_alone() && self.store.load().is_none() {
+                *self.lock.lock() = lock.clone();
+                return true;
+            }
+            log::warn!("an account kept its former lock");
             return false;
         };
         // Newer tokens may be here already, on their way to be kept.
         if let Some(session) = self.client.session() {
             saved.session = session;
         }
-        self.share_lock_of(open);
+        *self.lock.lock() = lock.clone();
         self.write_saved(saved);
         true
     }
 
+    /// The lock of `open`, unless this account has taken a newer one already. With it goes which change `open` took
+    /// last, which its lock no longer tells once the app was opened again: a former one handed on late is refused here
+    /// as it is there.
     pub(crate) fn share_lock_of(&self, open: &Self) {
-        let shared = {
-            let lock = open.lock.lock();
-            LockState { key: lock.key.clone(), salt: lock.salt.clone() }
-        };
-        *self.lock.lock() = shared;
+        let shared = open.lock.lock().clone();
+        if self.rest.newest_lock(open.rest.lock_change.load(Ordering::SeqCst)) {
+            *self.lock.lock() = shared;
+        }
     }
 }
 

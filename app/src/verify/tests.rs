@@ -117,3 +117,15 @@ fn a_page_that_cannot_be_made_again_is_given_up() {
     assert!(auth.get_verify_failed());
     assert_eq!(auth.get_verify_note(), crate::settings::say(&app, "verify.engineStopped"));
 }
+
+/// WebView2 gives no password to a SOCKS5 proxy, and the door lets no one in without one.
+#[test]
+fn webview2_goes_by_the_door_as_an_http_proxy() {
+    let arguments = webrtc::arguments("127.0.0.1:4321".parse().unwrap());
+    assert!(arguments.split(' ').any(|argument| argument == "--proxy-server=http://127.0.0.1:4321"), "{arguments}");
+    for switch in ["--force-webrtc-ip-handling-policy", "--webrtc-ip-handling-policy"] {
+        let whole = format!("{switch}=disable_non_proxied_udp");
+        assert_eq!(arguments.split(' ').filter(|argument| *argument == whole).count(), 1, "{switch}: {arguments}");
+    }
+    assert_eq!(arguments.split(' ').count(), 4, "{arguments}");
+}

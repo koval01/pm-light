@@ -173,6 +173,7 @@ fn scrolling_cost() {
 
 #[cfg(test)]
 mod browsers;
+mod generated;
 mod hostile;
 mod memory;
 

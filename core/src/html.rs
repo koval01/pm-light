@@ -354,7 +354,7 @@ pub fn protect(html: &str) -> Protected {
     let removed = active_elements(html);
     let clean = CLEANER.clean(html).to_string();
     let links = RefCell::new(Vec::new());
-    let images = RefCell::new(Vec::<ProtectedImage>::new());
+    let images = RefCell::new((HashSet::new(), Vec::<ProtectedImage>::new()));
     let css = RefCell::new(String::new());
 
     let rewritten = rewrite_str(
@@ -394,8 +394,8 @@ pub fn protect(html: &str) -> Protected {
                             el.remove_attribute("src");
                             el.set_attribute(HELD_IMAGE, &url)?;
                             let mut images = images.borrow_mut();
-                            if !images.iter().any(|image| image.url == url) {
-                                images.push(ProtectedImage { url, pixel, tracker: String::new(), threat: false });
+                            if images.0.insert(url.clone()) {
+                                images.1.push(ProtectedImage { url, pixel, tracker: String::new(), threat: false });
                             }
                         }
                     }
@@ -423,7 +423,7 @@ pub fn protect(html: &str) -> Protected {
         html: rewritten.unwrap_or(clean),
         protection: {
             let mut protection =
-                MailProtection { images: images.into_inner(), links: links.into_inner(), removed, threats: 0 };
+                MailProtection { images: images.into_inner().1, links: links.into_inner(), removed, threats: 0 };
             protection.settle();
             protection
         },

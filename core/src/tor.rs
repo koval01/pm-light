@@ -12,6 +12,7 @@
 //! make a person easier to follow.
 
 mod circuits;
+mod connect;
 mod connections;
 mod hops;
 mod page_door;
@@ -20,29 +21,28 @@ mod socks;
 
 pub use connections::Connections;
 pub use hops::Hop;
-pub use page_door::PageDoor;
+pub use page_door::{PageDoor, PageWay};
 
 use circuits::{Circuits, uncut};
 use hops::hops_of;
-use socks::{Entry, Purpose};
+use socks::{Onward, Purpose};
 
-/// For the fuzzer (fuzz/): what a program on this machine sends to the door, read as the door reads it, with or
-/// without passwords asked for.
+/// For the fuzzer (fuzz/): what a program on this machine sends to the door, read as the door of the app's own
+/// clients reads it, or as the one of Proton's page.
 #[cfg(feature = "fuzzing")]
-pub(crate) fn door_for_fuzzing(bytes: &[u8], with_passwords: bool) {
+pub(crate) fn door_for_fuzzing(bytes: &[u8], of_the_page: bool) {
     use tokio::io::AsyncWriteExt;
-    let entry = if with_passwords {
-        Entry::Passwords(vec![("p".to_string(), "word".to_string(), Purpose::Proton)])
-    } else {
-        Entry::Open(Purpose::Page)
-    };
+    let known = vec![("p".to_string(), "word".to_string(), Purpose::Proton)];
     let Ok(runtime) = tokio::runtime::Builder::new_current_thread().enable_time().build() else { return };
     runtime.block_on(async {
         let (mut client, mut door) = tokio::io::duplex(64 * 1024);
         if client.write_all(bytes).await.is_err() || client.shutdown().await.is_err() {
             return;
         }
-        let read = tokio::time::timeout(std::time::Duration::from_secs(1), socks::handshake(&mut door, &entry)).await;
+        if of_the_page {
+            return connect::read_for_fuzzing(door).await;
+        }
+        let read = tokio::time::timeout(std::time::Duration::from_secs(1), socks::handshake(&mut door, &known)).await;
         if let Ok(Ok(Some(asked))) = read {
             let _ = socks::may_go(asked.purpose, &asked.target, asked.port);
         }
@@ -147,11 +147,11 @@ impl Tor {
     pub async fn start(folder: &Path) -> Result<Arc<Self>> {
         let (door, accepting) = socks::listen().await?;
         let tor = Arc::new(Self::made(folder, arti_client::BootstrapBehavior::OnDemand, door)?);
-        let entry = Entry::Passwords(vec![
+        let known = vec![
             (tor.proton_secret.0.clone(), tor.proton_secret.1.clone(), Purpose::Proton),
             (tor.quad9_secret.0.clone(), tor.quad9_secret.1.clone(), Purpose::Quad9),
-        ]);
-        tokio::spawn(socks::serve(accepting, Arc::downgrade(&tor), entry));
+        ];
+        tokio::spawn(socks::serve(accepting, Arc::downgrade(&tor), known));
         tokio::spawn(Self::follow_the_start(Arc::downgrade(&tor)));
         log::info!("Tor starting");
         Ok(tor)
@@ -266,8 +266,8 @@ impl Tor {
         proxy_url(Names::None, &self.quad9_secret, self.door)
     }
 
-    /// A door for a webview, which cannot give a password. It lets through Proton's hosts only, and closes when what
-    /// is given here is dropped.
+    /// A door for a webview, with a password of its own. It lets through Proton's hosts only, and closes when what is
+    /// given here is dropped.
     pub fn open_page_door(self: &Arc<Self>) -> Result<PageDoor> {
         PageDoor::open(Arc::downgrade(self))
     }
@@ -345,12 +345,7 @@ impl Tor {
 
     /// A stream through Tor to an allowed host, and the countries of its circuit noted. With it comes what tells that
     /// its circuit was given up, from before the circuit was chosen: no moment between the two goes unseen.
-    async fn connect(
-        &self,
-        purpose: Purpose,
-        host: &str,
-        port: u16,
-    ) -> Result<(arti_client::DataStream, watch::Receiver<u64>)> {
+    async fn connect(&self, purpose: Purpose, host: &str, port: u16) -> Result<Onward> {
         let mut cut = self.circuits.follow(purpose);
         let started = Instant::now();
         let (client, stream) = uncut(CONNECT_TIMEOUT, &mut cut, |left| {

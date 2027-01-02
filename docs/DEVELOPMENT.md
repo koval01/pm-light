@@ -336,6 +336,9 @@ screen, and it never touches the real Keychain entries.
 
 ## Known pitfalls
 
+- **A webview and a proxy's password.** WebView2 (Chromium) gives a SOCKS5 proxy no password and then opens nothing; an
+  HTTP proxy's it asks the app for. WebKit on macOS and WebKitGTK give both theirs. So the door for Proton's page is an
+  HTTP proxy (`tor/connect.rs`). WebView2 and WebKitGTK repeat a wrong password dozens of times.
 - **A server's task and its connections.** Aborting the task that accepts connections leaves those it spawned running:
   the door for Proton's page closed, and what had come in by it went on over Tor. The connections belong to a `JoinSet`
   of that task (`tor/socks.rs`), and end with it. An `accept` that fails must wait before the next try, or a system out
