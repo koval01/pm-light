@@ -39,6 +39,7 @@ pub fn run(app: &App, asked: &str) -> bool {
         "journal" => journal_window::open(),
         "dns" => dns_window::open(),
         "write" => write(),
+        "put-away" => crate::composer::abandon(),
         "check" => check(app),
         "sizes" => sizes(app),
         "text" => preview::show_text(app, "TEST BUILD.txt", b"A line of text.\n".repeat(200)),

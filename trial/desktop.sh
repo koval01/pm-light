@@ -67,7 +67,7 @@ for way in former held native; do
     case $way in former) set -- ;; held) set -- PML_HOLD=1 ;; native) set -- GDK_BACKEND=wayland ;; esac
     inside "bash engines.sh $way start $*"
     drive shot "$seen/$way-0-mailbox.png"
-    for word in "mail 0" sizes "maximise off" sizes "maximise on" sizes no-mail write shut check; do
+    for word in "mail 0" sizes "maximise off" sizes "maximise on" sizes no-mail write put-away check; do
         inside "bash engines.sh $way ask '$word'"
         [ "$word" = sizes ] || drive shot "$seen/$way-${word// /-}.png"
     done
