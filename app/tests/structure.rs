@@ -28,7 +28,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/client.rs", 529),
     ("core/src/html.rs", 537),
     ("core/src/service/mailbox.rs", 404),
-    ("core/src/crypto.rs", 477),
+    ("core/src/crypto.rs", 453),
     ("app/src/settings/app_pages.rs", 492),
     ("app/src/settings.rs", 487),
     ("core/src/service/view.rs", 480),

@@ -52,6 +52,8 @@ FILES=(
     core/src/service/sensitive.rs
     core/src/service/protection.rs
     core/src/crypto/certified.rs
+    core/src/crypto/session_key.rs
+    core/src/service/files.rs
     core/src/crypto/theirs.rs
     core/src/crypto/vrf.rs
     core/src/service/mailbox/keys.rs

@@ -15,6 +15,11 @@ A fixed vulnerability is always listed, with its advisory.
   open to it: it does not use the part that failed.
 - An answer from Proton about one account, late enough to come after signing in to another, can no longer replace or end
   the new session, nor can a request of the first be made again in the second.
+- A file whose signature is found not to fit it is left out when a mail is forwarded, and the letter says that a file
+  could not be added. Before, it went on under your own good signature. A file whose signature cannot be checked goes on
+  as before.
+- The buffer that holds the key of a letter or a file while it is sent is wiped from memory after use. For a person
+  outside Proton the key also goes into the request to Proton as text, which is not wiped.
 
 ### Added
 

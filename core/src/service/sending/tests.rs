@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::{
-    crypto::{RawSessionKey, engine, tests as keys, theirs::tests as their_keys},
+    crypto::{RawSessionKey, engine, session_key::Algorithm, tests as keys, theirs::tests as their_keys},
     html,
     model::OutgoingFile,
     service::tests::{finishes, signed_in_at},
@@ -214,7 +214,10 @@ impl Sent {
         assert_eq!(self.package["Addresses"][email], json!({"Type": 4, "Signature": 0}), "{email}");
         let open = |key: &Value, data: &[u8]| {
             assert_eq!(key["Algorithm"], "aes256");
-            keys::open_with_named_key(&RawSessionKey { key: bytes(&key["Key"]), algorithm: "aes256" }, data)
+            keys::open_with_named_key(
+                &RawSessionKey { key: bytes(&key["Key"]).into(), algorithm: Algorithm::Aes256 },
+                data,
+            )
         };
         let body = open(&self.package["BodyKey"], &bytes(&self.package["Body"]));
         self.opened(&body, |id, data| open(&self.package["AttachmentKeys"][id], data))
