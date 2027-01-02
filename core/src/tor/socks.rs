@@ -21,6 +21,7 @@ use subtle::ConstantTimeEq;
 use tokio::{
     io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
     net::{TcpListener, TcpStream},
+    sync::watch,
     task::JoinSet,
 };
 use tor_socksproto::{
@@ -33,7 +34,7 @@ pub(super) trait Wire: AsyncRead + AsyncWrite + Unpin {}
 impl<T: AsyncRead + AsyncWrite + Unpin> Wire for T {}
 
 /// A client that does not finish asking in this time is not one of ours.
-const HANDSHAKE: Duration = Duration::from_secs(10);
+pub(super) const HANDSHAKE: Duration = Duration::from_secs(10);
 /// More connections than this at once are none of ours: the next one waits until another ends, so that no program on
 /// this machine can use up the files the app may have open.
 const MOST_OPEN: usize = 128;
@@ -58,14 +59,11 @@ pub(super) enum Purpose {
     Page,
 }
 
-/// How a door lets clients in.
-#[derive(Clone, Debug)]
-pub(super) enum Entry {
-    /// By name and password, the purpose following from the name.
-    Passwords(Vec<(String, String, Purpose)>),
-    /// Without a password, for one purpose: a webview cannot give one.
-    Open(Purpose),
-}
+/// Who is let in: a name, its password, and what they may use the door for.
+pub(super) type Known = (String, String, Purpose);
+
+/// A stream through Tor, and what tells that its circuit was given up.
+pub(super) type Onward<S = arti_client::DataStream> = (S, watch::Receiver<u64>);
 
 /// Where a connection was asked to go.
 #[derive(Debug, PartialEq, Eq)]
@@ -106,13 +104,26 @@ pub(super) fn listen_now() -> Result<(SocketAddr, TcpListener)> {
 }
 
 /// Serves until its task is dropped, and the connections it let in end with it.
-pub(super) async fn serve(listener: TcpListener, tor: Weak<Tor>, entry: Entry) {
-    serve_from(|| listener.accept(), tor, entry).await;
+pub(super) async fn serve(listener: TcpListener, tor: Weak<Tor>, known: Vec<Known>) {
+    serve_each(listener, move |stream| {
+        let (tor, known) = (tor.clone(), known.clone());
+        async move { handle(stream, &tor, &known).await }
+    })
+    .await;
 }
 
-async fn serve_from<F>(mut accept: impl FnMut() -> F, tor: Weak<Tor>, entry: Entry)
+/// The same for any door: `handle` has each connection to itself.
+pub(super) async fn serve_each<H>(listener: TcpListener, handle: impl Fn(TcpStream) -> H)
+where
+    H: Future<Output = Result<()>> + Send + 'static,
+{
+    serve_from(|| listener.accept(), handle).await;
+}
+
+async fn serve_from<F, H>(mut accept: impl FnMut() -> F, handle: impl Fn(TcpStream) -> H)
 where
     F: Future<Output = io::Result<(TcpStream, SocketAddr)>>,
+    H: Future<Output = Result<()>> + Send + 'static,
 {
     let mut open = JoinSet::new();
     loop {
@@ -123,9 +134,9 @@ where
         match accepted {
             // Only this machine, and the bind already says so; this is the second look.
             Ok((stream, peer)) if peer.ip().is_loopback() => {
-                let (tor, entry) = (tor.clone(), entry.clone());
+                let served = handle(stream);
                 open.spawn(async move {
-                    if let Err(error) = handle(stream, &tor, &entry).await {
+                    if let Err(error) = served.await {
                         log::debug!("Tor door: a connection ended: {}", error.kind());
                     }
                 });
@@ -139,8 +150,8 @@ where
     }
 }
 
-pub(super) async fn handle(mut stream: TcpStream, tor: &Weak<Tor>, entry: &Entry) -> Result<()> {
-    let asked = tokio::time::timeout(HANDSHAKE, handshake(&mut stream, entry))
+pub(super) async fn handle(mut stream: TcpStream, tor: &Weak<Tor>, known: &[Known]) -> Result<()> {
+    let asked = tokio::time::timeout(HANDSHAKE, handshake(&mut stream, known))
         .await
         .map_err(|_| Error::Network("too slow".to_string()))??;
     let Some(Asked { purpose, target, port, request }) = asked else { return Ok(()) };
@@ -157,7 +168,7 @@ pub(super) async fn handle(mut stream: TcpStream, tor: &Weak<Tor>, entry: &Entry
         Target::Name(name) => name.clone(),
         Target::Address(address) => address.to_string(),
     };
-    let (mut onward, mut cut) = match tor.connect(purpose, &host, port).await {
+    let onward = match tor.connect(purpose, &host, port).await {
         Ok(connected) => connected,
         Err(error) => {
             reply(&mut stream, &request, SocksStatus::HOST_UNREACHABLE).await?;
@@ -166,6 +177,11 @@ pub(super) async fn handle(mut stream: TcpStream, tor: &Weak<Tor>, entry: &Entry
     };
     drop(tor);
     reply(&mut stream, &request, SocksStatus::SUCCEEDED).await?;
+    carry(stream, onward).await
+}
+
+/// What goes both ways once a connection is there, until either end closes it or its circuit is given up.
+pub(super) async fn carry<S: Wire>(mut stream: impl Wire, (mut onward, mut cut): Onward<S>) -> Result<()> {
     tokio::select! {
         copied = tokio::io::copy_bidirectional(&mut stream, &mut onward) => {
             copied?;
@@ -185,15 +201,15 @@ pub(super) struct Asked {
     request: SocksRequest,
 }
 
-/// The greeting, the password if one is asked for, and the request, read by Tor's own crate. `None` when the client
+/// The greeting, the password, and the request, read by Tor's own crate. `None` when the client
 /// was turned away.
 ///
 /// The crate takes any name and password, and says so to the client, before the door has looked at them: a wrong
 /// one is refused in the answer to the request, and nothing is done in between. It also reads SOCKS4, which has no
 /// password, and which the door refuses.
-pub(super) async fn handshake(stream: &mut impl Wire, entry: &Entry) -> Result<Option<Asked>> {
+pub(super) async fn handshake(stream: &mut impl Wire, known: &[Known]) -> Result<Option<Asked>> {
     let request = read_request(stream).await?;
-    let Some(purpose) = let_in(&request, entry) else {
+    let Some(purpose) = let_in(&request, known) else {
         log::warn!("Tor door: a client without the right password");
         reply(stream, &request, SocksStatus::NOT_ALLOWED).await?;
         return Ok(None);
@@ -234,24 +250,19 @@ fn not_socks() -> Error {
 }
 
 /// What the client may use the door for, or nothing.
-fn let_in(request: &SocksRequest, entry: &Entry) -> Option<Purpose> {
+fn let_in(request: &SocksRequest, known: &[Known]) -> Option<Purpose> {
     if request.version() != SocksVersion::V5 {
         return None;
     }
-    match (entry, request.auth()) {
-        (Entry::Open(purpose), SocksAuth::NoAuth) => Some(*purpose),
-        (Entry::Passwords(known), SocksAuth::Username(name, password)) => {
-            // Every pair is compared whole, so that the time says nothing of which one came close.
-            let mut found = None;
-            for (known_name, known_password, purpose) in known {
-                if same(name, known_name.as_bytes()) & same(password, known_password.as_bytes()) {
-                    found = Some(*purpose);
-                }
-            }
-            found
+    let SocksAuth::Username(name, password) = request.auth() else { return None };
+    // Every pair is compared whole, so that the time says nothing of which one came close.
+    let mut found = None;
+    for (known_name, known_password, purpose) in known {
+        if same(name, known_name.as_bytes()) & same(password, known_password.as_bytes()) {
+            found = Some(*purpose);
         }
-        _ => None,
     }
+    found
 }
 
 /// The same bytes, compared in a time that does not depend on where they differ.

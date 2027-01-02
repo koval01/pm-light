@@ -273,10 +273,8 @@ impl InnerWebView {
     };
     if let Some(proxy_setting) = &attributes.proxy_config {
       let proxy_uri = match proxy_setting {
-        ProxyConfig::Http(endpoint) => format!("http://{}:{}", endpoint.host, endpoint.port),
-        ProxyConfig::Socks5(endpoint) => {
-          format!("socks5://{}:{}", endpoint.host, endpoint.port)
-        }
+        ProxyConfig::Http(endpoint) => format!("http://{}", with_login(endpoint)),
+        ProxyConfig::Socks5(endpoint) => format!("socks5://{}", with_login(endpoint)),
       };
       if let Some(website_data_manager) = web_context.context().website_data_manager() {
         let mut settings = NetworkProxySettings::new(Some(proxy_uri.as_str()), &[]);
@@ -1376,4 +1374,10 @@ mod ffi {
       error: *mut *mut glib::ffi::GError,
     ) -> *mut glib::ffi::GList;
   }
+}
+
+/// PATCHED: the proxy's place with the name and the password it asks for, which have to be plain letters and digits.
+fn with_login(endpoint: &crate::ProxyEndpoint) -> String {
+  let login = endpoint.login.as_ref().map(|(name, password)| format!("{name}:{password}@")).unwrap_or_default();
+  format!("{login}{}:{}", endpoint.host, endpoint.port)
 }

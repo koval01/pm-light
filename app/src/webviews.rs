@@ -38,14 +38,14 @@ pub fn page(
 fn cut_off(builder: WebViewBuilder<'_>) -> WebViewBuilder<'_> {
     let builder = builder.with_new_window_req_handler(|_, _| NewWindowResponse::Deny);
     let Some(door) = crate::nowhere::door().filter(|_| proxies_taken()) else { return builder };
-    let endpoint = ProxyEndpoint { host: door.ip().to_string(), port: door.port().to_string() };
+    let endpoint = ProxyEndpoint { host: door.ip().to_string(), port: door.port().to_string(), login: None };
     builder.with_proxy_config(ProxyConfig::Socks5(endpoint))
 }
 
 /// WebKit on macOS takes a proxy from macOS 14 on. Before it, a mail's page has only its own switches against
 /// reaching out (`switches::keep_to_drawing`), and the journal says so once.
 #[cfg(target_os = "macos")]
-fn proxies_taken() -> bool {
+pub fn proxies_taken() -> bool {
     use objc2_foundation::NSProcessInfo;
     static SAID: std::sync::Once = std::sync::Once::new();
     let taken = NSProcessInfo::processInfo().operatingSystemVersion().majorVersion >= 14;
@@ -56,7 +56,7 @@ fn proxies_taken() -> bool {
 }
 
 #[cfg(not(target_os = "macos"))]
-const fn proxies_taken() -> bool {
+pub const fn proxies_taken() -> bool {
     true
 }
 

@@ -46,6 +46,7 @@ FILES=(
     core/src/tor/connections.rs
     core/src/tor/circuits.rs
     core/src/tor/page_door.rs
+    core/src/tor/connect.rs
     core/src/client/answers.rs
     core/src/client/connection.rs
     core/src/client/kept.rs

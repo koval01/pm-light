@@ -1,4 +1,4 @@
-use super::socks::{Entry, Purpose, Target, handshake, is_allowed, may_go, same};
+use super::socks::{Known, Purpose, Target, handshake, is_allowed, may_go, same};
 use super::{ONION_API, ONION_HOST, Route, patiently, percent_of};
 use std::net::{IpAddr, Ipv4Addr};
 use tokio::{
@@ -57,7 +57,7 @@ fn progress_stays_between_nothing_and_all() {
 }
 
 /// Sends `bytes` as a client would and gives what the door made of them.
-async fn asked(bytes: Vec<u8>, entry: Entry) -> Option<(Purpose, Target, u16)> {
+async fn asked(bytes: Vec<u8>, known: Vec<Known>) -> Option<(Purpose, Target, u16)> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
     let address = listener.local_addr().unwrap();
     let client = tokio::spawn(async move {
@@ -69,7 +69,7 @@ async fn asked(bytes: Vec<u8>, entry: Entry) -> Option<(Purpose, Target, u16)> {
         let _ = stream.read_to_end(&mut answer).await;
     });
     let (mut stream, _) = listener.accept().await.unwrap();
-    let result = handshake(&mut stream, &entry).await.ok().flatten();
+    let result = handshake(&mut stream, &known).await.ok().flatten();
     let result = result.map(|asked| (asked.purpose, asked.target, asked.port));
     drop(stream);
     client.await.unwrap();
@@ -92,11 +92,16 @@ fn with_password(name: &str, password: &str, then: &[u8]) -> Vec<u8> {
     bytes
 }
 
-fn doors() -> Entry {
-    Entry::Passwords(vec![
+fn doors() -> Vec<Known> {
+    vec![
         ("p".to_string(), "proton-word".to_string(), Purpose::Proton),
         ("q".to_string(), "quad9-word".to_string(), Purpose::Quad9),
-    ])
+    ]
+}
+
+/// A request of someone who knows the password.
+fn let_in(request: &[u8]) -> Vec<u8> {
+    with_password("p", "proton-word", request)
 }
 
 #[tokio::test]
@@ -119,24 +124,20 @@ async fn a_wrong_password_or_none_is_turned_away() {
 }
 
 #[tokio::test]
-async fn a_page_needs_no_password_but_only_connect_is_done() {
-    let mut connect = vec![5, 1, 0];
-    connect.extend(request("verify.proton.me", 443));
-    assert_eq!(asked(connect, Entry::Open(Purpose::Page)).await, Some((Purpose::Page, name("verify.proton.me"), 443)));
-    let mut bind = vec![5, 1, 0, 5, 2, 0, 3, 3];
+async fn only_connect_is_done() {
+    let mut bind = let_in(&[5, 2, 0, 3, 3]);
     bind.extend_from_slice(b"x.y");
     bind.extend_from_slice(&443u16.to_be_bytes());
-    assert_eq!(asked(bind, Entry::Open(Purpose::Page)).await, None);
+    assert_eq!(asked(bind, doors()).await, None);
 }
 
-/// SOCKS4 has no password, so it may not be the way around one, nor a way in where none is asked for.
+/// SOCKS4 has no password, so it may not be the way around one.
 #[tokio::test]
 async fn the_older_protocol_is_turned_away() {
     let mut older = vec![4, 1, 1, 187, 0, 0, 0, 1, 0];
     older.extend_from_slice(b"mail-api.proton.me\0");
     assert_eq!(asked(older.clone(), doors()).await, None);
-    assert_eq!(asked(older.clone(), Entry::Open(Purpose::Page)).await, None);
-    let answer = answered(older, Entry::Open(Purpose::Page)).await;
+    let answer = answered(older, doors()).await;
     assert_eq!(answer.get(..2), Some(&[0, 0x5b][..]), "{answer:?}");
 }
 
@@ -153,11 +154,10 @@ async fn a_wrong_password_gets_a_refusal_and_no_connection() {
 #[tokio::test]
 async fn nothing_past_the_request_is_read() {
     let (mut client, mut door) = tokio::io::duplex(1024);
-    let mut bytes = vec![5, 1, 0];
-    bytes.extend(request("verify.proton.me", 443));
+    let mut bytes = let_in(&request("verify.proton.me", 443));
     bytes.extend_from_slice(b"hello");
     client.write_all(&bytes).await.unwrap();
-    assert!(handshake(&mut door, &Entry::Open(Purpose::Page)).await.unwrap().is_some());
+    assert!(handshake(&mut door, &doors()).await.unwrap().is_some());
     let mut rest = [0; 5];
     door.read_exact(&mut rest).await.unwrap();
     assert_eq!(&rest, b"hello");
@@ -165,8 +165,8 @@ async fn nothing_past_the_request_is_read() {
 
 #[tokio::test]
 async fn nonsense_is_turned_away() {
-    for junk in [vec![4, 1, 0], vec![5, 0], vec![5, 1, 0, 5, 1, 0, 9], vec![], vec![5, 1, 0, 5, 1, 0, 3, 0, 1, 187]] {
-        assert_eq!(asked(junk.clone(), Entry::Open(Purpose::Page)).await, None, "{junk:?}");
+    for junk in [vec![4, 1, 0], vec![5, 0], let_in(&[5, 1, 0, 9]), vec![], let_in(&[5, 1, 0, 3, 0, 1, 187])] {
+        assert_eq!(asked(junk.clone(), doors()).await, None, "{junk:?}");
     }
 }
 
@@ -412,7 +412,7 @@ fn the_doors_passwords_are_long_and_never_repeat() {
 }
 
 /// Sends `bytes` to the door as a whole connection, with no Tor behind it, and gives the door's answer.
-async fn answered(bytes: Vec<u8>, entry: Entry) -> Vec<u8> {
+async fn answered(bytes: Vec<u8>, known: Vec<Known>) -> Vec<u8> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
     let address = listener.local_addr().unwrap();
     let client = tokio::spawn(async move {
@@ -424,21 +424,17 @@ async fn answered(bytes: Vec<u8>, entry: Entry) -> Vec<u8> {
         answer
     });
     let (stream, _) = listener.accept().await.unwrap();
-    let _ = super::socks::handle(stream, &std::sync::Weak::new(), &entry).await;
+    let _ = super::socks::handle(stream, &std::sync::Weak::new(), &known).await;
     client.await.unwrap()
 }
 
 /// A host that is not Proton's is refused on the wire, with SOCKS's "not allowed", before Tor is even asked.
 #[tokio::test]
 async fn a_host_that_is_not_protons_is_refused_on_the_wire() {
-    let mut asking = vec![5, 1, 0];
-    asking.extend(request("evil.example", 443));
-    let answer = answered(asking, Entry::Open(Purpose::Page)).await;
-    assert_eq!(answer.get(2..4), Some(&[5, 2][..]), "{answer:?}");
-    let mut port = vec![5, 1, 0];
-    port.extend(request("mail-api.proton.me", 80));
-    let answer = answered(port, Entry::Open(Purpose::Page)).await;
-    assert_eq!(answer.get(2..4), Some(&[5, 2][..]), "{answer:?}");
+    for asking in [request("evil.example", 443), request("mail-api.proton.me", 80)] {
+        let answer = answered(let_in(&asking), doors()).await;
+        assert_eq!(answer.get(4..6), Some(&[5, 2][..]), "{answer:?}");
+    }
 }
 
 /// Hostile input at the door: random bytes, every length at its largest with the data cut short, names that are not
@@ -468,7 +464,7 @@ async fn hostile_input_at_the_door_is_turned_away_in_time() {
     let started = std::time::Instant::now();
     let mut through = 0;
     for bytes in cases {
-        let entry = Entry::Passwords(vec![("p".to_string(), "right-word".to_string(), Purpose::Proton)]);
+        let entry = vec![("p".to_string(), "right-word".to_string(), Purpose::Proton)];
         let answer = tokio::time::timeout(std::time::Duration::from_secs(2), answered(bytes.clone(), entry))
             .await
             .unwrap_or_else(|_| panic!("the door hung on {bytes:?}"));
@@ -492,7 +488,7 @@ async fn hostile_input_at_the_door_is_turned_away_in_time() {
     let waited = std::time::Instant::now();
     let ended = tokio::time::timeout(
         std::time::Duration::from_secs(15),
-        super::socks::handle(stream, &std::sync::Weak::new(), &Entry::Open(Purpose::Page)),
+        super::socks::handle(stream, &std::sync::Weak::new(), &doors()),
     )
     .await;
     slow.abort();
@@ -509,28 +505,26 @@ fn bytes_that_differ_in_pairs_are_not_the_same() {
 
 #[tokio::test]
 async fn an_address_of_either_kind_is_read() {
-    let mut v4 = vec![5, 1, 0, 5, 1, 0, 1, 192, 0, 2, 1];
+    let mut v4 = let_in(&[5, 1, 0, 1, 192, 0, 2, 1]);
     v4.extend_from_slice(&443u16.to_be_bytes());
-    let read = asked(v4, Entry::Open(Purpose::Page)).await;
-    assert_eq!(read, Some((Purpose::Page, Target::Address("192.0.2.1".parse().unwrap()), 443)));
-    let mut v6 = vec![5, 1, 0, 5, 1, 0, 4];
+    let read = asked(v4, doors()).await;
+    assert_eq!(read, Some((Purpose::Proton, Target::Address("192.0.2.1".parse().unwrap()), 443)));
+    let mut v6 = let_in(&[5, 1, 0, 4]);
     v6.extend_from_slice(&"2001:db8::1".parse::<std::net::Ipv6Addr>().unwrap().octets());
     v6.extend_from_slice(&443u16.to_be_bytes());
-    let read = asked(v6, Entry::Open(Purpose::Page)).await;
-    assert_eq!(read, Some((Purpose::Page, Target::Address("2001:db8::1".parse().unwrap()), 443)));
+    let read = asked(v6, doors()).await;
+    assert_eq!(read, Some((Purpose::Proton, Target::Address("2001:db8::1".parse().unwrap()), 443)));
 }
 
 /// The door as the app runs it: a connection from this machine is answered, here with a failure, as no Tor is behind it.
 #[tokio::test(flavor = "multi_thread")]
 async fn the_running_door_answers_this_machine() {
     let (address, listener) = super::socks::listen_now().unwrap();
-    let door = tokio::spawn(super::socks::serve(listener, std::sync::Weak::new(), Entry::Open(Purpose::Page)));
+    let door = tokio::spawn(super::socks::serve(listener, std::sync::Weak::new(), doors()));
     let mut stream = TcpStream::connect(address).await.unwrap();
-    let mut asking = vec![5, 1, 0];
-    asking.extend(request("verify.proton.me", 443));
-    stream.write_all(&asking).await.unwrap();
-    let mut answer = [0u8; 4];
+    stream.write_all(&let_in(&request("verify.proton.me", 443))).await.unwrap();
+    let mut answer = [0u8; 6];
     tokio::time::timeout(std::time::Duration::from_secs(5), stream.read_exact(&mut answer)).await.unwrap().unwrap();
-    assert_eq!(answer, [5, 0, 5, 1], "the greeting accepted, then a failure: Tor is not there");
+    assert_eq!(answer, [5, 2, 1, 0, 5, 1], "the greeting accepted, then a failure: Tor is not there");
     door.abort();
 }
