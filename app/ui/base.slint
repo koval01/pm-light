@@ -82,16 +82,13 @@ export component Icon inherits Image {
 }
 
 // A picture that is a button. Its `hint` says what it does, after the pointer rests on it a moment: a picture alone
-// is not enough for everyone. The hint is a popup, over everything, so that nothing drawn later covers it.
+// is not enough for everyone. The hint is drawn over everything, so that nothing drawn later covers it.
 export component IconButton {
     in property <image> icon;
     in property <color> tint: Theme.muted;
     in property <float> strength: 1;
     in property <bool> enabled: true;
     in property <string> hint;
-    // Where the hint opens: below, or to the left for a button at the window's right edge.
-    in property <bool> hint-left;
-    private property <bool> hinted;
     // Clicked, and the pointer has not left since: the button may be gone from sight, and the hint must not come back.
     private property <bool> used;
     callback clicked;
@@ -106,46 +103,27 @@ export component IconButton {
             enabled: root.enabled;
             clicked => {
                 root.used = true;
-                if root.hinted {
-                    tip.close();
-                    root.hinted = false;
-                }
                 root.clicked();
             }
             changed has-hover => {
-                if !self.has-hover {
-                    root.used = false;
-                    if root.hinted {
-                        tip.close();
-                        root.hinted = false;
-                    }
-                }
+                if !self.has-hover { root.used = false; }
             }
         }
-    }
-    Timer {
-        interval: 600ms;
-        running: touch.has-hover && root.hint != "" && !root.hinted && !root.used;
-        triggered => {
-            root.hinted = true;
-            tip.show();
-        }
-    }
-    tip := PopupWindow {
-        x: root.hint-left ? -self.width - 6px : (root.width - self.width) / 2;
-        y: root.hint-left ? (root.height - self.height) / 2 : root.height + 6px;
-        width: label.preferred-width + 16px;
-        height: 24px;
-        close-policy: PopupClosePolicy.no-auto-close;
-        Rectangle {
-            border-radius: 6px;
-            background: Theme.strong;
-            label := Text {
-                text: root.hint;
-                color: Theme.on-strong;
-                font-size: 12px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
+        // The toolkit's own hint, and not a `PopupWindow`: while one of those is up, a click beside it only closes it,
+        // and the button under the pointer was never pressed.
+        if root.hint != "" && !root.used: Tooltip {
+            Rectangle {
+                width: label.preferred-width + 16px;
+                height: 24px;
+                border-radius: 6px;
+                background: Theme.strong;
+                label := Text {
+                    text: root.hint;
+                    color: Theme.on-strong;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
             }
         }
     }

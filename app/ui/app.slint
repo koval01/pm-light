@@ -1005,7 +1005,7 @@ export component App inherits Window {
             x: parent.width - 34px;
             y: 0;
             icon: @image-url("icons/sliders-horizontal.svg");
-            hint: @tr("Search options"); hint-left: true;
+            hint: @tr("Search options");
             clicked => { root.builder-requested(); }
         }
         Icon { x: 12px; source: @image-url("icons/search.svg"); tint: Theme.muted; width: 15px; height: 15px; }
@@ -2256,10 +2256,10 @@ export component App inherits Window {
         width: 34px;
         height: parent.height - 58px;
         spacing: 4px;
-        IconButton { icon: @image-url("icons/settings.svg"); hint: @tr("Settings"); hint-left: true; clicked => { root.tool-chosen("settings"); } }
-        IconButton { icon: @image-url("icons/users.svg"); hint: @tr("Contacts"); hint-left: true; clicked => { root.tool-chosen("contacts"); } }
+        IconButton { icon: @image-url("icons/settings.svg"); hint: @tr("Settings"); clicked => { root.tool-chosen("settings"); } }
+        IconButton { icon: @image-url("icons/users.svg"); hint: @tr("Contacts"); clicked => { root.tool-chosen("contacts"); } }
         Rectangle { vertical-stretch: 1; }
-        IconButton { icon: @image-url("icons/circle-help.svg"); hint: @tr("Keyboard shortcuts"); hint-left: true; clicked => { root.tool-chosen("help"); } }
+        IconButton { icon: @image-url("icons/circle-help.svg"); hint: @tr("Keyboard shortcuts"); clicked => { root.tool-chosen("help"); } }
     }
 
     if Settings.open: SettingsMode {

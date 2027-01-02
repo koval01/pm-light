@@ -44,6 +44,9 @@ A fixed vulnerability is always listed, with its advisory.
   the next message asks again.
 - On Linux without the library of the tray icon (`libayatana-appindicator`) the app ended at its start. It now runs
   without the icon, and closing the window then quits the app instead of hiding it where nothing brings it back.
+- A button with a picture did nothing when it was clicked while its hint was up: the click only closed the hint. On
+  Windows the "…" menu opened after several clicks because of it. The hint now stands by the pointer.
+- On Windows the count of unread mail on the taskbar came late, and stayed after the mail was read.
 
 ## [0.7.0] - 2026-12-28
 
