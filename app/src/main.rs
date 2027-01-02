@@ -208,9 +208,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let stopped = moving::begin().err();
     protection::keep_awake_in_background();
-    backend::pick()?;
     #[cfg(target_os = "linux")]
     let gtk_started = gtk_loop::start();
+    backend::pick()?;
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(WORKERS)
         .on_thread_park(memory::worker_rests)
