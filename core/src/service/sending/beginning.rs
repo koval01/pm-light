@@ -43,7 +43,7 @@ impl Service {
     }
 
     /// Each address's signature as a letter carries it, with Proton's line when the account has it.
-    fn signing_addresses(&self, footer: &str) -> Vec<OwnAddress> {
+    pub(super) fn signing_addresses(&self, footer: &str) -> Vec<OwnAddress> {
         let mut own = self.addresses();
         if self.habits().proton_footer && !footer.is_empty() {
             for address in &mut own {
