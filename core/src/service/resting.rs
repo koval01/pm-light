@@ -164,8 +164,9 @@ impl Service {
             return false;
         }
         let Some(mut saved) = self.read_saved() else {
-            // Nothing is kept of an account still being added: it is sealed from its first moment.
-            if self.store.load().is_none() {
+            // Nothing is kept of an account still being added: it is sealed from its first moment. A store that did not
+            // answer looks the same, and an account with its tokens alone has something there, under the former lock.
+            if !self.rest.tokens_alone() && self.store.load().is_none() {
                 *self.lock.lock() = lock.clone();
                 return true;
             }

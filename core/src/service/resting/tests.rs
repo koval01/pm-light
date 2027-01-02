@@ -67,6 +67,22 @@ fn new_tokens_of_a_resting_account_stay_sealed() {
     assert_eq!(service.read_saved().unwrap().session.access_token, "newer");
 }
 
+/// The system's store may refuse for a moment, which looks as if nothing were kept.
+#[test]
+fn a_resting_account_whose_store_does_not_answer_keeps_the_lock_it_is_sealed_with() {
+    let (beside, store) = account("a@proton.me");
+    runtime().block_on(beside.set_app_password("1234")).unwrap();
+    beside.rest();
+    let (open, _) = account("b@proton.me");
+    let lock = runtime().block_on(open.set_app_password("5678")).unwrap();
+    let kept = store.load().unwrap();
+    store.clear();
+    assert!(!beside.follow_lock(&lock));
+    store.save(&kept);
+    beside.client.set_session(Some(renewed("a@proton.me")));
+    assert_eq!(beside.read_saved().unwrap().session.access_token, "newer");
+}
+
 #[test]
 fn a_locked_resting_account_keeps_no_new_tokens() {
     let (service, store) = account("a@proton.me");
