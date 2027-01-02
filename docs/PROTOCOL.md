@@ -135,6 +135,7 @@ extra traffic.
 | `DELETE /mail/v4/attachments/{id}?MessageID=` for a file taken out   | Web     | fixed, seen live                             |
 | `Attachments` in the reply to a saved draft: what it holds now       | Web     | fixed, seen live                             |
 | Someone inside Proton with no usable key: not sent                   | Web     | fixed                                        |
+| A message that went already: 15034 to saving, 11114 to a file, 2500 to sending | Web     | matches; Web makes a new draft each time     |
 | `DelaySeconds`, `POST /mail/v4/messages/{id}/cancel_send`            | Web     | matches                                      |
 | Batches of 150 IDs                                                   | Go      | matches                                      |
 | Reply from the address in `AddressID`, prefixes `Re:` and `Fw:`      | Web     | fixed                                        |

@@ -48,6 +48,8 @@ A fixed vulnerability is always listed, with its advisory.
 - A letter no longer loses its last words when it is sent, saved or closed by its keys right after typing.
 - A letter that could not be sent or saved at the first try no longer leaves another draft behind with every try, and a
   second try can no longer send it twice: it stays one draft, which Proton sends once.
+- A letter that was sent while Proton's answer got lost is known as sent at the next try, instead of failing every time.
+  If it was changed since, or sent from another device, what is in the window stays as a new draft, and the app says so.
 - Closing a letter that could not be saved no longer throws it away. Its window stays open and says that it is not saved.
   While a letter is being sent, its window stays until that is over.
 - A letter thrown away while it was being saved for the first time no longer stays among the drafts.

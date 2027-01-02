@@ -49,12 +49,23 @@ struct Proton {
     /// How many more uploads to let through before one fails.
     uploads_left: Option<usize>,
     refuse_to_send: bool,
+    /// The letter goes, and the answer that says so does not come.
+    lose_the_answer: bool,
+    /// What one request is answered with: its method, its path and the code.
+    answer_once: Option<(&'static str, &'static str, i64)>,
 }
 
 impl Proton {
     fn answer(&mut self, request: &Request) -> (u16, String) {
         let path = request.path.split('?').next().unwrap();
+        if let Some((_, _, code)) = self.answer_once.take_if(|(method, of, _)| *method == request.method && *of == path)
+        {
+            return (422, format!(r#"{{"Code":{code},"Error":"no"}}"#));
+        }
         let reply = match (request.method.as_str(), path) {
+            ("PUT", "/mail/v4/messages/draft") if self.sent.is_some() => {
+                return (422, r#"{"Code":15034,"Error":"Message already sent"}"#.into());
+            }
             ("POST", "/mail/v4/messages") | ("PUT", "/mail/v4/messages/draft") => {
                 self.made += usize::from(request.method == "POST");
                 self.draft = request.json();
@@ -90,6 +101,9 @@ impl Proton {
                     return (422, r#"{"Code":2000,"Error":"no"}"#.into());
                 }
                 self.sent = Some((self.files.clone(), request.json()));
+                if std::mem::take(&mut self.lose_the_answer) {
+                    return (504, String::new());
+                }
                 json!({"Code": 1000})
             }
             ("POST", "/mail/v4/messages/draft/cancel_send") if self.sent.take().is_some() => json!({"Code": 1000}),
@@ -465,6 +479,41 @@ fn a_new_letter_sent_again_goes_from_the_same_draft() {
     assert_eq!(state.draft_id.as_deref(), Some("draft"));
     post.send_from(&mut state, SendOptions::default()).unwrap();
     assert_eq!(post.proton.lock().made, 1);
+}
+
+/// The letter was sent, the app said that it was not, and every further try failed without a word of why.
+#[test]
+fn a_letter_that_went_without_an_answer_is_known_at_the_next_try() {
+    let post = post();
+    let mut state = letter("x");
+    post.proton.lock().lose_the_answer = true;
+    let first = post.send_from(&mut state, SendOptions::default());
+    assert!(matches!(first, Err(Error::Api { status: 504, .. })), "{first:?}");
+    let again = post.send_from(&mut state, SendOptions::default());
+    assert!(matches!(again, Err(Error::AlreadySent)), "{again:?}");
+    assert!(matches!(post.save_from(&mut state), Err(Error::AlreadySent)));
+    assert_eq!(post.proton.lock().made, 1);
+}
+
+#[test]
+fn proton_says_that_a_letter_went_in_another_way_to_each_request() {
+    let (messages, files) = ("/mail/v4/messages/draft", "/mail/v4/attachments");
+    let ways = [("PUT", messages, 15034), ("POST", files, 11114), ("POST", messages, 2500)];
+    for (method, path, _) in ways {
+        for (own_method, own_path, code) in ways {
+            let post = post();
+            let state = ComposeState {
+                draft_id: Some("draft".into()),
+                files: vec![post.file("1.txt", "", b"1")],
+                ..letter("x")
+            };
+            post.proton.lock().answer_once = Some((method, path, code));
+            let sent = post.send(&state, SendOptions::default());
+            let its_own = (method, path) == (own_method, own_path);
+            assert!(sent.is_err());
+            assert_eq!(matches!(sent, Err(Error::AlreadySent)), its_own, "{method} {path}: {code}");
+        }
+    }
 }
 
 #[test]

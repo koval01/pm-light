@@ -41,6 +41,8 @@ const FAILED_NO_ONE: i32 = 3;
 const FAILED_TIME: i32 = 4;
 const FAILED_PAST: i32 = 5;
 const FAILED_FILES: i32 = 6;
+/// It went already, and what is in the window is a new draft.
+const FAILED_WENT: i32 = 7;
 
 /// What Proton's own client offers.
 const EXPIRY_HOURS: [u64; 5] = [0, 1, 24, 168, 672];
@@ -53,6 +55,8 @@ struct Draft {
     changed: bool,
     /// It went, or was put away or thrown away: the window is about to go, and nothing more is done with the letter.
     over: bool,
+    /// What was sent without word that it went, each as it was: see `saving::went_before`.
+    tries: Vec<(ComposeState, SendOptions)>,
 }
 
 /// The webview goes before its window, or X11 ends the program: see `a_webview_is_let_go_before_its_window`.
@@ -397,7 +401,7 @@ fn show(service: &Arc<Service>, state: ComposeState) {
     let begins_at_top = people.is_empty();
     window.set_plain(state.plain);
     let body = editor::page_for(&state, service.habits().right_to_left, window.get_dark());
-    *DRAFT.lock() = Some(Draft { state, people, changed: false, over: false });
+    *DRAFT.lock() = Some(Draft { state, people, changed: false, over: false, tries: Vec::new() });
     show_people(&window);
     let _ = window.show();
     let service = service.clone();

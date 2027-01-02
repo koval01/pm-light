@@ -51,7 +51,7 @@ pub fn put_away(service: &Arc<Service>, then: impl FnOnce() + Send + 'static) {
             actions::toast(toasts::FAILED);
             return;
         }
-        if changed {
+        if changed && saving::writing(|_| ()).is_some() {
             actions::toast(toasts::DRAFT);
         }
         let _ = slint::invoke_from_event_loop(then);

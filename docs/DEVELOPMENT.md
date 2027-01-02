@@ -476,6 +476,9 @@ screen, and it never touches the real Keychain entries.
   are given, and the composer takes it over after a failure too: a try without it makes another draft, and Proton, which
   refuses to send one draft twice, would send both. Saving, sending, closing and throwing away take turns (`SAVING`):
   a save marks the letter as saved when it begins, so whoever looks without waiting is told wrong if it fails.
+- **A failed send may have gone.** The answer can be lost on its way. Proton then refuses the draft with a code of its
+  own (`Error::AlreadySent`), and only a letter equal to every try since is called sent (`saving::went_before`): one
+  changed since did not go, and becomes a new draft.
 - **Slint's compiler and the stack.** It walks the window's tree deep enough to overflow a 1 MB main thread, which is
   what Windows gives one: `build.rs` runs it on a thread with 64 MB. Reproduce on macOS with `ulimit -s 1024`.
 - **Linux needs `libxkbcommon-x11`.** winit opens it at run time and panics without it, before any window: the app

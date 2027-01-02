@@ -7,7 +7,23 @@ use super::{
 };
 use crate::crypto::theirs::{Purpose, Theirs};
 
+/// Proton's answers about a message that is out already: to saving it, to a file for it, and to sending it, where the
+/// number means no more than that what is asked for is there (`SAVE_DRAFT_ERROR_CODES` and the like in its web client).
+const SAVED_TOO_LATE: i64 = 15034;
+const FILED_TOO_LATE: i64 = 11114;
+const SENT_TWICE: i64 = 2500;
+
 impl Service {
+    /// Tells a letter that went already from one that failed. What was kept of it as a draft is read anew.
+    fn unless_it_went(&self, error: Error, its_code: i64, id: &str) -> Error {
+        if !matches!(error, Error::Api { code, .. } if code == its_code) {
+            return error;
+        }
+        log::info!("the message was sent before");
+        self.forget_message(id);
+        Error::AlreadySent
+    }
+
     /// Holds a file's bytes until the draft is saved, so they cross the IPC boundary only once.
     pub fn stage_file(&self, data: Vec<u8>) -> String {
         let mut id = [0u8; 16];
@@ -53,7 +69,10 @@ impl Service {
         let material = on_worker(move || crypto.encrypt_body(&text, &address, signed_at)).await?;
         let payload = send::draft_payload(mail, &sender.email, &sender.display_name, &material.armored);
         let reply: Reply = match &mail.draft_id {
-            Some(id) => self.client.put(&format!("/mail/v4/messages/{id}"), payload).await?,
+            Some(id) => {
+                let saved = self.client.put(&format!("/mail/v4/messages/{id}"), payload).await;
+                saved.map_err(|error| self.unless_it_went(error, SAVED_TOO_LATE, id))?
+            }
             None => self.client.post("/mail/v4/messages", payload).await?,
         };
         let Stored { id, attachments } = reply.message;
@@ -113,7 +132,8 @@ impl Service {
                 _ => form,
             }
         };
-        let reply: Reply = self.client.upload("/mail/v4/attachments", &form).await?;
+        let uploaded = self.client.upload("/mail/v4/attachments", &form).await;
+        let reply: Reply = uploaded.map_err(|error| self.unless_it_went(error, FILED_TOO_LATE, draft_id))?;
         let attachment = api::to_attachment(&reply.attachment);
         Ok((Uploaded { id: reply.attachment.id, session_key: material.session_key, signed: true }, attachment))
     }
@@ -249,7 +269,8 @@ impl Service {
         if let Some(expires) = mail.expires_in.filter(|e| *e > 0) {
             crate::mapping::put(&mut body, "ExpiresIn", json!(expires));
         }
-        self.client.act_with(Method::POST, &format!("/mail/v4/messages/{id}"), body).await?;
+        let sent = self.client.act_with(Method::POST, &format!("/mail/v4/messages/{id}"), body).await;
+        sent.map_err(|error| self.unless_it_went(error, SENT_TWICE, &id))?;
         self.forget_staged(mail, &id);
         Ok(id)
     }
