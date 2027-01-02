@@ -67,9 +67,10 @@ addresses of people who write to you.
 
 - **Links** open in your browser, which then connects to them itself. Through Tor the app asks first, because the browser
   is outside Tor.
-- **The web engine.** A mail, the editor and previews are drawn by the system's web engine, whose every connection is
-  sent to a port on this computer that closes it unread. Without it: macOS before 14, which cannot do this, where only
-  the page's own policy and switches hold it back.
+- **The web engine.** Mail is drawn inside the app by Blitz, which has nothing to connect with. The system's web engine
+  draws the editor, a preview of a PDF, a video, a sound or an SVG, some printouts, and mail if you choose it in
+  Settings. Its every connection is sent to a port on this computer that closes it unread. Without it: macOS before 14,
+  which cannot do this, where only the page's own policy and switches hold it back.
 - **WebView2 on Windows** is part of Microsoft Edge and tries to reach Microsoft by itself. From the app's own pages it
   cannot, for the reason above. While Proton's human check is open without Tor, it can. Windows updates WebView2
   separately from the app.

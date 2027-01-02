@@ -126,14 +126,14 @@ left unchecked:
 - `app` (`pm-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
   process protection (`protection.rs`), panic containment (`guard.rs`). Screens are in `app/ui`, preferences in
   `app/src/preferences.rs`.
-- `vendor`: patched `softbuffer` and `i-slint-backend-winit`, each with a `PATCHED.md`.
+- `vendor`: patched `softbuffer`, `i-slint-backend-winit`, `wry`, `blitz-dom` and `blitz-paint`, each with a `PATCHED.md`.
 
 ## Systems
 
 macOS and Windows are the targets, and Windows is supported in full. On Windows that means Windows 10 22H2 (build
 19045, the last release of Windows 10) and Windows 11: nothing older is supported, so their APIs, and the WebView2
 Runtime that comes with them, may be relied on. Linux is wanted, and may lag. Windows is checked by
-`scripts/platforms.sh` and by CI; the author has also run it on Windows 11, never on Windows 10.
+`scripts/platforms.sh` and by CI; the author has also run it on Windows 11 and on Windows 10 22H2.
 
 ## Only Rust
 
@@ -240,7 +240,8 @@ before committing them.
   meant to be seen is written with `UPDATE_SCREENS=1 cargo test -p pm-light --test screens`, and the new
   pictures are looked at before they are committed. A failure leaves the picture and its difference in
   `target/screens/`. A new screen or mode gets a picture there.
-- Mail and previews are drawn by WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.
+- Mail is drawn by Blitz on every system, unless the person chose the system's engine. That one also draws the editor and
+  previews of PDFs, videos, sounds and SVGs: WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.
 - Do not name a cause until it is confirmed.
 
 ## Attacks
@@ -392,12 +393,13 @@ screen, and it never touches the real Keychain entries.
   of Proton's" is someone in the middle. Of plain DNS, answers passed over mean that someone answers in its place.
 - **TLS pins.** `core/src/tls.rs` accepts only Proton's keys. "Cannot reach Proton" on a working network may mean they
   changed: compare with `TrustedAPIPins` in proton-bridge, and check with `cargo test -p pm-light-core live_ -- --ignored`.
-- **Printing.** `core/src/print.rs` builds the document, and a webview out of sight paginates it, each mail inside two
-  nested shadow roots so that its `:host` rule reaches nothing else. WebKit ignores `@page size`, repeats neither
-  `position: fixed` nor table headers on later sheets, and draws 1 CSS mm as 1.07 mm on paper. Never put a CSS filter on
-  the whole document: it turns the text into a blurred picture. It also cuts a grid row in two at the end of a sheet,
-  whatever `break-inside` says, so seal codes go in whole sheets of six. Check any change by printing through WebKit to
-  a PDF and measuring it. A check code knows nothing of the paper: never word a result as if it did.
+- **Printing by a web engine**, which is everything on Windows and elsewhere what Blitz refuses. `core/src/print.rs`
+  builds the document, and a webview out of sight paginates it, each mail inside two nested shadow roots so that its
+  `:host` rule reaches nothing else. WebKit ignores `@page size`, repeats neither `position: fixed` nor table headers on
+  later sheets, and draws 1 CSS mm as 1.07 mm on paper. Never put a CSS filter on the whole document: it turns the text
+  into a blurred picture. It also cuts a grid row in two at the end of a sheet, whatever `break-inside` says, so seal
+  codes go in whole sheets of six. Check any change by printing through WebKit to a PDF and measuring it. A check code
+  knows nothing of the paper: never word a result as if it did.
 - **Letters in a PDF.** Blitz hands over shapes, not letters, and one shape may stand for several letters or several for
   one, as in Thai and Hindi. `page/pdf/fonts.rs` remembers which run of shapes stood for which text. Taking one shape for
   a whole group's text put extra letters into what was copied. krilla panics on a layer opened and not closed.
@@ -617,7 +619,7 @@ screen, and it never touches the real Keychain entries.
 
 - Rust: edition 2024, the version is pinned in `rust-toolchain.toml`. The release profile matters: performance and
   memory come first, and every change to it needs a measurement.
-- Interface text in en, ru and de: new keys go into `say.slint` and both language files.
+- Interface text in seven languages: new keys go into `say.slint` and all six language files.
 - Strict flat design: no gradients or decorative shadows on buttons. The gradient logo stays. It is a plain envelope,
   blue and never Proton's purple, and it comes from `scripts/logo.sh`.
 - In Rust logic, third-party file names, links and HTML are hostile input.
@@ -629,5 +631,5 @@ screen, and it never touches the real Keychain entries.
 - A Semgrep note on code that is safe on purpose is marked at that one place: the reason in a comment, then
   `// nosemgrep: <rule>` alone on the line right above the code, as Semgrep reads only that line. The program's
   arguments and its own path are read only through `app/src/program.rs`.
-- `app/tests/structure.rs` holds the shape: tests in `name/tests.rs`, a `//!` line atop every file, at most 500 lines
+- `app/tests/structure.rs` holds the shape: tests in `name/tests.rs`, a `//!` line atop every file, at most 300 lines
   a file (the few longer ones may only shrink), `unsafe` only in the files listed there, as many blocks as listed and never more, and none in the core.

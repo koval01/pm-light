@@ -17,7 +17,7 @@ each place needs. All of them hand out the files of a release, built by CI, and 
 After a release, with its `SHA256SUMS` downloaded:
 
 ```bash
-scripts/store-recipes.py v0.3.0 SHA256SUMS recipes
+scripts/store-recipes.py v0.7.0 SHA256SUMS recipes
 ```
 
 That writes the PKGBUILD, the cask and the manifests, with the version and the sums filled in. It sends nothing.
