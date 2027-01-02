@@ -92,3 +92,17 @@ fn each_page_has_its_own_secret_and_only_its_script_knows_it() {
     assert!(!outside.contains(&first));
     assert!(inside.contains(&first));
 }
+
+/// The door through Tor is let go of with what the page was asked for: it stayed open behind an empty screen.
+#[test]
+fn a_page_that_cannot_be_made_again_is_given_up() {
+    i_slint_backend_testing::init_no_event_loop();
+    let app = App::new().expect("the window");
+    let page = parsed("https://verify.proton.me/");
+    ASKED.set(Some(Asked { page, nonce: NONCE.to_string(), door: None, report: Rc::new(|_| ()) }));
+    remade(&app, None);
+    assert!(ASKED.with_borrow(Option::is_none));
+    let auth = app.global::<Auth>();
+    assert!(auth.get_verify_failed());
+    assert_eq!(auth.get_verify_note(), crate::settings::say(&app, "verify.engineStopped"));
+}

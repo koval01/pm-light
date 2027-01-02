@@ -16,6 +16,8 @@ use std::{
 use url::Url;
 use wry::{PageLoadEvent, ProxyConfig, ProxyEndpoint, Rect, WebViewBuilder};
 
+mod webrtc;
+
 const PAGE_HOST: &str = "verify.proton.me";
 const OUTCOME_SCHEME: &str = "pm-light-verify";
 /// `ThemeTypes.Carbon` in Proton's sources.
@@ -232,9 +234,7 @@ fn engine_ended(remedy: Remedy) {
     let auth = app.global::<Auth>();
     if !TRIES.with_borrow_mut(|tries| tries.again(OPENED.get(), Instant::now())) {
         crate::webviews::given_up(&KEEPER);
-        close();
-        auth.set_verify_failed(true);
-        auth.set_verify_note(crate::settings::say(&app, "verify.engineStopped").into());
+        give_up(&app);
         return;
     }
     let Some((page, door, nonce)) = ASKED.with_borrow(|asked| {
@@ -252,10 +252,25 @@ fn engine_ended(remedy: Remedy) {
         }),
         Remedy::Remake => {
             drop(VIEW.take());
-            let made = make(&app, &page, door, &nonce);
-            VIEW.set(made);
+            remade(&app, make(&app, &page, door, &nonce));
         }
     }
+}
+
+/// The page in its new webview. Without one the door must not stay open behind an empty screen.
+fn remade(app: &App, made: Option<Held>) {
+    if made.is_none() {
+        return give_up(app);
+    }
+    VIEW.set(made);
+}
+
+/// No page any more, nor its way through Tor: the screen says so, and offers the check in the browser.
+fn give_up(app: &App) {
+    close();
+    let auth = app.global::<Auth>();
+    auth.set_verify_failed(true);
+    auth.set_verify_note(crate::settings::say(app, "verify.engineStopped").into());
 }
 
 pub fn place(app: &App) {
@@ -273,27 +288,11 @@ pub fn close() {
 }
 
 /// The page by way of Tor's door, with WebRTC unable to go around it. Without a door, as it always was.
-fn through_tor(builder: WebViewBuilder<'_>, door: Option<std::net::SocketAddr>) -> WebViewBuilder<'_> {
+fn through_tor(builder: WebViewBuilder<'_>, door: Option<SocketAddr>) -> WebViewBuilder<'_> {
     let Some(door) = door else { return builder };
     let endpoint = ProxyEndpoint { host: door.ip().to_string(), port: door.port().to_string() };
     let builder = crate::switches::without_peer_connections(builder).with_proxy_config(ProxyConfig::Socks5(endpoint));
-    windows_without_webrtc(builder, door)
-}
-
-/// WebView2 takes its proxy and WebRTC's policy as arguments of its environment. wry writes these defaults itself
-/// when none are given, so they are written out here with the two that matter added.
-#[cfg(target_os = "windows")]
-fn windows_without_webrtc(builder: WebViewBuilder<'_>, door: std::net::SocketAddr) -> WebViewBuilder<'_> {
-    use wry::WebViewBuilderExtWindows;
-    builder.with_additional_browser_args(format!(
-        "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --proxy-server=socks5://{door} \
-         --force-webrtc-ip-handling-policy=disable_non_proxied_udp --webrtc-ip-handling-policy=disable_non_proxied_udp"
-    ))
-}
-
-#[cfg(not(target_os = "windows"))]
-const fn windows_without_webrtc(builder: WebViewBuilder<'_>, _door: std::net::SocketAddr) -> WebViewBuilder<'_> {
-    builder
+    webrtc::kept_to(builder, door)
 }
 
 #[cfg(test)]
