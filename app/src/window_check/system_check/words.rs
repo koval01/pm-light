@@ -98,9 +98,19 @@ fn write() {
     use pm_light_core::compose::{ComposeMode, ComposeState};
     let Some(service) = accounts::current() else { return };
     let state = ComposeState {
-        mode: ComposeMode::New, draft_id: None, from: None, to: String::new(), cc: String::new(), bcc: String::new(),
-        subject: "TEST BUILD".into(), body: "<p>A line of a made-up letter.</p>".repeat(30), parent_id: None,
-        action: None, existing: Vec::new(), files: Vec::new(), plain: false,
+        mode: ComposeMode::New,
+        draft_id: None,
+        from: None,
+        to: String::new(),
+        cc: String::new(),
+        bcc: String::new(),
+        subject: "TEST BUILD".into(),
+        body: "<p>A line of a made-up letter.</p>".repeat(30),
+        parent_id: None,
+        action: None,
+        existing: Vec::new(),
+        files: Vec::new(),
+        plain: false,
     };
     crate::composer::start_prepared(&service, state);
 }
@@ -125,7 +135,9 @@ fn sizes(_app: &App) {
         let of = |window: Option<gtk::gdk::Window>| window.map(|window| (window.width(), window.height()));
         log::info!(
             "trial: GTK's window and page {:?}, their places on the display {:?} {:?}, scale {}",
-            crate::webviews::laid_out(view), of(page.toplevel().and_then(|top| top.window())), of(page.window()),
+            crate::webviews::laid_out(view),
+            of(page.toplevel().and_then(|top| top.window())),
+            of(page.window()),
             page.scale_factor()
         );
     });

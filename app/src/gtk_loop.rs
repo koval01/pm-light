@@ -42,6 +42,9 @@ pub fn on_x11() -> bool {
 /// driver made on GTK's connection ended the app at the next window it opened. Only those of winit's own are left to it.
 fn leave_errors_of_others(window: &slint::Window) {
     use slint::winit_030::winit::platform::x11::register_xlib_error_hook;
+    if std::env::var_os("PML_TRIAL_NO_HOOK").is_some() {
+        return;
+    }
     use wry::raw_window_handle::{HasDisplayHandle as _, RawDisplayHandle};
     let window = window.window_handle();
     let Ok(RawDisplayHandle::Xlib(own)) = window.display_handle().map(|display| display.as_raw()) else { return };
