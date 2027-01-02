@@ -193,10 +193,6 @@ program on Windows, WebKitGTK's web process on Linux, WebKit's web content proce
 
 `.github/workflows/systems.yml` stays red until these are gone:
 
-- On macOS, quitting after the system's engine drew a mail ends in a panic, and the app starts again by itself: a page
-  let go at the exit asks for a list that is gone by then (`webviews/ends.rs`).
-- On Windows Server 2022 the system's engine asks for the mail's page over https. The app takes that for a link and
-  opens `https://mailpage.page/1` in the browser.
 - GitHub's Intel Mac with macOS 26 cannot be judged: the system's service for icons does not answer there, and the app
   waits for it in every dialog. Whether it is so on a person's Mac is not known.
 

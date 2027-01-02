@@ -310,10 +310,10 @@ pub fn failure(error: &wry::Error) -> String {
     }
 }
 
-/// One page at a time, served by a protocol of the webview's own instead of `with_html`: WebView2
-/// takes 2 MB at most that way, and a mail with its pictures inside is often more. Every system goes
-/// the same way, so that what Windows does is what macOS shows every day. The protocol answers the
-/// page's one address and nothing else, and a webview using it must be incognito: see above.
+/// One page at a time, served by a protocol of the webview's own instead of `with_html`: WebView2 takes 2 MB at most
+/// that way, and a mail with its pictures inside is often more. Every system goes the same way, so that what Windows
+/// does is what macOS shows every day. The protocol answers the page's one address and nothing else, and a webview using
+/// it must be incognito: see above.
 pub struct OnePage {
     protocol: &'static str,
     served: Mutex<Option<(String, Arc<Vec<u8>>)>>,
@@ -328,12 +328,12 @@ impl OnePage {
         self.protocol
     }
 
-    /// Wry writes a protocol of the app's own as an http address on Windows.
+    /// Wry makes it an http address on Windows, where WebView2 may turn any host's but `localhost` into https.
     fn origin(&self) -> String {
         if cfg!(target_os = "windows") {
-            format!("http://{}.page", self.protocol)
+            format!("http://{}.localhost", self.protocol)
         } else {
-            format!("{}://page", self.protocol)
+            format!("{}://localhost", self.protocol)
         }
     }
 
@@ -350,16 +350,16 @@ impl OnePage {
         address
     }
 
-    /// For the navigation handler: only the exact address. A relative link in a mail would resolve
-    /// inside the protocol, so a prefix would not do.
+    /// For the navigation handler: only the exact address, for a relative link in a mail resolves inside the protocol.
     pub fn is_own(&self, url: &str) -> bool {
         self.served.lock().as_ref().is_some_and(|(address, _)| address == url)
     }
 
     /// Any page this protocol served, the one now or an earlier one. A webview can still report an earlier page after
-    /// a newer one was handed over, when two mails open one right after the other: that is no link to send out.
+    /// a newer one was handed over, when two mails open in a row, or ask for one over https: no link to send out.
     pub fn is_ours(&self, url: &str) -> bool {
-        url.strip_prefix(&self.origin()).is_some_and(|rest| rest.starts_with('/'))
+        let secure = self.origin().replacen("http:", "https:", 1);
+        [self.origin(), secure].iter().any(|own| url.strip_prefix(own).is_some_and(|rest| rest.starts_with('/')))
     }
 
     /// By path: on Windows wry turns the address into an http one and back, and only the path stays.
