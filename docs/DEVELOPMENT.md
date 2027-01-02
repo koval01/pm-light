@@ -417,6 +417,9 @@ screen, and it never touches the real Keychain entries.
   until `modal::after_show`. It also puts the window on screen after the first frame, which tears a sheet off its parent.
 - **Editing keys in Slint fields.** Slint knows Copy and Paste by their letter, so they die on a Cyrillic layout. The macOS
   menu bar takes them and `menu::edit` hands them on, and `shortcuts.rs` does the same on Windows.
+- **Escape in a question on macOS.** The system gives the key to a button called "Cancel" alone, so in every other
+  language nothing but the pointer said no. `rfd` cannot set it: `actions/question/escape.rs` finds the button once the
+  question is up, by the system's queue, since the toolkit's timers stand still meanwhile.
 - **`rfd` without a parent.** On macOS the alert then comes from another process, and the main thread waits behind it.
 - **WebKit reduced to drawing.** `keep_to_drawing` must set its switches on a configuration before the webview exists:
   changed on a live page they do nothing or leave it blank. Drawing stays on WebKit's GPU path. Turning that off saved

@@ -15,6 +15,7 @@ GitHub's machines alone (.github/workflows/systems.yml) and refuses to anywhere 
 
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -28,6 +29,7 @@ if sys.platform == "win32":
 else:
     from system_check import macos as system
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAC = sys.platform == "darwin"
 LINK = "mailto:ann@example.com?subject=TEST"
 
@@ -75,7 +77,7 @@ class Program:
     def put(self, word):
         """Under another name first: the app never reads half of it."""
         coming = self.folder / "ask.part"
-        coming.write_text(f"{self.number} {word}")
+        coming.write_text(f"{self.number} {word}", encoding="utf-8")
         os.replace(coming, self.folder / "ask")
 
     def say(self, word):
@@ -106,7 +108,7 @@ class Program:
         deadline = time.monotonic() + patience
         while time.monotonic() < deadline:
             try:
-                text = (self.folder / name).read_text()
+                text = (self.folder / name).read_text(encoding="utf-8")
                 if text.startswith(start):
                     return text
             except OSError:
@@ -130,7 +132,7 @@ class Program:
         expect(done.returncode == 0, f"the second start ended with {done.returncode}")
 
     def journal(self):
-        return self.log.read_text(errors="replace")
+        return self.log.read_text(encoding="utf-8", errors="replace")
 
     def stop(self):
         if self.runs():
@@ -297,16 +299,23 @@ def notification(app):
     expect(came, "the system did not take the notification in 15 s")
 
 
-def question(app, no):
+def cancel_in(language):
+    """The word on the button that says no, as the app has it."""
+    words = (ROOT / f"app/lang/{language}/LC_MESSAGES/pm-light.po").read_text(encoding="utf-8")
+    return re.search(r'^msgid "Cancel"\nmsgstr "(.+)"$', words, re.MULTILINE)[1]
+
+
+def question(app, language):
+    no = "Cancel" if language == "en" else cancel_in(language)
     for key, answered in (("return", "yes"), ("escape", "no")):
         before = system.windows(app.process.pid)
         app.say(f"question {no}")
         shown = soon(lambda: len(system.windows(app.process.pid)) > len(before), 60)
         if MAC and not shown:
-            system.stands_at(app.process.pid, app.out / f"stands-at-{no}.txt")
+            system.stands_at(app.process.pid, app.out / f"stands-at-{language}.txt")
         expect(shown, "no question on the screen")
         time.sleep(0.7)
-        system.shot(app.out / f"question-{no}-{answered}.png")
+        system.shot(app.out / f"question-{language}-{answered}.png")
         system.key(key)
         expect(app.answer()["answered"] == answered, f"{key} did not answer {answered}")
 
@@ -451,8 +460,10 @@ STEPS = [
     ("A mailto: link reaches the running app", link_arrives, ()),
     ("The tray's icon brings the window back", icon_in_the_tray, ()),
     ("A notification is taken by the system", notification, ()),
-    ("A question is answered with the keys", question, ("Cancel",)),
-    ("A question in German is answered with the keys", question, ("Abbrechen",)),
+    *(
+        (f"A question is answered with the keys, its words in '{language}'", question, (language,))
+        for language in ("en", "de", "es", "fr", "ja", "pt", "ru")
+    ),
     ("The dialog for files opens and is left", file_dialog, ()),
     ("The app's own windows open and close", own_windows, ()),
     ("A mail drawn by the system's engine shows and scrolls", mail_in, (0,)),

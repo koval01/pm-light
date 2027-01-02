@@ -193,8 +193,6 @@ program on Windows, WebKitGTK's web process on Linux, WebKit's web content proce
 
 `.github/workflows/systems.yml` stays red until these are gone:
 
-- On macOS, Escape answers a question in English and not in German, where the button is not called "Cancel". The other
-  languages were not tried.
 - GitHub's Intel Mac with macOS 26 cannot be judged: the system's service for icons does not answer there, and the app
   waits for it in every dialog. Whether it is so on a person's Mac is not known.
 
