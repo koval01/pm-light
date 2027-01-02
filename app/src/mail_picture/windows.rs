@@ -2,6 +2,8 @@
 //! as PNG and as a device-independent bitmap, for the programs that read only that. Windows' own menu for sharing is
 //! not used yet.
 
+#![expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: WebView2's crate marks every call unsafe")]
+
 use super::pixels::{dib, png_of_devtools};
 use crate::App;
 use clipboard_win::{Clipboard, formats::CF_DIB, raw, register_format};

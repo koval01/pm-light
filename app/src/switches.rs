@@ -45,6 +45,7 @@ pub const fn without_peer_connections(builder: WebViewBuilder<'_>) -> WebViewBui
 /// A configuration with nothing kept on disk and the named features of WebKit off. The switches are private: each
 /// is asked about first, and one that is missing is passed over.
 #[cfg(target_os = "macos")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: WebKit's private switches")]
 fn with_features_off<'a>(builder: WebViewBuilder<'a>, off: &[&str]) -> WebViewBuilder<'a> {
     use objc2::{
         MainThreadMarker, msg_send,
@@ -83,6 +84,7 @@ fn with_features_off<'a>(builder: WebViewBuilder<'a>, off: &[&str]) -> WebViewBu
 /// A feature's name, when it has one: `_WKFeature` is a private class, which another version of WebKit may change, so
 /// it is asked whether it answers to `key` before it is sent, and what comes back must be a string.
 #[cfg(target_os = "macos")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: WebKit's private switches")]
 fn key_of(feature: &objc2::runtime::AnyObject) -> Option<objc2::rc::Retained<objc2_foundation::NSString>> {
     use objc2::{
         msg_send,

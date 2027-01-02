@@ -69,7 +69,7 @@ const WAYS_OUT: &[(&str, &[&str], &str)] = &[
     ("ureq::", &[], "an HTTP client of its own"),
     (
         "Command::new",
-        &["app/src/guard.rs", "app/src/webviews/confined.rs"],
+        &["app/src/guard.rs", "app/src/protection.rs", "app/src/webviews/confined.rs"],
         "the app starting itself again, and a trial of the sandbox for pages",
     ),
 ];

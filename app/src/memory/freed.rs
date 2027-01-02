@@ -18,6 +18,7 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// Hands what this thread has freed back to the system, for a thread with nothing left to do.
 #[cfg(all(not(checked_memory), target_os = "windows"))]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: mimalloc's crate does not wrap its own call")]
 pub fn give_back() {
     unsafe extern "C" {
         /// From `mimalloc`, which the program is linked with.

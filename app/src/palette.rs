@@ -155,7 +155,7 @@ pub fn open(service: &Arc<Service>, app: &App) {
     if close().is_some() || auth::refuses(app, "the commands") {
         return;
     }
-    let Ok(window) = PaletteWindow::new() else { return };
+    let Ok(window) = modal::over(app.window(), PaletteWindow::new) else { return };
     crate::look::dress(&window.global::<crate::Theme>());
     window.set_hint(app.global::<Words>().get_palette());
     window.on_dismissed(|| {

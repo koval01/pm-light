@@ -194,6 +194,18 @@ pub fn start_journal() {
     }
 }
 
+/// Which program this is, for the journal.
+pub fn say_which() {
+    let commit: String = env!("BUILD_COMMIT").chars().take(crate::COMMIT_SHOWN).collect();
+    let how = if is_restart() { "start again after a panic" } else { "start" };
+    log::info!(
+        "{how}: version {} ({commit}), {} {}",
+        env!("CARGO_PKG_VERSION"),
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
+}
+
 /// Quitting takes the journal and the webview's caches along, for whoever forgets to come back.
 pub fn leave_no_trace() {
     journal::clear();

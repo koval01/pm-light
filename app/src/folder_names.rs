@@ -81,7 +81,7 @@ fn ask(service: &Arc<Service>, app: &App, naming: Naming, heading: &str, action:
     if OPEN.with_borrow(Option::is_some) {
         return;
     }
-    let Ok(window) = NameWindow::new() else { return };
+    let Ok(window) = modal::over(app.window(), NameWindow::new) else { return };
     look::dress(&window.global::<crate::Theme>());
     window.set_heading(heading.into());
     window.set_action(action.into());
