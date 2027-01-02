@@ -84,7 +84,7 @@ fn an_account_added_since_takes_no_former_change() {
         let fresh = accounts.add().unwrap();
         accounts.share_lock(&open, &none);
         assert!(fresh.lock_key().is_some(), "opened again: {opened_again}");
-        assert!(fresh.lock_key() == open.lock_key());
+        assert_eq!(fresh.lock_key(), open.lock_key());
     }
 }
 
@@ -100,7 +100,7 @@ fn a_newer_password_is_kept_beside_an_account_with_the_former() {
     runtime().block_on(newer.set_app_password("5678")).unwrap();
     let key = newer.lock_key();
     assert!(newer.rest_beside(&former), "what is kept of it no longer opens");
-    assert!(newer.lock_key() == key);
+    assert_eq!(newer.lock_key(), key);
 }
 
 /// What is taken up for the others comes late, after the app locked: no tokens and no key may stay with it.
