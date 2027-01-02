@@ -208,6 +208,7 @@ jobs:
             sleep 3.5; import -window root "$OUT/window-5-menu.png"
             sleep 3
             kill -0 $app || { cat "$OUT/started.log"; echo "The app quit by itself"; exit 1; }
+            grep -q "what it refuses: true" "$OUT/started.log" || { echo "No call was refused, so nothing was tried"; exit 1; }
             cp "$OUT/window-4-back.png" "$OUT/started.png"
             kill $app'
 

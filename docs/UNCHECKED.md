@@ -234,6 +234,11 @@ verification page through Tor, and anything of Tor on Windows. Not done: bridges
   open as a frameless window of the app's own (`popup.rs`), since `muda` can show a system menu only over a GTK window.
   Opening and closing one is checked under a virtual screen (`--check-window`, `scripts/platforms.sh`); choosing from
   them and dismissing them by clicking outside have not yet been tried on a real Linux desktop with a window manager.
+- The window through XWayland was seen on Arch with KDE Plasma, in a virtual machine without a graphics card: a mail
+  drawn by the system's engine, the editor, and the window of Proton's check, whose page itself was not reached there.
+  Not yet seen: GNOME, a real graphics card, and a scale such as 125 %, where XWayland may draw letters less sharply.
+- After the first mail drawn by the system's engine there, a corner of the maximised window, right of and below the
+  mail, stayed empty until the window was drawn whole again. The cause is not known.
 
 ## Not looked at yet
 

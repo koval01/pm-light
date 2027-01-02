@@ -11,6 +11,16 @@ pub fn pick() -> Result<(), Box<dyn std::error::Error>> {
         use slint::winit_030::winit::platform::macos::WindowAttributesExtMacOS;
         attributes.with_title_hidden(true).with_titlebar_transparent(true).with_fullsize_content_view(true)
     });
+    // The window goes where GTK went, which has just opened the display: a webview fits only into a window of X11.
+    #[cfg(target_os = "linux")]
+    let builder = if crate::gtk_loop::on_x11() {
+        use slint::winit_030::winit::{event_loop::EventLoop, platform::x11::EventLoopBuilderExtX11};
+        let mut events = EventLoop::with_user_event();
+        events.with_x11();
+        builder.with_event_loop_builder(events)
+    } else {
+        builder
+    };
     #[cfg(target_os = "linux")]
     let builder = builder.with_window_attributes_hook(|attributes| {
         use slint::winit_030::winit::platform::x11::{WindowAttributesExtX11, WindowType};
