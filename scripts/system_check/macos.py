@@ -265,11 +265,6 @@ def click_tray_icon(pid, out, came):
     return True
 
 
-def print_panel(pid, shown, before, out):
-    del before, out
-    return len(windows(pid)) > shown
-
-
 def end_engine(pid, look_only=False):
     """Ends WebKit's page processes; no other program on GitHub's Macs has any. True when there were some."""
     del pid

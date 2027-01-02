@@ -1,7 +1,8 @@
 //! `--check-systems=<folder>`, in a debug build alone: a made-up mailbox in the real window, driven from outside by the
 //! system's own pointer and keys, to see on each version of macOS and Windows what becomes of the menus, the icons, the
-//! printer and everything else the app shares with its system (`.github/workflows/systems.yml`). No account is signed in
-//! and no way to Proton is chosen, so nothing goes out.
+//! printer and everything else the app shares with its system (`.github/workflows/systems.yml`). It is for GitHub's
+//! fresh machines: with no account saved and no way to Proton chosen nothing goes out. Nothing here keeps an account that
+//! is saved from being signed in to, as at any start.
 //!
 //! The two talk through files in that folder. Outside writes a number and a word of `words.rs` into `ask`; the app takes
 //! the file away, writes the number into `heard`, does what was asked, and writes the number and how it stands into

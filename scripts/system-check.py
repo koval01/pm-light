@@ -1,9 +1,10 @@
 """Drives the app on macOS and Windows with the system's own pointer and keys, and looks at what the system shows.
 
 The app is a debug build started with `--check-systems=<folder>` (app/src/window_check/system_check.rs): a made-up
-mailbox, no account, nothing sent anywhere. What is checked is what it shares with the system, which no test without one can see: the
-menus, the windows, the count on its icon, the tray, a second start, a link, notifications, dialogs, printing, both
-engines that draw a mail, the system's dark look and starting with the system.
+mailbox, and on GitHub's fresh machines no account, so nothing is sent anywhere. What is checked is what it shares with
+the system, which no test without one can see: the menus, the windows, the count on its icon, the tray, a second start, a
+link, notifications, dialogs, printing, both engines that draw a mail, the system's dark look and starting with the
+system.
 
 Each step says what it expects and is judged by itself; the screen is kept as a picture after each, and where one
 failed. The run fails when any step did. It moves the pointer, turns the system dark and sets a login item, so it runs on
@@ -71,12 +72,16 @@ class Program:
     def runs(self):
         return self.process is not None and self.process.poll() is None
 
-    def say(self, word):
-        """Hands over a word and returns once the app has heard it. A menu or a dialog may hold the app from then on."""
-        self.number += 1
+    def put(self, word):
+        """Under another name first: the app never reads half of it."""
         coming = self.folder / "ask.part"
         coming.write_text(f"{self.number} {word}")
         os.replace(coming, self.folder / "ask")
+
+    def say(self, word):
+        """Hands over a word and returns once the app has heard it. A menu or a dialog may hold the app from then on."""
+        self.number += 1
+        self.put(word)
         self._wait("heard", str(self.number), 20, word)
 
     def answer(self, patience=20):
@@ -91,7 +96,7 @@ class Program:
             # The first word of all waits for the window to come up.
             deadline = time.monotonic() + patience
             self.number += 1
-            (self.folder / "ask").write_text(f"{self.number} {word}")
+            self.put(word)
             self._wait("state", f"number={self.number}\n", deadline - time.monotonic(), word)
             return self.answer()
         self.say(word)
@@ -218,9 +223,13 @@ def count_on_the_icon(app):
     app.ask("unread 0")
     time.sleep(1.5)
     plain = system.badge(app.out)
-    for count in (1, 27, 1200):
+    seen = [plain]
+    for count, text in ((1, "1"), (27, "27"), (1200, "999+")):
         app.ask(f"unread {count}")
-        expect(soon(lambda: system.badge(app.out) != plain, 10), f"the icon does not show {count}")
+        # The Dock says what it shows. The taskbar gives a picture alone: another one for each count.
+        came = soon(lambda: (now := system.badge(app.out)) == text or (not MAC and now not in seen), 10)
+        expect(came, f"the icon does not show {text}")
+        seen.append(system.badge(app.out))
         system.shot(app.out / f"count-{count}.png")
     app.ask("unread 0")
     expect(soon(lambda: system.badge(app.out) == plain, 10), "the count stays on the icon after the mail was read")
@@ -279,11 +288,13 @@ def icon_in_the_tray(app):
 
 
 def notification(app):
-    errors = app.journal().count("could not show a notification")
+    taken = app.journal().count("the system took a notification")
+    refused = app.journal().count("could not show a notification")
     app.ask("notify 3")
-    time.sleep(2)
+    came = soon(lambda: app.journal().count("the system took a notification") > taken, 15)
     system.shot(app.out / "notification.png")
-    expect(app.journal().count("could not show a notification") == errors, "the system refused the notification")
+    expect(app.journal().count("could not show a notification") == refused, "the system refused the notification")
+    expect(came, "the system did not take the notification in 15 s")
 
 
 def question(app, no):
@@ -303,9 +314,10 @@ def question(app, no):
 def file_dialog(app):
     before = len(system.windows(app.process.pid))
     app.say("file")
-    soon(lambda: len(system.windows(app.process.pid)) > before, 60)
+    shown = soon(lambda: len(system.windows(app.process.pid)) > before, 60)
     time.sleep(3)
     system.shot(app.out / "file-dialog.png")
+    expect(shown, "no dialog for files on the screen")
     system.key("escape")
     expect(app.answer()["answered"] == "no file", "the dialog for files chose one")
     expect(soon(lambda: len(system.windows(app.process.pid)) <= before, 10), "the dialog for files stayed")
@@ -324,21 +336,26 @@ def own_windows(app):
 
 
 def printing(app):
-    before = system.picture(app.out)
     shown = len(system.windows(app.process.pid))
     app.say("print")
-    appeared = soon(lambda: system.print_panel(app.process.pid, shown, before, app.out), 12)
-    time.sleep(1.5)
+    appeared = soon(lambda: len(system.windows(app.process.pid)) > shown, 12)
+    # On Windows the page comes into the window first, and the engine's panel over it.
+    time.sleep(1.5 if MAC else 6)
     system.shot(app.out / "print-panel.png")
     expect(appeared, "the system's print panel did not come up")
     if MAC:
         system.refuse()
+    panel = system.picture(app.out)
     system.key("escape")
     time.sleep(1.5)
     system.shot(app.out / "print-escaped.png")
     if not MAC:
-        # The panel stands in a window of its own there, which the person closes after it.
-        for name in system.windows(app.process.pid)[shown:]:
+        # The window is the app's own and would stand there without a panel too. Escape leaves the panel alone, and only
+        # the page under it is left: with no panel nothing changes. The person then closes the window.
+        left = system.windows(app.process.pid)[shown:]
+        expect(left, "the window of the printout went with Escape")
+        expect(system.picture(app.out) != panel, "no print panel stood in the window of the printout")
+        for name in left:
             system.close_named(name)
     app.answer(30)
     expect(soon(lambda: len(system.windows(app.process.pid)) <= shown, 5), "something of the printout stayed")
@@ -365,7 +382,7 @@ def mail_in(app, engine):
 
 def engine_comes_back(app):
     app.ask("no-mail")
-    app.ask("mail 0")
+    state = app.ask("mail 0")
     time.sleep(3)
     heard = app.journal().count("the engine behind")
     ended = system.end_engine(app.process.pid)
@@ -374,6 +391,13 @@ def engine_comes_back(app):
     system.shot(app.out / "engine-back.png")
     expect(app.journal().count("the engine behind") > heard, "the app did not hear of it")
     expect(system.end_engine(app.process.pid, look_only=True), "the engine did not start again")
+    # An empty page has nothing to scroll.
+    back = system.picture(app.out)
+    system.move(*place(state, "mail"))
+    system.scroll(-5)
+    scrolled = soon(lambda: system.picture(app.out) != back, 6)
+    system.shot(app.out / "engine-back-scrolled.png")
+    expect(scrolled, "the engine came back without the mail")
     app.ask("no-mail")
 
 
@@ -442,7 +466,8 @@ STEPS = [
 
 
 def main():
-    if os.environ.get("GITHUB_ACTIONS") != "true":
+    # A machine of somebody's own that runs GitHub's jobs says "self-hosted".
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         sys.exit("This check takes the pointer and changes the system's settings: it runs on GitHub's machines alone.")
     out = pathlib.Path(sys.argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)

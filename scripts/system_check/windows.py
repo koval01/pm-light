@@ -295,11 +295,6 @@ if ($arrow) { $r = $arrow.Current.BoundingRectangle; "$([int]($r.X + $r.Width / 
     return True
 
 
-def print_panel(pid, shown, before, out):
-    """The engine draws its panel inside the app's window: a new window of the app, or its picture changed."""
-    return len(windows(pid)) > shown or picture(out) != before
-
-
 def end_engine(pid, look_only=False):
     """Ends the page processes of WebView2 under the app; true when there were any."""
     act = "" if look_only else "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force; $_ }"
