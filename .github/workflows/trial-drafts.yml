@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        how: [none, core-save-forgets, core-send-forgets, core-wrong-code, core-codes-mixed, close-deaf, close-early, discard-early, over-unheeded, words-lost, went-whatever, went-empty, went-options, went-any, files-lost]
+        part: [whole, core, app]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,17 +19,17 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: false
-      - run: python3 trial/break.py ${{ matrix.how }}
-      - if: matrix.how == 'none'
+      - if: matrix.part == 'whole'
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - if: startsWith(matrix.how, 'core-') || matrix.how == 'none'
+      - if: matrix.part == 'whole' && !cancelled()
         run: |
           cargo test --locked -p pm-light-core service::sending
-      - if: ${{ !startsWith(matrix.how, 'core-') }}
-        run: |
-          cargo test --locked -p pm-light composer
-      - if: matrix.how == 'none'
+      - if: matrix.part == 'whole' && !cancelled()
+        run: cargo test --locked -p pm-light --bins composer
+      - if: matrix.part == 'whole' && !cancelled()
         run: cargo test --locked -p pm-light --test structure --test journal_privacy --test interface --test network_paths --test english_only --test words --test toasts
+      - if: matrix.part != 'whole'
+        run: bash trial/all.sh ${{ matrix.part }}
   page:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
