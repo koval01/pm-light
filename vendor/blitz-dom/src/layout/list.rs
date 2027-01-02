@@ -108,6 +108,12 @@ fn node_list_item_child(
     {
         text.insert(0, '\u{200f}');
     }
+    // PATCHED: numbers and that sign count as well.
+    if let Marker::String(text) = &marker
+        && text.len() > doc.room_for_generated_text(0)
+    {
+        return None;
+    }
 
     let position = match list_style_position {
         ListStylePosition::Inside => ListItemLayoutPosition::Inside,

@@ -35,6 +35,29 @@ fn the_marks_of_lists_are_held_to_the_limit() {
     }
 }
 
+/// A number is short, and there may be one for every element a mail may have.
+#[test]
+fn the_numbers_of_lists_are_held_to_the_limit_too() {
+    let (long, short) = ("<li>x".repeat(MOST_GENERATED_TEXT / 1000), "<li class=n>x".repeat(200));
+    for kind in ["decimal", "cjk-decimal", "upper-roman"] {
+        let style = format!("li{{list-style-type:'{}'}}.n{{list-style-type:{kind}}}", "b".repeat(999));
+        held_to_the_limit(page(&style, &format!("<ul>{long}{short}</ul>")).document.generated_text(), 30);
+    }
+}
+
+/// In text from the right a mark gets a sign of three bytes, and 1,000 bytes are left for the last one here.
+#[test]
+fn the_sign_for_text_from_the_right_counts_too() {
+    let style = format!(
+        "ul{{direction:rtl}}li{{list-style-type:'{}'}}.last{{list-style-type:'{}'}}",
+        "b".repeat(997),
+        "b".repeat(1000)
+    );
+    let long = "<li>x".repeat(MOST_GENERATED_TEXT / 1000 - 1);
+    let made = page(&style, &format!("<ul>{long}<li class=last>x</ul>")).document.generated_text();
+    assert_eq!(made, MOST_GENERATED_TEXT - 1000);
+}
+
 #[test]
 fn a_string_of_too_many_parts_is_left_out() {
     let parts = |count: usize| format!("p::before{{content:{}}}", "'a' ".repeat(count));
