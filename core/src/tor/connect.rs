@@ -118,14 +118,15 @@ fn let_in<B>(request: &Request<B>, known: &str) -> std::result::Result<(String, 
 fn knows<B>(request: &Request<B>, known: &str) -> bool {
     let mut given = request.headers().get_all(header::PROXY_AUTHORIZATION).iter();
     let (Some(value), None) = (given.next(), given.next()) else { return false };
-    let right = value
+    if value
         .as_bytes()
         .split_at_checked(SCHEME.len())
-        .is_some_and(|(scheme, word)| scheme.eq_ignore_ascii_case(SCHEME) && same(word, known.as_bytes()));
-    if !right {
-        log::warn!("the page's door: a client without the right password");
+        .is_some_and(|(scheme, word)| scheme.eq_ignore_ascii_case(SCHEME) && same(word, known.as_bytes()))
+    {
+        return true;
     }
-    right
+    log::warn!("the page's door: a client without the right password");
+    false
 }
 
 /// For the fuzzer: a whole connection, with no Tor behind it. It is let in by what a request has to carry, `p:word` as
