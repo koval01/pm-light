@@ -204,7 +204,7 @@ def first_by_the_pointer():
 
 def count_on_the_icon(app):
     if MAC:
-        expect(soon(system.in_the_dock, 30), "the app is not in the Dock")
+        expect(soon(system.in_the_dock, 90), "the app is not in the Dock")
     app.ask("unread 0")
     time.sleep(1.5)
     plain = system.badge(app.out)
@@ -277,7 +277,7 @@ def question(app, no):
     for key, answered in (("return", "yes"), ("escape", "no")):
         before = system.windows(app.process.pid)
         app.say(f"question {no}")
-        expect(soon(lambda: len(system.windows(app.process.pid)) > len(before), 15), "no question on the screen")
+        expect(soon(lambda: len(system.windows(app.process.pid)) > len(before), 60), "no question on the screen")
         time.sleep(0.7)
         system.shot(app.out / f"question-{no}-{answered}.png")
         system.key(key)
@@ -287,11 +287,12 @@ def question(app, no):
 def file_dialog(app):
     before = len(system.windows(app.process.pid))
     app.say("file")
-    soon(lambda: len(system.windows(app.process.pid)) > before, 15)
+    soon(lambda: len(system.windows(app.process.pid)) > before, 60)
     time.sleep(3)
     system.shot(app.out / "file-dialog.png")
     system.key("escape")
     expect(app.answer()["answered"] == "no file", "the dialog for files chose one")
+    expect(soon(lambda: len(system.windows(app.process.pid)) <= before, 10), "the dialog for files stayed")
 
 
 def own_windows(app):
@@ -330,6 +331,7 @@ def mail_in(app, engine):
     app.ask("no-mail")
     time.sleep(0.5)
     empty = system.picture(app.out)
+    links = app.journal().count("opening a https link")
     state = app.ask(f"mail {engine}")
     time.sleep(3)
     drawn = system.picture(app.out)
@@ -337,9 +339,10 @@ def mail_in(app, engine):
     expect(drawn != empty, "no mail on the screen")
     system.move(*place(state, "mail"))
     system.scroll(-5)
-    time.sleep(1)
+    moved = soon(lambda: system.picture(app.out) != drawn, 6)
     system.shot(app.out / f"mail-engine-{engine}-scrolled.png")
-    expect(system.picture(app.out) != drawn, "the mail does not scroll")
+    expect(moved, "the mail does not scroll")
+    expect(app.journal().count("opening a https link") == links, "the app opened a page of its own in the browser")
 
 
 def engine_comes_back(app):

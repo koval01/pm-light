@@ -16,7 +16,7 @@ user32.GetForegroundWindow.restype = wintypes.HWND
 user32.WindowFromPoint.restype = wintypes.HWND
 user32.WindowFromPoint.argtypes = [wintypes.POINT]
 EACH = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-KEYS = {"escape": 0x1B, "return": 0x0D, "down": 0x28, "alt": 0x12, "f4": 0x73}
+KEYS = {"escape": 0x1B, "return": 0x0D, "down": 0x28}
 NAME = "PM Light"
 CLOSE = 0x0010
 FIND = """
@@ -54,12 +54,13 @@ foreach ($rule in @('Edge', 'HideFirstRunExperience'), @('Windows\OOBE', 'Disabl
 }"""
     )
     move(500, 400)
-    over = under_the_pointer()
-    if over.startswith("Windows.UI.Core.CoreWindow"):
+    for _ in range(4):
+        over = under_the_pointer()
+        if not over.startswith("Windows.UI.Core.CoreWindow"):
+            break
         print(f"over the whole screen: {over}", powershell(f"(Get-Process -Id {over.split()[-1]}).Name"), flush=True)
         powershell(f"Stop-Process -Id {over.split()[-1]} -Force")
-        time.sleep(3)
-        print(f"and after it was ended: {under_the_pointer()}", flush=True)
+        time.sleep(4)
 
 
 def tidy():
@@ -72,7 +73,7 @@ $all | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -notmatch '--
   $by = $_.ParentProcessId
   "$(($all | Where-Object ProcessId -eq $by).Name) started $($_.CommandLine)"
 }
-Stop-Process -Name msedge -Force -ErrorAction SilentlyContinue"""
+Stop-Process -Name msedge, wsl -Force -ErrorAction SilentlyContinue"""
     )
     if edge:
         print(f"Edge was open: {edge}", flush=True)
@@ -167,10 +168,13 @@ def menu_open(pid):
             return True
 
 
-def close_window(_state):
-    press(KEYS["alt"], up=False)
-    key("f4")
-    press(KEYS["alt"], up=True)
+def close_window(state):
+    """Presses the cross at the window's top right, by the place of the mail's middle."""
+    x, y = map(int, state["mail"].split())
+    scale = float(state["scale"])
+    move(x + (250 - 23) * scale, y - (float(state["height"]) / 2 + 15) * scale)
+    time.sleep(0.3)
+    click()
 
 
 def shot(path, area="[System.Windows.Forms.Screen]::PrimaryScreen.Bounds"):
@@ -210,7 +214,8 @@ def click_tray_icon(pid, out):
     look = f"""$icon = 'Shell_TrayWnd', 'NotifyIconOverflowWindow', 'TopLevelWindowForOverflowXamlIsland' | ForEach-Object {{ Within $_ }} |
   Where-Object {{ $_.Current.Name -like '{NAME}*' -and $_.Current.BoundingRectangle.Width -gt 0 -and $_.Current.BoundingRectangle.Width -lt 42 }} | Select-Object -First 1
 if ($icon) {{ $r = $icon.Current.BoundingRectangle; "$([int]($r.X + $r.Width / 2)) $([int]($r.Y + $r.Height / 2))" }}"""
-    arrow = """$arrow = Within 'Shell_TrayWnd' | Where-Object { $_.Current.Name -match 'hidden icons|Notification Chevron' } | Select-Object -First 1
+    # The arrow has no name on Server 2022, where it is the one plain button beside the icons.
+    arrow = """$arrow = Within 'Shell_TrayWnd' | Where-Object { $_.Current.Name -match 'hidden icons|Notification Chevron' -or ($_.Current.ClassName -eq 'Button' -and -not $_.Current.Name) } | Select-Object -First 1
 if ($arrow) { $r = $arrow.Current.BoundingRectangle; "$([int]($r.X + $r.Width / 2)) $([int]($r.Y + $r.Height / 2))" }"""
     del pid
     at = powershell(FIND + look)
@@ -250,6 +255,11 @@ $own = @($all | Where-Object ParentProcessId -eq {int(pid)}).ProcessId
 
 
 def dark(on):
+    """By the system's own theme, as the person's choice of one does it; where there is none, by its setting."""
+    theme = pathlib.Path(r"C:\Windows\Resources\Themes") / ("dark.theme" if on else "aero.theme")
+    if pathlib.Path(r"C:\Windows\Resources\Themes\dark.theme").exists():
+        powershell(f"Start-Process '{theme}'; Start-Sleep 3; Stop-Process -Name SystemSettings -Force -ErrorAction SilentlyContinue")
+        return
     powershell(
         f"""$key = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'
 Set-ItemProperty $key AppsUseLightTheme {0 if on else 1} -Type DWord
