@@ -455,6 +455,8 @@ pub struct BaseDocument {
     pub(crate) devtools_title: Option<String>,
     /// Reusable buffers for document-wide passes.
     pub(crate) scratch: DocumentScratch,
+    /// PATCHED: the bytes of text that styles made, in pseudo-elements and the marks of lists, now in the page.
+    pub(crate) generated_text: usize,
 }
 
 /// Buffers reused across runs of document-wide passes to avoid reallocating
@@ -466,6 +468,10 @@ pub(crate) struct DocumentScratch {
     /// `build_paint_tree_impl`.
     pub(crate) keyed_children: Vec<((i32, i32), NodeId)>,
 }
+
+/// PATCHED: the most text styles may make in a page, in bytes. One string in a style sheet is copied for every element
+/// it fits: 50 KB of it, and forty thousand elements, are two gigabytes. Past this nothing is made.
+pub const MOST_GENERATED_TEXT: usize = 500_000;
 
 bitflags! {
     /// Document-wide work for the next [`resolve`](BaseDocument::resolve_frame).
@@ -622,6 +628,7 @@ impl BaseDocument {
             wheel_gesture: WheelGesture::default(),
             text_selection: TextSelection::default(),
             scratch: DocumentScratch::default(),
+            generated_text: 0,
         };
 
         // Initialise document with root Document node
@@ -1747,6 +1754,21 @@ impl BaseDocument {
                 image.let_go_of_undrawn();
             }
         }
+    }
+
+    /// PATCHED: the bytes of text that styles made, `MOST_GENERATED_TEXT` at most.
+    pub fn generated_text(&self) -> usize {
+        self.generated_text
+    }
+
+    /// PATCHED: in the place of `held` bytes of such text, how many there may be.
+    pub(crate) fn room_for_generated_text(&self, held: usize) -> usize {
+        MOST_GENERATED_TEXT.saturating_sub(self.generated_text.saturating_sub(held))
+    }
+
+    /// PATCHED: `held` bytes of such text made way for `now` others.
+    pub(crate) fn count_generated_text(&mut self, held: usize, now: usize) {
+        self.generated_text = self.generated_text.saturating_sub(held).saturating_add(now);
     }
 
     /// PATCHED: the bytes the points of the page's pictures take now.

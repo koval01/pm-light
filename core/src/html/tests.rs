@@ -529,3 +529,5 @@ fn fetched_pictures_stay_within_what_a_page_may_hold() {
     assert_eq!(shown.matches(&picture).count(), 63);
     assert_eq!(shown.matches("data-held-src").count(), 37, "what has no room stays held");
 }
+
+mod pictures;
