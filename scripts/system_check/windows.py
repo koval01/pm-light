@@ -41,6 +41,10 @@ def name():
     return f"Windows {platform.version()} on {platform.machine()}"
 
 
+def installed(program):
+    return program
+
+
 def prepare():
     user32.SetProcessDPIAware()
     # Server 2022 greets with windows of its own over the app's, Edge with its first start, and Windows 11 with its
@@ -214,42 +218,35 @@ if ($button) {{ $r = $button.Current.BoundingRectangle; "$([int]$r.X), $([int]$r
     return hash_of(out, f"(New-Object System.Drawing.Rectangle {place})") if place else None
 
 
-def hint():
-    """The text of the hint shown now."""
-    window = None
-    while True:
-        window = user32.FindWindowExW(None, window, "tooltips_class32", None)
-        if not window:
-            return ""
-        if user32.IsWindowVisible(wintypes.HWND(window)):
-            text = ctypes.create_unicode_buffer(200)
-            user32.GetWindowTextW(wintypes.HWND(window), text, 200)
-            if text.value:
-                return text.value
-
-
-def click_by_its_hint():
-    """Server 2022 names no icon under the arrow: the pointer rests on each until its hint is the app's. One left by a
-    copy that was killed goes as the pointer comes, so every place is tried twice."""
-    area = wintypes.RECT()
+def click_each(came):
+    """Server 2022 names no icon under the arrow: each is pressed until the app has come. Those of copies that were killed
+    go as the pointer passes over them first."""
     panel = user32.FindWindowExW(None, None, "NotifyIconOverflowWindow", None)
-    if not panel or not user32.GetWindowRect(wintypes.HWND(panel), ctypes.byref(area)):
-        return False
-    hints = []
-    for _ in range(2):
-        for y in range(area.top + 24, area.bottom - 10, 40):
-            for x in range(area.left + 24, area.right - 10, 40):
-                move(x, y)
-                time.sleep(0.8)
-                hints.append(hint())
-                if hints[-1].startswith(NAME):
-                    click()
-                    return True
-    print(f"the hints under the arrow: {hints}", flush=True)
+    area = wintypes.RECT()
+
+    def places():
+        if not panel or not user32.IsWindowVisible(wintypes.HWND(panel)):
+            return []
+        user32.GetWindowRect(wintypes.HWND(panel), ctypes.byref(area))
+        return [(x, y) for y in range(area.top + 24, area.bottom - 10, 40) for x in range(area.left + 24, area.right - 10, 40)]
+
+    for _ in range(3):
+        for x, y in places():
+            move(x, y)
+            time.sleep(0.1)
+    for x, y in reversed(places()):
+        if (x, y) not in places():
+            continue
+        move(x, y)
+        time.sleep(0.2)
+        click()
+        time.sleep(0.8)
+        if came():
+            return True
     return False
 
 
-def click_tray_icon(pid, out):
+def click_tray_icon(pid, out, came):
     """Presses the app's icon, first among those in sight, then under the arrow."""
     look = f"""$icon = 'Shell_TrayWnd', 'NotifyIconOverflowWindow', 'TopLevelWindowForOverflowXamlIsland' | ForEach-Object {{ Within $_ }} |
   Where-Object {{ $_.Current.Name -like '{NAME}*' -and $_.Current.BoundingRectangle.Width -gt 0 -and $_.Current.BoundingRectangle.Width -lt 42 }} | Select-Object -First 1
@@ -271,7 +268,7 @@ if ($arrow) { $r = $arrow.Current.BoundingRectangle; "$([int]($r.X + $r.Width / 
         shot(pathlib.Path(out) / "tray-opened.png")
         at = powershell(FIND + look)
     if not at:
-        return click_by_its_hint()
+        return click_each(came)
     move(*map(int, at.split()))
     time.sleep(0.3)
     click()

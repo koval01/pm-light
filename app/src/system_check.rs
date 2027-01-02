@@ -75,10 +75,19 @@ fn answer(app: &App, folder: &Path, number: &str, word: &str) {
     write_whole(folder, "state", &format!("number={number}\nknown={known}\n{}", state(app)));
 }
 
-/// Under another name first: the other side never reads half of it.
+/// Under another name first: the other side never reads half of it. Windows refuses the name while that side has the file
+/// open, which is over in a moment.
 fn write_whole(folder: &Path, name: &str, text: &str) {
     let coming = folder.join(format!("{name}.part"));
-    if fs::write(&coming, text).and_then(|()| fs::rename(&coming, folder.join(name))).is_err() {
+    let written = fs::write(&coming, text).is_ok()
+        && (0..50).any(|_| {
+            let named = fs::rename(&coming, folder.join(name)).is_ok();
+            if !named {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            named
+        });
+    if !written {
         log::warn!("the system check could not answer");
     }
 }

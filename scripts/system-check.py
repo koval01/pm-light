@@ -259,7 +259,7 @@ def icon_in_the_tray(app):
     system.close_window(app.ask("state"))
     app.until("closing the window", lambda state: state["visible"] == "false")
     try:
-        found = system.click_tray_icon(app.process.pid, app.out)
+        found = system.click_tray_icon(app.process.pid, app.out, lambda: app.ask("state")["visible"] == "true")
         expect(found, "no icon in the tray")
         comes_to_front(app, "a click on the tray's icon")
     finally:
@@ -429,7 +429,7 @@ def main():
         sys.exit("This check takes the pointer and changes the system's settings: it runs on GitHub's machines alone.")
     out = pathlib.Path(sys.argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    app = Program(str(pathlib.Path(sys.argv[1]).resolve()), out)
+    app = Program(str(system.installed(pathlib.Path(sys.argv[1]).resolve())), out)
     system.prepare()
     lines, failed = [f"{system.name()}", ""], 0
     for number, (title, step, more) in enumerate(STEPS, 1):

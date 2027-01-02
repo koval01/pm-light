@@ -6,6 +6,8 @@ import ctypes.util
 import hashlib
 import pathlib
 import platform
+import plistlib
+import shutil
 import subprocess
 import time
 
@@ -67,6 +69,25 @@ def script(text):
 
 def name():
     return f"macOS {platform.mac_ver()[0]} on {platform.machine()}"
+
+
+def installed(program):
+    """The program in a bundle, as a person has it: as a bare file it is another kind of program to the system."""
+    bundle = program.parent / "pm-light.app"
+    inside = bundle / "Contents/MacOS/pm-light"
+    inside.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(program, inside)
+    about = {
+        "CFBundleExecutable": "pm-light",
+        "CFBundleIdentifier": "org.koval-dev.pm-light",
+        "CFBundleName": "PM Light",
+        "CFBundlePackageType": "APPL",
+        "LSMinimumSystemVersion": "13.3",
+        "NSHighResolutionCapable": True,
+    }
+    (bundle / "Contents/Info.plist").write_bytes(plistlib.dumps(about))
+    subprocess.run(["codesign", "--force", "--sign", "-", str(bundle)], check=True)
+    return inside
 
 
 def prepare():
@@ -199,8 +220,8 @@ def badge(out):
     )
 
 
-def click_tray_icon(pid, out):
-    del out
+def click_tray_icon(pid, out, came):
+    del out, came
     at = script(
         f'tell application "System Events" to tell (first process whose unix id is {int(pid)}) to '
         "get {position, size} of menu bar item 1 of menu bar 2"
