@@ -7,16 +7,17 @@ use super::{
 };
 use crate::crypto::theirs::{Purpose, Theirs};
 
-/// Proton's answers about a message that is out already: to saving it, to a file for it, and to sending it, where the
-/// number means no more than that what is asked for is there (`SAVE_DRAFT_ERROR_CODES` and the like in its web client).
-const SAVED_TOO_LATE: i64 = 15034;
-const FILED_TOO_LATE: i64 = 11114;
-const SENT_TWICE: i64 = 2500;
+/// Proton's answers about a message that is out already: to saving it, to a file for it, and to sending it. Its web
+/// client and its apps know different ones, so both count. 2500 says no more than that something is there already, and
+/// means this to these requests alone.
+const SAVED_TOO_LATE: &[i64] = &[15034, 2500];
+const FILED_TOO_LATE: &[i64] = &[11114, 11109];
+const SENT_TWICE: &[i64] = &[2500];
 
 impl Service {
     /// Tells a letter that went already from one that failed. What was kept of it as a draft is read anew.
-    fn unless_it_went(&self, error: Error, its_code: i64, id: &str) -> Error {
-        if !matches!(error, Error::Api { code, .. } if code == its_code) {
+    fn unless_it_went(&self, error: Error, its_codes: &[i64], id: &str) -> Error {
+        if !matches!(error, Error::Api { code, .. } if its_codes.contains(&code)) {
             return error;
         }
         log::info!("the message was sent before");

@@ -498,9 +498,10 @@ fn a_letter_that_went_without_an_answer_is_known_at_the_next_try() {
 #[test]
 fn proton_says_that_a_letter_went_in_another_way_to_each_request() {
     let (messages, files) = ("/mail/v4/messages/draft", "/mail/v4/attachments");
-    let ways = [("PUT", messages, 15034), ("POST", files, 11114), ("POST", messages, 2500)];
-    for (method, path, _) in ways {
-        for (own_method, own_path, code) in ways {
+    let ways =
+        [("PUT", messages, [15034, 2500].as_slice()), ("POST", files, &[11114, 11109]), ("POST", messages, &[2500])];
+    for (method, path, its_own) in ways {
+        for code in [15034, 2500, 11114, 11109, 15033, 2501] {
             let post = post();
             let state = ComposeState {
                 draft_id: Some("draft".into()),
@@ -509,9 +510,8 @@ fn proton_says_that_a_letter_went_in_another_way_to_each_request() {
             };
             post.proton.lock().answer_once = Some((method, path, code));
             let sent = post.send(&state, SendOptions::default());
-            let its_own = (method, path) == (own_method, own_path);
             assert!(sent.is_err());
-            assert_eq!(matches!(sent, Err(Error::AlreadySent)), its_own, "{method} {path}: {code}");
+            assert_eq!(matches!(sent, Err(Error::AlreadySent)), its_own.contains(&code), "{method} {path}: {code}");
         }
     }
 }
