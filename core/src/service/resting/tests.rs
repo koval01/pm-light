@@ -237,7 +237,7 @@ fn an_account_left_for_another_while_it_opens_rests() {
 fn an_app_locked_while_it_opens_stays_locked() {
     let (service, _server) = started_while(|service| assert!(service.lock_now()));
     let key = Zeroizing::new([1; crate::vault::KEY_BYTES]);
-    *service.lock.lock() = LockState { key: Some(key), salt: vec![1; 16] };
+    *service.lock.lock() = LockState { key: Some(key), salt: vec![1; 16], change: 0 };
     service.write_saved(service.read_saved().unwrap());
     assert_eq!(runtime().block_on(service.reopen()), AuthStep::Locked);
     assert!(service.crypto.key_fingerprints().is_empty() && service.key_secret.lock().is_none());

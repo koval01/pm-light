@@ -158,13 +158,13 @@ fn the_patched_engine_bounds_spans_and_colours_without_the_cleaner() {
     }
 }
 
-/// One long string and as many elements as a page may have: gigabytes, where each has a copy of its own. Said plainly,
+/// One long string and about as many elements as the cleaner lets through: gigabytes, where each has a copy of its own. Said plainly,
 /// beside a length no two elements share the working out of, put together from variables, and as the marks of a list.
 #[test]
 #[ignore = "hostile input: run by scripts/attacks.sh in a container"]
 fn one_string_for_every_element_stays_within_memory() {
     let text = "a ".repeat(25_000);
-    let boxes = "<div>x</div>".repeat(39_000);
+    let boxes = "<div>x</div>".repeat(29_000);
     let style = |rules: &str| format!("<style>{rules}</style>");
     let mails = [
         ("content", format!("{}{boxes}", style(&format!("div::before{{content:'{text}'}}")))),
@@ -175,10 +175,12 @@ fn one_string_for_every_element_stays_within_memory() {
         }),
         ("marks", {
             let rules = format!("li{{list-style-type:'{text}'}}");
-            format!("{}<ul>{}</ul>", style(&rules), "<li>x</li>".repeat(39_000))
+            format!("{}<ul>{}</ul>", style(&rules), "<li>x</li>".repeat(29_000))
         }),
     ];
     for (name, mail) in mails {
+        let cleaned = protect(&mail).html;
+        assert!(cleaned.contains(&text) && cleaned.matches(">x<").count() == 29_000, "{name} is not what Blitz gets");
         assert_eq!(read(name, &mail), None);
     }
 }

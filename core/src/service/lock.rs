@@ -1,11 +1,35 @@
 //! The app password: sealing the saved session, and what stands in the way of guessing it.
 
 use super::{
-    AuthStep, Error, Instant, Latency, LockState, Result, Service, Value, WRONG_PASSWORD_PAUSE, Zeroizing, now_seconds,
-    on_worker, saved::SavedSession, vault,
+    AuthStep, Error, Instant, Latency, Result, Service, Value, WRONG_PASSWORD_PAUSE, Zeroizing, now_seconds, on_worker,
+    saved::SavedSession, vault,
 };
+use std::sync::atomic::{AtomicU64, Ordering};
+
+/// Counts the app passwords set and taken away, on all accounts together.
+static CHANGES: AtomicU64 = AtomicU64::new(0);
+
+/// While set, whatever is saved is sealed under this key. Gone from memory whenever the app locks.
+///
+/// Given to the other accounts as it was put in place on one: what that one holds later may be another's, or nothing.
+#[derive(Clone, Default)]
+pub struct LockState {
+    pub(super) key: Option<vault::VaultKey>,
+    pub(super) salt: Vec<u8>,
+    /// Which change of the app password brought it, so that the newest stays. Zero where it was only opened again.
+    pub(super) change: u64,
+}
 
 impl Service {
+    /// The lock the person chose just now, on this account. Called with `saving` held, as `follow_lock` looks.
+    fn change_lock(&self, key: Option<vault::VaultKey>, salt: Vec<u8>) -> LockState {
+        let change = CHANGES.fetch_add(1, Ordering::SeqCst) + 1;
+        let lock = LockState { key, salt, change };
+        self.rest.newest_lock(change);
+        *self.lock.lock() = lock.clone();
+        lock
+    }
+
     pub fn app_lock_enabled(&self) -> bool {
         self.store.load().is_some_and(|saved| serde_json::from_str::<vault::Envelope>(&saved).is_ok())
     }
@@ -22,8 +46,7 @@ impl Service {
             return Err(Error::Cancelled);
         }
         let session = self.client.session().ok_or_else(|| Error::other("Sign in first"))?;
-        let lock = LockState { key: Some(key), salt: salt.to_vec() };
-        *self.lock.lock() = lock.clone();
+        let lock = self.change_lock(Some(key), salt.to_vec());
         self.keep(&session);
         Ok(lock)
     }
@@ -57,9 +80,9 @@ impl Service {
             return Err(Error::Cancelled);
         }
         let session = self.client.session().ok_or_else(|| Error::other("Sign in first"))?;
-        *self.lock.lock() = LockState::default();
+        let none = self.change_lock(None, Vec::new());
         self.keep(&session);
-        Ok(LockState::default())
+        Ok(none)
     }
 
     pub(super) async fn check_password(
@@ -122,7 +145,7 @@ impl Service {
 
     pub async fn unlock_app(&self, password: &str) -> Result<AuthStep> {
         let (key, plain, salt) = self.try_password(password).await?;
-        *self.lock.lock() = LockState { key: Some(key), salt };
+        *self.lock.lock() = LockState { key: Some(key), salt, change: 0 };
         self.resume(&plain).await
     }
 
@@ -131,7 +154,7 @@ impl Service {
         let saved = self.store.load().ok_or(Error::WrongPassword)?;
         let envelope: vault::Envelope = serde_json::from_str(&saved).map_err(|_| Error::WrongPassword)?;
         let plain = vault::open(&key, &envelope)?;
-        *self.lock.lock() = LockState { key: Some(key), salt: vault::salt_of(&envelope)? };
+        *self.lock.lock() = LockState { key: Some(key), salt: vault::salt_of(&envelope)?, change: 0 };
         self.reset_attempts();
         self.resume(&plain).await
     }

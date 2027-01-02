@@ -16,6 +16,8 @@ pub(super) struct Rest {
     /// Counts each time everything open was let go of, for an opening that was still under way.
     let_go: AtomicU64,
     who: Mutex<Option<Who>>,
+    /// The newest change of the app password this account has taken, counted over all accounts. Outlives the lock.
+    lock_change: AtomicU64,
     /// The person went back from signing in here, so an answer still on its way keeps nothing.
     given_up: AtomicBool,
 }
@@ -49,6 +51,11 @@ impl Rest {
 
     pub(super) fn given_up(&self) -> bool {
         self.given_up.load(Ordering::SeqCst)
+    }
+
+    /// Whether `change` of the app password is none that a newer one has overtaken, and if so takes note of it.
+    pub(super) fn newest_lock(&self, change: u64) -> bool {
+        self.lock_change.fetch_max(change, Ordering::SeqCst) <= change
     }
 
     /// Whether nothing was let go of since.
@@ -149,9 +156,13 @@ impl Service {
     }
 
     /// The app password was set, changed or taken away on another account, which left `lock`, and holds for this one
-    /// from now on too. False when what is kept could not be read: it stays as it is.
+    /// from now on too. False when what is kept could not be read, or the password was changed again since: it stays
+    /// as it is. Two changes one right after the other may come here in any order, and the newer one counts.
     pub fn follow_lock(&self, lock: &LockState) -> bool {
         let _one_at_a_time = self.rest.saving.lock();
+        if !self.rest.newest_lock(lock.change) {
+            return false;
+        }
         let Some(mut saved) = self.read_saved() else {
             // Nothing is kept of an account still being added: it is sealed from its first moment.
             if self.store.load().is_none() {

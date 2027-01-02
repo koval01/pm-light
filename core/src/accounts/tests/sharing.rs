@@ -81,3 +81,43 @@ fn accounts_taken_up_as_the_app_locks_are_locked_too() {
     accounts.lock_as(&open);
     assert!(beside.lock_key().is_none() && !beside.is_signed_in(), "an account is open in a locked app");
 }
+
+/// Whether every account opens with this password after the app was locked.
+fn all_open_with(accounts: &Accounts, password: &str) -> bool {
+    accounts.lock();
+    // Proton cannot be reached here, so the right password leads to another error than a wrong one.
+    let opens = |service: &Service| {
+        !matches!(runtime().block_on(service.unlock_app(password)), Err(crate::error::Error::WrongPassword))
+    };
+    accounts.all().iter().all(|(_, service)| opens(service))
+}
+
+/// Two changes one right after the other are handed on by two tasks, and the former may come last.
+#[test]
+fn the_password_set_last_stays_whichever_is_handed_on_first() {
+    for former_first in [true, false] {
+        let computer = Computer::default();
+        let accounts = two(&computer);
+        let changed = accounts.open();
+        let former = runtime().block_on(changed.set_app_password("1234")).unwrap();
+        let newer = runtime().block_on(changed.set_app_password("5678")).unwrap();
+        for lock in if former_first { [&former, &newer] } else { [&newer, &former] } {
+            accounts.share_lock(&changed, lock);
+        }
+        assert!(all_open_with(&accounts, "5678"), "the former one first: {former_first}");
+    }
+}
+
+#[test]
+fn a_password_set_on_the_next_account_is_not_written_over_by_the_one_before() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let before = accounts.open();
+    let former = runtime().block_on(before.set_app_password("1234")).unwrap();
+    accounts.switch_to(FIRST).unwrap();
+    let next = accounts.open();
+    let newer = runtime().block_on(next.set_app_password("5678")).unwrap();
+    accounts.share_lock(&before, &former);
+    accounts.share_lock(&next, &newer);
+    assert!(all_open_with(&accounts, "5678"));
+}
