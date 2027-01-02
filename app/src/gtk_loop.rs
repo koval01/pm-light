@@ -12,14 +12,29 @@ thread_local! {
     static PUMP: Timer = Timer::default();
 }
 
-/// Before anything of GTK's is made. False when there is no display GTK can open: the app then runs without what
+/// The displays GTK may open, in this order. The library of the webviews puts one only into a window of X11, which
+/// Wayland's desktops offer as XWayland: without it there is no editor and no check by Proton. Where there is no X11
+/// the app runs on Wayland all the same, and mail is read.
+const DISPLAYS: &str = "x11,*";
+
+/// Before the window, which follows GTK to its display, and before anything of GTK's is made. False when there is no display GTK can open: the app then runs without what
 /// needs GTK, as far as it can.
 pub fn start() -> bool {
+    gtk::gdk::set_allowed_backends(DISPLAYS);
     let started = gtk::init().is_ok();
     if !started {
         log::warn!("GTK did not start");
+    } else if on_x11() {
+        log::info!("the window goes to X11");
+    } else {
+        log::warn!("there is no X11 here: the window goes to Wayland, without webviews");
     }
     started
+}
+
+pub fn on_x11() -> bool {
+    use gtk::glib::object::Cast as _;
+    gtk::is_initialized() && gtk::gdk::Display::default().is_some_and(|display| display.is::<gdkx11::X11Display>())
 }
 
 /// Once the event loop runs: GTK's pending events, on every turn.
