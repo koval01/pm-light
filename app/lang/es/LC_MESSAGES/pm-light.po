@@ -3159,6 +3159,10 @@ msgctxt "Say"
 msgid "Start each message on a new sheet"
 msgstr "Cada mensaje en una hoja nueva"
 
+msgctxt "PrintPageWindow"
+msgid "Preparing to print…"
+msgstr "Preparando la impresión…"
+
 msgctxt "Say"
 msgid "Save ink"
 msgstr "Ahorrar tinta"
