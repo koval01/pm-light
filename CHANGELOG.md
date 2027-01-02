@@ -57,6 +57,9 @@ A fixed vulnerability is always listed, with its advisory.
 - A button with a picture did nothing when it was clicked while its hint was up: the click only closed the hint. On
   Windows the "…" menu opened after several clicks because of it. The hint now stands by the pointer.
 - On Windows the count of unread mail on the taskbar came late, and stayed after the mail was read.
+- On a Mac, quitting after a mail was drawn by the system's engine started the app again.
+- On some versions of Windows, opening a mail drawn by the system's engine opened a page of the app's own in the browser
+  as well. The page's address held only its number, nothing of the mail.
 
 ## [0.7.0] - 2026-12-28
 
