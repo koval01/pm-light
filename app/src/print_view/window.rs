@@ -9,6 +9,9 @@ use wry::Rect;
 
 const WIDTH: f32 = 860.0;
 const HEIGHT: f32 = 640.0;
+/// For the window to draw itself before the engine starts, which holds its thread: seconds long the first time, and on
+/// Windows Server 2025 the window stood blank for them.
+const DRAWS: Duration = Duration::from_millis(100);
 
 thread_local! {
     static OPEN: RefCell<Option<PrintPageWindow>> = const { RefCell::new(None) };
@@ -20,9 +23,11 @@ pub fn with(app: &App, then: impl FnOnce(&PrintPageWindow) + 'static) {
     let made = MADE.get();
     let Some(window) = opened(app) else { return };
     modal::after_show(&window, move |window| {
-        if MADE.get() == made {
-            then(&window);
-        }
+        Timer::single_shot(DRAWS, move || {
+            if MADE.get() == made {
+                then(&window);
+            }
+        });
     });
 }
 
