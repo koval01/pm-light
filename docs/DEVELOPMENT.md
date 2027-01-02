@@ -354,6 +354,11 @@ screen, and it never touches the real Keychain entries.
   remedy, held more in the same measurement: 785 MB against 521. A `WebContext` with a folder,
   kept after the last page, keeps WebKitGTK's network process alive (one without a folder does not): on Linux none is
   kept, and the picture check's `engine_left=0` holds it to that.
+- **A hint over a button.** While a Slint `PopupWindow` is up, a click outside it goes to nothing below, whatever its
+  `close-policy`: the button under the pointer is not pressed. A hint is a `Tooltip`, which lets the pointer through
+  (`app/tests/hints.rs`).
+- **The taskbar's picture on Windows.** The taskbar reads a window's big picture anew only when something else of the
+  window changes, its title or its small picture. Both pictures are set together (`tray/unread.rs`).
 - **Verification page.** Proton's `frame-ancestors` forbids an iframe, and that is respected. The page runs at the top of
   a native child webview (`verify.rs`) and reports only by navigating to `pm-light-verify://`. Navigation
   checks also see frames on macOS.

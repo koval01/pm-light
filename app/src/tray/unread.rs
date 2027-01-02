@@ -56,7 +56,12 @@ fn taskbar(app: &App, count: u64) {
         winit_030::{WinitWindowAccessor, winit::platform::windows::WindowExtWindows},
     };
     let icon = windows::taskbar_icon(count);
-    app.window().with_winit_window(|window| window.set_taskbar_icon(icon));
+    app.window().with_winit_window(|window| {
+        // The taskbar takes a new picture of its own only when something else of the window changes, and so it came
+        // late and stayed after the mail was read. The title bar's picture, changed with it, is that something.
+        window.set_taskbar_icon(icon.clone());
+        window.set_window_icon(icon);
+    });
 }
 
 #[cfg(not(target_os = "windows"))]
