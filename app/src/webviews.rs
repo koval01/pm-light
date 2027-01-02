@@ -141,7 +141,17 @@ fn hold_to_its_place(view: &wry::WebView) -> std::rc::Rc<std::cell::Cell<Option<
     use wry::WebViewExtUnix as _;
     let wanted = std::rc::Rc::new(std::cell::Cell::new(None));
     let page = view.webview();
-    if let Some(window) = page.toplevel() {
+    if std::env::var_os("PML_HOLD").is_some() {
+        let want = wanted.clone();
+        page.connect_size_allocate(move |page, got| {
+            if let Some((width, height)) = want.get()
+                && (got.width(), got.height()) != (width, height)
+            {
+                log::info!("trial: the page was given {} by {}, and is held to {width} by {height}", got.width(), got.height());
+                page.size_allocate(&gtk::Allocation::new(0, 0, width, height));
+            }
+        });
+    } else if let Some(window) = page.toplevel() {
         let (page, want) = (page.downgrade(), wanted.clone());
         window.connect_size_allocate(move |_, _| {
             if let (Some(page), Some((width, height))) = (page.upgrade(), want.get()) {
@@ -246,6 +256,8 @@ pub fn icon_again(held: &Held) {
 /// the next page loaded. Every webview is placed through here (`app/tests/structure.rs`).
 pub fn place_at(held: &Held, rect: Rect) {
     let _ = held.view.set_bounds(rect);
+    #[cfg(target_os = "linux")]
+    log::info!("trial: placed at {:?}", rect.size);
     #[cfg(target_os = "linux")]
     {
         use gtk::prelude::WidgetExt as _;

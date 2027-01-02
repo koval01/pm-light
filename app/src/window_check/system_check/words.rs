@@ -38,6 +38,9 @@ pub fn run(app: &App, asked: &str) -> bool {
         "print" => print(app),
         "journal" => journal_window::open(),
         "dns" => dns_window::open(),
+        "write" => write(),
+        "check" => check(app),
+        "sizes" => sizes(app),
         "text" => preview::show_text(app, "TEST BUILD.txt", b"A line of text.\n".repeat(200)),
         "moment" => moment(app),
         "shut" => {
@@ -87,6 +90,43 @@ fn mail(app: &App, engine: &str) {
     app.set_date("29.12.2026 11:03".into());
     let html = "<p>A line of a made-up mail, long enough to fill the page.</p>".repeat(LINES);
     mail_view::show_finished(app, &html);
+}
+
+fn write() {
+    use pm_light_core::compose::{ComposeMode, ComposeState};
+    let Some(service) = accounts::current() else { return };
+    let state = ComposeState {
+        mode: ComposeMode::New, draft_id: None, from: None, to: String::new(), cc: String::new(), bcc: String::new(),
+        subject: "TEST BUILD".into(), body: "<p>A line of a made-up letter.</p>".repeat(30), parent_id: None,
+        action: None, existing: Vec::new(), files: Vec::new(), plain: false,
+    };
+    crate::composer::start_prepared(&service, state);
+}
+
+fn check(app: &App) {
+    app.set_ready(false);
+    app.global::<crate::Auth>().set_step(6);
+    let weak = app.as_weak();
+    slint::Timer::single_shot(std::time::Duration::from_millis(600), move || {
+        let Some(app) = weak.upgrade() else { return };
+        let Some(page) = crate::verify::page_url("https://verify.proton.me/", "en", false) else { return };
+        log::info!("trial: the check opened: {}", crate::verify::open(&app, &page, |_| ()));
+    });
+}
+
+fn sizes(_app: &App) {
+    #[cfg(target_os = "linux")]
+    mail_view::with_page(|view| {
+        use gtk::prelude::WidgetExt as _;
+        use wry::WebViewExtUnix as _;
+        let page = view.webview();
+        let of = |window: Option<gtk::gdk::Window>| window.map(|window| (window.width(), window.height()));
+        log::info!(
+            "trial: GTK's window and page {:?}, their places on the display {:?} {:?}, scale {}",
+            crate::webviews::laid_out(view), of(page.toplevel().and_then(|top| top.window())), of(page.window()),
+            page.scale_factor()
+        );
+    });
 }
 
 fn close_mail(app: &App) {
