@@ -10,7 +10,8 @@ use crate::{
 };
 use proton_crypto_account::{
     keys::{
-        APIPublicAddressKeyGroup, APIPublicKey, PublicAddressKeyGroup, PublicAddressKeys, RecipientType, SKLKeyData,
+        APIPublicAddressKeyGroup, APIPublicKey, AddressType, PublicAddressKey, PublicAddressKeyGroup,
+        PublicAddressKeys, RecipientType, SKLKeyData, SignedKeyList,
     },
     proton_crypto::crypto::{DataEncoding, PGPProviderSync, PublicKey},
 };
@@ -39,21 +40,25 @@ pub enum Theirs {
     Outside,
 }
 
+/// A list of keys signed by their owner, to be held against Proton's tree (`transparency.rs`).
+#[derive(Clone, Debug, Default)]
+pub struct Signed {
+    /// The list of a whole domain, and not of one address.
+    pub of_domain: bool,
+    /// Whether the keys that are used come from beside this list.
+    pub counts: bool,
+    /// Whether the keys beside it are those it names.
+    pub agrees: bool,
+    pub list: Option<SignedKeyList>,
+}
+
 pub(super) fn readable<P: PGPProviderSync>(pgp: &P, armored: &[String]) -> Vec<P::PublicKey> {
     armored.iter().filter_map(|key| pgp.public_key_import(key, DataEncoding::Armor).ok()).collect()
 }
 
 pub fn their_keys(mut answer: AllKeys, purpose: Purpose) -> Result<Theirs> {
-    let named = count(&answer);
-    if named > MOST_KEYS {
-        return Err(Error::other("Proton named too many keys for one person"));
-    }
     let pgp = new_pgp_provider();
-    // Proton's crate gives up over one key it cannot read, where its web client leaves out that key alone.
-    for keys in groups(&mut answer) {
-        keys.retain(|key| pgp.public_key_import(&key.public_key, DataEncoding::Armor).is_ok());
-    }
-    let some_unreadable = count(&answer) < named;
+    let some_unreadable = leave_out_unreadable(&pgp, &mut answer)?;
     let turned_off = encryption_is_off(&answer.address_keys.keys.iter().map(row_of).collect::<Vec<_>>());
     let at_proton = answer.proton_mx;
 
@@ -79,6 +84,69 @@ pub fn their_keys(mut answer: AllKeys, purpose: Purpose) -> Result<Theirs> {
     } else {
         Theirs::Outside
     })
+}
+
+/// The lists that stand behind someone's keys. An address without keys has to be proven to have none, and so has its
+/// domain: a key beside neither list is only as good as the server's word.
+///
+/// An error when a key that cannot be read here leaves open whether the keys are those of the list.
+pub fn signed_lists(mut answer: AllKeys) -> Result<Vec<Signed>> {
+    let pgp = new_pgp_provider();
+    let of_address = answer.address_keys.keys.len();
+    let of_domain = answer.catch_all_keys.as_ref().map_or(0, |group| group.keys.len());
+    leave_out_unreadable(&pgp, &mut answer)?;
+    let keys = answer.import(&pgp).map_err(Error::crypto)?;
+    let address = signed(&keys.address, of_address)?;
+    let domain = keys.catch_all.as_ref().map(|group| signed(group, of_domain));
+    let no_keys = keys.address.keys.is_empty();
+    let prints: Vec<_> = keys.address.keys.iter().map(print_and_flags).collect();
+
+    // The same list stands behind the keys for a letter and for a signature, whichever of its keys are taken.
+    let chosen = keys.into_inbox_keys(false);
+    let from_address = chosen.is_internal_with_disabled_e2ee
+        || chosen.public_keys.first().is_some_and(|key| prints.contains(&print_and_flags(key)));
+    let mut lists = vec![Signed { counts: from_address, ..address }];
+    if !from_address && (no_keys || domain.is_some()) {
+        let domain = domain.unwrap_or_else(|| Ok(Signed { agrees: true, ..Signed::default() }))?;
+        lists.push(Signed { of_domain: true, counts: chosen.address_type == AddressType::CatchAll, ..domain });
+    }
+    Ok(lists)
+}
+
+/// Keys without a list are for the tree to judge, which then has to have none for them either. `named` is how many keys
+/// there were before those that cannot be read were left out.
+fn signed<K: PublicKey>(group: &PublicAddressKeyGroup<K>, named: usize) -> Result<Signed> {
+    let list = group.signed_key_list.clone();
+    let names_keys = list.as_ref().is_some_and(|list| list.data.is_some());
+    let agrees = !names_keys || (!group.keys.is_empty() && agrees(group));
+    // The key left out may be the very one missing. A key the list does not have is false whatever else is there.
+    if !agrees && group.keys.len() < named && all_listed(group) {
+        return Err(Error::other("A key of the signed list cannot be read here"));
+    }
+    Ok(Signed { agrees, list, ..Signed::default() })
+}
+
+/// Whether the list has each of these keys, whatever else it has.
+fn all_listed<K: PublicKey>(group: &PublicAddressKeyGroup<K>) -> bool {
+    let listed = group.signed_key_list.as_ref().and_then(|list| list.signed_key_list_data().ok());
+    listed.is_some_and(|listed| group.keys.iter().all(|key| listed.0.contains(&as_listed(key))))
+}
+
+fn print_and_flags<K: PublicKey>(key: &PublicAddressKey<K>) -> (String, u32) {
+    (key.public_keys.key_fingerprint().to_string(), key.flags.to_u32())
+}
+
+/// Proton's crate gives up over one key it cannot read, where its web client leaves out that key alone. Answers
+/// whether there was one.
+fn leave_out_unreadable<P: PGPProviderSync>(pgp: &P, answer: &mut AllKeys) -> Result<bool> {
+    let named = count(answer);
+    if named > MOST_KEYS {
+        return Err(Error::other("Proton named too many keys for one person"));
+    }
+    for keys in groups(answer) {
+        keys.retain(|key| pgp.public_key_import(&key.public_key, DataEncoding::Armor).is_ok());
+    }
+    Ok(count(answer) < named)
 }
 
 fn row_of(key: &APIPublicKey) -> PublicKeyRow {
@@ -108,15 +176,19 @@ fn agrees<K: PublicKey>(group: &PublicAddressKeyGroup<K>) -> bool {
     let Some(list) = group.signed_key_list.as_ref().filter(|list| list.data.is_some()) else {
         return group.keys.is_empty();
     };
-    let given = group.keys.iter().map(|key| SKLKeyData {
+    let given = group.keys.iter().map(as_listed);
+    // Counted before they are put in order: the list is as long as the server likes.
+    list.signed_key_list_data()
+        .is_ok_and(|listed| listed.0.len() == group.keys.len() && in_order(listed.0) == in_order(given.collect()))
+}
+
+fn as_listed<K: PublicKey>(key: &PublicAddressKey<K>) -> SKLKeyData {
+    SKLKeyData {
         primary: key.primary,
         flags: key.flags,
         fingerprint: key.public_keys.key_fingerprint(),
         sha265_fingerprints: key.public_keys.sha256_key_fingerprints(),
-    });
-    // Counted before they are put in order: the list is as long as the server likes.
-    list.signed_key_list_data()
-        .is_ok_and(|listed| listed.0.len() == group.keys.len() && in_order(listed.0) == in_order(given.collect()))
+    }
 }
 
 fn in_order(mut keys: Vec<SKLKeyData>) -> Vec<SKLKeyData> {

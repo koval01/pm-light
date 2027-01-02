@@ -57,6 +57,12 @@ async fn run() -> Result<(), String> {
     }
 
     line("sending addresses", service.addresses().len());
+    if let Some(own) = service.addresses().first() {
+        let started = Instant::now();
+        let standing = service.standing_of(&own.email).await;
+        let standing = standing.map_or_else(|error| format!("FAILED {}", shown(&error)), |found| format!("{found:?}"));
+        line("own keys in Proton's tree", format!("{standing} in {:?}", started.elapsed()));
+    }
     line("folders and labels", service.folders().await.map_err(|e| shown(&e))?.len());
     let counts = service.counts().await.map_err(|e| shown(&e))?;
     line("folders with counts", counts.len());

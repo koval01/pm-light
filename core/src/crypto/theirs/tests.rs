@@ -226,3 +226,66 @@ fn an_address_given_up_has_a_list_without_keys() {
     given_up["Keys"] = json!([]);
     assert!(agreeing(&given_up));
 }
+
+/// Of each list behind the keys: whether it is a domain's, whether it counts, and whether the keys are its own.
+fn lists(answer: &Value) -> Vec<(bool, bool, bool)> {
+    let lists = signed_lists(serde_json::from_value(answer.clone()).unwrap()).unwrap();
+    lists.iter().map(|signed| (signed.of_domain, signed.counts, signed.agrees)).collect()
+}
+
+#[test]
+fn the_list_beside_the_keys_in_use_is_the_one_that_counts() {
+    let domain = group(&[(GOOD, OTHER)]);
+    let alice = answer(&[(GOOD, ALICE)], true);
+    let nobody = answer(&[], true);
+    let old = with(nobody.clone(), "Unverified", json!({ "Keys": rows(&[(GOOD, OTHER)], 0) }));
+    let barred = answer(&[(BARRED, ALICE)], false);
+    assert_eq!(lists(&alice), [(false, true, true)]);
+    assert_eq!(lists(&with(alice, "CatchAll", domain.clone())), [(false, true, true)]);
+    let of_domain = with(nobody.clone(), "CatchAll", domain.clone());
+    assert_eq!(lists(&of_domain), [(false, false, true), (true, true, true)]);
+    for none_counts in [&nobody, &old] {
+        assert_eq!(lists(none_counts), [(false, false, true), (true, false, true)]);
+    }
+    assert_eq!(lists(&barred), [(false, false, true)], "its domain was not said to have none");
+    assert_eq!(lists(&with(barred, "CatchAll", domain)), [(false, false, true), (true, true, true)]);
+    assert_eq!(lists(&answer(&[(BARRED, ALICE)], true)), [(false, true, true)], "turned off");
+}
+
+#[test]
+fn keys_beside_a_list_that_does_not_name_them_do_not_agree() {
+    let with_data = |keys: &[(u32, &str)], data: Value| {
+        let mut alice = answer(&[(GOOD, ALICE)], true);
+        alice["Address"]["Keys"] = json!(rows(keys, 0));
+        alice["Address"]["SignedKeyList"]["Data"] = data;
+        lists(&alice)[0].2
+    };
+    assert!(!with_data(&[(GOOD, OTHER)], answer(&[(GOOD, ALICE)], true)["Address"]["SignedKeyList"]["Data"].clone()));
+    assert!(!with_data(&[], json!("[]")), "a list of no one");
+    assert!(with_data(&[(GOOD, ALICE)], Value::Null), "the tree is to say what stands there");
+}
+
+#[test]
+fn a_flood_of_keys_is_refused_before_its_lists_are_read() {
+    let flood =
+        with(answer(&[], true), "Address", json!({ "Keys": rows(&[(GOOD, "x"); 101], 0), "SignedKeyList": null }));
+    assert!(signed_lists(serde_json::from_value(flood).unwrap()).is_err());
+}
+
+/// An honest account must not be accused over a key that only this app cannot read, nor a false key hide behind one.
+#[test]
+fn a_key_that_cannot_be_read_leaves_no_verdict_unless_another_is_false() {
+    let agree = |keys: &[(u32, &str)], name: &str| {
+        let given = with(group(&[(GOOD, ALICE), (1, RSA)]), "Keys", json!(rows(keys, 0)));
+        let given = with(answer(&[], true), name, given);
+        let lists = signed_lists(serde_json::from_value(given).unwrap()).ok()?;
+        lists.last().map(|signed| signed.agrees)
+    };
+    for name in ["Address", "CatchAll"] {
+        assert_eq!(agree(&[(GOOD, ALICE), (1, "not a key")], name), None, "{name}");
+        assert_eq!(agree(&[(GOOD, "not a key")], name), None, "{name}");
+        assert_eq!(agree(&[(GOOD, OTHER), (1, "not a key")], name), Some(false), "{name}: a false key beside it");
+        assert_eq!(agree(&[(GOOD, ALICE)], name), Some(false), "{name}: one key is not there at all");
+        assert_eq!(agree(&[(GOOD, ALICE), (1, RSA), (1, "x")], name), Some(true), "{name}: one the list may not have");
+    }
+}

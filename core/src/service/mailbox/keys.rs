@@ -10,10 +10,18 @@ impl Service {
     /// Someone's keys at Proton. Never others: to find those, Proton asks the server of the person's domain, which
     /// would so learn that a letter is being read or written.
     pub(in crate::service) async fn keys_of(&self, email: &str, purpose: Purpose) -> Result<Theirs> {
+        match self.named_keys(email).await? {
+            Some(answer) => on_worker(move || their_keys(answer, purpose)).await,
+            None => Ok(Theirs::Outside),
+        }
+    }
+
+    /// All that Proton names for someone, or nothing for someone whose domain is elsewhere.
+    pub(in crate::service) async fn named_keys(&self, email: &str) -> Result<Option<AllKeys>> {
         let path = format!("/core/v4/keys/all?InternalOnly=1&Email={}", encoded(email));
         match self.client.get::<AllKeys>(&path).await {
-            Ok(answer) => on_worker(move || their_keys(answer, purpose)).await,
-            Err(Error::Api { code: DOMAIN_ELSEWHERE, .. }) => Ok(Theirs::Outside),
+            Ok(answer) => Ok(Some(answer)),
+            Err(Error::Api { code: DOMAIN_ELSEWHERE, .. }) => Ok(None),
             Err(error) => Err(error),
         }
     }

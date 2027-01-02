@@ -130,6 +130,8 @@ extra traffic.
 | Which of those keys count: `into_inbox_keys` of Proton's crate       | Web     | matches `getPublicKeysEmailHelper`           |
 | Someone whose domain is at Proton, but without a key: not sent       | none    | Web sends it as ordinary mail                |
 | The keys against `SignedKeyList.Data`                                | Web     | a difference is only noted in the journal    |
+| `GET /kt/epochs`: the newest tree of keys first                      | Web     | matches; asked by `live_check` alone         |
+| `GET /kt/v1/epochs/{id}/proof?Identifier=&Revision=`, 422: too old   | Web     | matches; asked by `live_check` alone         |
 | `POST /mail/v4/attachments`: fields and the part name `blob`         | Go      | fixed                                        |
 | A picture in the text: `Disposition` `inline`, its `ContentID`, and `cid:` in the body | Go, Web | fixed, seen live                             |
 | `DELETE /mail/v4/attachments/{id}?MessageID=` for a file taken out   | Web     | fixed, seen live                             |

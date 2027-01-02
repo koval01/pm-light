@@ -22,6 +22,7 @@ mod sending;
 mod sensitive;
 mod settings;
 mod sign_in;
+mod transparency;
 mod view;
 
 use crate::mail_store::{self, MailStore, StoreKey};
@@ -49,10 +50,8 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use futures::{StreamExt, TryStreamExt, future::join_all, stream};
 use parking_lot::{Mutex, RwLock};
 use proton_crypto_account::keys::LockedKey;
-use reqwest::{
-    Method,
-    multipart::{Form, Part},
-};
+use reqwest::Method;
+use reqwest::multipart::{Form, Part};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
@@ -173,6 +172,7 @@ pub struct Service {
     addresses: RwLock<Vec<Address>>,
     login: Mutex<Login>,
     sender_keys: Mutex<HashMap<String, Vec<String>>>,
+    tree: tokio::sync::Mutex<Option<transparency::Tree>>,
     mime_files: Mutex<VecDeque<(String, Vec<MimeAttachment>)>>,
     /// What the reader shows: a reply starts from it without decrypting it again.
     opened: Mutex<VecDeque<Arc<Message>>>,
@@ -254,6 +254,7 @@ impl Service {
             addresses: RwLock::default(),
             login: Mutex::default(),
             sender_keys: Mutex::default(),
+            tree: tokio::sync::Mutex::default(),
             mime_files: Mutex::default(),
             opened: Mutex::default(),
             threads: Mutex::default(),
