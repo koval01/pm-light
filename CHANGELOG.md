@@ -41,6 +41,7 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- On a Mac, Escape closes a question in every language. Before, it did so in English only.
 - Through Tor, a slow circuit to Proton no longer interrupts Proton's check that a person is signing in: only the slow
   connections are made anew.
 - After one failed request for a sender's keys, their signatures stayed unchecked until the app was started again. Now
