@@ -58,7 +58,31 @@ pub fn run_if_asked(app: &App) {
             }
         });
         Timer::single_shot(Duration::from_secs(27), crate::popup::close);
+        // Before the menu, which is the next window: an error left to winit ends the app as it opens one.
+        Timer::single_shot(Duration::from_secs(22), || {
+            log::info!("X11 is asked for what it refuses: {}", a_refused_call().is_some());
+        });
     }
+}
+
+/// A call on GTK's connection to X11 that is refused, as the web engine's drivers make them: for a window that another
+/// connection has taken away by then.
+#[cfg(target_os = "linux")]
+fn a_refused_call() -> Option<()> {
+    use gtk::{gdk, prelude::*};
+    let ours = gdk::Display::default()?;
+    let other = gdk::Display::open(&ours.name())?;
+    let attributes = gdk::WindowAttr { window_type: gdk::WindowType::Temp, width: 1, height: 1, ..Default::default() };
+    let window = gdk::Window::new(Some(&other.default_screen().root_window()?), &attributes);
+    other.sync();
+    let number = window.downcast_ref::<gdkx11::X11Window>()?.xid();
+    let seen = gdkx11::X11Window::foreign_new_for_display(ours.downcast_ref()?, number);
+    window.destroy();
+    other.sync();
+    seen.upcast_ref::<gdk::Window>().raise();
+    ours.sync();
+    other.close();
+    Some(())
 }
 
 #[cfg(test)]

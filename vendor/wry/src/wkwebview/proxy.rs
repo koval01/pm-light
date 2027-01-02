@@ -22,6 +22,20 @@ unsafe extern "C" {
     proxy_endpoint: nw_endpoint_t,
     proxy_tls_options: nw_protocol_options_t,
   ) -> nw_proxy_config_t;
+  fn nw_proxy_config_set_username_and_password(
+    proxy_config: nw_proxy_config_t,
+    username: *const c_char,
+    password: *const c_char,
+  );
+}
+
+/// PATCHED: the name and the password the proxy asks for.
+pub fn log_in(config: nw_proxy_config_t, login: Option<(String, String)>) -> Result<(), Error> {
+  let Some((name, password)) = login else { return Ok(()) };
+  let name = CString::new(name).map_err(|_| Error::ProxyEndpointCreationFailed)?;
+  let password = CString::new(password).map_err(|_| Error::ProxyEndpointCreationFailed)?;
+  unsafe { nw_proxy_config_set_username_and_password(config, name.as_ptr(), password.as_ptr()) };
+  Ok(())
 }
 
 impl TryFrom<ProxyEndpoint> for nw_endpoint_t {

@@ -368,6 +368,9 @@ impl InnerWebView {
       }
       #[cfg(feature = "mac-proxy")]
       if let Some(proxy_config) = attributes.proxy_config {
+        let login = match &proxy_config {
+          ProxyConfig::Http(endpoint) | ProxyConfig::Socks5(endpoint) => endpoint.login.clone(),
+        };
         let proxy_config = match proxy_config {
           ProxyConfig::Http(endpoint) => {
             let nw_endpoint = nw_endpoint_t::try_from(endpoint).unwrap();
@@ -379,6 +382,7 @@ impl InnerWebView {
           }
         };
 
+        proxy::log_in(proxy_config, login)?;
         let proxies: Retained<NSArray<NSObject>> = NSArray::arrayWithObject(&*proxy_config);
         data_store.setValue_forKey(Some(&proxies), ns_string!("proxyConfigurations"));
       }

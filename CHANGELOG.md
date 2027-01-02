@@ -28,6 +28,8 @@ A fixed vulnerability is always listed, with its advisory.
   again over the new one now.
 - The way through Tor for Proton's check that a person is signing in now closes with the page, along with every
   connection through it. Before, connections already open went on, and it stayed open when the page could not be shown.
+- That way now asks for a password, new each time the page opens. Before, another program on the computer could use it to
+  reach Proton, and nothing else, for as long as the page was open.
 
 ### Added
 
@@ -43,6 +45,11 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- On Linux with Wayland, as KDE and GNOME have it, the window of the `.deb`, the `.rpm` and the package for Arch went
+  where no web engine can be put into it: the editor, a PDF and Proton's check that a person is signing in did not open.
+  The window goes through XWayland now, as the Flatpak's always did.
+- On Linux, a mail drawn by the system's engine could stay small in the corner of its place, and the app could end as it
+  opened another window after such a mail.
 - On a Mac, Escape closes a question in every language. Before, it did so in English only.
 - Through Tor, a slow circuit to Proton no longer interrupts Proton's check that a person is signing in: only the slow
   connections are made anew.
