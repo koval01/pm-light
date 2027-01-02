@@ -424,7 +424,7 @@ screen, and it never touches the real Keychain entries.
 - **An X11 error of somebody else.** winit's handler hears every error of X11 in the program and keeps the last one for
   its own next call, which then fails: under XWayland without a graphics card, Mesa's `GLXBadWindow` on GTK's connection
   ended the app as it opened the next window. `gtk_loop::leave_errors_of_others` leaves winit only those of its own
-  connection, by the hook winit has for it.
+  connection, by the hook winit has for it. `--check-window` makes such an error before it opens the menu.
 - **`rfd` without a parent.** On macOS the alert then comes from another process, and the main thread waits behind it.
 - **WebKit reduced to drawing.** `keep_to_drawing` must set its switches on a configuration before the webview exists:
   changed on a live page they do nothing or leave it blank. Drawing stays on WebKit's GPU path. Turning that off saved
