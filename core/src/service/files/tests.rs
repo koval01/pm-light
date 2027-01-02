@@ -49,6 +49,31 @@ fn a_file_inside_the_mails_body_is_under_the_mails_signature() {
 }
 
 #[test]
+fn a_file_that_is_not_what_was_signed_does_not_go_on_in_another_letter() {
+    let (service, _) = signed_in();
+    let mut message = a_message();
+    let packed = crate::mime::MimeAttachment {
+        name: "a.txt".into(),
+        mime: "text/plain".into(),
+        content_id: None,
+        inline: false,
+        data: b"words".to_vec(),
+    };
+    service.remember_mime_files(&message.meta.id, vec![packed]);
+    let file = Attachment { id: "mime-0".into(), ..a_kept_attachment() };
+    for (signature, goes) in [
+        (SignatureStatus::Invalid, false),
+        (SignatureStatus::Valid, true),
+        (SignatureStatus::Unknown, true),
+        (SignatureStatus::Unsigned, true),
+    ] {
+        message.signature = signature;
+        let data = runtime().block_on(service.attachment_to_forward(&message, &file));
+        assert_eq!(data.ok(), goes.then(|| b"words".to_vec()), "{signature:?}");
+    }
+}
+
+#[test]
 fn mail_stored_before_signatures_were_kept_is_asked_for_again() {
     let (service, file) = signed_file(b"x");
     let mut message = a_message();

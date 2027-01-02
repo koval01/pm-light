@@ -63,12 +63,12 @@ pub(super) fn add_paths(service: &Arc<Service>, paths: Vec<PathBuf>) {
     }
 }
 
-/// The files of a mail being forwarded, and whether every one of them is here. Pictures inside its text are in the
-/// text already.
+/// The files of a mail being forwarded, and whether every one of them is here: one that cannot be read, or is not what
+/// its sender signed, is not. Pictures inside its text are in the text already.
 pub(super) async fn carried_over(service: &Service, message: &Message) -> (Vec<OutgoingFile>, bool) {
     let (mut files, mut whole) = (Vec::new(), true);
     for file in message.attachments.iter().filter(|file| !file.inline) {
-        match service.attachment(&message.meta.id, file, &message.address_id).await {
+        match service.attachment_to_forward(message, file).await {
             Ok(data) => files.push(OutgoingFile {
                 name: file.name.clone(),
                 mime: file.mime.clone(),

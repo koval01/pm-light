@@ -26,7 +26,30 @@ pub(super) const fn status_of(
         Err(VerificationError::NotSigned(_)) => SignatureStatus::Unsigned,
         Err(VerificationError::Failed(..) | VerificationError::BadContext(..)) => SignatureStatus::Invalid,
         Err(VerificationError::NoVerifier(_)) if senders_known => SignatureStatus::Invalid,
-        Err(_) => SignatureStatus::Unknown,
+        // Each named, so that one the crate adds is looked at before this compiles again.
+        Err(VerificationError::NoVerifier(_) | VerificationError::RuntimeError(_)) => SignatureStatus::Unknown,
+    }
+}
+
+/// The same for a file with a signature beside it, which a forwarded one may still carry from whoever made it: a key that
+/// is not the sender's leaves it unknown.
+pub(super) const fn status_of_file(
+    result: &std::result::Result<(), VerificationError>,
+    senders_known: bool,
+) -> SignatureStatus {
+    if !senders_known {
+        return SignatureStatus::Unknown;
+    }
+    match result {
+        Ok(()) => SignatureStatus::Valid,
+        Err(VerificationError::NoVerifier(_)) => SignatureStatus::Unknown,
+        // There is a signature, and one that cannot be read is no better than one that does not fit.
+        Err(
+            VerificationError::NotSigned(_)
+            | VerificationError::Failed(..)
+            | VerificationError::BadContext(..)
+            | VerificationError::RuntimeError(_),
+        ) => SignatureStatus::Invalid,
     }
 }
 
