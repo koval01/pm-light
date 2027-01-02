@@ -39,6 +39,7 @@ pub enum Claim<'a> {
 
 impl Claim<'_> {
     /// The first epoch whose tree can show it.
+    #[must_use]
     pub const fn since(&self) -> u32 {
         match *self {
             Self::Absent => 0,
