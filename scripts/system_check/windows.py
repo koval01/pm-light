@@ -214,6 +214,41 @@ if ($button) {{ $r = $button.Current.BoundingRectangle; "$([int]$r.X), $([int]$r
     return hash_of(out, f"(New-Object System.Drawing.Rectangle {place})") if place else None
 
 
+def hint():
+    """The text of the hint shown now."""
+    window = None
+    while True:
+        window = user32.FindWindowExW(None, window, "tooltips_class32", None)
+        if not window:
+            return ""
+        if user32.IsWindowVisible(wintypes.HWND(window)):
+            text = ctypes.create_unicode_buffer(200)
+            user32.GetWindowTextW(wintypes.HWND(window), text, 200)
+            if text.value:
+                return text.value
+
+
+def click_by_its_hint():
+    """Server 2022 names no icon under the arrow: the pointer rests on each until its hint is the app's. One left by a
+    copy that was killed goes as the pointer comes, so every place is tried twice."""
+    area = wintypes.RECT()
+    panel = user32.FindWindowExW(None, None, "NotifyIconOverflowWindow", None)
+    if not panel or not user32.GetWindowRect(wintypes.HWND(panel), ctypes.byref(area)):
+        return False
+    hints = []
+    for _ in range(2):
+        for y in range(area.top + 24, area.bottom - 10, 40):
+            for x in range(area.left + 24, area.right - 10, 40):
+                move(x, y)
+                time.sleep(0.8)
+                hints.append(hint())
+                if hints[-1].startswith(NAME):
+                    click()
+                    return True
+    print(f"the hints under the arrow: {hints}", flush=True)
+    return False
+
+
 def click_tray_icon(pid, out):
     """Presses the app's icon, first among those in sight, then under the arrow."""
     look = f"""$icon = 'Shell_TrayWnd', 'NotifyIconOverflowWindow', 'TopLevelWindowForOverflowXamlIsland' | ForEach-Object {{ Within $_ }} |
@@ -236,14 +271,7 @@ if ($arrow) { $r = $arrow.Current.BoundingRectangle; "$([int]($r.X + $r.Width / 
         shot(pathlib.Path(out) / "tray-opened.png")
         at = powershell(FIND + look)
     if not at:
-        named = powershell(
-            FIND
-            + """$root.FindAll('Children', $all) | ForEach-Object { 'top: ' + $_.Current.Name + ' | ' + $_.Current.ClassName }
-'NotifyIconOverflowWindow', 'TopLevelWindowForOverflowXamlIsland' | ForEach-Object { Within $_ } |
-  ForEach-Object { $_.Current.Name + ' | ' + $_.Current.ClassName + ' | ' + $_.Current.BoundingRectangle }"""
-        )
-        print(f"under the arrow: {named}", flush=True)
-        return False
+        return click_by_its_hint()
     move(*map(int, at.split()))
     time.sleep(0.3)
     click()

@@ -71,9 +71,13 @@ def name():
 
 def prepare():
     dark(on=False)
-    # On GitHub's Intel Macs with macOS 26 the Dock did not show a program started after it, and no sheet opened.
-    subprocess.run(["killall", "Dock"], check=False)
-    time.sleep(5)
+    # Whether the Dock takes a program of Apple's own: on GitHub's Intel Macs with macOS 26 it did not take the app.
+    subprocess.run(["open", "-a", "TextEdit"], check=False)
+    began = time.monotonic()
+    while not in_the_dock("TextEdit") and time.monotonic() - began < 40:
+        time.sleep(0.5)
+    print(f"TextEdit in the Dock: {in_the_dock('TextEdit')} after {time.monotonic() - began:.0f} s", flush=True)
+    subprocess.run(["killall", "TextEdit"], check=False)
 
 
 def end_copies(program):
@@ -181,11 +185,9 @@ def picture(out):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
 
 
-def in_the_dock():
-    return script(
-        'tell application "System Events" to tell process "Dock" to exists '
-        '(first UI element of list 1 whose name is "PM Light" or name is "pm-light")'
-    ) == "true"
+def in_the_dock(other=None):
+    named = f'name is "{other}"' if other else 'name is "PM Light" or name is "pm-light"'
+    return script(f'tell application "System Events" to tell process "Dock" to exists (first UI element of list 1 whose {named})') == "true"
 
 
 def badge(out):
