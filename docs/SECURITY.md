@@ -490,7 +490,9 @@ with no sanitizer in front of them.
 - **Password-protected mail** keeps its password as a plain string while sending.
 - **Key trust is the server's word.** Recipient keys come from `/core/v4/keys/all`. They are compared with the list their
   owner signed, but the server gives that list too, and a difference is only noted in the journal. The check against
-  Proton's Key Transparency is written (`core/src/transparency.rs`) and not in use yet: nothing asks for a proof.
+  Proton's Key Transparency is written (`core/src/transparency.rs`, `core/src/service/transparency.rs`), and neither
+  sending nor reading asks it yet. What it will not tell: keys changed within the last hours are in no tree yet, and
+  nothing looks later whether Proton put them there; and Proton can keep silent, which leaves the keys unchecked.
 - **A lost refresh reply.** If a lock or a dropped connection discards rotated tokens, Proton may refuse the old ones.
   The client cannot tell that from a revoked session, so the person signs in again, with an explanation.
 - **The journal's reach.** Whoever can read the Keychain entry can read the journal. A file erased from an SSD can

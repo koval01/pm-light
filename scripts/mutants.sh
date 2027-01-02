@@ -59,9 +59,11 @@ FILES=(
     core/src/crypto/theirs.rs
     core/src/crypto/vrf.rs
     core/src/service/mailbox/keys.rs
+    core/src/service/transparency.rs
     core/src/transparency.rs
     core/src/transparency/certificate.rs
     core/src/transparency/logs.rs
+    core/src/transparency/name.rs
     core/src/transparency/timestamps.rs
     core/src/transparency/tree.rs
     core/src/proofs/signed.rs

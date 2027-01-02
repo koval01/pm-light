@@ -226,3 +226,53 @@ fn an_address_given_up_has_a_list_without_keys() {
     given_up["Keys"] = json!([]);
     assert!(agreeing(&given_up));
 }
+
+/// Of each list behind the keys: whether it is a domain's, whether it counts, and whether the keys are its own.
+fn lists(answer: &Value, purpose: Purpose) -> Vec<(bool, bool, bool)> {
+    let lists = signed_lists(serde_json::from_value(answer.clone()).unwrap(), purpose).unwrap();
+    lists.iter().map(|signed| (signed.of_domain, signed.counts, signed.agrees)).collect()
+}
+
+#[test]
+fn the_list_beside_the_keys_in_use_is_the_one_that_counts() {
+    let domain = group(&[(GOOD, OTHER)]);
+    let alice = answer(&[(GOOD, ALICE)], true);
+    let nobody = answer(&[], true);
+    let old = with(nobody.clone(), "Unverified", json!({ "Keys": rows(&[(GOOD, OTHER)], 0) }));
+    let barred = answer(&[(BARRED, ALICE)], false);
+    for purpose in BOTH {
+        assert_eq!(lists(&alice, purpose), [(false, true, true)]);
+        assert_eq!(lists(&with(alice.clone(), "CatchAll", domain.clone()), purpose), [(false, true, true)]);
+        let of_domain = with(nobody.clone(), "CatchAll", domain.clone());
+        assert_eq!(lists(&of_domain, purpose), [(false, false, true), (true, true, true)]);
+        for none_counts in [&nobody, &old] {
+            assert_eq!(lists(none_counts, purpose), [(false, false, true), (true, false, true)]);
+        }
+        assert_eq!(lists(&barred, purpose), [(false, false, true)], "its domain was not said to have none");
+        assert_eq!(
+            lists(&with(barred.clone(), "CatchAll", domain.clone()), purpose),
+            [(false, false, true), (true, true, true)]
+        );
+    }
+    assert_eq!(lists(&answer(&[(BARRED, ALICE)], true), Purpose::Encrypting), [(false, true, true)], "turned off");
+}
+
+#[test]
+fn keys_beside_a_list_that_does_not_name_them_do_not_agree() {
+    let with_data = |keys: &[(u32, &str)], data: Value| {
+        let mut alice = answer(&[(GOOD, ALICE)], true);
+        alice["Address"]["Keys"] = json!(rows(keys, 0));
+        alice["Address"]["SignedKeyList"]["Data"] = data;
+        lists(&alice, Purpose::Encrypting)[0].2
+    };
+    assert!(!with_data(&[(GOOD, OTHER)], answer(&[(GOOD, ALICE)], true)["Address"]["SignedKeyList"]["Data"].clone()));
+    assert!(!with_data(&[], json!("[]")), "a list of no one");
+    assert!(with_data(&[(GOOD, ALICE)], Value::Null), "the tree is to say what stands there");
+}
+
+#[test]
+fn a_flood_of_keys_is_refused_before_its_lists_are_read() {
+    let flood =
+        with(answer(&[], true), "Address", json!({ "Keys": rows(&[(GOOD, "x"); 101], 0), "SignedKeyList": null }));
+    assert!(signed_lists(serde_json::from_value(flood).unwrap(), Purpose::Encrypting).is_err());
+}

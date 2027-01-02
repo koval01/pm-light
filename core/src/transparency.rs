@@ -4,15 +4,17 @@
 //! certificate from a public authority, which lands in the public Certificate Transparency logs. Whoever is shown a
 //! false key is so shown a tree nobody else sees, and that leaves a trace no one can take back.
 //!
-//! Nothing here touches the network, and nothing in the app asks it yet. The rules are those of Proton's web client.
+//! Nothing here touches the network: `service/transparency.rs` asks. The rules are those of Proton's web client.
 
 mod certificate;
 pub mod logs;
+pub mod name;
 mod timestamps;
 mod tree;
 
 pub use tree::{Claim, Proof};
 
+use crate::crypto::theirs::Signed;
 use logs::Logs;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -48,6 +50,78 @@ pub enum Fault {
     /// Says nothing of the root: only a newer version of the app could tell.
     #[error("the list of public logs is too old")]
     OldLogs,
+    #[error("the keys are not those their owner signed")]
+    Keys,
+    #[error("the signed list is not whole")]
+    List,
+}
+
+/// What is known of the keys someone was given for a person.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    /// Everyone is shown these keys.
+    Proven,
+    /// They are the keys of a signed list so new that no tree has it yet. Proton promises one, and only looking again
+    /// later would tell whether it kept its word.
+    Recent,
+    /// Nothing vouches for them, and the tree confirms it: no list, or an address given up.
+    Unproven,
+    Failed(Fault),
+}
+
+/// What has to be proven of a signed list before the keys beside it count.
+#[derive(Clone, Copy, Debug)]
+pub enum Needed<'a> {
+    /// That there never was one, as the server says.
+    Nothing,
+    /// That the list stands at `revision`, and that no newer one stands at `next`.
+    Place { revision: u32, next: u32, claim: Claim<'a>, then: Verdict },
+    /// Nothing can be yet: the list is newer than the trees.
+    Later(Verdict),
+}
+
+/// An epoch's number, which Proton leaves out or sets to zero where there is none.
+fn number(id: Option<u64>) -> Option<u64> {
+    id.filter(|id| *id > 0)
+}
+
+pub fn needed(signed: &Signed) -> Result<Needed<'_>, Fault> {
+    if !signed.agrees {
+        return Err(Fault::Keys);
+    }
+    let Some(list) = &signed.list else { return Ok(Needed::Nothing) };
+    let revision = number(Some(list.revision)).and_then(|id| u32::try_from(id).ok()).ok_or(Fault::List)?;
+    let next = revision.checked_add(1).ok_or(Fault::List)?;
+    let (data, token) = (list.data.as_deref(), list.obsolescence_token.as_deref());
+    let Some(since) = number(list.min_epoch_id) else {
+        return match (number(list.expected_min_epoch_id), data, token) {
+            (Some(_), _, Some(_)) => Ok(Needed::Later(Verdict::Unproven)),
+            (Some(_), Some(_), None) => Ok(Needed::Later(Verdict::Recent)),
+            _ => Err(Fault::List),
+        };
+    };
+    let since = u32::try_from(since).map_err(|_| Fault::List)?;
+    let (claim, then) = match (&list.signature, data, token) {
+        (Some(_), Some(list), _) => (Claim::Listed { list, since }, Verdict::Proven),
+        (None, _, Some(token)) => (Claim::GivenUp { token, since }, Verdict::Unproven),
+        _ => return Err(Fault::List),
+    };
+    Ok(Needed::Place { revision, next, claim, then })
+}
+
+impl Needed<'_> {
+    /// `after` is the proof for the list that would come next.
+    pub fn prove(&self, root: &Root, name: &str, proof: &Proof, after: Option<&Proof>) -> Result<Verdict, Fault> {
+        match *self {
+            Self::Nothing => proof.check_never_listed(root, name).map(|()| Verdict::Unproven),
+            Self::Place { revision, next, claim, then } => {
+                proof.check(root, name, revision, claim)?;
+                after.ok_or(Fault::Unreadable)?.check(root, name, next, Claim::Absent)?;
+                Ok(then)
+            }
+            Self::Later(verdict) => Ok(verdict),
+        }
+    }
 }
 
 /// The state of the tree at one time, as Proton gives it.
@@ -122,8 +196,14 @@ pub fn read_for_fuzzing(bytes: &[u8]) {
         let _ = proof.check_never_listed(&root, "someone");
         tree::read_for_fuzzing(&proof);
     }
+    if let Ok(list) = serde_json::from_slice(bytes) {
+        let _ = needed(&Signed { agrees: true, list: Some(list), ..Signed::default() });
+    }
+    if let Ok(text) = std::str::from_utf8(bytes) {
+        let _ = (name::of_address(text), name::of_domain(text));
+    }
     timestamps::read_for_fuzzing(bytes);
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
