@@ -54,6 +54,7 @@ fn page_has_focus() -> bool {
 
 /// The menu takes these keys on any layout, so this is the one way they arrive.
 #[cfg(target_os = "macos")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: objc2 cannot check a selector")]
 pub fn edit(window: &slint::Window, action: &str) {
     use objc2::{MainThreadMarker, runtime::Sel};
     use objc2_app_kit::NSApplication;

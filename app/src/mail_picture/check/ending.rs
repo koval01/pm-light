@@ -17,23 +17,9 @@ fn end(pid: u32) -> bool {
 
 #[cfg(windows)]
 fn end(pid: u32) -> bool {
-    use windows_sys::Win32::{
-        Foundation::CloseHandle,
-        System::Threading::{OpenProcess, PROCESS_TERMINATE, TerminateProcess},
-    };
-    // Safety: takes a right and a number; the handle is closed below.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    let process = unsafe { OpenProcess(PROCESS_TERMINATE, 0, pid) };
-    if process.is_null() {
-        return false;
-    }
-    // Safety: a handle opened above with the right to end the process.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    let ended = unsafe { TerminateProcess(process, 1) } != 0;
-    // Safety: the handle came from `OpenProcess` above and is closed once.
-    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-    unsafe { CloseHandle(process) };
-    ended
+    use winsafe::{HPROCESS, co};
+
+    HPROCESS::OpenProcess(co::PROCESS::TERMINATE, false, pid).is_ok_and(|process| process.TerminateProcess(1).is_ok())
 }
 
 #[cfg(not(any(unix, windows)))]

@@ -1,6 +1,8 @@
 //! WebKit makes a PDF of the whole page, out of sight as the page is, and AppKit draws that PDF into pixels. A
 //! snapshot would hold only what a view on screen shows.
 
+#![expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: AppKit and WebKit calls objc2 marks unsafe")]
+
 use super::{SCALE, scale_for};
 use crate::App;
 use objc2::{AnyThread, rc::Retained, runtime::AnyObject};

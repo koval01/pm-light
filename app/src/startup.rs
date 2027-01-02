@@ -13,7 +13,7 @@ const NAME: &str = "PM Light";
 /// and settings would say the app does not start with the system.
 const FORMER_NAME: &str = "Proton Mail Light";
 /// Passed by the login item, so that the app starts in the tray.
-const HIDDEN: &str = "--hidden";
+pub const HIDDEN: &str = "--hidden";
 
 pub fn started_hidden() -> bool {
     #[cfg(target_os = "windows")]

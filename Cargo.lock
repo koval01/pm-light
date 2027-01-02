@@ -7298,6 +7298,7 @@ dependencies = [
  "windows-registry",
  "windows-sys 0.61.2",
  "winresource",
+ "winsafe",
  "wry",
  "xattr",
  "zeroize",
@@ -12941,6 +12942,12 @@ dependencies = [
  "toml 1.1.8+spec-1.1.0",
  "version_check",
 ]
+
+[[package]]
+name = "winsafe"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "717c725a4e192aaabfdb062f87255752a0b4c1ecac932154d986e84ff2995ad1"
 
 [[package]]
 name = "wit-bindgen"

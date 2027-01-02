@@ -3,6 +3,8 @@
 //!
 //! The account's slot goes with a notification as its thread, by which the system also groups what lies in the centre.
 
+#![expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: a delegate is an Objective-C class of our own")]
+
 use crate::{App, accounts, guard};
 use block2::{DynBlock, RcBlock};
 use objc2::{
