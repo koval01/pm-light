@@ -227,7 +227,7 @@ impl Dns {
     pub fn through(tor: &crate::tor::Tor) -> Result<Self> {
         let tls = QUAD9.tls().map_err(Error::other_from)?;
         let proxy = tor.proxy_for_quad9();
-        let http = crate::tor::Connections::following(tor, move || {
+        let http = crate::tor::Connections::following(tor.cuts_to_quad9(), move || {
             Ok(reqwest::Client::builder()
                 .use_preconfigured_tls(tls.clone())
                 .resolve_to_addrs(QUAD9.host, &QUAD9.addresses())

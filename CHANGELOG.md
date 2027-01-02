@@ -19,6 +19,11 @@ A fixed vulnerability is always listed, with its advisory.
 - The buffer that holds the key of a letter or a file while it is sent is wiped from memory after use. For a person
   outside Proton the key also goes into the request to Proton as text, which is not wiped.
 
+- Through Tor, a connection that was still being made when new circuits were asked for stayed on the old one. It is made
+  again over the new one now.
+- The way through Tor for Proton's check that a person is signing in now closes with the page, along with every
+  connection through it. Before, connections already open went on, and it stayed open when the page could not be shown.
+
 ### Added
 
 - A release carries a `PKGBUILD`, with which `makepkg -si` installs PM Light on Arch Linux.
@@ -33,6 +38,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- Through Tor, a slow circuit to Proton no longer interrupts Proton's check that a person is signing in: only the slow
+  connections are made anew.
 - After one failed request for a sender's keys, their signatures stayed unchecked until the app was started again. Now
   the next message asks again.
 - On Linux without the library of the tray icon (`libayatana-appindicator`) the app ended at its start. It now runs

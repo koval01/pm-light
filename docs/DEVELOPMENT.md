@@ -317,6 +317,10 @@ screen, and it never touches the real Keychain entries.
 
 ## Known pitfalls
 
+- **A server's task and its connections.** Aborting the task that accepts connections leaves those it spawned running:
+  the door for Proton's page closed, and what had come in by it went on over Tor. The connections belong to a `JoinSet`
+  of that task (`tor/socks.rs`), and end with it. An `accept` that fails must wait before the next try, or a system out
+  of files turns the loop into a busy one.
 - **A new identifier.** Changed alone, it leaves every person signed out, with their mail and settings under a name
   nothing reads. `moving.rs` takes all of it over at the first start: every secret is read before the first change,
   none is deleted before its copy was read back, and the former folder of data goes last, as it is what says that
