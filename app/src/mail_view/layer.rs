@@ -6,6 +6,7 @@ use wry::WebView;
 
 /// A picture of the page as it stands, handed to `then` on the window's thread. False when none can be asked for.
 #[cfg(target_os = "macos")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: AppKit and WebKit calls objc2 marks unsafe")]
 pub(super) fn snapshot(view: &WebView, then: fn(Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>)) -> bool {
     use objc2_app_kit::NSImage;
     use objc2_foundation::NSError;
@@ -26,6 +27,7 @@ pub(super) fn snapshot(view: &WebView, then: fn(Option<slint::SharedPixelBuffer<
 
 /// An `NSImage` as pixels: through PNG, which every image of AppKit can become.
 #[cfg(target_os = "macos")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: AppKit and WebKit calls objc2 marks unsafe")]
 fn pixels_of(image: &objc2_app_kit::NSImage) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
     use objc2_app_kit::{NSBitmapImageFileType, NSBitmapImageRep};
     use objc2_foundation::NSDictionary;

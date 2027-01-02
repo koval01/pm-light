@@ -64,6 +64,7 @@ pub fn listen() {
 }
 
 #[cfg(target_os = "macos")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: a method given to winit's delegate")]
 mod system {
     use objc2::{
         MainThreadMarker,

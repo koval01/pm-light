@@ -26,7 +26,11 @@ pub fn pick() -> Result<(), Box<dyn std::error::Error>> {
     let builder = builder.with_window_attributes_hook(|attributes| {
         use slint::winit_030::winit::platform::windows::WindowAttributesExtWindows;
         let icon = crate::look::window_icon();
-        attributes.with_window_icon(icon.clone()).with_taskbar_icon(icon)
+        let attributes = attributes.with_window_icon(icon.clone()).with_taskbar_icon(icon);
+        match crate::modal::owner() {
+            Some(owner) => attributes.with_owner_window(owner),
+            None => attributes,
+        }
     });
     slint::platform::set_platform(Box::new(builder.build()?))?;
     Ok(())

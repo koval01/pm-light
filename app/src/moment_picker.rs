@@ -159,7 +159,7 @@ pub fn open<C: ComponentHandle + 'static>(parent: &C, request: &Request, chosen:
     if OPEN.with_borrow(Option::is_some) {
         return;
     }
-    let Ok(window) = MomentWindow::new() else { return };
+    let Ok(window) = modal::over(parent.window(), MomentWindow::new) else { return };
     look::dress(&window.global::<crate::Theme>());
     window.set_heading(request.heading.as_str().into());
     window.set_with_time(request.with_time);

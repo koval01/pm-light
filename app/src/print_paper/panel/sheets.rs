@@ -1,6 +1,8 @@
 //! What the print panel shows and prints: the laid out sheets, each from the corner of its paper. `PDFKit`'s own printing
 //! centres a file on what the printer can reach, which moved the marks by millimetres.
 
+#![expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: a view of our own, and PDFKit's calls")]
+
 use super::{super::file_for, Job, paper};
 use crate::{actions, toasts};
 use objc2::{
