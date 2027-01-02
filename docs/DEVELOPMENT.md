@@ -84,10 +84,15 @@ writes it, and a release waits until all of them do:
    listed in its test (`network_paths.rs`, `structure.rs`) and in `docs/SECURITY.md`, with who could abuse it. An
    address the app connects to is also in `docs/NETWORK.md`, by which people set their firewalls.
 6. **It fails closed.** A check that cannot be made refuses. There is no fallback to something weaker, and no silent one.
-7. **No `unsafe` where anything else will do.** It is written only once it is proven that neither the standard library
-   nor a known crate does the same safely. Then the block has a `Safety` comment that names every condition, its file's
-   count and reason are in `app/tests/structure.rs`, where the counts may only go down, and it runs under a sanitizer.
-   The core has none outside its tests, and `forbid(unsafe_code)` keeps it so.
+7. **No `unsafe` of our own.** A call into the system goes through a known crate, whose `unsafe` thousands of
+   programmers read and run; ours would be read by a few, and for Windows and Linux often without running it. Reading a
+   block against its `Safety` comment does not rule out undefined behaviour, so an explained block is still a block to
+   be rid of. Speed, memory and convenience are no reason for one. Where no crate does what is needed, it is done
+   another way or left out; only the maintainer may decide otherwise, for one named block that keeps a protection.
+   The core forbids `unsafe_code` and the app denies it, both outside their tests. What the app still has is a debt,
+   listed in `app/tests/structure.rs` by file, count and what stands in the way: the total and every count only go
+   down, and nothing is added. Until it goes, each block has a `Safety` comment that names every condition, and runs in
+   a test or a check of CI on its own system, under a sanitizer where there is one (Linux and macOS).
 8. **A dependency is an attacker's way in.** A new one needs a reason the standard library or what is already here cannot
    answer, no build script that was not read, and an owner who still answers. Less is better, with one exception:
    cryptography, network protocols and the reading of hostile formats come from established crates with public
@@ -557,4 +562,4 @@ screen, and it never touches the real Keychain entries.
   `// nosemgrep: <rule>` alone on the line right above the code, as Semgrep reads only that line. The program's
   arguments and its own path are read only through `app/src/program.rs`.
 - `app/tests/structure.rs` holds the shape: tests in `name/tests.rs`, a `//!` line atop every file, at most 500 lines
-  a file (the few longer ones may only shrink), `unsafe` only in the files listed there, as many blocks as listed, and none in the core.
+  a file (the few longer ones may only shrink), `unsafe` only in the files listed there, as many blocks as listed and never more, and none in the core.
