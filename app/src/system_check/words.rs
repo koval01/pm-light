@@ -60,10 +60,12 @@ pub fn run(app: &App, asked: &str) -> bool {
     true
 }
 
-fn mailbox(app: &App) {
+pub(super) fn mailbox(app: &App) {
     app.set_asking_tor(false);
     app.set_ready(true);
     app.set_loading(false);
+    // The button for snoozing is there in the inbox alone.
+    app.set_folder_id("inbox".into());
     app.set_folder_title("TEST BUILD".into());
     app.window().set_size(SIZE);
     // Whatever else the machine opened must not stand in front of the pictures.

@@ -45,8 +45,6 @@ jobs:
       # The words of the check are in a debug build alone (app/src/system_check.rs).
       - name: Build
         run: cargo build --locked -p pm-light
-      - name: The check's own tests
-        run: cargo test --locked -p pm-light --bin pm-light system_check
       - name: Sign for macOS
         if: runner.os == 'macOS'
         run: scripts/sign-local.sh target/debug/pm-light
@@ -58,10 +56,14 @@ jobs:
           path: |
             target/debug/pm-light
             target/debug/pm-light.exe
+      # Last: a button that moved fails the run, and what the systems show is still worth seeing.
+      - name: The check's own tests
+        run: cargo test --locked -p pm-light --bin pm-light system_check
 
   check:
     name: ${{ matrix.os }}
     needs: build
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:

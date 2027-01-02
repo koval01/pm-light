@@ -3,10 +3,14 @@ use slint::{
     LogicalPosition, PhysicalSize, PlatformError,
     platform::{
         Platform, PointerEventButton, WindowAdapter, WindowEvent,
-        software_renderer::{MinimalSoftwareWindow, RepaintBufferType},
+        software_renderer::{MinimalSoftwareWindow, PremultipliedRgbaColor, RepaintBufferType},
     },
 };
 use std::rc::Rc;
+
+thread_local! {
+    static CLOCK: Cell<Duration> = const { Cell::new(Duration::ZERO) };
+}
 
 struct Headless(Rc<MinimalSoftwareWindow>);
 
@@ -14,6 +18,32 @@ impl Platform for Headless {
     fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, PlatformError> {
         Ok(self.0.clone())
     }
+
+    fn duration_since_start(&self) -> Duration {
+        CLOCK.get()
+    }
+}
+
+/// Lets a second pass, drawn: until then the envelope of the start lies over the window.
+fn settle(window: &MinimalSoftwareWindow, size: PhysicalSize) {
+    let count = |length: u32| usize::try_from(length).expect("a length");
+    let mut pixels = vec![PremultipliedRgbaColor::default(); count(size.width) * count(size.height)];
+    for _ in 0..20 {
+        CLOCK.set(CLOCK.get() + Duration::from_millis(50));
+        slint::platform::update_timers_and_animations();
+        window.request_redraw();
+        window.draw_if_needed(|renderer| {
+            renderer.render(&mut pixels, count(size.width));
+        });
+    }
+}
+
+fn click(window: &slint::Window, x: f32, y: f32) {
+    let position = LogicalPosition::new(x, y);
+    let button = PointerEventButton::Left;
+    window.dispatch_event(WindowEvent::PointerMoved { position });
+    window.dispatch_event(WindowEvent::PointerPressed { position, button });
+    window.dispatch_event(WindowEvent::PointerReleased { position, button });
 }
 
 #[test]
@@ -31,23 +61,30 @@ fn every_button_is_where_the_check_presses() {
     slint::platform::set_platform(Box::new(Headless(drawn.clone()))).expect("the first platform on this thread");
     let app = App::new().expect("the window");
     app.show().expect("a window to show");
-    app.set_ready(true);
-    app.set_loading(false);
+    words::mailbox(&app);
     app.set_has_mail(true);
+    app.set_opening(false);
     let heard = Rc::new(RefCell::new(Vec::new()));
     let more = heard.clone();
     app.on_more_requested(move || more.borrow_mut().push("more".to_string()));
     let menus = heard.clone();
     app.on_menu(move |kind| menus.borrow_mut().push(kind.to_string()));
     for size in [SIZE, LogicalSize::new(1280.0, 820.0)] {
-        drawn.set_size(PhysicalSize::new(crate::numbers::pixels(size.width), crate::numbers::pixels(size.height)));
+        let whole = PhysicalSize::new(crate::numbers::pixels(size.width), crate::numbers::pixels(size.height));
+        drawn.set_size(whole);
+        settle(&drawn, whole);
         for (name, x, y) in places(size).into_iter().take(BUTTONS.len()) {
-            let position = LogicalPosition::new(x, y);
-            let button = PointerEventButton::Left;
-            app.window().dispatch_event(WindowEvent::PointerMoved { position });
-            app.window().dispatch_event(WindowEvent::PointerPressed { position, button });
-            app.window().dispatch_event(WindowEvent::PointerReleased { position, button });
-            assert_eq!(heard.take(), [name], "at {size:?}");
+            click(app.window(), x, y);
+            let pressed = heard.take();
+            // Where it is now, for whoever moved it.
+            let found: Vec<_> = (0..90_u8)
+                .map(|step| f32::from(step) * 4.0)
+                .filter(|right| {
+                    click(app.window(), size.width - right, y);
+                    heard.take() == [name]
+                })
+                .collect();
+            assert_eq!(pressed, [name], "at {size:?}; it is {found:?} from the right");
         }
     }
 }
