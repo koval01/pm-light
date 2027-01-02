@@ -1,0 +1,125 @@
+//! What the system check can be asked for. Each word is one of this file's own, with at most one number or word after it.
+
+use super::{ANSWERED, CHOSEN, SIZE};
+use crate::{App, accounts, actions, dns_window, journal_window, mail_view, page_view, preview, print_view, tray};
+use crate::{mail_picture, moment_picker, notifications, preferences, print_dialog, startup};
+use pm_light_core::{model::NewMail, print::sample_document};
+use slint::{ComponentHandle, winit_030::WinitWindowAccessor};
+
+/// Lines of the made-up mail: enough to scroll.
+const LINES: usize = 60;
+
+/// True when the word is known.
+pub fn run(app: &App, asked: &str) -> bool {
+    let (word, more) = asked.split_once(' ').unwrap_or((asked, ""));
+    let on = more == "on";
+    let window = app.window();
+    match word {
+        "state" => {}
+        "mailbox" => mailbox(app),
+        "mail" => mail(app, more),
+        "no-mail" => close_mail(app),
+        "unread" => tray::show_unread(app, more.parse().unwrap_or(0)),
+        "choose" => choose(app),
+        "question" => {
+            let yes = actions::confirmed("TEST BUILD", "A question of the system check.", "Yes", "No");
+            ANSWERED.set(if yes { "yes" } else { "no" });
+        }
+        "file" => {
+            let picked = actions::file_dialog().and_then(|dialog| dialog.set_title("TEST BUILD").pick_file());
+            ANSWERED.set(if picked.is_some() { "a file" } else { "no file" });
+        }
+        "notify" => notify(app, more.parse().unwrap_or(1)),
+        "print" => print(app),
+        "journal" => journal_window::open(),
+        "dns" => dns_window::open(),
+        "text" => preview::show_text(app, "TEST BUILD.txt", b"A line of text.\n".repeat(200)),
+        "moment" => moment(app),
+        "shut" => {
+            journal_window::close();
+            dns_window::close();
+            preview::close();
+            moment_picker::close();
+        }
+        "minimise" => window.set_minimized(on),
+        "maximise" => window.set_maximized(on),
+        "full-screen" => window.set_fullscreen(on),
+        "login" => {
+            let taken = startup::set(on);
+            log::info!("the system check: starting with the system was {}", if taken { "set" } else { "refused" });
+        }
+        "tray" => {
+            preferences::change(|chosen| {
+                chosen.menu_bar_icon = on;
+                chosen.close_to_tray = on;
+            });
+            tray::install(app);
+        }
+        _ => return false,
+    }
+    true
+}
+
+fn mailbox(app: &App) {
+    app.set_asking_tor(false);
+    app.set_ready(true);
+    app.set_loading(false);
+    app.set_folder_title("TEST BUILD".into());
+    app.window().set_size(SIZE);
+    // Whatever else the machine opened must not stand in front of the pictures.
+    app.window().with_winit_window(slint::winit_030::winit::window::Window::focus_window);
+}
+
+/// A made-up mail, drawn by `engine`: 0 the system's web view, 1 Blitz.
+fn mail(app: &App, engine: &str) {
+    preferences::change(|chosen| chosen.mail_engine = u8::from(engine != "0"));
+    app.set_has_mail(true);
+    app.set_opening(false);
+    app.set_plain(false);
+    app.set_subject("TEST BUILD: a made-up mail".into());
+    app.set_sender("Ann Example".into());
+    app.set_address("ann@example.com".into());
+    app.set_date("29.12.2026 11:03".into());
+    let html = "<p>A line of a made-up mail, long enough to fill the page.</p>".repeat(LINES);
+    mail_view::show_finished(app, &html);
+}
+
+fn close_mail(app: &App) {
+    mail_view::close();
+    page_view::close();
+    app.set_has_mail(false);
+}
+
+/// Three things to choose from, at the pointer, in the system's own menu.
+fn choose(app: &App) {
+    CHOSEN.set(0);
+    let options = ["First", "Second", "Third"].map(str::to_string);
+    tray::choose(app, &options, |_, position| CHOSEN.set(position.saturating_add(1)));
+}
+
+/// As for new mail in an account that is not on screen, without asking Proton from whom it came.
+fn notify(app: &App, count: u64) {
+    preferences::change(|chosen| {
+        chosen.notifications = true;
+        chosen.notification_details = false;
+    });
+    let Some(service) = accounts::current() else { return };
+    let whose = notifications::Whose { slot: String::new(), email: String::new() };
+    notifications::announce_beside(app, service, NewMail { count, since: 0 }, whose);
+}
+
+fn print(app: &App) {
+    let options = mail_picture::options(true);
+    print_view::print(app, sample_document(&options, &print_dialog::labels(app)), &options);
+}
+
+fn moment(app: &App) {
+    let request = moment_picker::Request {
+        heading: "TEST BUILD".to_string(),
+        value: String::new(),
+        with_time: true,
+        earliest: None,
+        check: None,
+    };
+    moment_picker::open(app, &request, |_| {});
+}
