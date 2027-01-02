@@ -13,8 +13,9 @@
 
 An unofficial desktop client for Proton Mail, written in Rust from end to end. The window is drawn by
 [Slint](https://slint.dev), and HTML mail by [Blitz](https://github.com/DioxusLabs/blitz), an engine in Rust that runs
-inside the app and has no JavaScript. A system webview opens only for the editor, a PDF, a video or a sound, printing on
-Windows and Proton's own check. Up to version 0.2 the app was called Proton Mail Light.
+inside the app and has no JavaScript. A system webview opens only for the editor, a preview of a PDF, a video, a sound
+or an SVG, Proton's own check, printing on Windows and what Blitz cannot print elsewhere, and for mail if you choose it
+in Settings. Up to version 0.2 the app was called Proton Mail Light.
 
 > **This is an independent project. It is not an official Proton client, is not affiliated with Proton AG,
 > and is neither endorsed nor supported by that company.** Proton and Proton Mail are trademarks of Proton AG.

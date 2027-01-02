@@ -47,7 +47,7 @@ and is not a mail client's part.
 - Sending a read receipt when the sender asked for one, and asking for one.
 - Saving a mail as an `.eml` file, from More.
 - Choosing the address a letter is sent from; sending it later; a password with a hint for addresses outside Proton; how
-  long it lives, four weeks at most.
+  long it lives: for good, or up to four weeks.
 - Pictures from Gravatar for senders with no logo, off unless turned on after a warning, through Proton's image proxy.
 - A picture of the whole mail, its sender, subject and date over the body, copied to the clipboard to paste into a
   chat, or handed to the system's menu for sharing on macOS.
