@@ -200,7 +200,11 @@ fn the_count_on_windows_changes_both_pictures_of_the_window() {
     let source = fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/tray/unread.rs")).expect("it");
     let after = source.split_once("fn taskbar(app: &App, count: u64)").expect("the taskbar's count").1;
     let body = after.split("\n}\n").next().unwrap_or_default();
-    assert!(body.contains(".set_taskbar_icon(") && body.contains(".set_window_icon("), "{body}");
+    for needed in
+        ["let icon = windows::taskbar_icon(count);", ".set_taskbar_icon(icon.clone());", ".set_window_icon(icon);"]
+    {
+        assert!(body.contains(needed), "no {needed} in {body}");
+    }
 }
 
 /// Every screen of the window, with its file's name.
