@@ -516,9 +516,10 @@ screen, and it never touches the real Keychain entries.
 - **The host of a page of our own.** On Windows wry makes such a page an http address. On Windows Server 2022 WebView2
   asked for `http://mailpage.page/1` over https, and the app took that for a link and opened it in Edge. The host is
   `localhost`, which browsers leave on http, and the page's https address is no link either.
-- **What goes at the exit.** On macOS quitting ends the window's thread, and what its `thread_local!`s hold is dropped
-  then, in an order the app does not choose. A `Drop` that reads another of them with `with` panics, and a panic starts
-  the app again: it reads with `try_with` (`webviews/ends.rs`).
+- **What goes at the exit.** On macOS the menu's Quit never comes back to `main`: what the `thread_local!`s hold is
+  dropped as the thread ends, in an order the app does not choose. A `Drop` that reads another of them then panics, and
+  a panic starts the app again. wry's own does, for a webview. So every webview goes before, in `exiting`
+  (`shortcuts.rs`), which every way out passes.
 - **A webview's data folder.** Every webview is made through `webviews::page` or `webviews::proton`. Without a folder,
   WebView2 writes beside the program, which fails under Program Files.
 - **Memory that is free and still counted.** A figure far above what the program holds is the allocator's, not a leak.
