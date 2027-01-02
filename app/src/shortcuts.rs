@@ -66,6 +66,8 @@ impl CustomApplicationHandler for AnyLayout {
         if let Some(app) = crate::actions::main_window() {
             crate::window_place::remember(&app);
         }
+        #[cfg(target_os = "macos")]
+        crate::let_webviews_go();
         guard::leave_no_trace();
         EventResult::Propagate
     }
