@@ -141,19 +141,24 @@ fn hold_to_its_place(view: &wry::WebView) -> std::rc::Rc<std::cell::Cell<Option<
     use wry::WebViewExtUnix as _;
     let wanted = std::rc::Rc::new(std::cell::Cell::new(None));
     let page = view.webview();
-    if std::env::var_os("PML_HOLD").is_some() {
+    let way = std::env::var("PML_HOLD").unwrap_or_default();
+    page.connect_size_allocate(|page, got| {
+        log::info!("trial: GTK lays the page out at {} by {}, visible {}, mapped {}", got.width(), got.height(), page.is_visible(), page.is_mapped());
+    });
+    page.connect_map(|page| log::info!("trial: the page is mapped at {} by {}", page.allocated_width(), page.allocated_height()));
+    if way == "mapped" {
         let want = wanted.clone();
-        page.connect_size_allocate(move |page, got| {
-            if let Some((width, height)) = want.get()
-                && (got.width(), got.height()) != (width, height)
-            {
-                log::info!("trial: the page was given {} by {}, and is held to {width} by {height}", got.width(), got.height());
+        page.connect_map(move |page| {
+            if let Some((width, height)) = want.get() {
                 page.size_allocate(&gtk::Allocation::new(0, 0, width, height));
+                log::info!("trial: mapped, and laid out at {} by {}", page.allocated_width(), page.allocated_height());
             }
         });
-    } else if let Some(window) = page.toplevel() {
+    }
+    if let Some(window) = page.toplevel() {
         let (page, want) = (page.downgrade(), wanted.clone());
-        window.connect_size_allocate(move |_, _| {
+        window.connect_size_allocate(move |_, got| {
+            log::info!("trial: GTK lays the window out at {} by {}", got.width(), got.height());
             if let (Some(page), Some((width, height))) = (page.upgrade(), want.get()) {
                 page.size_allocate(&gtk::Allocation::new(0, 0, width, height));
             }
@@ -257,15 +262,21 @@ pub fn icon_again(held: &Held) {
 pub fn place_at(held: &Held, rect: Rect) {
     let _ = held.view.set_bounds(rect);
     #[cfg(target_os = "linux")]
-    log::info!("trial: placed at {:?}", rect.size);
-    #[cfg(target_os = "linux")]
     {
         use gtk::prelude::WidgetExt as _;
         use wry::WebViewExtUnix as _;
         let size: LogicalSize<i32> = rect.size.to_logical(1.0);
         let wanted = (size.width.max(1), size.height.max(1));
         held.wanted.set(Some(wanted));
-        held.view.webview().size_allocate(&gtk::Allocation::new(0, 0, wanted.0, wanted.1));
+        let page = held.view.webview();
+        if std::env::var("PML_HOLD").is_ok_and(|way| way == "request") {
+            page.set_size_request(wanted.0, wanted.1);
+        }
+        page.size_allocate(&gtk::Allocation::new(0, 0, wanted.0, wanted.1));
+        log::info!(
+            "trial: the page placed at {wanted:?} has {} by {}, visible {}, mapped {}",
+            page.allocated_width(), page.allocated_height(), page.is_visible(), page.is_mapped()
+        );
     }
 }
 

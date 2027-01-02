@@ -63,15 +63,19 @@ inside 'loginctl list-sessions; systemctl --user show-environment | grep -E "DIS
 inside 'echo "127.0.0.1 verify.proton.me" | sudo tee -a /etc/hosts'
 inside 'cat > pm-light-debug; chmod +x pm-light-debug' < "$here/../program/pm-light"
 inside 'cat > engines.sh' < "$here/engines.sh"
-for way in former held native; do
-    case $way in former) set -- ;; held) set -- PML_HOLD=1 ;; native) set -- GDK_BACKEND=wayland ;; esac
+for way in plain former mapped request; do
+    case $way in mapped | request) set -- "PML_HOLD=$way" ;; *) set -- ;; esac
+    words=("mail 0" sizes place sizes write put-away check no-mail)
+    [ "$way" = plain ] && words=()
     inside "bash engines.sh $way start $*"
     drive shot "$seen/$way-0-mailbox.png"
-    for word in "mail 0" sizes "maximise off" sizes "maximise on" sizes no-mail write put-away check; do
+    for word in "${words[@]}" "maximise off" "maximise on"; do
         inside "bash engines.sh $way ask '$word'"
         [ "$word" = sizes ] || drive shot "$seen/$way-${word// /-}.png"
     done
-    inside "xwininfo -root -tree" > "$seen/$way-windows.txt" 2>&1 || true
+    inside "DISPLAY=:1 xwininfo -root -tree" > "$seen/$way-windows.txt" 2>&1 || true
     inside "bash engines.sh $way end" > "$seen/journal-$way.txt"
 done
+inside 'sudo journalctl -b --no-pager -o short-precise | grep -iE "xwayland|kwin|coredump|segfault|oom" | tail -300' > "$seen/system.txt" || true
+inside 'coredumpctl --no-pager list; sudo coredumpctl --no-pager info Xwayland' > "$seen/cores.txt" 2>&1 || true
 say "done"

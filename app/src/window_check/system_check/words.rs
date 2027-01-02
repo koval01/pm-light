@@ -42,6 +42,7 @@ pub fn run(app: &App, asked: &str) -> bool {
         "put-away" => crate::composer::abandon(),
         "check" => check(app),
         "sizes" => sizes(app),
+        "place" => mail_view::place(app),
         "text" => preview::show_text(app, "TEST BUILD.txt", b"A line of text.\n".repeat(200)),
         "moment" => moment(app),
         "shut" => {
