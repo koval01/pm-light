@@ -18,6 +18,7 @@ What this client defends against, how, and what it does not. It records the find
   also keeps what engines read as numbers and colours within what browsers allow: a `colspan` of at most 1,000 and a
   `rowspan` of at most 65,534, colour attributes in ASCII only, and four layers of shadow at most (`html/attributes.rs`,
   `html/css.rs`; a larger span and a two-byte colour made Blitz panic, a thousand shadows held it for half a minute).
+  The text a mail's styles make is held to 500,000 bytes for a page, in Blitz itself.
 - **A mail in a dark window** is drawn dark only when it sets no colour anywhere (`html/colours.rs`), so that nothing its
   sender wrote can vanish. The check knows what has no colour, and takes everything else, and all it cannot read, for a
   colour: such a mail stays on white. Pictures keep white under them, and "Show original" undoes it for the mail open.
@@ -457,6 +458,9 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Low      | The attachment viewer let a page load any address that only began like its own origin                 | Compared up to the end of the origin                    |
 | Low      | A mail over 4 MB cut inside a character showed as empty instead of as plain text                       | Cut at the character before                             |
 | Low      | A login item could point into a folder anyone may write, where another account could place a program once the app was gone | Refused on macOS and Linux                  |
+| Medium   | One long string in a mail's styles was copied for every element it fits, as `content` or as the mark of a list: a small mail could ask for gigabytes, and ended the app | The text styles make is held to 500,000 bytes for a page, where it is made (`vendor/blitz-dom`) |
+| Low      | A mail of very many pictures held the thread that reads mail: each address was compared with all before it | Each address is looked up once |
+| Low      | Switching accounts, or the app locking, in the moment the app password was set could leave the sessions kept for the accounts unsealed, or a key and tokens in the memory of a locked app | The others take the very lock that was set, wherever the person is by then, and are locked again if the app was locked meanwhile. A former change handed on late is refused, by an account added since as well |
 | Low      | The door to Tor for Proton's check had no password: while the page was open, another program on this computer could use it to reach Proton's hosts over the page's circuits, and take up its connections | The door asks for a name and a password, new for each opening of the page |
 | Low      | `prctl` got `int` where it reads `unsigned long`, and a private WebKit class was sent `key` without being asked whether it has one | The widths it reads; the class is asked, and the answer must be a string |
 | Low      | A sender's logo in SVG could name picture files on this computer, which were then read and drawn, and could ask for a picture of any size (whether Proton lets such a logo through was not tried) | Logos are drawn with nothing to look files up with, at the size they are shown |

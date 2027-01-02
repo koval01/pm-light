@@ -74,12 +74,12 @@ fn save(ctx: &Ctx) {
         if done.is_ok() && enabled {
             session::forget_unlock_key();
         }
-        if done.is_ok() {
-            crate::accounts::share_lock().await;
+        if let Ok(lock) = &done {
+            crate::accounts::share_lock(service, lock.clone()).await;
         }
         let app = answer.app.clone();
         let _ = app.upgrade_in_event_loop(move |_| match done {
-            Ok(()) => {
+            Ok(_) => {
                 answer.tell(&answer.say(if enabled { "lock.removed" } else { "lock.saved" }));
                 super::redraw(&answer);
             }

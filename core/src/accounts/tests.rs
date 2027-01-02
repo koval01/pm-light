@@ -37,6 +37,13 @@ impl Keeper for Refusing {
     }
 }
 
+/// As the settings do it.
+fn set_password(accounts: &Accounts) {
+    let open = accounts.open();
+    let lock = runtime().block_on(open.set_app_password("1234")).unwrap();
+    accounts.share_lock(&open, &lock);
+}
+
 type Stores = Arc<Mutex<HashMap<String, Arc<Memory>>>>;
 
 /// The computer: what outlives a start of the app.
@@ -242,8 +249,7 @@ fn one_password_seals_and_locks_every_account() {
     let accounts = two(&computer);
     let slot = open_slot(&accounts);
     assert!(!accounts.lock(), "locked with no password to open it again");
-    runtime().block_on(accounts.open().set_app_password("1234")).unwrap();
-    accounts.share_lock();
+    set_password(&accounts);
     for slot in [FIRST, slot.as_str()] {
         assert!(!computer.stored(slot).unwrap().contains("refresh of"), "{slot} is not sealed");
     }
@@ -258,8 +264,7 @@ fn renewed_keys_leave_nothing_the_former_one_opens() {
     let computer = Computer::default();
     let accounts = two(&computer);
     let slots = [FIRST.to_string(), open_slot(&accounts)];
-    runtime().block_on(accounts.open().set_app_password("1234")).unwrap();
-    accounts.share_lock();
+    set_password(&accounts);
     let former = accounts.open().lock_key().unwrap();
     let opens = |key: &VaultKey, slot: &str| {
         let kept: Envelope = serde_json::from_str(&computer.stored(slot).unwrap()).unwrap();
@@ -317,8 +322,7 @@ fn a_forgotten_password_gives_up_every_account() {
     let computer = Computer::default();
     let accounts = two(&computer);
     let slot = open_slot(&accounts);
-    runtime().block_on(accounts.open().set_app_password("1234")).unwrap();
-    accounts.share_lock();
+    set_password(&accounts);
     accounts.lock();
     accounts.forget_all();
     assert!(computer.stored(FIRST).is_none() && computer.stored(&slot).is_none());
@@ -376,8 +380,8 @@ fn wrong_passwords_are_counted_for_all_accounts_together() {
     };
     let (one, other) = (account("a@proton.me"), account("b@proton.me"));
     let runtime = runtime();
-    runtime.block_on(one.set_app_password("1234")).unwrap();
-    assert!(other.follow_lock_of(&one));
+    let lock = runtime.block_on(one.set_app_password("1234")).unwrap();
+    assert!(other.follow_lock(&lock));
     assert_eq!(other.unlock_wait(), 0);
     assert!(one.lock_now() && other.lock_now());
     for _ in 0..5 {
@@ -415,3 +419,5 @@ impl SessionStore for OneCount {
         self.count.clear_attempts();
     }
 }
+
+mod sharing;

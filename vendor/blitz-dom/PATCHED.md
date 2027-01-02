@@ -41,6 +41,9 @@ mail when the preferences choose it over the system's web view (`core/src/page.r
   broke thin lines and small signs.
 - `src/net.rs` and `src/util.rs`: only a picture's size is read as it comes. One that is broken past its header leaves
   its place empty, where upstream would show its words.
+- `src/layout/construct.rs`, `src/layout/list.rs` and `src/document.rs`: the text styles make, by `content` and as the
+  marks of lists, numbers included, is held to `MOST_GENERATED_TEXT` for a page. Upstream copies the string for every
+  element it fits, so a small mail could ask for gigabytes.
 
 `core/src/html` keeps spans and colours within these bounds too, for the system's web view and in case this patch
 is dropped. The hostile mails of `scripts/attacks.sh` (`core/src/page/tests/hostile.rs`) run against both.
