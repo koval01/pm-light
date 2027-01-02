@@ -121,6 +121,25 @@ async fn what_was_built_over_circuits_given_up_is_built_again() {
     assert!(cut.has_changed().unwrap(), "a cut after the stream was built is not seen by whoever uses it");
 }
 
+/// A stream that would never be ready over the old circuits is not waited for to its end.
+#[tokio::test]
+async fn a_cut_ends_a_building_that_hangs() {
+    let cuts = watch::Sender::new(0);
+    let mut cut = cuts.subscribe();
+    let mut times = 0;
+    let building = uncut(MS * 5000, &mut cut, |_| {
+        times += 1;
+        let hangs = times == 1;
+        async move { if hangs { std::future::pending().await } else { Ok("over the new") } }
+    });
+    let cutting = async {
+        tokio::time::sleep(MS * 50).await;
+        cuts.send_modify(|count| *count += 1);
+    };
+    let (built, ()) = tokio::time::timeout(MS * 2000, async { tokio::join!(building, cutting) }).await.unwrap();
+    assert_eq!(built.ok(), Some("over the new"));
+}
+
 /// A cut from before the circuits were chosen is no reason to build again.
 #[tokio::test]
 async fn an_earlier_cut_changes_nothing() {
