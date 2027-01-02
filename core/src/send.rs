@@ -159,7 +159,7 @@ fn protected_entry(
 }
 
 fn session_key_field(key: &RawSessionKey) -> Value {
-    json!({"Key": STANDARD.encode(&key.key), "Algorithm": key.algorithm})
+    json!({"Key": STANDARD.encode(key.key.as_slice()), "Algorithm": key.algorithm.name()})
 }
 
 /// One package per MIME type, shared by everyone.
