@@ -84,6 +84,9 @@ rand = "0.10"
 rqrr = { version = "0.11", optional = true }
 rxing = { version = "0.9", optional = true, default-features = false, features = ["decoders", "encoding_rs", "multi_barcode_readers", "qrcode"] }
 regex = "1"
+# The door for Proton's page under Tor (tor/connect.rs); reqwest brings both already.
+hyper = { version = "1.12", default-features = false, features = ["http1", "server"] }
+hyper-util = { version = "0.1.21", default-features = false, features = ["tokio"] }
 reqwest = { version = "0.12", default-features = false, features = ["gzip", "http2", "json", "multipart", "rustls-tls-webpki-roots-no-provider", "socks"] }
 # AWS-LC and not ring: only it has the key exchange that a quantum computer cannot undo later from a recording.
 rustls = { version = "0.23.48", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
@@ -119,7 +122,7 @@ sha2-for-signatures = { package = "sha2", version = "0.10", optional = true, def
 scraper = "0.29"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "test-util"] }
 
 [lints]
 workspace = true

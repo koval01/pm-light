@@ -4,6 +4,8 @@ pub struct ProxyEndpoint {
   pub host: String,
   /// Proxy server port (e.g. 1080, 3128, etc.)
   pub port: String,
+  /// PATCHED: the name and the password the proxy asks for.
+  pub login: Option<(String, String)>,
 }
 
 #[derive(Debug, Clone)]

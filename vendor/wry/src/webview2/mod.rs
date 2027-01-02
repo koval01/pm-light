@@ -41,6 +41,8 @@ use crate::{
 
 type EventRegistrationToken = i64;
 
+/// PATCHED: how often a proxy's question for a password is answered.
+const MOST_LOGINS: u32 = 8;
 const PARENT_SUBCLASS_ID: u32 = WM_USER + 0x64;
 const PARENT_DESTROY_MESSAGE: u32 = WM_USER + 0x65;
 const MAIN_THREAD_DISPATCHER_SUBCLASS_ID: u32 = WM_USER + 0x66;
@@ -624,6 +626,13 @@ impl InnerWebView {
       }
     }
 
+    // PATCHED: the proxy's question for a name and a password
+    if let Some(ProxyConfig::Http(endpoint) | ProxyConfig::Socks5(endpoint)) = &attributes.proxy_config {
+      if let Some(login) = endpoint.login.clone() {
+        unsafe { Self::log_in_to_proxy(&webview, format!("{}:{}", endpoint.host, endpoint.port), login)? };
+      }
+    }
+
     // Navigation
     if let Some(mut url) = attributes.url {
       if let Some((protocol, _)) = url.split_once("://") {
@@ -718,6 +727,37 @@ impl InnerWebView {
   }
 
   #[inline]
+  /// PATCHED: answers the proxy's question for a password. Any other question is turned down, and so is the proxy's
+  /// after a few: WebView2 asks again for as long as the answer is wrong.
+  unsafe fn log_in_to_proxy(
+    webview: &ICoreWebView2,
+    proxy: String,
+    (name, password): (String, String),
+  ) -> Result<()> {
+    let asked = Cell::new(0_u32);
+    let handler = BasicAuthenticationRequestedEventHandler::create(Box::new(move |_, args| {
+      let Some(args) = args else { return Ok(()) };
+      unsafe {
+        let mut uri = PWSTR::null();
+        args.Uri(&mut uri)?;
+        let uri = take_pwstr(uri);
+        asked.set(asked.get().saturating_add(1));
+        let place = uri.split_once("://").map_or(uri.as_str(), |(_, place)| place).trim_end_matches('/');
+        if place == proxy && asked.get() <= MOST_LOGINS {
+          let answer = args.Response()?;
+          answer.SetUserName(&HSTRING::from(name.as_str()))?;
+          answer.SetPassword(&HSTRING::from(password.as_str()))?;
+        } else {
+          args.SetCancel(true)?;
+        }
+      }
+      Ok(())
+    }));
+    let mut token = 0;
+    unsafe { webview.cast::<ICoreWebView2_10>()?.add_BasicAuthenticationRequested(&handler, &mut token)? };
+    Ok(())
+  }
+
   unsafe fn attach_handlers(
     hwnd: HWND,
     webview: &ICoreWebView2,

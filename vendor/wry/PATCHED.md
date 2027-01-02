@@ -1,10 +1,10 @@
 # wry 0.57.4, patched
 
-The crate as published on crates.io, without its examples and its CI files. Four changes,
+The crate as published on crates.io, without its examples and its CI files. Five changes,
 each marked `PATCHED`: the window of a webview on X11, in `src/webkitgtk/mod.rs`, `create_gtk_window`, below; and
 `cfg(macos_12_unavailable)`, which `build.rs` sets, added to the configurations `Cargo.toml` declares, since without it
-every build warned of an unexpected one; and `sandbox_web_processes` and
-`limit_web_processes`, in `src/webkitgtk/web_context.rs`, at the end.
+every build warned of an unexpected one; `sandbox_web_processes` and
+`limit_web_processes`, in `src/webkitgtk/web_context.rs`; and a proxy's name and password, at the end.
 
 On X11 wry puts each webview in a window of its own inside ours: an X window it makes, which GDK knows only as a
 foreign one, under a `GtkWindow` that wry made a toplevel. GTK gives a toplevel's icon to its `GdkWindow` again
@@ -35,3 +35,9 @@ gigabytes at most, looked at every thirty seconds, and it frees what it can spar
 through thirty mails with a large picture each left 535 MB held. `wry::limit_web_processes()` sets the limit for every
 ephemeral context made after the call, looked at every second. `app/src/webviews/contexts.rs` calls it. Drop this patch
 once wry lets the caller do the same.
+
+A proxy may ask for a name and a password, and wry had no way to give them: the door through Tor for Proton's page
+(`core/src/tor/connect.rs`) then stood open to every program on the computer. `ProxyEndpoint` has a `login` for them.
+WebKit on macOS gets it through Network.framework (`src/wkwebview/proxy.rs`), WebKitGTK in the proxy's address
+(`src/webkitgtk/mod.rs`), and WebView2 as the answer to its question (`src/webview2/mod.rs`, `log_in_to_proxy`), which
+Chromium asks for an HTTP proxy and never for a SOCKS5 one. Drop this patch once wry takes a proxy's password.

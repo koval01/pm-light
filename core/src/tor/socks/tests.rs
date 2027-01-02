@@ -2,6 +2,11 @@ use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tokio::time::timeout;
 
+/// The door of the app's own clients, with no Tor behind it and nobody to let in: it greets, and refuses later.
+async fn greeted(stream: TcpStream) -> Result<()> {
+    handle(stream, &Weak::new(), &[]).await
+}
+
 /// Well under the door's own limit for a client that does not finish asking.
 const SOON: Duration = Duration::from_secs(3);
 
@@ -13,7 +18,7 @@ async fn a_refused_connection_is_not_asked_for_again_at_once() {
         asked.fetch_add(1, Ordering::Relaxed);
         std::future::ready(Err(io::Error::other("no files left")))
     };
-    let serving = serve_from(accept, Weak::new(), Entry::Open(Purpose::Page));
+    let serving = serve_from(accept, greeted);
     assert!(timeout(REFUSED_PAUSE * 5 / 2, serving).await.is_err(), "the door closed for good");
     let asked = asked.load(Ordering::Relaxed);
     assert!((2..=3).contains(&asked), "asked {asked} times");
@@ -37,7 +42,7 @@ async fn a_connection_from_elsewhere_is_closed_unanswered() {
                 }
             }
         };
-        let door = tokio::spawn(serve_from(accept, Weak::new(), Entry::Open(Purpose::Page)));
+        let door = tokio::spawn(serve_from(accept, greeted));
         let mut answer = [0_u8; 2];
         let greeted = timeout(SOON, stream.read_exact(&mut answer)).await.expect("neither answered nor closed");
         assert_eq!(greeted.is_ok(), answered, "{peer}");
@@ -54,7 +59,7 @@ async fn a_connection_past_the_most_waits_for_a_place() {
         stream
     }
     let (address, listener) = listen().await.unwrap();
-    let door = tokio::spawn(serve(listener, Weak::new(), Entry::Open(Purpose::Page)));
+    let door = tokio::spawn(serve(listener, Weak::new(), Vec::new()));
     let mut answer = [0_u8; 2];
     let mut open = Vec::new();
     for _ in 0..MOST_OPEN {

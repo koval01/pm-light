@@ -4,17 +4,16 @@
 
 use crate::webviews::{Held, Keeper, Remedy, Tries};
 use crate::{App, Auth};
-use pm_light_core::tor::PageDoor;
+use pm_light_core::tor::{PageDoor, PageWay};
 use slint::ComponentHandle;
 use std::{
     cell::{Cell, RefCell},
     fmt::Write as _,
-    net::SocketAddr,
     rc::Rc,
     time::Instant,
 };
 use url::Url;
-use wry::{PageLoadEvent, ProxyConfig, ProxyEndpoint, Rect, WebViewBuilder};
+use wry::{PageLoadEvent, Rect};
 
 mod webrtc;
 
@@ -161,6 +160,10 @@ pub fn open(app: &App, page: &Url, report: impl Fn(Outcome) + 'static) -> bool {
             log::warn!("Proton's check waits: Tor has not started");
             return false;
         };
+        if !crate::webviews::proxies_taken() {
+            log::warn!("Proton's check is not shown: this system's web engine takes no way through Tor");
+            return false;
+        }
         match tor.open_page_door() {
             Ok(door) => Some(door),
             Err(error) => {
@@ -171,12 +174,12 @@ pub fn open(app: &App, page: &Url, report: impl Fn(Outcome) + 'static) -> bool {
     } else {
         None
     };
-    let address = door.as_ref().map(PageDoor::address);
+    let way = door.as_ref().map(PageDoor::way);
     OPENED.set(OPENED.get() + 1);
     app.global::<Auth>().set_verify_note("".into());
     let nonce = new_nonce();
     ASKED.set(Some(Asked { page: page.clone(), nonce: nonce.clone(), door, report: Rc::new(report) }));
-    let made = make(app, page, address, &nonce);
+    let made = make(app, page, way, &nonce);
     let opened = made.is_some();
     VIEW.set(made);
     if !opened {
@@ -185,10 +188,10 @@ pub fn open(app: &App, page: &Url, report: impl Fn(Outcome) + 'static) -> bool {
     opened
 }
 
-fn make(app: &App, page: &Url, door: Option<SocketAddr>, nonce: &str) -> Option<Held> {
+fn make(app: &App, page: &Url, way: Option<PageWay>, nonce: &str) -> Option<Held> {
     let (script, nonce) = (relay(nonce), nonce.to_string());
     let built = crate::webviews::proton(&KEEPER, |builder| {
-        through_tor(builder, door)
+        webrtc::through_tor(builder, way)
             .with_url(page.as_str())
             .with_incognito(true)
             .with_initialization_script(&script)
@@ -237,9 +240,9 @@ fn engine_ended(remedy: Remedy) {
         give_up(&app);
         return;
     }
-    let Some((page, door, nonce)) = ASKED.with_borrow(|asked| {
+    let Some((page, way, nonce)) = ASKED.with_borrow(|asked| {
         let asked = asked.as_ref()?;
-        Some((asked.page.clone(), asked.door.as_ref().map(PageDoor::address), asked.nonce.clone()))
+        Some((asked.page.clone(), asked.door.as_ref().map(PageDoor::way), asked.nonce.clone()))
     }) else {
         return;
     };
@@ -252,7 +255,7 @@ fn engine_ended(remedy: Remedy) {
         }),
         Remedy::Remake => {
             drop(VIEW.take());
-            remade(&app, make(&app, &page, door, &nonce));
+            remade(&app, make(&app, &page, way, &nonce));
         }
     }
 }
@@ -285,14 +288,6 @@ pub fn place(app: &App) {
 pub fn close() {
     drop(VIEW.take());
     drop(ASKED.take());
-}
-
-/// The page by way of Tor's door, with WebRTC unable to go around it. Without a door, as it always was.
-fn through_tor(builder: WebViewBuilder<'_>, door: Option<SocketAddr>) -> WebViewBuilder<'_> {
-    let Some(door) = door else { return builder };
-    let endpoint = ProxyEndpoint { host: door.ip().to_string(), port: door.port().to_string() };
-    let builder = crate::switches::without_peer_connections(builder).with_proxy_config(ProxyConfig::Socks5(endpoint));
-    webrtc::kept_to(builder, door)
 }
 
 #[cfg(test)]

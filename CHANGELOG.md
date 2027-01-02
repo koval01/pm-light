@@ -24,6 +24,8 @@ A fixed vulnerability is always listed, with its advisory.
   again over the new one now.
 - The way through Tor for Proton's check that a person is signing in now closes with the page, along with every
   connection through it. Before, connections already open went on, and it stayed open when the page could not be shown.
+- That way now asks for a password, new each time the page opens. Before, another program on the computer could use it to
+  reach Proton, and nothing else, for as long as the page was open.
 
 ### Added
 
