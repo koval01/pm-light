@@ -8,7 +8,7 @@ use std::{
 
 fn album(count: usize) -> String {
     (0..count).fold(String::new(), |mut html, at| {
-        let _ = write!(html, r#"<img src="https://a.example/p/{at:07}">"#);
+        let _ = write!(html, r#"<img src="https://example.com/p/{at:07}">"#);
         html
     })
 }
@@ -17,7 +17,10 @@ fn album(count: usize) -> String {
 fn each_picture_is_listed_once_in_the_order_it_comes() {
     let html = format!("{}{}", album(3), album(2));
     let urls: Vec<String> = protect(&html).protection.images.into_iter().map(|image| image.url).collect();
-    assert_eq!(urls, ["https://a.example/p/0000000", "https://a.example/p/0000001", "https://a.example/p/0000002"]);
+    assert_eq!(
+        urls,
+        ["https://example.com/p/0000000", "https://example.com/p/0000001", "https://example.com/p/0000002"]
+    );
 }
 
 /// Each address was compared with every one before it: 1.8 thousand million times for this mail.
