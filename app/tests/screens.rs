@@ -22,6 +22,8 @@ mod ui {
     slint::include_modules!();
 }
 use ui::*;
+#[path = "screens/print_page.rs"]
+mod print_page;
 
 use image::{Rgba, RgbaImage};
 use slint::{
@@ -1116,6 +1118,7 @@ fn the_window_looks_as_it_did() {
     app.hide().expect("hidden");
     problems.extend(journal_window(&window));
     problems.extend(dns_window(&window));
+    problems.extend(print_page::pictures(&window));
     problems.extend(preview_window(&window));
     problems.extend(menu_window(&window));
 
