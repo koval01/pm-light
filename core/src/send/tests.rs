@@ -1,4 +1,5 @@
 use super::*;
+use crate::crypto::session_key::Algorithm;
 
 fn outgoing() -> Outgoing {
     Outgoing {
@@ -80,7 +81,7 @@ fn encryption_is_off_only_by_a_good_key_that_says_so() {
 fn a_letter_calls_its_files_signed_only_when_every_one_is() {
     let file = |signed| Uploaded {
         id: "1".into(),
-        session_key: RawSessionKey { key: vec![0; 32], algorithm: "aes256" },
+        session_key: RawSessionKey { key: vec![0; 32].into(), algorithm: Algorithm::Aes256 },
         signed,
     };
     assert_eq!(signature_mode(&[]), 1);

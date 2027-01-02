@@ -3,7 +3,7 @@
 //! Anyone who has a person's public key, which is everyone, can encrypt a file to them: that it opens says nothing of
 //! who made it. Only the signature does.
 
-use super::{Attachment, Message, Result, Service, on_worker};
+use super::{Attachment, Error, Message, Result, Service, on_worker};
 use crate::crypto::SignatureStatus;
 
 impl Service {
@@ -21,6 +21,15 @@ impl Service {
             log::warn!("a file's signature does not fit it");
         }
         Ok((data, signature))
+    }
+
+    /// The file, to go on in a letter of the person's own. Their signature is made over it anew and vouches for it, so
+    /// one whose own signature does not fit does not go: whoever gets it would see nothing but a good signature.
+    pub async fn attachment_to_forward(&self, message: &Message, file: &Attachment) -> Result<Vec<u8>> {
+        match self.checked_attachment(message, file).await? {
+            (_, SignatureStatus::Invalid) => Err(Error::other("This file is not what its sender signed")),
+            (data, _) => Ok(data),
+        }
     }
 
     /// What a file with no signature is called here is for the caller to judge: forwarded files have none.
