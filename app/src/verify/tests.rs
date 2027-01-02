@@ -1,4 +1,15 @@
 use super::*;
+use slint::PlatformError;
+use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+use slint::platform::{Platform, WindowAdapter};
+
+struct Headless;
+
+impl Platform for Headless {
+    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, PlatformError> {
+        Ok(MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer))
+    }
+}
 
 fn parsed(url: &str) -> Url {
     Url::parse(url).unwrap_or_else(|_| panic!("{url}"))
@@ -96,7 +107,7 @@ fn each_page_has_its_own_secret_and_only_its_script_knows_it() {
 /// The door through Tor is let go of with what the page was asked for: it stayed open behind an empty screen.
 #[test]
 fn a_page_that_cannot_be_made_again_is_given_up() {
-    i_slint_backend_testing::init_no_event_loop();
+    slint::platform::set_platform(Box::new(Headless)).expect("the first platform on this thread");
     let app = App::new().expect("the window");
     let page = parsed("https://verify.proton.me/");
     ASKED.set(Some(Asked { page, nonce: NONCE.to_string(), door: None, report: Rc::new(|_| ()) }));
