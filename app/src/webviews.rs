@@ -134,20 +134,20 @@ impl Held {
 }
 
 /// GTK lays the page out again, whenever it chooses, at the size of its own window, which keeps the size the page was
-/// made at. So each time it does, the page is given the size of its place once more.
+/// made at, and gives a hidden page none. So each time, and as it is shown, the page is given its place's size again.
 #[cfg(target_os = "linux")]
 fn hold_to_its_place(view: &wry::WebView) -> std::rc::Rc<std::cell::Cell<Option<(i32, i32)>>> {
-    use gtk::prelude::{ObjectExt as _, WidgetExt as _};
+    use gtk::prelude::{Cast as _, WidgetExt as _};
     use wry::WebViewExtUnix as _;
     let wanted = std::rc::Rc::new(std::cell::Cell::new(None));
-    let page = view.webview();
+    let (page, want) = (view.webview().upcast::<gtk::Widget>(), wanted.clone());
+    let hold = move |page: &gtk::Widget| {
+        let Some((width, height)) = want.get() else { return };
+        page.size_allocate(&gtk::Allocation::new(0, 0, width, height));
+    };
+    page.connect_map(hold.clone());
     if let Some(window) = page.toplevel() {
-        let (page, want) = (page.downgrade(), wanted.clone());
-        window.connect_size_allocate(move |_, _| {
-            if let (Some(page), Some((width, height))) = (page.upgrade(), want.get()) {
-                page.size_allocate(&gtk::Allocation::new(0, 0, width, height));
-            }
-        });
+        window.connect_size_allocate(gtk::glib::clone!(@weak page => move |_, _| hold(&page)));
     }
     wanted
 }

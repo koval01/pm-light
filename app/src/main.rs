@@ -284,7 +284,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     window_check::run_if_asked(&app);
     #[cfg(target_os = "linux")]
     if gtk_started {
-        gtk_loop::pump();
+        gtk_loop::pump(&app);
     }
     memory::start(&app);
     view::remember_scale(&app);
