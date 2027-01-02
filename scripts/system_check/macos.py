@@ -105,9 +105,6 @@ def clear():
 
 def prepare():
     dark(on=False)
-    # On GitHub's Intel Macs with macOS 26 the system's service for icons does not answer, and with it neither the Dock nor
-    # any dialog comes: the app stood in `-[NSAlert init]`, waiting for it. It starts again by itself.
-    subprocess.run(["sudo", "-n", "killall", "iconservicesd", "iconservicesagent"], capture_output=True, check=False)
     # Whether the Dock takes a program of Apple's own: on GitHub's Intel Macs with macOS 26 it did not take the app.
     subprocess.run(["open", "-a", "TextEdit"], check=False)
     began = time.monotonic()

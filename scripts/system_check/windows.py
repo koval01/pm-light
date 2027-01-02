@@ -48,6 +48,16 @@ def installed(program):
 def clear():
     """Windows 11 opens a console that asks to install its Linux, minutes after the start and over everything."""
     subprocess.run(["taskkill", "/F", "/IM", "wsl.exe"], capture_output=True, check=False)
+    window = None
+    while True:
+        # Its window stays when it has ended.
+        window = user32.FindWindowExW(None, window, "CASCADIA_HOSTING_WINDOW_CLASS", None)
+        if not window:
+            return
+        text = ctypes.create_unicode_buffer(200)
+        user32.GetWindowTextW(wintypes.HWND(window), text, 200)
+        if "wsl" in text.value.lower():
+            user32.PostMessageW(wintypes.HWND(window), CLOSE, 0, 0)
 
 
 def prepare():
@@ -60,7 +70,11 @@ foreach ($rule in @('Edge', 'HideFirstRunExperience'), @('Windows\OOBE', 'Disabl
   $key = "HKLM:\SOFTWARE\Policies\Microsoft\$($rule[0])"
   New-Item $key -Force | Out-Null
   Set-ItemProperty $key $rule[1] 1 -Type DWord
-}"""
+}
+# Whatever starts wsl.exe starts a program without a window instead (see `clear`).
+$key = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'
+New-Item $key -Force | Out-Null
+Set-ItemProperty $key Debugger 'systray.exe'"""
     )
     move(500, 400)
     for _ in range(4):
