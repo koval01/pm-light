@@ -63,8 +63,12 @@ holds the rules that bind people as well.
 - Never weaken a check to get green: no `#[ignore]`, no `#[allow]`, no `continue-on-error`, no lowered threshold, no
   skipped test, no `--no-verify`, no disabled CI job, no bypassed branch rule. A red check is fixed or reported, never
   silenced. A lint exception is `#[expect(..., reason = "...")]` at the one place it is needed, with the person's yes.
-- No `unsafe` unless it is shown that there is no other way. Each block has a `// SAFETY:` comment and the person's yes,
-  and `app/tests/structure.rs` counts it.
+- No `unsafe` in our code outside tests, and no direct call into the system: both belong in known crates, which
+  thousands of programmers read and run. Neither speed, nor memory, nor convenience is a reason for one. The compiler
+  refuses it (`deny(unsafe_code)` in the app, `forbid` in the core). What is left is a debt to be paid off, listed in
+  `app/tests/structure.rs`: no file and no block is added to it, and its numbers only go down. Where no crate does what
+  is needed, the thing is done another way or not at all; the person alone may decide otherwise, for one named block
+  that keeps a protection.
 - Every new reader of outside input has limits on size, depth and count, tests of what it refuses as well as what it
   takes, a fuzz target, and nothing `scripts/mutants.sh` can change unnoticed on its guarding lines.
 - Checks fail closed. In doubt, refuse.

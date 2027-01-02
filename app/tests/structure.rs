@@ -7,6 +7,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[path = "structure/unsafe_code.rs"]
+mod unsafe_code;
+
 /// Past this a file is split before more is added to it, in Rust and in Slint alike (`AGENTS.md`, "AI").
 const MOST_LINES: usize = 300;
 
@@ -16,7 +19,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("app/ui/app.slint", 3414),
     ("app/src/view.rs", 1254),
     ("app/ui/settings.slint", 1179),
-    ("app/src/composer.rs", 821),
+    ("app/src/composer.rs", 805),
     ("app/ui/say.slint", 671),
     ("app/ui/auth.slint", 607),
     ("core/src/search.rs", 577),
@@ -53,7 +56,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("core/src/html/hints.rs", 363),
     ("app/src/settings/filter_pages.rs", 360),
     ("app/src/soak.rs", 325),
-    ("app/src/main.rs", 321),
+    ("app/src/main.rs", 309),
     ("app/src/soak/actions.rs", 308),
     ("app/src/settings/rows.rs", 332),
     ("app/src/settings/program_pages.rs", 331),
@@ -76,75 +79,6 @@ fn the_proofs_are_off_unless_a_build_asks() {
         assert!(!read(maker).contains("proofs"), "{maker} builds with the proofs");
     }
 }
-
-/// The files where `unsafe` has been read and each block says why it is sound: how many blocks each has, and why no
-/// safe way does the same. The numbers may only go down. The core has none, and forbids it.
-const UNSAFE_READ: &[(&str, usize, &str)] = &[
-    ("app/src/idle.rs", 2, "Windows tells how long nobody touched the computer only through its C interface"),
-    (
-        "app/src/incoming.rs",
-        3,
-        "links opened with the app come to a method of winit's delegate, and adding one is the Objective-C runtime's C call",
-    ),
-    (
-        "app/src/mail_picture/check/ending.rs",
-        3,
-        "ending a process on Windows is a C call; for the picture check alone, and a program started for it would be worse",
-    ),
-    (
-        "app/src/mail_picture/macos.rs",
-        5,
-        "AppKit and WebKit calls that objc2 marks unsafe, as their pointers and options may be wrong",
-    ),
-    ("app/src/mail_picture/windows.rs", 1, "a call on WebView2's interface, every one of which its crate marks unsafe"),
-    ("app/src/mail_view/layer.rs", 3, "WebKit's snapshot and AppKit's PNG, which objc2 marks unsafe"),
-    (
-        "app/src/memory.rs",
-        7,
-        "reading a process's memory and its name are C calls, and no crate already here wraps them",
-    ),
-    ("app/src/memory/freed.rs", 1, "mimalloc's own call to give memory back, which its crate does not wrap"),
-    (
-        "app/src/memory/system_heap.rs",
-        2,
-        "the C libraries' own calls to give memory back, which no crate already here wraps",
-    ),
-    ("app/src/menu.rs", 1, "sending an editing action to the page, whose selector objc2 cannot check"),
-    ("app/src/modal.rs", 3, "the window's handle comes as a bare pointer, and a sheet on Windows is made of C calls"),
-    ("app/src/notifications.rs", 1, "the name Windows shows notifications under is set by a C call"),
-    (
-        "app/src/notifications/pressed/macos.rs",
-        1,
-        "the system tells of a pressed notification only to an Objective-C delegate, and making a class is unsafe in objc2",
-    ),
-    (
-        "app/src/print_paper/panel.rs",
-        1,
-        "the print panel is put up by a call objc2 marks unsafe, as a delegate's selector may be wrong",
-    ),
-    (
-        "app/src/print_paper/panel/sheets.rs",
-        6,
-        "AppKit prints what a view of the app's draws, and PDFKit reads a file only through calls objc2 marks unsafe",
-    ),
-    (
-        "app/src/protection.rs",
-        6,
-        "the system's own protections of a process are C calls, and Rust marks taking a variable away unsafe",
-    ),
-    (
-        "app/src/session/touch_id.rs",
-        5,
-        "a key of the Mac's chip is taken back only by a C call, and objc2 marks Touch ID's framework unsafe",
-    ),
-    (
-        "app/src/switches.rs",
-        2,
-        "WebKit's switches are private, so no crate has them: each is asked about before it is sent",
-    ),
-    ("app/src/tray.rs", 2, "muda opens a menu at a window given as a bare pointer"),
-    ("app/src/webviews/ends.rs", 2, "calls on WebView2's interface, every one of which its crate marks unsafe"),
-];
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -242,62 +176,6 @@ fn the_list_of_long_files_holds_only_long_files_that_exist() {
         assert!(lines > MOST_LINES, "{name} is short enough now: take it off the list");
         assert!(*then > MOST_LINES, "{name} was never long");
     }
-}
-
-/// The blocks of `unsafe` in a file's code, and those of them whose comment above gives no reason.
-fn unsafe_blocks(text: &str) -> (usize, Vec<usize>) {
-    let lines: Vec<&str> = text.lines().collect();
-    let (mut blocks, mut unexplained) = (0, Vec::new());
-    for (at, line) in lines.iter().enumerate() {
-        if line.trim_start().starts_with("//") || !line.contains("unsafe {") {
-            continue;
-        }
-        blocks += line.matches("unsafe {").count();
-        let above = lines.iter().take(at).rev().map(|line| line.trim_start());
-        let mut comment = above.take_while(|line| line.starts_with("//") || line.starts_with("#["));
-        if !comment.any(|line| line.contains("Safety:")) {
-            unexplained.push(at + 1);
-        }
-    }
-    (blocks, unexplained)
-}
-
-#[test]
-fn unsafe_stays_where_it_was_read() {
-    let sources = sources().expect("the sources");
-    let mut problems = Vec::new();
-    for (name, text) in sources.iter().filter(|(name, _)| !is_test_file(name)) {
-        let (blocks, unexplained) = unsafe_blocks(text);
-        let read = UNSAFE_READ.iter().find(|(file, ..)| file == name).map_or(0, |(_, count, _)| *count);
-        if blocks > read {
-            problems.push(format!("{name}: {blocks} blocks, {read} read. First prove that no safe way does the same"));
-        } else if blocks < read {
-            problems.push(format!("{name}: {blocks} blocks left, so lower its number"));
-        }
-        if read == 0 && text.lines().any(|line| !line.trim_start().starts_with("//") && line.contains("unsafe ")) {
-            problems.push(format!("{name}: unsafe in a file not read for it"));
-        }
-        problems.extend(unexplained.iter().map(|line| format!("{name}:{line}: no `Safety:` comment")));
-    }
-    for (name, _, reason) in UNSAFE_READ {
-        if !sources.iter().any(|(file, _)| file == name) || reason.is_empty() {
-            problems.push(format!("{name}: gone, or listed without a reason"));
-        }
-    }
-    assert!(problems.is_empty(), "{problems:#?}");
-}
-
-#[test]
-fn a_block_is_counted_and_its_comment_looked_for() {
-    let explained = "// Safety: takes nothing.\n// nosemgrep: x\nlet a = unsafe { f() };\n";
-    assert_eq!(unsafe_blocks(explained), (1, Vec::new()));
-    assert_eq!(unsafe_blocks("let a = 1;\nlet b = unsafe { f() };\n// unsafe { g() }\n"), (1, vec![2]));
-}
-
-#[test]
-fn the_core_forbids_unsafe() {
-    let core = fs::read_to_string(root().join("core/src/lib.rs")).expect("the core");
-    assert!(core.contains("#![cfg_attr(not(test), forbid(unsafe_code))]"), "the core forbids unsafe code");
 }
 
 /// X11 refuses a window with no size, and GTK ends the program over it. `webviews::area` gives every webview a

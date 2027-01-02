@@ -1,5 +1,7 @@
 //! macOS: the sheets go into the system's own print panel, where the person chooses the paper.
 
+#![expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: a call objc2 marks unsafe")]
+
 use super::Job;
 use crate::{App, modal};
 use objc2::MainThreadMarker;

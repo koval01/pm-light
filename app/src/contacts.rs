@@ -103,7 +103,7 @@ pub fn open(service: &Arc<Service>, app: &App) {
     if OPEN.with_borrow(Option::is_some) {
         return;
     }
-    let Ok(window) = ContactsWindow::new() else { return };
+    let Ok(window) = modal::over(app.window(), ContactsWindow::new) else { return };
     crate::look::dress(&window.global::<crate::Theme>());
     window.set_own_close(cfg!(target_os = "macos"));
     window.on_dismissed(close);

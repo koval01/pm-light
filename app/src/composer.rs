@@ -461,17 +461,16 @@ fn show(service: &Arc<Service>, state: ComposeState) {
         });
         return;
     }
-    let Ok(window) = ComposeWindow::new() else { return };
+    let Some(app) = actions::main_window() else { return };
+    let Ok(window) = modal::over(app.window(), ComposeWindow::new) else { return };
     crate::look::dress(&window.global::<crate::Theme>());
     let from = state.from.clone().or_else(|| service.addresses().first().map(|address| address.email.clone()));
     window.set_from(from.unwrap_or_default().as_str().into());
     window.set_own_close(cfg!(target_os = "macos"));
     window.set_subject(state.subject.as_str().into());
     window.set_show_copies(!state.cc.is_empty() || !state.bcc.is_empty());
-    if let Some(app) = actions::main_window() {
-        let (width, height) = if service.habits().wide_composer { (f32::MAX, f32::MAX) } else { (WIDTH, HEIGHT) };
-        window.window().set_size(modal::fitted(&app, width, height));
-    }
+    let (width, height) = if service.habits().wide_composer { (f32::MAX, f32::MAX) } else { (WIDTH, HEIGHT) };
+    window.window().set_size(modal::fitted(&app, width, height));
     let people = People::new(&state.to, &state.cc, &state.bcc);
     let begins_at_top = people.is_empty();
     window.set_plain(state.plain);

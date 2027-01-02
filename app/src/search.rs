@@ -136,7 +136,7 @@ fn open_builder(service: &Arc<Service>, app: &App) {
     if BUILDER.with_borrow(Option::is_some) {
         return;
     }
-    let Ok(window) = SearchBuilder::new() else { return };
+    let Ok(window) = modal::over(app.window(), SearchBuilder::new) else { return };
     crate::look::dress(&window.global::<crate::Theme>());
     let form = Form::read(&app.get_query_text());
     window.set_words(form.words.as_str().into());
