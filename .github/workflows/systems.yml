@@ -27,38 +27,54 @@ env:
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
+    name: Build for ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
-        # The oldest of each kind: what it builds has to run on the newer ones too.
-        os: [macos-15, macos-15-intel, windows-2022]
+        # On the oldest of each kind: what it builds has to run on the newer ones too. The program for Intel Macs is
+        # built on Apple Silicon: GitHub's Intel machine was not done after fifty minutes.
+        include:
+          - { os: macos-15, target: aarch64-apple-darwin }
+          - { os: macos-15, target: x86_64-apple-darwin }
+          - { os: windows-2022, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env:
+      OUT: target/${{ matrix.target }}/debug
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          key: ${{ matrix.target }}
           cache-on-failure: true
       # The words of the check are in a debug build alone (app/src/system_check.rs).
       - name: Build
-        run: cargo build --locked -p pm-light
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup target add "$TARGET"
+          cargo build --locked -p pm-light --target "$TARGET"
       - name: Sign for macOS
         if: runner.os == 'macOS'
-        run: scripts/sign-local.sh target/debug/pm-light
+        run: scripts/sign-local.sh "$OUT/pm-light"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: program-${{ matrix.os }}
+          name: program-${{ matrix.target }}
           if-no-files-found: error
           retention-days: 3
           path: |
-            target/debug/pm-light
-            target/debug/pm-light.exe
+            ${{ env.OUT }}/pm-light
+            ${{ env.OUT }}/pm-light.exe
       # Last: a button that moved fails the run, and what the systems show is still worth seeing.
       - name: The check's own tests
-        run: cargo test --locked -p pm-light --bin pm-light system_check
+        if: matrix.target != 'x86_64-apple-darwin'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cargo test --locked -p pm-light --bin pm-light --target "$TARGET" system_check
 
   check:
     name: ${{ matrix.os }}
@@ -68,13 +84,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, program: macos-15 }
-          - { os: macos-26, program: macos-15 }
-          - { os: macos-15-intel, program: macos-15-intel }
-          - { os: macos-26-intel, program: macos-15-intel }
-          - { os: windows-2022, program: windows-2022 }
-          - { os: windows-2025, program: windows-2022 }
-          - { os: windows-11-arm, program: windows-2022 }
+          - { os: macos-15, program: aarch64-apple-darwin }
+          - { os: macos-26, program: aarch64-apple-darwin }
+          - { os: macos-15-intel, program: x86_64-apple-darwin }
+          - { os: macos-26-intel, program: x86_64-apple-darwin }
+          - { os: windows-2022, program: x86_64-pc-windows-msvc }
+          - { os: windows-2025, program: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm, program: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
