@@ -40,7 +40,7 @@ until_so() { local tries=$1; shift; for _ in $(seq "$tries"); do "$@" && return 
 until_so 60 inside true || { drive shot "$seen/no-start.png"; say "no answer over ssh"; exit 1; }
 say "the machine answers"
 inside 'sudo cloud-init status --wait >/dev/null; sudo pacman -Syu --noconfirm --needed plasma-desktop plasma-workspace \
-    sddm konsole xorg-xwayland noto-fonts gnome-keyring \
+    sddm konsole xorg-xwayland xorg-xlsclients noto-fonts gnome-keyring \
     cairo dbus fontconfig gcc-libs gdk-pixbuf2 glib2 glibc gtk3 hicolor-icon-theme libayatana-appindicator libsoup3 \
     libxkbcommon libxkbcommon-x11 pango webkit2gtk-4.1' > "$seen/install.txt" 2>&1 || { tail -30 "$seen/install.txt"; exit 1; }
 say "the desktop is installed"
@@ -66,12 +66,18 @@ sleep 15
 drive shot "$seen/3-app.png"
 inside 'systemctl --user status app --no-pager; free -m' | tee "$seen/app.txt" || true
 say "the app was started"
-drive keys tab; drive type person; sleep 1; drive shot "$seen/4-typed.png"
-drive click 640 400; sleep 2; drive shot "$seen/5-clicked.png"
-# The panel's right corner: the tray's arrow, then the clock.
-drive click 1230 780; sleep 3; drive shot "$seen/6-corner.png"; drive keys esc
+inside 'xlsclients -l 2>/dev/null || echo "no xlsclients"; for name in $(ls /proc/$(pgrep -x pm-light)/fd); do readlink /proc/$(pgrep -x pm-light)/fd/$name; done | sort | uniq -c | head -40; ss -xp 2>/dev/null | grep pm-light | head -20' | tee "$seen/window.txt" || true
+# The second half of a switch in the app, the arrow beside the tray, the app's icon in it, and the window's own button.
+drive click 759 311; sleep 2; drive shot "$seen/4-switch.png"
+drive click 1129 768; sleep 3; drive shot "$seen/5-arrow.png"; drive keys esc; sleep 1
+drive click 1041 776; sleep 3; drive shot "$seen/6-tray.png"; drive keys esc; sleep 1
+drive shot "$seen/6b-after.png"
 inside 'notify-send -a Trial "A notice" "of the trial" 2>/dev/null || gdbus call --session --dest org.freedesktop.Notifications \
     --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.Notify Trial 0 "" "A notice" "of the trial" "[]" "{}" 5000' || true
 sleep 1; drive shot "$seen/7-notice.png"
-inside 'systemctl --user is-active app; systemctl --user is-active xdg-desktop-portal; coredumpctl list --no-pager 2>/dev/null | tail -5' | tee "$seen/after.txt" || true
+# The same as an X11 program, through XWayland.
+inside 'systemctl --user stop app; systemd-run --user --unit=appx -E WAYLAND_DISPLAY= pm-light'; sleep 12
+drive shot "$seen/8-through-xwayland.png"
+inside 'xlsclients -l' | tee "$seen/window-x.txt" || true
+inside 'systemctl --user is-active appx; systemctl --user is-active xdg-desktop-portal; coredumpctl list --no-pager 2>/dev/null | tail -5' | tee "$seen/after.txt" || true
 say "done"
