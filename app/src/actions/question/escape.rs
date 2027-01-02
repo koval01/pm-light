@@ -15,7 +15,7 @@ const ESCAPE: &str = "\u{1b}";
 pub fn answers_with(no: &str) {
     let no = no.to_string();
     DispatchQueue::main().exec_async(move || {
-        let given = super::main_window().is_some_and(|app| give(&app, &no));
+        let given = crate::actions::main_window().is_some_and(|app| give(&app, &no));
         if !given {
             log::warn!("a question has no button for Escape");
         }

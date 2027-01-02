@@ -1,8 +1,7 @@
 //! What a person can do to the open message. Each goes through the same core calls as the app in
 //! `main`, so the rules, such as what may move where, are not written twice.
 
-#[cfg(target_os = "macos")]
-mod escape;
+mod question;
 
 use crate::{App, Auth, composer, preview, reader, tray, view};
 use parking_lot::Mutex;
@@ -16,7 +15,8 @@ use pm_light_core::{
     safety,
     timing::SnoozeChoice,
 };
-use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
+use question::asked;
+use rfd::{FileDialog, MessageLevel};
 use slint::{ComponentHandle, Weak};
 use std::{path::Path, sync::Arc};
 
@@ -89,32 +89,6 @@ where
             }
         }
     });
-}
-
-fn asked(level: MessageLevel, title: &str, text: &str, yes: &str, no: &str) -> bool {
-    if crate::checks::refuses("a question to the person") {
-        return false;
-    }
-    let window = main_window();
-    let mut dialog = MessageDialog::new();
-    // With a parent this is a sheet. Without one macOS shows it from another process, and the whole
-    // program stops behind an alert that may not even be in front.
-    if let Some(window) = &window {
-        dialog = dialog.set_parent(&window.window().window_handle());
-        #[cfg(target_os = "macos")]
-        escape::answers_with(no);
-    }
-    let answer = dialog
-        .set_level(level)
-        .set_title(title)
-        .set_description(text)
-        .set_buttons(MessageButtons::OkCancelCustom(yes.to_string(), no.to_string()))
-        .show();
-    match answer {
-        MessageDialogResult::Custom(chosen) => chosen == yes,
-        MessageDialogResult::Ok => true,
-        _ => false,
-    }
 }
 
 /// The system's dialog for files, unless a check is running, which no one would answer.
