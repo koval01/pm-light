@@ -73,8 +73,8 @@ fn a_button_is_pressed_through_its_hint() {
     let window = app.window();
     let come = |position| window.dispatch_event(WindowEvent::PointerMoved { position });
 
-    // The button for a new message stands at the right of the list's head.
-    let button = (300..500_u16)
+    // The button for a new message stands at the right of the list's head, which has the whole width without a mail.
+    let button = (300..900_u16)
         .step_by(8)
         .map(|x| LogicalPosition::new(f32::from(x), 80.0))
         .find(|place| {
