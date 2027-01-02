@@ -55,7 +55,7 @@ const WAYS_OUT: &[(&str, &[&str], &str)] = &[
     ),
     (
         "with_proxy_config",
-        &["app/src/verify.rs", "app/src/webviews.rs"],
+        &["app/src/verify/webrtc.rs", "app/src/webviews.rs"],
         "Proton's page through Tor, and the app's own pages to the door to nowhere",
     ),
     (
