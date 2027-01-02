@@ -39,6 +39,8 @@ impl Kept {
 #[derive(Default)]
 struct Proton {
     draft: Value,
+    /// How many drafts were made, each by a save that named none.
+    made: usize,
     files: BTreeMap<String, Kept>,
     uploads: usize,
     /// The files there were when the letter went, and what it went with.
@@ -54,6 +56,7 @@ impl Proton {
         let path = request.path.split('?').next().unwrap();
         let reply = match (request.method.as_str(), path) {
             ("POST", "/mail/v4/messages") | ("PUT", "/mail/v4/messages/draft") => {
+                self.made += usize::from(request.method == "POST");
                 self.draft = request.json();
                 let files: Vec<Value> = self.files.iter().map(|(id, file)| file.as_json(id)).collect();
                 json!({"Code": 1000, "Message": {"ID": "draft", "Attachments": files}})
@@ -136,13 +139,26 @@ impl Post {
     }
 
     fn send(&self, state: &ComposeState, options: SendOptions) -> Result<String> {
-        let (service, state) = (self.service.clone(), state.clone());
-        finishes(async move { service.send_composed(&state, options).await })
+        self.send_from(&mut state.clone(), options)
     }
 
     fn save(&self, state: &ComposeState) -> Result<SavedDraft> {
-        let (service, state) = (self.service.clone(), state.clone());
-        finishes(async move { service.save_draft(&state).await })
+        self.save_from(&mut state.clone())
+    }
+
+    /// As the composer does: the letter it keeps learns of its draft.
+    fn send_from(&self, state: &mut ComposeState, options: SendOptions) -> Result<String> {
+        let (service, mut letter) = (self.service.clone(), state.clone());
+        let (sent, letter) = finishes(async move { (service.send_composed(&mut letter, options).await, letter) });
+        *state = letter;
+        sent
+    }
+
+    fn save_from(&self, state: &mut ComposeState) -> Result<SavedDraft> {
+        let (service, mut letter) = (self.service.clone(), state.clone());
+        let (saved, letter) = finishes(async move { (service.save_draft(&mut letter).await, letter) });
+        *state = letter;
+        saved
     }
 
     fn sent(&self) -> Sent {
@@ -428,6 +444,29 @@ fn a_letter_refused_at_the_last_step_can_be_sent_again_with_its_files() {
     assert!(post.service.staged.lock().is_empty(), "a sent file is not kept in memory");
 }
 
+/// Each try that failed once its draft was made left that draft behind, and the next made another.
+#[test]
+fn a_new_letter_tried_again_stays_one_draft() {
+    let post = post();
+    let mut state = ComposeState { files: vec![post.file("1.txt", "", b"1")], ..letter("x") };
+    post.proton.lock().uploads_left = Some(0);
+    assert!(post.save_from(&mut state).is_err());
+    assert_eq!(state.draft_id.as_deref(), Some("draft"), "the save failed after the draft was made");
+    post.save_from(&mut state).unwrap();
+    assert_eq!(post.proton.lock().made, 1);
+}
+
+#[test]
+fn a_new_letter_sent_again_goes_from_the_same_draft() {
+    let post = post();
+    let mut state = letter("x");
+    post.proton.lock().refuse_to_send = true;
+    assert!(post.send_from(&mut state, SendOptions::default()).is_err());
+    assert_eq!(state.draft_id.as_deref(), Some("draft"));
+    post.send_from(&mut state, SendOptions::default()).unwrap();
+    assert_eq!(post.proton.lock().made, 1);
+}
+
 #[test]
 fn someone_at_proton_whose_keys_cannot_be_used_is_never_written_to_in_the_clear() {
     let post = post();
@@ -663,7 +702,7 @@ fn each_person_is_written_to_once_and_no_time_is_named_for_none() {
     mail.cc = vec!["bob@example.org".into(), "eve@example.org".into()];
     (mail.delay_seconds, mail.expires_in) = (Some(0), Some(0));
     let service = post.service.clone();
-    finishes(async move { service.send(&mail).await }).unwrap();
+    finishes(async move { service.send(&mut mail).await }).unwrap();
     let sent = post.sent();
     let written_to: Vec<&String> = sent.package["Addresses"].as_object().unwrap().keys().collect();
     assert_eq!(written_to, ["bob@example.org", "eve@example.org"]);
@@ -676,7 +715,7 @@ fn a_letter_to_nobody_does_not_leave() {
     let mut mail = compose::to_outgoing(&letter("x"), SendOptions::default()).unwrap();
     mail.to = vec![" ".into()];
     let service = post.service.clone();
-    assert!(finishes(async move { service.send(&mail).await }).is_err());
+    assert!(finishes(async move { service.send(&mut mail).await }).is_err());
     assert!(post.proton.lock().draft.is_null(), "not even a draft is made");
 }
 

@@ -120,7 +120,7 @@ async fn run() -> Result<usize, String> {
     let mut files: Vec<OutgoingFile> =
         wanted.iter().map(|(name, data)| staged(&service, name, "application/octet-stream", data)).collect();
     files.push(staged(&service, "taken-out.txt", "text/plain", b"this must not arrive"));
-    let letter = ComposeState {
+    let mut letter = ComposeState {
         from: Some(account.clone()),
         cc: cc.clone(),
         bcc: bcc.clone(),
@@ -130,12 +130,12 @@ async fn run() -> Result<usize, String> {
     };
 
     let mut report = Report { failed: 0 };
-    let draft = service.save_draft(&letter).await.map_err(|e| format!("saving the draft: {e}"))?;
+    let draft = service.save_draft(&mut letter).await.map_err(|e| format!("saving the draft: {e}"))?;
     report.check("the draft holds three files", draft.attachments.len() == 3);
     let existing = draft.attachments.into_iter().filter(|file| file.name != "taken-out.txt").collect();
-    let letter = ComposeState { draft_id: Some(draft.id), existing, files: Vec::new(), ..letter };
+    let mut letter = ComposeState { draft_id: Some(draft.id), existing, files: Vec::new(), ..letter };
     let options = SendOptions { auto_save_contacts: Some(false), ..Default::default() };
-    service.send_composed(&letter, options).await.map_err(|e| format!("sending: {e}"))?;
+    service.send_composed(&mut letter, options).await.map_err(|e| format!("sending: {e}"))?;
     say("sent");
 
     let Some(message) = arrival(&service, &subject).await? else { return Err("it did not arrive in time".into()) };

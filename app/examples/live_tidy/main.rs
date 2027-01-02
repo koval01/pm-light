@@ -100,7 +100,7 @@ async fn run() -> Result<(), String> {
         if drafts.iter().any(|draft| draft.subject == SAMPLE_SUBJECT) {
             say("the sample draft is there already");
         } else {
-            let draft = ComposeState {
+            let mut draft = ComposeState {
                 mode: ComposeMode::New,
                 draft_id: None,
                 from: None,
@@ -115,7 +115,7 @@ async fn run() -> Result<(), String> {
                 files: Vec::new(),
                 plain: false,
             };
-            service.save_draft(&draft).await.map_err(|e| e.to_string())?;
+            service.save_draft(&mut draft).await.map_err(|e| e.to_string())?;
             say("a sample draft saved, with no recipient");
         }
     }

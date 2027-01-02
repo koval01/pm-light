@@ -140,89 +140,31 @@ impl Service {
         Ok((uploaded, attachments))
     }
 
-    pub async fn save_draft(&self, state: &ComposeState) -> Result<SavedDraft> {
+    /// Saves the letter. `state` knows its draft from the moment there is one, even when its files then fail: a next try
+    /// without it would make another.
+    pub async fn save_draft(&self, state: &mut ComposeState) -> Result<SavedDraft> {
         let mail = compose::draft_outgoing(state);
         let (id, sender, _) = self.store_draft(&mail).await?;
+        state.draft_id = Some(id.clone());
         let (_, attachments) = self.upload(&mail, &id, &sender).await?;
         self.forget_staged(&mail, &id);
         Ok(SavedDraft { id, attachments })
-    }
-
-    pub async fn compose(
-        &self,
-        mode: ComposeMode,
-        message_id: Option<&str>,
-        labels: &ComposeLabels,
-    ) -> Result<ComposeState> {
-        let message = match message_id {
-            Some(id) => {
-                let opened = self.opened.lock().iter().find(|m| m.meta.id == id).cloned();
-                Some(match opened {
-                    Some(message) => message,
-                    None => self.message(id).await?,
-                })
-            }
-            None => None,
-        };
-        let starts_fresh = !matches!(mode, ComposeMode::Draft);
-        let own = self.signing_addresses(&labels.proton_footer);
-        let mut state = compose::compose_from(mode, message.as_deref(), &own, labels);
-        if self.is_plain_letter(mode, message.as_deref()) {
-            return Ok(compose::plain::into_plain(state, mode, message.as_deref(), &own, labels));
-        }
-        if starts_fresh {
-            state.body = compose::styled_first_line(&state.body, &self.habits());
-        }
-        Ok(state)
-    }
-
-    /// A new letter is as the account asks, and any other is of the type of the mail it starts from.
-    fn is_plain_letter(&self, mode: ComposeMode, message: Option<&Message>) -> bool {
-        let starts_from = message.filter(|_| mode != ComposeMode::New);
-        starts_from.map_or_else(|| self.habits().plain_drafts, |m| !m.html)
-    }
-
-    /// Whether a letter that starts from nothing is written as text.
-    pub fn new_letters_are_plain(&self) -> bool {
-        self.is_plain_letter(ComposeMode::New, None)
     }
 
     pub async fn domain_accepts_mail(&self, domain: &str) -> Result<bool> {
         self.client.dns()?.accepts_mail(domain).await
     }
 
-    /// Each address's signature as a letter carries it, with Proton's line when the account has it.
-    fn signing_addresses(&self, footer: &str) -> Vec<OwnAddress> {
-        let mut own = self.addresses();
-        if self.habits().proton_footer && !footer.is_empty() {
-            for address in &mut own {
-                address.signature = compose::with_footer(&address.signature, footer);
-            }
-        }
-        own
-    }
-
-    /// The body with the signature of the address now sending it.
-    pub fn switch_signature(&self, body: &str, email: &str, footer: &str) -> String {
-        compose::replace_signature(body, compose::signature_for(&self.signing_addresses(footer), Some(email)))
-    }
-
-    /// The same for a letter written as text, which has to name the signature it replaces.
-    pub fn switch_plain_signature(&self, body: &str, from: Option<&str>, email: &str, footer: &str) -> String {
-        let own = self.signing_addresses(footer);
-        compose::plain::replace_signature(
-            body,
-            compose::signature_for(&own, from),
-            compose::signature_for(&own, Some(email)),
-        )
-    }
-
     pub fn build_sieve(&self, filter: &SimpleFilter) -> String {
         sieve::build_sieve(filter)
     }
 
-    pub async fn send_composed(&self, state: &ComposeState, options: SendOptions) -> Result<String> {
-        self.send(&compose::to_outgoing(state, options)?).await
+    /// Sends the letter. `state` knows its draft afterwards, as after `save_draft`.
+    pub async fn send_composed(&self, state: &mut ComposeState, options: SendOptions) -> Result<String> {
+        let mut mail = compose::to_outgoing(state, options)?;
+        let sent = self.send(&mut mail).await;
+        state.draft_id = mail.draft_id;
+        sent
     }
 
     pub(super) async fn recipient_key(&self, email: String) -> Result<Recipient> {
@@ -239,7 +181,7 @@ impl Service {
     }
 
     /// Returns the ID of the sent message, which can still be recalled during the undo window.
-    pub async fn send(&self, mail: &Outgoing) -> Result<String> {
+    pub async fn send(&self, mail: &mut Outgoing) -> Result<String> {
         log::info!("sending a message");
         let mut recipients: Vec<String> = Vec::new();
         for email in mail.to.iter().chain(&mail.cc).chain(&mail.bcc) {
@@ -257,8 +199,10 @@ impl Service {
         } else {
             (mail.body.clone(), Vec::new())
         };
-        let mail = &Outgoing { body, ..mail.clone() };
-        let (id, sender, material) = self.store_draft(mail).await?;
+        let letter = Outgoing { body, ..mail.clone() };
+        let (id, sender, material) = self.store_draft(&letter).await?;
+        mail.draft_id = Some(id.clone());
+        let mail = &letter;
         let (mut uploaded, _) = self.upload(mail, &id, &sender).await?;
         for picture in pictures {
             let file = (picture.name.as_str(), picture.mime.as_str(), Some(picture.content_id.as_str()));
@@ -316,5 +260,6 @@ impl Service {
     }
 }
 
+mod beginning;
 #[cfg(test)]
 mod tests;

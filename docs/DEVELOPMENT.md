@@ -470,7 +470,12 @@ screen, and it never touches the real Keychain entries.
   and a mail that leaves the screen is let go (`let_go_of_mail`). Otherwise a conversation's id reaches Proton as a
   message's and is refused, which the long run counts.
 - **The composer's editor.** Anything entering it goes through `html::for_editor`. A `<textarea>` drops the first newline
-  of its text, so a plain letter is written with one more.
+  of its text, so a plain letter is written with one more. The page tells the letter a moment after the last key, and a
+  command of its keys comes at once: whatever it asks for goes through `ask`, which tells what was typed last first.
+- **A draft is made before anything else can fail.** `save_draft` and `send_composed` write its id into the letter they
+  are given, and the composer takes it over after a failure too: a try without it makes another draft, and Proton, which
+  refuses to send one draft twice, would send both. Saving, sending, closing and throwing away take turns (`SAVING`):
+  a save marks the letter as saved when it begins, so whoever looks without waiting is told wrong if it fails.
 - **Slint's compiler and the stack.** It walks the window's tree deep enough to overflow a 1 MB main thread, which is
   what Windows gives one: `build.rs` runs it on a thread with 64 MB. Reproduce on macOS with `ulimit -s 1024`.
 - **Linux needs `libxkbcommon-x11`.** winit opens it at run time and panics without it, before any window: the app

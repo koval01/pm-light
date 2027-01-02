@@ -41,6 +41,12 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Fixed
 
+- A letter no longer loses its last words when it is sent, saved or closed by its keys right after typing.
+- A letter that could not be sent or saved at the first try no longer leaves another draft behind with every try, and a
+  second try can no longer send it twice: it stays one draft, which Proton sends once.
+- Closing a letter that could not be saved no longer throws it away. Its window stays open and says that it is not saved.
+  While a letter is being sent, its window stays until that is over.
+- A letter thrown away while it was being saved for the first time no longer stays among the drafts.
 - On Linux with Wayland, as KDE and GNOME have it, the window of the `.deb`, the `.rpm` and the package for Arch went
   where no web engine can be put into it: the editor, a PDF and Proton's check that a person is signing in did not open.
   The window goes through XWayland now, as the Flatpak's always did.
