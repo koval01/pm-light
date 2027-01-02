@@ -65,16 +65,16 @@ impl Service {
 
     async fn hold(&self, signed: &Signed, email: &str) -> std::result::Result<Verdict, Halt> {
         let needed = needed(signed)?;
-        let (revision, next) = match needed {
+        let (revision, next, since) = match needed {
             Needed::Later(verdict) => return Ok(verdict),
-            Needed::Nothing => (1, None),
-            Needed::Place { revision, next, .. } => (revision, Some(next)),
+            Needed::Nothing => (1, None, 0),
+            Needed::Place { revision, next, claim, .. } => (revision, Some(next), claim.since()),
         };
         let name = if signed.of_domain { name::of_domain(email) } else { name::of_address(email) };
-        let mut tree = self.tree(None).await?;
+        let mut tree = self.tree(since).await?;
         let (proof, after) = match self.proofs(tree.id, &name, revision, next).await {
             Err(Error::Api { status: TREE_TOO_OLD, .. }) => {
-                tree = self.tree(Some(tree.id)).await?;
+                tree = self.tree(tree.id.saturating_add(1)).await?;
                 self.proofs(tree.id, &name, revision, next).await?
             }
             answered => answered?,
@@ -103,23 +103,24 @@ impl Service {
         Ok(self.client.get::<Reply>(&path).await?.proof)
     }
 
-    /// The newest tree, other than the one Proton just called too old.
-    async fn tree(&self, too_old: Option<u32>) -> std::result::Result<Tree, Halt> {
+    /// The newest tree, of epoch `least` or a later one: an older tree cannot show a list that came after it, and a
+    /// proof from it would make true keys look false.
+    async fn tree(&self, least: u32) -> std::result::Result<Tree, Halt> {
         let now = now_seconds();
         let mut kept = self.tree.lock().await;
         if let Some(tree) = *kept
-            && Some(tree.id) != too_old
+            && tree.id >= least
             && now.abs_diff(tree.read) < KEPT
         {
             return Ok(tree);
         }
-        let tree = self.newest_tree(now, Logs::built_in()).await?;
+        let tree = self.newest_tree(least, now, Logs::built_in()).await?;
         *kept = Some(tree);
         drop(kept);
         Ok(tree)
     }
 
-    async fn newest_tree(&self, now: u64, logs: &Logs) -> std::result::Result<Tree, Halt> {
+    async fn newest_tree(&self, least: u32, now: u64, logs: &Logs) -> std::result::Result<Tree, Halt> {
         #[derive(Deserialize)]
         #[serde(rename_all = "PascalCase")]
         struct Reply {
@@ -127,6 +128,9 @@ impl Service {
         }
         let named = self.client.get::<Reply>("/kt/epochs").await?.epochs;
         let newest = named.first().ok_or_else(|| Error::other("Proton named no tree of keys"))?;
+        if newest.id < least {
+            return Err(Error::other("Proton has no tree of keys new enough yet").into());
+        }
         Ok(Tree { id: newest.id, root: newest.check(now, logs)?, read: now })
     }
 }

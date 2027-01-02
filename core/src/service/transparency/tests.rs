@@ -134,27 +134,72 @@ fn a_tree_too_old_to_be_asked_about_is_read_anew() {
     assert!(asked.iter().any(|path| path == "/kt/epochs"), "{asked:?}");
 }
 
+/// A tree older than the list could only say that the list is not there, which would make true keys look false.
+#[test]
+fn a_tree_older_than_the_list_is_not_asked() {
+    let since = |epoch: u32| alices(move |address| address["SignedKeyList"]["MinEpochID"] = json!(epoch));
+    let asked_of = |epoch| standing(&proton(vec![(KEYS, since(epoch)), (LISTED, proof(true)), (NEXT, proof(true))]));
+    let (found, asked) = asked_of(8);
+    assert!(found.is_err(), "no verdict on the keys");
+    assert_eq!(asked, [KEYS, "/kt/epochs"]);
+    let (found, asked) = asked_of(7);
+    assert_eq!(found.unwrap(), Some(Verdict::Failed(Fault::Place)));
+    assert_eq!(asked, [KEYS, LISTED, NEXT]);
+}
+
+/// The newer tree is there by the time the older one is refused, as when another check has just read it.
+#[test]
+fn after_a_refusal_both_proofs_come_from_the_newer_tree() {
+    const NEWER: [&str; 2] = [
+        "/kt/v1/epochs/8/proof?Identifier=alice%40example.org&Revision=1",
+        "/kt/v1/epochs/8/proof?Identifier=alice%40example.org&Revision=2",
+    ];
+    let working = runtime();
+    let _inside = working.enter();
+    let asking = Arc::new(std::sync::OnceLock::<Arc<Service>>::new());
+    let known = asking.clone();
+    let server = serve(move |path, _| {
+        let (status, body) = match path {
+            KEYS => alices(|_| ()),
+            LISTED | NEXT => {
+                *known.get().unwrap().tree.try_lock().unwrap() = Some(kept(8, now_seconds()));
+                refusal(422, 2001)
+            }
+            _ if NEWER.contains(&path) => proof(true),
+            _ => refusal(404, 2501),
+        };
+        Some((status, body.to_string()))
+    });
+    let (service, _) = mailbox_at(&server.base);
+    working.block_on(async { *service.tree.lock().await = Some(kept(7, now_seconds())) });
+    assert!(asking.set(service.clone()).is_ok());
+    let standing = working.block_on(service.standing_of("alice@example.org"));
+    assert_eq!(standing.unwrap(), Some(Verdict::Failed(Fault::Place)), "the proofs were read");
+    let asked = server.seen.lock().clone();
+    assert!(NEWER.iter().all(|path| asked.iter().any(|seen| seen == path)), "{asked:?}");
+}
+
 /// Whether the tree kept is still good: when it is not, this Proton names none, and that is an error.
-fn still_kept(tree: Tree, too_old: Option<u32>) -> bool {
+fn still_kept(tree: Tree, least: u32) -> bool {
     let working = runtime();
     let _inside = working.enter();
     let server = proton(vec![("/kt/epochs", (200, json!({"Code": 1000, "Epochs": []})))]);
     let (service, _): (Arc<Service>, _) = mailbox_at(&server.base);
     working.block_on(async {
         *service.tree.lock().await = Some(tree);
-        service.tree(too_old).await.is_ok_and(|found| found.id == tree.id)
+        service.tree(least).await.is_ok_and(|found| found.id == tree.id)
     })
 }
 
 #[test]
 fn a_tree_is_kept_for_two_hours() {
     let now = now_seconds();
-    assert!(still_kept(kept(7, now), None));
-    assert!(still_kept(kept(7, now), Some(6)));
-    assert!(still_kept(kept(7, now - KEPT + 60), None));
-    assert!(!still_kept(kept(7, now), Some(7)), "Proton called it too old");
-    assert!(!still_kept(kept(7, now - KEPT), None));
-    assert!(!still_kept(kept(7, now + KEPT + 60), None), "the clock was set back");
+    assert!(still_kept(kept(7, now), 0));
+    assert!(still_kept(kept(7, now), 7));
+    assert!(still_kept(kept(7, now - KEPT + 60), 0));
+    assert!(!still_kept(kept(7, now), 8), "it is older than what it has to show");
+    assert!(!still_kept(kept(7, now - KEPT), 0));
+    assert!(!still_kept(kept(7, now + KEPT + 60), 0), "the clock was set back");
 }
 
 #[test]
@@ -166,8 +211,9 @@ fn the_first_tree_named_is_the_newest() {
     let answer = json!({"Code": 1000, "Epochs": [epoch_as_sent(), older]});
     let server = proton(vec![("/kt/epochs", (200, answer))]);
     let (service, _) = mailbox_at(&server.base);
-    let read = |now| working.block_on(service.newest_tree(now, &logs()));
-    let tree = read(THEN + 3600).unwrap();
+    let read = |least, now| working.block_on(service.newest_tree(least, now, &logs()));
+    let tree = read(1509, THEN + 3600).unwrap();
     assert_eq!((tree.id, tree.read, tree.root.issued), (1509, THEN + 3600, root().issued));
-    assert!(matches!(read(THEN + 4 * 86_400), Err(Halt::Fault(Fault::Old))));
+    assert!(matches!(read(0, THEN + 4 * 86_400), Err(Halt::Fault(Fault::Old))));
+    assert!(matches!(read(1510, THEN + 3600), Err(Halt::Unknown(_))), "an older tree says nothing of a newer list");
 }

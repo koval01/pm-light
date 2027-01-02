@@ -30,7 +30,7 @@ fn usual() -> Proof {
 
 fn check(proof: &Proof, hash: &str, revision: u32, claim: Claim<'_>) -> Result<(), Fault> {
     let [key, name, ..] = EXAMPLES[1];
-    proof.check_by(&from_hex(key).unwrap(), &root(hash), name, revision, claim)
+    proof.check(&from_hex(key).unwrap(), &root(hash), name, revision, claim)
 }
 
 #[test]
@@ -105,16 +105,22 @@ fn a_proof_of_another_shape_is_refused() {
 fn the_place_of_another_name_is_refused() {
     let key = from_hex(EXAMPLES[1][0]).unwrap();
     let claim = Claim::Listed { list: LIST, since: SINCE };
-    assert_eq!(usual().check_by(&key, &root(LISTED), "s", REVISION, claim), Err(Fault::Place));
+    assert_eq!(usual().check(&key, &root(LISTED), "s", REVISION, claim), Err(Fault::Place));
 }
 
-/// The examples are made with a key of the draft's, and not with Proton's.
 #[test]
-fn only_protons_own_key_counts() {
-    let name = EXAMPLES[1][1];
-    let claim = Claim::Listed { list: LIST, since: SINCE };
-    assert_eq!(usual().check(&root(LISTED), name, REVISION, claim), Err(Fault::Place));
-    assert_eq!(proof(&[0, 1, 2, 3, 5]).check_never_listed(&root(NEVER), name), Err(Fault::Place));
+fn a_name_never_listed_is_proven_so() {
+    let [key, name, ..] = EXAMPLES[1];
+    let never = |steps: &[usize]| proof(steps).check_never_listed(&from_hex(key).unwrap(), &root(NEVER), name);
+    assert_eq!(never(&[0, 1, 2, 3, 5]), Ok(()));
+    assert_eq!(never(&[0, 1, 2, 3]), Err(Fault::Root));
+}
+
+#[test]
+fn a_claim_knows_its_first_epoch() {
+    assert_eq!(Claim::Listed { list: LIST, since: SINCE }.since(), SINCE);
+    assert_eq!(Claim::GivenUp { token: "00ff", since: SINCE }.since(), SINCE);
+    assert_eq!(Claim::Absent.since(), 0);
 }
 
 #[test]

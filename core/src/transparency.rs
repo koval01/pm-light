@@ -112,11 +112,22 @@ pub fn needed(signed: &Signed) -> Result<Needed<'_>, Fault> {
 impl Needed<'_> {
     /// `after` is the proof for the list that would come next.
     pub fn prove(&self, root: &Root, name: &str, proof: &Proof, after: Option<&Proof>) -> Result<Verdict, Fault> {
+        self.prove_by(&PLACES_KEY, root, name, proof, after)
+    }
+
+    fn prove_by(
+        &self,
+        key: &[u8; 32],
+        root: &Root,
+        name: &str,
+        proof: &Proof,
+        after: Option<&Proof>,
+    ) -> Result<Verdict, Fault> {
         match *self {
-            Self::Nothing => proof.check_never_listed(root, name).map(|()| Verdict::Unproven),
+            Self::Nothing => proof.check_never_listed(key, root, name).map(|()| Verdict::Unproven),
             Self::Place { revision, next, claim, then } => {
-                proof.check(root, name, revision, claim)?;
-                after.ok_or(Fault::Unreadable)?.check(root, name, next, Claim::Absent)?;
+                proof.check(key, root, name, revision, claim)?;
+                after.ok_or(Fault::Unreadable)?.check(key, root, name, next, Claim::Absent)?;
                 Ok(then)
             }
             Self::Later(verdict) => Ok(verdict),
@@ -192,8 +203,8 @@ pub fn read_for_fuzzing(bytes: &[u8]) {
     }
     if let Ok(proof) = serde_json::from_slice::<Proof>(bytes) {
         let root = Root { hash: [0; 32], issued: now };
-        let _ = proof.check(&root, "someone", 1, Claim::Listed { list: "[]", since: 1 });
-        let _ = proof.check_never_listed(&root, "someone");
+        let _ = proof.check(&PLACES_KEY, &root, "someone", 1, Claim::Listed { list: "[]", since: 1 });
+        let _ = proof.check_never_listed(&PLACES_KEY, &root, "someone");
         tree::read_for_fuzzing(&proof);
     }
     if let Ok(list) = serde_json::from_slice(bytes) {

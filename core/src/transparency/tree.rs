@@ -3,7 +3,7 @@
 //! A leaf's way down is the first 28 bytes of the name's place and the number of the list, so the lists of a name lie
 //! side by side, one after another.
 
-use super::{Fault, PLACES_KEY, Root, from_hex, sha256};
+use super::{Fault, Root, from_hex, sha256};
 use crate::crypto::vrf;
 use serde::Deserialize;
 
@@ -37,15 +37,20 @@ pub enum Claim<'a> {
     },
 }
 
-impl Proof {
-    /// `name` as Proton writes it in the tree, and `revision`, the number of the list.
-    pub fn check(&self, root: &Root, name: &str, revision: u32, claim: Claim<'_>) -> Result<(), Fault> {
-        self.check_by(&PLACES_KEY, root, name, revision, claim)
+impl Claim<'_> {
+    /// The first epoch whose tree can show it.
+    pub const fn since(&self) -> u32 {
+        match *self {
+            Self::Absent => 0,
+            Self::Listed { since, .. } | Self::GivenUp { since, .. } => since,
+        }
     }
+}
 
+impl Proof {
     /// That no list of this name was ever there.
-    pub fn check_never_listed(&self, root: &Root, name: &str) -> Result<(), Fault> {
-        self.check(root, name, 0, Claim::Absent)?;
+    pub fn check_never_listed(&self, key: &[u8; 32], root: &Root, name: &str) -> Result<(), Fault> {
+        self.check(key, root, name, 0, Claim::Absent)?;
         self.no_list_beside()
     }
 
@@ -53,7 +58,9 @@ impl Proof {
         if self.neighbors.iter().skip(TO_THE_NAME).any(Option::is_some) { Err(Fault::Root) } else { Ok(()) }
     }
 
-    fn check_by(&self, key: &[u8; 32], root: &Root, name: &str, revision: u32, claim: Claim<'_>) -> Result<(), Fault> {
+    /// `key` is the one the places of names are made with, `name` is as Proton writes it in the tree, and `revision` is
+    /// the number of the list.
+    pub fn check(&self, key: &[u8; 32], root: &Root, name: &str, revision: u32, claim: Claim<'_>) -> Result<(), Fault> {
         let proof = from_hex(&self.verifier).ok_or(Fault::Unreadable)?;
         let place = vrf::place(key, name.as_bytes(), &proof).ok_or(Fault::Place)?;
         let way = way(&place, revision).ok_or(Fault::Unreadable)?;

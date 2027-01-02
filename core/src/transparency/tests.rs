@@ -1,5 +1,5 @@
 use super::*;
-use crate::crypto::theirs::Signed;
+use crate::crypto::{theirs::Signed, vrf::tests::EXAMPLES};
 use logs::tests::{logs, logs_of};
 use serde_json::{Value, json};
 
@@ -166,4 +166,54 @@ fn nothing_is_proven_without_a_proof() {
     }
     let later = Needed::Later(Verdict::Recent);
     assert_eq!(later.prove(&root(), "alice@example.org", &no_proof(), None), Ok(Verdict::Recent));
+}
+
+/// A tree that holds nothing but these lists of the draft's example name, and its proof for the list `of`. Two lists
+/// whose numbers differ in the last bit alone lie side by side.
+fn tree_of(lists: &[(u32, &str, u32)], of: u32) -> (Root, Proof) {
+    let leaf = |revision: u32| {
+        let (_, list, since) = lists.iter().find(|(number, ..)| *number == revision)?;
+        Some(sha256(&[&sha256(&[list.as_bytes()]), &since.to_be_bytes()]))
+    };
+    let mut neighbors = vec![None; 256];
+    neighbors[255] = leaf(of ^ 1).map(|hash| crate::hex(&hash));
+    let pair = [leaf(of & !1).unwrap_or_default(), leaf(of | 1).unwrap_or_default()];
+    let place = from_hex::<64>(EXAMPLES[1][2]).unwrap();
+    let way = [&place[..28], &of.to_be_bytes()].concat();
+    let hash = (0..255).rev().fold(sha256(&[&pair[0], &pair[1]]), |hash, step: usize| {
+        let right = (way[step / 8] >> (7 - step % 8)) & 1 == 1;
+        if right { sha256(&[&[0; 32], &hash]) } else { sha256(&[&hash, &[0; 32]]) }
+    });
+    (Root { hash, issued: THEN }, Proof { neighbors, verifier: EXAMPLES[1][3].into() })
+}
+
+/// What is said of the list 2, known since epoch 5, when the tree holds `lists`.
+fn proven(lists: &[(u32, &str, u32)], after: bool) -> Result<Verdict, Fault> {
+    let signed = listed(&json!({"Revision": 2}));
+    let (root, proof) = tree_of(lists, 2);
+    let (same, next) = tree_of(lists, 3);
+    assert_eq!(root.hash, same.hash);
+    let key = from_hex(EXAMPLES[1][0]).unwrap();
+    needed(&signed).unwrap().prove_by(&key, &root, EXAMPLES[1][1], &proof, after.then_some(&next))
+}
+
+#[test]
+fn a_list_is_proven_only_as_the_newest() {
+    let listed = (2, "the list", 5);
+    assert_eq!(proven(&[listed], true), Ok(Verdict::Proven));
+    assert_eq!(proven(&[listed], false), Err(Fault::Unreadable), "nothing says that it is the newest");
+    assert_eq!(proven(&[listed, (3, "a newer one", 6)], true), Err(Fault::Root), "a newer one hides behind it");
+    assert_eq!(proven(&[(2, "another", 5)], true), Err(Fault::Root));
+    assert_eq!(proven(&[], true), Err(Fault::Root));
+}
+
+/// The draft's example is made with a key of its own, and not with Proton's.
+#[test]
+fn only_protons_own_key_counts() {
+    let (root, proof) = tree_of(&[(2, "the list", 5)], 2);
+    let (_, next) = tree_of(&[(2, "the list", 5)], 3);
+    let signed = listed(&json!({"Revision": 2}));
+    for needed in [needed(&signed).unwrap(), Needed::Nothing] {
+        assert_eq!(needed.prove(&root, EXAMPLES[1][1], &proof, Some(&next)), Err(Fault::Place));
+    }
 }
