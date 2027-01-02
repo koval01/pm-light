@@ -90,8 +90,24 @@ def installed(program):
     return inside
 
 
+def forget():
+    """Takes the app's entry out of the Keychain, where the bundle and the bare file are two programs: the system would ask
+    for a password over the window."""
+    for _ in range(10):
+        gone = subprocess.run(["security", "delete-generic-password", "-s", "org.koval-dev.pm-light"], capture_output=True, check=False)
+        if gone.returncode:
+            return
+
+
+def clear():
+    """Nothing of the system's comes over the app by itself."""
+
+
 def prepare():
     dark(on=False)
+    # On GitHub's Intel Macs with macOS 26 the system's service for icons does not answer, and with it neither the Dock nor
+    # any dialog comes: the app stood in `-[NSAlert init]`, waiting for it. It starts again by itself.
+    subprocess.run(["sudo", "-n", "killall", "iconservicesd", "iconservicesagent"], capture_output=True, check=False)
     # Whether the Dock takes a program of Apple's own: on GitHub's Intel Macs with macOS 26 it did not take the app.
     subprocess.run(["open", "-a", "TextEdit"], check=False)
     began = time.monotonic()

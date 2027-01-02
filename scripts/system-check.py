@@ -207,6 +207,7 @@ def count_on_the_icon(app):
     if MAC:
         # In a bundle the system shows the count only once the person has allowed notifications, which nobody here can.
         app.stop()
+        system.forget()
         app.path, bundled = sys.argv[1], app.path
         app.number = 0
         try:
@@ -225,6 +226,7 @@ def count_on_the_icon(app):
     expect(soon(lambda: system.badge(app.out) == plain, 10), "the count stays on the icon after the mail was read")
     if MAC:
         app.stop()
+        system.forget()
 
 
 def window_ways(app):
@@ -449,6 +451,7 @@ def main():
     lines, failed = [f"{system.name()}", ""], 0
     for number, (title, step, more) in enumerate(STEPS, 1):
         began = time.monotonic()
+        system.clear()
         try:
             if not app.runs():
                 app.number = 0

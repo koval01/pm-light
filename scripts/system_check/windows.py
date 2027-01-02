@@ -45,6 +45,11 @@ def installed(program):
     return program
 
 
+def clear():
+    """Windows 11 opens a console that asks to install its Linux, minutes after the start and over everything."""
+    subprocess.run(["taskkill", "/F", "/IM", "wsl.exe"], capture_output=True, check=False)
+
+
 def prepare():
     user32.SetProcessDPIAware()
     # Server 2022 greets with windows of its own over the app's, Edge with its first start, and Windows 11 with its
@@ -215,7 +220,8 @@ def badge(out):
         + f"""$button = Within 'Shell_TrayWnd' | Where-Object {{ $_.Current.Name -like '{NAME}*' -and $_.Current.ControlType.ProgrammaticName -eq 'ControlType.Button' -and $_.Current.BoundingRectangle.Width -gt 30 }} | Select-Object -First 1
 if ($button) {{ $r = $button.Current.BoundingRectangle; "$([int]$r.X), $([int]$r.Y), $([int]$r.Width), $([int]$r.Height)" }}"""
     )
-    return hash_of(out, f"(New-Object System.Drawing.Rectangle {place})") if place else None
+    # Server 2022 names no button: the part of the taskbar with all of them, without the clock.
+    return hash_of(out, f"(New-Object System.Drawing.Rectangle {place or '370, 728, 440, 40'})")
 
 
 def click_each(came):
