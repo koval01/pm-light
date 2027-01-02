@@ -10,16 +10,18 @@ How the app is built and why. The client is unofficial and not affiliated with P
 - The app is under the AGPL-3.0 with additional terms in `NOTICE`. The About page shows the license, the author, the
   repository and every component with its version and license, read from the repository at build time.
 - Everything is Rust. There is no JavaScript or TypeScript in the project and no Node in the build.
-- A system webview draws only what is HTML: an HTML mail, the composer's editor, a preview of a PDF, a video, a sound
-  or an SVG, a printout and Proton's verification page. Each is a child webview of its own, and the program hands each
-  the few lines of script it needs. A mail has scripts off; nothing in any of them reaches the program's state.
-- An HTML mail's webview starts with the list and stays, hidden and emptied between mails: WebKit takes about a second
-  to start. A text mail never needs it.
+- HTML mail is drawn by [Blitz](https://github.com/DioxusLabs/blitz), an HTML and CSS engine in Rust without JavaScript,
+  on a thread of its own inside the app (`core/src/page.rs`, `app/src/page_view.rs`). A mail past its limits is shown as
+  plain text. `docs/BLITZ.md` has the study that led there: the pictures, the numbers and the limits it needs.
+- A system webview draws the rest of what is HTML: the composer's editor, a preview of a PDF, a video, a sound or an SVG,
+  Proton's verification page, the printouts Blitz does not make, and mail when the person chooses the system's engine in
+  Settings. Each is a child webview of its own, and the program hands each the few lines of script it needs. A mail has
+  scripts off; nothing in any of them reaches the program's state.
+- With the system's engine chosen, the mail's webview starts with the list and stays, hidden and emptied between mails:
+  WebKit takes about a second to start. A text mail never needs an engine.
 - A webview whose engine's process ends comes back by itself, with what it showed: its owner keeps the content, and
   `webviews/ends.rs` tells it when to load the page again or make the webview again. A page that ends the engine each
   time is given up after a few tries.
-- Blitz, an HTML and CSS engine in Rust without JavaScript, was measured as the reader's engine against WebKit:
-  `docs/BLITZ.md` has the pictures, the numbers, the limits it needs and what stands before it.
 - `core/src/page/pdf.rs` puts what Blitz paints onto the sheets of a PDF, through krilla, as letters, lines and pictures
   and never as one picture. `core/src/print/paper.rs` puts the headings, the mails and the marks on paper of a given
   size. `core/src/page/sheets.rs` says where the sheets begin: never within a line, and within a picture or a table's
@@ -37,14 +39,18 @@ core/      pm-light-core: everything that is not a window. HTTP, sign-in, keys, 
 app/       pm-light: the window, tray, menu, Keychain, sync, notifications, files, links, app lock.
 app/ui/    Slint screens, icons, the logo, the dust.
 app/lang/  translations of the interface, as gettext files.
-vendor/    patched copies of softbuffer and i-slint-backend-winit, see their PATCHED.md.
-scripts/   bundling and signing on macOS, the logo, hostile-input runs in Docker.
-docs/      this, the protocol, security, and what has not been seen working yet.
+vendor/    patched copies of softbuffer, i-slint-backend-winit, wry, blitz-dom and blitz-paint, see their PATCHED.md.
+scripts/   checks, bundling and packing for each system, the logo, hostile-input runs in Docker.
+docs/      this, the protocol, security, the network, package managers, and what has not been seen working yet.
+fuzz/      fuzz targets for what strangers send, a workspace of its own.
+packaging/ what the packages for Linux and Windows are made from.
+site/      the texts and pictures of https://pm.koval-dev.org/.
 ```
 
 | What the app needs             | Where it comes from                                    |
 | ------------------------------ | ------------------------------------------------------ |
 | Window                         | Slint with winit, software renderer                    |
+| HTML mail                      | Blitz, painted on the processor, as tiles in the window |
 | Webviews                       | `wry`, as child views of the window                    |
 | Tray and menus                 | `tray-icon` and `muda`, one `muda` in the program      |
 | Notifications, autostart       | `notify-rust`, `auto-launch` with `--hidden`           |
@@ -52,18 +58,19 @@ docs/      this, the protocol, security, and what has not been seen working yet.
 | One copy at a time             | `single_instance.rs`, a local socket                   |
 | Window size and place          | `window_place.rs`, in the preferences                  |
 | Process protection             | `protection.rs`                                        |
-| Installers                     | A macOS bundle by `scripts/bundle-macos.sh`; no others |
+| Packages                       | `scripts/bundle-macos.sh`, `pack-linux.sh` (`.deb`, `.rpm`), `pack-flatpak.sh`, `pack-msix.py`; `docs/STORES.md` |
 
 ## Words
 
 `app/ui/say.slint` holds every text of the interface in English, by key, and Rust asks for text through it. The other
 languages are `app/lang/{de,es,fr,ja,pt,ru}/LC_MESSAGES/pm-light.po`, which Slint compiles in. A new key goes into
-`say.slint` and both files. `app/tests/words.rs` fails on a text with no translation, an empty one, placeholders that
+`say.slint` and all six files. `app/tests/words.rs` fails on a text with no translation, an empty one, placeholders that
 differ, and a key the code asks for that does not exist. `app/tests/english_only.rs` keeps every other file English.
 
 ## Measured on macOS
 
-Footprint in MB, with the real core and the real mailbox.
+Footprint in MB, with the real core and the real mailbox, and mail drawn by the system's engine, as it was before Blitz.
+With Blitz no WebKit process runs while mail is read; README.md, "Memory", has the figures of the long run.
 
 |                               | App | WebKit | Total               |
 | ----------------------------- | --- | ------ | ------------------- |
@@ -77,8 +84,8 @@ frame, 54 MB in all.
 What holds them down:
 
 - **Stepping through mail** opens only where the keys stop: `step_to` in `view.rs`.
-- **A steady window comes first.** `keep_to_drawing` in `mail_view.rs` turns off what a mail does not need and keeps
-  nothing on disk, and drawing stays on WebKit's GPU path.
+- **A steady window comes first.** With the system's engine, `keep_to_drawing` in `mail_view.rs` turns off what a mail
+  does not need and keeps nothing on disk, and drawing stays on WebKit's GPU path.
 - **A mail opens from what is at hand.** It goes on screen first, whole and already fitted. Its logo and the check of
   its pictures follow. The mails on either side are read ahead, and everything is kept sealed on disk: the mail, its
   files, its pictures and what Proton said about them.
@@ -95,8 +102,9 @@ What holds them down:
   jemalloc. `app/tests/memory_held.rs` opens mails of photographs on the threads the app has and
   holds them to a limit.
 
-The footer shows the RAM the app takes as the system reports it, `phys_footprint`, with WebKit's processes added. On
-Windows it shows nothing yet, and on Linux only the main process.
+The footer shows the RAM the app takes, its web engine's processes included (`memory.rs`): on macOS the footprint Activity
+Monitor shows, on Windows the private working set Task Manager shows, and on Linux the pages the app wrote and shares with
+no one. In a Flatpak the engine's processes are not under the program, and the figure is the program's alone.
 
 ## Screens
 
@@ -123,5 +131,5 @@ holds across builds: checked with a rebuild that changed the code hash.
 `scripts/check.sh` comes first in every build: `cargo deny`, clippy with the strict rules of the root `Cargo.toml`, and
 every test. `scripts/platforms.sh` runs the Linux tests and the Linux and Windows lints in Docker, which catches code
 that compiles only on macOS. `.github/workflows/build.yml` runs the checks, builds on macOS, Windows and Linux, starts
-the app on each, and keeps a picture of the screen 20 seconds later. `.github/workflows/codeql.yml` is GitHub's code
-scanning. Both run only once the code is on GitHub.
+the app on each, and keeps a picture of its screen. `.github/workflows/codeql.yml` is GitHub's code
+scanning.

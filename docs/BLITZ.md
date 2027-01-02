@@ -117,13 +117,13 @@ a screen at a time.
 
 ## In the app
 
-Built in behind a setting (Appearance, Reading). Blitz is the default since 2026-11-23, at the user's word; the
-system's web view stays one choice away. On 2026-11-23 a real
-newsletter was drawn by Blitz in a debug build on macOS: no error in the journal, no WebKit process running, and
-100 MB for the whole app, against 105 MB with WebKit and an HTML mail open by `ARCHITECTURE.md`. Scrolling,
-selecting and copying text and opening a link in the browser were tried by hand and worked. The hour-long run on CI's
-machines has read its mails with Blitz since; README.md, "Memory", has its figures. Screen readers do not reach the mail
-yet.
+Built in behind a setting (Appearance, Reading). Blitz is the default since 2026-11-23, at the user's word; the system's
+web view stays one choice away. On 2026-11-23 a real newsletter was drawn by Blitz in a debug build on macOS: no error
+in the journal, no WebKit process running, and 100 MB for the whole app, against 105 MB with WebKit and an HTML mail
+open by `ARCHITECTURE.md`. Scrolling, selecting and copying text and opening a link in the browser were tried by hand
+and worked. The hour-long run on CI's machines has read its mails with Blitz since; README.md, "Memory", has its
+figures. The app is at 0.3.0-beta.7 now, in patched copies (`vendor/blitz-dom`, `vendor/blitz-paint`), and since 0.7.0
+Blitz also lays out printouts on macOS and Linux (`ARCHITECTURE.md`). Screen readers do not reach the mail yet.
 
 ### Beside WebKit
 

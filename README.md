@@ -12,7 +12,9 @@
 ![Unofficial client for Proton Mail](https://img.shields.io/badge/unofficial%20client%20for-Proton%20Mail-555)
 
 An unofficial desktop client for Proton Mail, written in Rust from end to end. The window is drawn by
-[Slint](https://slint.dev); a system webview shows only what is HTML. Up to version 0.2 it was called Proton Mail Light.
+[Slint](https://slint.dev), and HTML mail by [Blitz](https://github.com/DioxusLabs/blitz), an engine in Rust that runs
+inside the app and has no JavaScript. A system webview opens only for the editor, a PDF, a video or a sound, printing on
+Windows and Proton's own check. Up to version 0.2 the app was called Proton Mail Light.
 
 > **This is an independent project. It is not an official Proton client, is not affiliated with Proton AG,
 > and is neither endorsed nor supported by that company.** Proton and Proton Mail are trademarks of Proton AG.
@@ -41,10 +43,11 @@ not in the repository. Replies in issues are drafted with AI as well, and the au
 
 ## Memory
 
-Measured in the hour-long test on CI's machines, with a mail open and the app driven at random: on macOS 59 MB in the
-middle of the run and 104 MB at most; on Windows, by Task Manager's count, 32 MB in the middle and 113 MB at most; on
-Linux, with its web views' processes, 50 MB in the middle and 264 MB at most, and through Tor 66 and 294 MB. The peaks
-on Linux come while the system's web engine is open, for the editor or a PDF.
+Measured before 0.7.0 in the hour-long test on CI's machines, with a mail open and the app driven at random: on macOS 61
+MB in the middle of the run and 95 MB at most; on Windows, by Task Manager's count, 32 MB in the middle and 108 MB at
+most; on Linux, with its web views' processes, 51 MB in the middle and 245 MB at most, and through Tor 67 and 245 MB.
+The peaks on macOS and Linux come while mail is drawn by the system's web engine, which a person can choose in place of
+Blitz.
 
 ## Important
 
@@ -64,7 +67,7 @@ the macOS one is not notarized, so the system stops the first start:
   [Homebrew](https://brew.sh) installs it too: `brew install --cask koval01/tap/pm-light`. The first start is stopped
   just the same.
 - **Windows:** SmartScreen warns of an unknown publisher: More info, then Run anyway. The author has run it on
-  Windows 11; on Windows 10 it has run only on CI's machines.
+  Windows 11 and on Windows 10 22H2.
 - **Linux:**
   - **Debian, Ubuntu:** `sudo apt install ./pm-light-<version>-linux-x64.deb`, and on **Fedora**
     `sudo dnf install ./pm-light-<version>-linux-x64.rpm`. The system brings the libraries it needs, and PM Light is then
@@ -131,9 +134,10 @@ scripts/mutants.sh                                   # whether the tests notice 
 Releases leave one part out: codes and seals on a printout, and the page that checks them and files signed with a
 certificate. `--features proofs` builds it in; [docs/PROOFS.md](docs/PROOFS.md) says what it does and why it is off.
 
-The window looks the same everywhere. Mail is drawn by WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.
-Only macOS has been used for real so far. CI builds and starts the app on Windows and Linux too, and draws a made-up
-mail on each.
+The window looks the same everywhere, and so does mail, which Blitz draws inside the app. What needs the system's web
+engine gets WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux; Settings, Appearance, can have it draw mail
+too. The author uses the app on macOS and has run it on Windows 10 and 11. CI builds and starts it on all three systems,
+and draws a made-up mail on each.
 
 On Linux the program needs WebKitGTK 4.1, GTK 3 and the X11 keyboard library at run time; on Ubuntu and Debian:
 `libwebkit2gtk-4.1-0 libgtk-3-0 libxkbcommon-x11-0`. Without the last one the window cannot start. The packages
@@ -142,9 +146,9 @@ the app from them, as CI does on every push.
 
 ## Layout
 
-- `core` (`pm-light-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning,
-  composing, sending, the local store. Cryptography: Proton's official crates (`proton-srp`, `proton-rpgp`,
-  `proton-crypto-account`).
+- `core` (`pm-light-core`): everything that is not a window. HTTP, sign-in, keys, mail, MIME, HTML cleaning, composing,
+  sending, the local store, the journal, printing, Tor. Cryptography: Proton's official crates (`proton-srp`,
+  `proton-rpgp`, `proton-crypto-account`).
 - `app` (`pm-light`): the window, tray, menu, Keychain, sync, notifications, files, links, `mailto:`, app lock,
   process protection. Its screens are in `app/ui`, and translations in `app/lang`.
 
@@ -153,15 +157,16 @@ has not been seen working yet.
 
 ## Features
 
-Sign-in (SRP, 2FA, human verification), session in the system Keychain, all account addresses with a sender choice,
-names and signatures, folders and labels, counters, search, threads, reading, attachments, composing, reply, reply
-all, forward, draft autosave, undo send and scheduled send, bulk actions, attachment preview, message headers,
-new-mail notifications, formatting editor, auto-reply, filters with a Sieve editor, blocking senders, unsubscribing
-from mailing lists, "Not spam", password-protected and expiring mail, read receipts, snoozed mail, contacts, active
-sessions, plan, sign-in log, message details, printing, a report of what was blocked, contact autocomplete, spam,
-trash, permanent deletion, settings, full keyboard control (`Ctrl/⌘+K` opens every command, `?` shows the keys).
-Light and dark themes; English, German, Spanish, French, Portuguese (Brazil), Russian and Japanese. No native speaker
-has checked the Spanish, French, Portuguese and Japanese yet.
+Sign-in (SRP, 2FA, human verification), up to 12 accounts side by side, session in the system Keychain, all account
+addresses with a sender choice, names and signatures, the whole app through Tor if wanted, a choice of DNS server, an
+app lock, folders and labels, counters, search, threads, reading, attachments, composing, reply, reply all, forward,
+draft autosave, undo send and scheduled send, bulk actions, attachment preview, message headers, new-mail notifications,
+formatting editor, auto-reply, filters with a Sieve editor, blocking senders, unsubscribing from mailing lists, "Not
+spam", pictures inside a letter, password-protected and expiring mail, read receipts, snoozed mail, contacts, active
+sessions, plan, sign-in log, message details, printing, saving a mail as a file or a picture, inbox categories, a report
+of what was blocked, contact autocomplete, spam, trash, permanent deletion, settings, full keyboard control (`Ctrl/⌘+K`
+opens every command, `?` shows the keys). Light and dark themes; English, German, Spanish, French, Portuguese (Brazil),
+Russian and Japanese. No native speaker has checked the Spanish, French, Portuguese and Japanese yet.
 
 New mail appears by itself: a Rust thread compares folder counters every 30 seconds, also while the window is hidden.
 
@@ -169,7 +174,7 @@ Native parts: tray, system menu, system notifications, background sync, single i
 remembered window size and place, wake detection, attachment previews of pictures, video, sound, PDF and text, chosen by
 the file's bytes.
 
-Not done: PGP for external recipients, images inside a composed message, calendar, Drive.
+Not done: PGP for external recipients, calendar, Drive.
 
 ## Security
 
@@ -177,8 +182,9 @@ Mail, attachments and links are treated as hostile input. [docs/SECURITY.md](doc
 audit and the known limits.
 
 - **HTML.** Rust cleans every message with `ammonia`, then `lol_html`; CSS goes through Servo's `cssparser`. Size and
-  nesting are limited, and a message past the limits is shown as plain text. The result is shown in a webview of its
-  own with scripts off and a policy that gives it no network.
+  nesting are limited, and a message past the limits is shown as plain text. Blitz, which draws the result, runs no
+  script and loads nothing. The system's web engine, when chosen, shows it in a webview of its own with scripts off and
+  a policy that gives it no network.
 - **Images.** Remote images stay held back until asked for, then come through Proton's proxy (`core/v4/images`), so
   the sender does not see your address.
 - **Attachments.** The real type is detected with `infer` and image dimensions with `imagesize`. Runnable files get a
@@ -191,9 +197,9 @@ audit and the known limits.
   notices when it returns.
 - **Local data.** Read mail is kept on disk for the next start, each file sealed on its own, and signing out erases it.
   The session is stored in the system Keychain, and keys come only from the server. With an app password the session is sealed with Argon2id and XChaCha20-Poly1305.
-- **App lock.** An app password, plus Touch ID on macOS. Every wrong password costs a pause, and from the fifth one
-  the password is frozen for 30 seconds, growing to an hour; a restart does not lift this. Touch ID is a software gate over a Keychain item, not bound
-  to hardware, because an ad-hoc signed build cannot use a biometric access control.
+- **App lock.** An app password, plus Touch ID on macOS. Every wrong password costs a pause, and from the fifth one the
+  password is frozen for 30 seconds, growing to an hour; a restart does not lift this. For Touch ID the key that opens
+  the session is sealed to a key in the Mac's Secure Enclave, which works only for the fingers known when it was made.
 - **Memory.** Secrets are zeroed on drop, core dumps are off, and debuggers are refused where the system allows it.
   This does not stop an administrator or the kernel, and a webview's heap cannot be wiped.
 

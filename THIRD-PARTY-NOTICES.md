@@ -56,11 +56,13 @@ are used by the tests only and are not part of the built client.
 
 ## Rust
 
-Cryptography: [ProtonMail/proton-crypto-rs](https://github.com/ProtonMail/proton-crypto-rs), MIT License,
-Copyright (c) Proton AG. Window: [Slint](https://slint.dev) under the GNU GPL, version 3, which section 13 of the
-AGPL allows this program to be combined with, with
-[winit](https://github.com/rust-windowing/winit) and [softbuffer](https://github.com/rust-windowing/softbuffer)
-(patched copies in `vendor`); webviews: [wry](https://github.com/tauri-apps/wry), MIT or Apache-2.0. HTML cleaning:
+Cryptography: [ProtonMail/proton-crypto-rs](https://github.com/ProtonMail/proton-crypto-rs), MIT License, Copyright (c)
+Proton AG. Window: [Slint](https://slint.dev) under the GNU GPL, version 3, which section 13 of the AGPL allows this
+program to be combined with, with [winit](https://github.com/rust-windowing/winit) and
+[softbuffer](https://github.com/rust-windowing/softbuffer) (patched copies in `vendor`); webviews:
+[wry](https://github.com/tauri-apps/wry), MIT or Apache-2.0 (a patched copy). HTML mail:
+[Blitz](https://github.com/DioxusLabs/blitz), MIT or Apache-2.0 (patched copies of `blitz-dom` and `blitz-paint`).
+Printouts as PDF: [krilla](https://github.com/LaurenzV/krilla), MIT or Apache-2.0. HTML cleaning:
 [ammonia](https://github.com/rust-ammonia/ammonia) and [lol_html](https://github.com/cloudflare/lol-html).
 
 Every component of the built program, with its version, license and the texts of its license files, is listed in
