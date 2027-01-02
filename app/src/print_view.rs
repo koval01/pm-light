@@ -111,6 +111,9 @@ fn ask_system(weak: slint::Weak<App>) {
     drop(JOB.take());
     VIEW.with_borrow(|view| {
         if let Some(view) = view {
+            // Not before: until it has the document the page is a white sheet over the words that it is on its way.
+            #[cfg(target_os = "windows")]
+            let _ = view.set_visible(true);
             let _ = view.print();
         }
     });
@@ -207,7 +210,7 @@ fn make(app: &App, prepared: PrintDocument) {
     let weak = app.as_weak();
     window::with(app, move |window| {
         if let Some(app) = weak.upgrade() {
-            make_in(&app, prepared, &window.window().window_handle(), window::bounds(window), true);
+            make_in(&app, prepared, &window.window().window_handle(), window::bounds(window));
         }
     });
 }
@@ -215,10 +218,10 @@ fn make(app: &App, prepared: PrintDocument) {
 #[cfg(not(target_os = "windows"))]
 fn make(app: &App, prepared: PrintDocument) {
     let area = crate::webviews::area("printing", 0.0, 0.0, 1.0, 1.0);
-    make_in(app, prepared, &app.window().window_handle(), area, false);
+    make_in(app, prepared, &app.window().window_handle(), area);
 }
 
-fn make_in(app: &App, prepared: PrintDocument, parent: &slint::WindowHandle, area: wry::Rect, in_sight: bool) {
+fn make_in(app: &App, prepared: PrintDocument, parent: &slint::WindowHandle, area: wry::Rect) {
     let made = MADE.get() + 1;
     MADE.set(made);
     JOB.set(Some(prepared.clone()));
@@ -240,7 +243,7 @@ fn make_in(app: &App, prepared: PrintDocument, parent: &slint::WindowHandle, are
             .with_html(page())
             .with_incognito(true)
             .with_bounds(area)
-            .with_visible(in_sight)
+            .with_visible(false)
             .build_as_child(parent)
     });
     match built {
