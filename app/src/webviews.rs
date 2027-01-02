@@ -137,7 +137,7 @@ impl Held {
 /// made at, and gives a hidden page none. So each time, and as it is shown, the page is given its place's size again.
 #[cfg(target_os = "linux")]
 fn hold_to_its_place(view: &wry::WebView) -> std::rc::Rc<std::cell::Cell<Option<(i32, i32)>>> {
-    use gtk::prelude::{Cast as _, WidgetExt as _};
+    use gtk::{glib, prelude::*};
     use wry::WebViewExtUnix as _;
     let wanted = std::rc::Rc::new(std::cell::Cell::new(None));
     let (page, want) = (view.webview().upcast::<gtk::Widget>(), wanted.clone());
@@ -147,7 +147,7 @@ fn hold_to_its_place(view: &wry::WebView) -> std::rc::Rc<std::cell::Cell<Option<
     };
     page.connect_map(hold.clone());
     if let Some(window) = page.toplevel() {
-        window.connect_size_allocate(gtk::glib::clone!(@weak page => move |_, _| hold(&page)));
+        window.connect_size_allocate(glib::clone!(@weak page => move |_, _| hold(&page)));
     }
     wanted
 }
