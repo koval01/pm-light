@@ -5,7 +5,7 @@
 mod order;
 mod slots;
 
-use crate::service::Service;
+use crate::service::{LockState, Service};
 pub use order::{Move, Order};
 use parking_lot::Mutex;
 pub use slots::{FIRST, Keeper, Known, name_for};
@@ -233,13 +233,26 @@ impl Accounts {
                 seat.service.rest_beside(&open);
             }
         }
+        self.lock_as(&open);
     }
 
-    /// The app password was set, changed or taken away for the account on screen, and holds for all.
-    pub fn share_lock(&self) {
-        let open = self.open();
-        for seat in self.beside() {
-            seat.service.follow_lock_of(&open);
+    /// The app password was set, changed or taken away on `changed`, which left `lock`, and holds for all. The account
+    /// on screen may be another one by now, and one without a password must not take it from the rest.
+    pub fn share_lock(&self, changed: &Arc<Service>, lock: &LockState) {
+        for (_, service) in self.all() {
+            if !Arc::ptr_eq(&service, changed) {
+                service.follow_lock(lock);
+            }
+        }
+        self.lock_as(changed);
+    }
+
+    /// The app may have been locked while `source` gave its key to the others: then none of them keeps it.
+    fn lock_as(&self, source: &Service) {
+        if source.is_locked() {
+            for (_, service) in self.all() {
+                service.lock_now();
+            }
         }
     }
 
@@ -247,12 +260,13 @@ impl Accounts {
     /// app that is open.
     pub async fn renew_keys(&self, password: &str) -> crate::error::Result<()> {
         self.take_up_others();
-        self.open().renew_mail_key();
+        let open = self.open();
+        open.renew_mail_key();
         for seat in self.beside() {
             seat.service.renew_mail_key();
         }
-        self.open().set_app_password(password).await?;
-        self.share_lock();
+        let lock = open.set_app_password(password).await?;
+        self.share_lock(&open, &lock);
         Ok(())
     }
 

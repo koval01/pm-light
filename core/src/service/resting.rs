@@ -132,6 +132,8 @@ impl Service {
     /// Takes up the tokens kept for an account that is not on screen, sealed as `open`'s are. False when there are
     /// none, or when they are sealed with another password: opening the account then asks for what it needs.
     pub fn rest_beside(&self, open: &Self) -> bool {
+        // A lock that comes meanwhile waits, and then finds the key here to take away.
+        let _one_at_a_time = self.rest.saving.lock();
         self.share_lock_of(open);
         // The app is open: whatever wrong passwords were counted here before are forgiven.
         *self.attempts.lock() = None;
@@ -146,28 +148,30 @@ impl Service {
         true
     }
 
-    /// The app password was set, changed or taken away on `open`, and holds for this account from now on too.
-    /// False when what is kept could not be read: it stays as it is.
-    pub fn follow_lock_of(&self, open: &Self) -> bool {
+    /// The app password was set, changed or taken away on another account, which left `lock`, and holds for this one
+    /// from now on too. False when what is kept could not be read: it stays as it is.
+    pub fn follow_lock(&self, lock: &LockState) -> bool {
         let _one_at_a_time = self.rest.saving.lock();
         let Some(mut saved) = self.read_saved() else {
-            log::warn!("a resting account kept its former lock");
+            // Nothing is kept of an account still being added: it is sealed from its first moment.
+            if self.store.load().is_none() {
+                *self.lock.lock() = lock.clone();
+                return true;
+            }
+            log::warn!("an account kept its former lock");
             return false;
         };
         // Newer tokens may be here already, on their way to be kept.
         if let Some(session) = self.client.session() {
             saved.session = session;
         }
-        self.share_lock_of(open);
+        *self.lock.lock() = lock.clone();
         self.write_saved(saved);
         true
     }
 
     pub(crate) fn share_lock_of(&self, open: &Self) {
-        let shared = {
-            let lock = open.lock.lock();
-            LockState { key: lock.key.clone(), salt: lock.salt.clone() }
-        };
+        let shared = open.lock.lock().clone();
         *self.lock.lock() = shared;
     }
 }

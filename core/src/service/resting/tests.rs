@@ -98,8 +98,8 @@ fn one_password_opens_what_is_kept_for_every_account() {
     let (open, _) = account("a@proton.me");
     let (beside, store) = account("b@proton.me");
     beside.rest();
-    runtime.block_on(open.set_app_password("1234")).unwrap();
-    assert!(beside.follow_lock_of(&open));
+    let lock = runtime.block_on(open.set_app_password("1234")).unwrap();
+    assert!(beside.follow_lock(&lock));
     assert!(!store.load().unwrap().contains("refresh of"), "a resting account was left unsealed");
 
     let started = Service::new(NOWHERE, store.clone(), Box::new(|_| {})).unwrap();
@@ -107,8 +107,8 @@ fn one_password_opens_what_is_kept_for_every_account() {
     // Opened, and only the network is missing.
     assert!(matches!(runtime.block_on(started.unlock_app("1234")), Err(Error::Network(_))));
 
-    runtime.block_on(open.remove_app_password("1234")).unwrap();
-    assert!(beside.follow_lock_of(&open));
+    let none = runtime.block_on(open.remove_app_password("1234")).unwrap();
+    assert!(beside.follow_lock(&none));
     assert!(store.load().unwrap().contains("refresh of b@proton.me"));
 }
 
@@ -117,11 +117,11 @@ fn what_another_password_sealed_is_left_as_it_is() {
     let runtime = runtime();
     let (open, _) = account("a@proton.me");
     let (other, store) = account("b@proton.me");
-    runtime.block_on(open.set_app_password("1234")).unwrap();
+    let lock = runtime.block_on(open.set_app_password("1234")).unwrap();
     runtime.block_on(other.set_app_password("5678")).unwrap();
     let kept = store.load();
     let started = Service::new(NOWHERE, store.clone(), Box::new(|_| {})).unwrap();
-    assert!(!started.rest_beside(&open) && !started.follow_lock_of(&open));
+    assert!(!started.rest_beside(&open) && !started.follow_lock(&lock));
     assert!(started.lock_key().is_none() && !started.is_resting());
     assert_eq!(store.load(), kept);
 }

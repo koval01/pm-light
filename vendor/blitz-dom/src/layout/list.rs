@@ -27,9 +27,14 @@ pub(super) fn collect_list_item_children(
         children.reverse();
     }
     for child in children.into_iter() {
+        // PATCHED: the mark it had is made anew below, or goes.
+        let held = marker_length(&doc.nodes[child]);
+        doc.count_generated_text(held, 0);
         if let Some(layout) = node_list_item_child(doc, child, *index) {
             let node = &mut doc.nodes[child];
             node.element_data_mut().unwrap().list_item_data = Some(Box::new(layout));
+            let length = marker_length(node);
+            doc.count_generated_text(0, length);
             *index += 1;
             collect_list_item_children(doc, index, reversed, child);
         } else {
@@ -50,6 +55,15 @@ pub(super) fn collect_list_item_children(
                 *index += 1;
             }
         }
+    }
+}
+
+/// PATCHED: the bytes of text in a list item's mark.
+fn marker_length(node: &crate::Node) -> usize {
+    let item = node.element_data().and_then(|element| element.list_item_data.as_ref());
+    match item.map(|item| &item.marker) {
+        Some(Marker::String(text)) => text.len(),
+        _ => 0,
     }
 }
 
@@ -86,7 +100,8 @@ fn node_list_item_child(
     let styles = node.primary_styles().unwrap();
     let list_style_type = styles.get_list_style_type();
     let list_style_position = styles.clone_list_style_position();
-    let mut marker = marker_for_style(list_style_type, index)?;
+    // PATCHED: none where styles have made all the text they may.
+    let mut marker = marker_for_style(list_style_type, index, doc.room_for_generated_text(0))?;
     // PATCHED: its point stands on the other side in text written from the right.
     if let Marker::String(text) = &mut marker
         && styles.clone_direction() == style::computed_values::direction::T::Rtl
@@ -143,7 +158,12 @@ fn node_list_item_child(
 }
 
 // Determine the marker to render for a given list style type
-fn marker_for_style(list_style_type: &ListStyleType, index: usize) -> Option<Marker> {
+// PATCHED: a mark the mail wrote itself is no longer than `room`, in bytes, measured before it is copied.
+fn marker_for_style(
+    list_style_type: &ListStyleType,
+    index: usize,
+    room: usize,
+) -> Option<Marker> {
     Some(match &list_style_type.0 {
         CounterStyle::None => return None,
         CounterStyle::Name(name) => match &*name.0 {
@@ -172,6 +192,7 @@ fn marker_for_style(list_style_type: &ListStyleType, index: usize) -> Option<Mar
             "disclosure-closed" => Marker::Char('▸'),
             _ => Marker::String(format!("{}. ", index + 1)),
         },
+        CounterStyle::String(atom_string) if atom_string.as_ref().len() > room => return None,
         CounterStyle::String(atom_string) => Marker::String(atom_string.as_ref().to_string()),
         CounterStyle::Symbols { symbols, .. } => {
             // Use symbols from counter-style definition
@@ -185,6 +206,7 @@ fn marker_for_style(list_style_type: &ListStyleType, index: usize) -> Option<Mar
                 // Symbol is String or Ident variant, extract the string value
                 let sym = &syms[idx];
                 let marker_str = match sym {
+                    style::counter_style::Symbol::String(s) if s.len() > room => return None,
                     style::counter_style::Symbol::String(s) => s.to_string(),
                     style::counter_style::Symbol::Ident(id) => id.0.to_string(),
                 };

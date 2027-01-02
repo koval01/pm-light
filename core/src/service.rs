@@ -205,8 +205,10 @@ pub struct Service {
 }
 
 /// While set, whatever is saved is sealed under this key. Gone from memory whenever the app locks.
-#[derive(Default)]
-struct LockState {
+///
+/// Given to the other accounts as it was put in place on one: what that one holds later may be another's, or nothing.
+#[derive(Clone, Default)]
+pub struct LockState {
     key: Option<vault::VaultKey>,
     salt: Vec<u8>,
 }

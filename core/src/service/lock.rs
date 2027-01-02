@@ -10,7 +10,8 @@ impl Service {
         self.store.load().is_some_and(|saved| serde_json::from_str::<vault::Envelope>(&saved).is_ok())
     }
 
-    pub async fn set_app_password(&self, password: &str) -> Result<()> {
+    /// Gives the lock that now seals this account, for the others to take.
+    pub async fn set_app_password(&self, password: &str) -> Result<LockState> {
         let since = self.rest.since();
         let salt = vault::new_salt();
         let phrase = Zeroizing::new(password.to_string());
@@ -21,9 +22,10 @@ impl Service {
             return Err(Error::Cancelled);
         }
         let session = self.client.session().ok_or_else(|| Error::other("Sign in first"))?;
-        *self.lock.lock() = LockState { key: Some(key), salt: salt.to_vec() };
+        let lock = LockState { key: Some(key), salt: salt.to_vec() };
+        *self.lock.lock() = lock.clone();
         self.keep(&session);
-        Ok(())
+        Ok(lock)
     }
 
     /// The mail on disk goes, and what is read from now on is sealed with a new key: the former one may have been read
@@ -45,12 +47,19 @@ impl Service {
         }
     }
 
-    pub async fn remove_app_password(&self, password: &str) -> Result<()> {
+    /// Gives the lock that is left, which is none, for the others to take.
+    pub async fn remove_app_password(&self, password: &str) -> Result<LockState> {
+        let since = self.rest.since();
         self.try_password(password).await?;
-        *self.lock.lock() = LockState::default();
+        // As when one is set: an app locked meanwhile, or an account that went to rest, keeps its password.
+        let _nothing_let_go_meanwhile = self.rest.saving.lock();
+        if !self.rest.still(since) {
+            return Err(Error::Cancelled);
+        }
         let session = self.client.session().ok_or_else(|| Error::other("Sign in first"))?;
-        self.persist(&session);
-        Ok(())
+        *self.lock.lock() = LockState::default();
+        self.keep(&session);
+        Ok(LockState::default())
     }
 
     pub(super) async fn check_password(
@@ -125,6 +134,11 @@ impl Service {
         *self.lock.lock() = LockState { key: Some(key), salt: vault::salt_of(&envelope)? };
         self.reset_attempts();
         self.resume(&plain).await
+    }
+
+    /// Sealed, with no key here: the app was locked.
+    pub(crate) fn is_locked(&self) -> bool {
+        self.lock_key().is_none() && self.app_lock_enabled()
     }
 
     pub fn lock_key(&self) -> Option<vault::VaultKey> {

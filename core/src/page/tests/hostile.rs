@@ -157,3 +157,28 @@ fn the_patched_engine_bounds_spans_and_colours_without_the_cleaner() {
         assert!(worker.join().expect("no panic in Blitz"), "{body}");
     }
 }
+
+/// One long string and as many elements as a page may have: gigabytes, where each has a copy of its own. Said plainly,
+/// beside a length no two elements share the working out of, put together from variables, and as the marks of a list.
+#[test]
+#[ignore = "hostile input: run by scripts/attacks.sh in a container"]
+fn one_string_for_every_element_stays_within_memory() {
+    let text = "a ".repeat(25_000);
+    let boxes = "<div>x</div>".repeat(39_000);
+    let style = |rules: &str| format!("<style>{rules}</style>");
+    let mails = [
+        ("content", format!("{}{boxes}", style(&format!("div::before{{content:'{text}'}}")))),
+        ("content in em", format!("{}{boxes}", style(&format!("div::before{{content:'{text}';width:1em}}")))),
+        ("content of variables", {
+            let rules = format!("body{{--a:'{text}';--b:var(--a) var(--a)}}div::before{{content:var(--b) var(--b)}}");
+            format!("{}{boxes}", style(&rules))
+        }),
+        ("marks", {
+            let rules = format!("li{{list-style-type:'{text}'}}");
+            format!("{}<ul>{}</ul>", style(&rules), "<li>x</li>".repeat(39_000))
+        }),
+    ];
+    for (name, mail) in mails {
+        assert_eq!(read(name, &mail), None);
+    }
+}
