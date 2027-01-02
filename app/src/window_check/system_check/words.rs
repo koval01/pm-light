@@ -1,9 +1,14 @@
 //! What the system check can be asked for. Each word is one of this file's own, with at most one number or word after it.
 
 use super::{ANSWERED, CHOSEN, SIZE};
-use crate::{App, accounts, actions, dns_window, journal_window, mail_view, page_view, preview, print_view, tray};
+use crate::{
+    App, accounts, actions, counts, dns_window, journal_window, mail_view, page_view, preview, print_view, tray,
+};
 use crate::{mail_picture, moment_picker, notifications, preferences, print_dialog, startup};
-use pm_light_core::{model::NewMail, print::sample_document};
+use pm_light_core::{
+    model::{Count, Counts, NewMail},
+    print::sample_document,
+};
 use slint::{ComponentHandle, winit_030::WinitWindowAccessor};
 
 /// Lines of the made-up mail: enough to scroll.
@@ -19,7 +24,7 @@ pub fn run(app: &App, asked: &str) -> bool {
         "mailbox" => mailbox(app),
         "mail" => mail(app, more),
         "no-mail" => close_mail(app),
-        "unread" => tray::show_unread(app, more.parse().unwrap_or(0)),
+        "unread" => unread(app, more.parse().unwrap_or(0)),
         "choose" => choose(app),
         "question" => {
             let yes = actions::confirmed("TEST BUILD", "A question of the system check.", "Yes", more);
@@ -88,6 +93,11 @@ fn close_mail(app: &App) {
     mail_view::close();
     page_view::close();
     app.set_has_mail(false);
+}
+
+/// As an answer of Proton's brings it, by the one way the count takes onto the icons.
+fn unread(app: &App, unread: u64) {
+    counts::show(app, &Counts::from([("inbox".to_string(), Count { total: unread, unread })]));
 }
 
 /// Three things to choose from, at the pointer, in the system's own menu.

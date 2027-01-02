@@ -46,7 +46,7 @@ jobs:
         with:
           key: ${{ matrix.target }}
           cache-on-failure: true
-      # The words of the check are in a debug build alone (app/src/system_check.rs).
+      # The words of the check are in a debug build alone (app/src/window_check/system_check.rs).
       - name: Build
         shell: bash
         env:

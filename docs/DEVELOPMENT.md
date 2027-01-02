@@ -318,8 +318,9 @@ pointer and presses its keys, and looks at what the system shows: menus, windows
 second start, a `mailto:` link, notifications, dialogs, printing, both engines that draw a mail, the dark look, and
 starting with the system. What differs between the two systems is in `scripts/system_check/`.
 
-- The app is a debug build started with `--check-systems=<folder>` (`app/src/system_check.rs`): a made-up mailbox that
-  says TEST BUILD, no account, and nothing sent. The two talk through files in that folder. A release has none of it.
+- The app is a debug build started with `--check-systems=<folder>` (`app/src/window_check/system_check.rs`): a made-up
+  mailbox that says TEST BUILD, no account, and nothing sent. The two talk through files in that folder. A release has
+  none of it.
 - The places the pointer goes to are written in `system_check.rs`, and a test clicks on each of them: a button that
   moves fails it, before the check presses beside it.
 - Each step is judged by itself, and the run fails when one did. The report is on the run's page, the pictures are in

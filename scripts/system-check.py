@@ -1,7 +1,7 @@
 """Drives the app on macOS and Windows with the system's own pointer and keys, and looks at what the system shows.
 
-The app is a debug build started with `--check-systems=<folder>` (app/src/system_check.rs): a made-up mailbox, no
-account, nothing sent anywhere. What is checked is what it shares with the system, which no test without one can see: the
+The app is a debug build started with `--check-systems=<folder>` (app/src/window_check/system_check.rs): a made-up
+mailbox, no account, nothing sent anywhere. What is checked is what it shares with the system, which no test without one can see: the
 menus, the windows, the count on its icon, the tray, a second start, a link, notifications, dialogs, printing, both
 engines that draw a mail, the system's dark look and starting with the system.
 

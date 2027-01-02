@@ -45,7 +45,7 @@ fn asked_in(arguments: impl Iterator<Item = String>) -> Option<PathBuf> {
         .find(|path| !path.as_os_str().is_empty())
 }
 
-/// From `main`, once the window is up.
+/// From `window_check`, once the window is up.
 pub fn run_if_asked(app: &App) {
     let Some(folder) = asked_in(crate::program::arguments()) else { return };
     log::info!("a check of the system asked for");

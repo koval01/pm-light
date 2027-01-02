@@ -2,6 +2,9 @@
 //! as it opened, maximised, full screen, and back. CI starts the app so and takes a picture of the screen at the
 //! middle of each step (`.github/workflows/build.yml`).
 
+#[cfg(debug_assertions)]
+mod system_check;
+
 use crate::App;
 use slint::{ComponentHandle, Timer};
 use std::time::Duration;
@@ -22,6 +25,8 @@ pub fn asked_in(mut arguments: impl Iterator<Item = String>) -> bool {
 
 /// From `main`, once the window is up.
 pub fn run_if_asked(app: &App) {
+    #[cfg(debug_assertions)]
+    system_check::run_if_asked(app);
     if !asked_in(crate::program::arguments()) {
         return;
     }

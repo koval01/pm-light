@@ -75,8 +75,6 @@ mod stalls;
 mod startup;
 mod switches;
 mod sync;
-#[cfg(debug_assertions)]
-mod system_check;
 mod toasts;
 mod tor_link;
 mod tour;
@@ -284,8 +282,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     mail_picture::check::run_if_asked(&app);
     window_check::run_if_asked(&app);
-    #[cfg(debug_assertions)]
-    system_check::run_if_asked(&app);
     #[cfg(target_os = "linux")]
     if gtk_started {
         gtk_loop::pump();
