@@ -13,11 +13,15 @@ What this client defends against, how, and what it does not. It records the find
 
 ## Layers
 
-- **Mail** is cleaned in Rust by an allowlist, then shown in a webview of its own with scripts off and a policy of
-  `default-src 'none'` that lets in only pictures carried in the mail. Each layer is meant to hold alone. The cleaner
-  also keeps what engines read as numbers and colours within what browsers allow: a `colspan` of at most 1,000 and a
-  `rowspan` of at most 65,534, colour attributes in ASCII only, and four layers of shadow at most (`html/attributes.rs`,
-  `html/css.rs`; a larger span and a two-byte colour made Blitz panic, a thousand shadows held it for half a minute).
+- **Mail** is cleaned in Rust by an allowlist, then drawn by Blitz, an engine in Rust inside the app that has no
+  JavaScript and is given nothing to load from but the pictures carried in the mail. It works on a thread of its own,
+  and refuses a page over 40,000 elements, 512 levels deep or with more than a megabyte of text, which is then shown as
+  plain text. When the person chooses the system's web engine instead, the mail is shown in a webview of its own with
+  scripts off and a policy of `default-src 'none'` that lets in only those pictures. Each layer is meant to hold alone.
+  The cleaner also keeps what engines read as numbers and colours within what browsers allow: a `colspan` of at most
+  1,000 and a `rowspan` of at most 65,534, colour attributes in ASCII only, and four layers of shadow at most
+  (`html/attributes.rs`, `html/css.rs`; a larger span and a two-byte colour made Blitz panic, a thousand shadows held it
+  for half a minute).
   The text a mail's styles make is held to 500,000 bytes for a page, in Blitz itself.
 - **A mail in a dark window** is drawn dark only when it sets no colour anywhere (`html/colours.rs`), so that nothing its
   sender wrote can vanish. The check knows what has no colour, and takes everything else, and all it cannot read, for a
@@ -93,10 +97,11 @@ What this client defends against, how, and what it does not. It records the find
     minutes, and never when the way is Tor. The journal gets fixed words, numbers and public addresses, and of an
     error only its kind and the system's code (`failure.rs`).
   - Through Tor the choice does not apply: nothing is looked up on this computer.
-- **A mail in the webview** has scripts off, the policy above, a navigation filter, and a data store that is never
-  written to disk. The few lines that fit its height and scroll it are run by the program, not by the page. Canvas, WebGPU, the page cache and the GPU process are off too, which also leaves less
-  of WebKit to attack. The switches for those are private, so each is checked for and a system without them only
-  uses more memory: the policy above does not depend on them.
+- **A mail in the webview**, when the system's engine is chosen, has scripts off, the policy above, a navigation filter,
+  and a data store that is never written to disk. The few lines that fit its height and scroll it are run by the
+  program, not by the page. Canvas, WebGPU, the page cache and the GPU process are off too, which also leaves less of
+  WebKit to attack. The switches for those are private, so each is checked for and a system without them only uses more
+  memory: the policy above does not depend on them.
 - **A mail that ends its engine.** A hostile mail could crash the web engine's process, or run it out of memory, every
   time it is drawn. The app brings a page back by itself when the process behind it ends (`webviews/ends.rs`), so
   without a limit such a mail would start and end the engine again and again, holding the processor and filling the
@@ -235,12 +240,12 @@ What this client defends against, how, and what it does not. It records the find
   and on a pasteboard of its own on macOS.
 - **The repository.** Actions are pinned to commits, checkouts keep no credentials, and every workflow starts with
   read-only permissions. gitleaks reads every commit for secrets (one published test key is allowed by path, in
-  `.gitleaks.toml`), zizmor reads the workflows, cargo-deny the dependencies, daily. Dependabot proposes updates
-  weekly, each a week after its release. CodeQL reads the Rust and the workflows with both of its extended suites,
-  the OpenSSF Scorecard rates how the repository is kept, pull requests get a dependency review, and secret scanning
-  refuses a push that carries a secret. `main` takes changes only through pull requests that pass these checks, and
-  cannot be deleted or force-pushed. With one maintainer no pull request can be approved by someone else, so approvals
-  are not required and the maintainer may bypass the rules; both change once there is a second reviewer.
+  `.gitleaks.toml`), zizmor reads the workflows, cargo-deny the dependencies, daily. Dependabot proposes updates weekly,
+  each 14 days after its release. CodeQL reads the Rust and the workflows with both of its extended suites, the OpenSSF
+  Scorecard rates how the repository is kept, pull requests get a dependency review, and secret scanning refuses a push
+  that carries a secret. `main` takes changes only through pull requests that pass these checks, and cannot be deleted
+  or force-pushed. With one maintainer no pull request can be approved by someone else, so approvals are not required
+  and the maintainer may bypass the rules; both change once there is a second reviewer.
 - **The test account's session in CI** lives in the environment `live-account`, which only runs from `main` may read.
   It is a session of CI's own, never the app's: a first job renews its tokens and writes them back through
   `SESSION_WRITER`, a fine-grained token for this repository alone that may write its secrets and environments, kept
@@ -288,7 +293,7 @@ What this client defends against, how, and what it does not. It records the find
 | Recording traffic for a quantum computer to open later  | X25519 with ML-KEM is offered first, on every connection | What the client says first is read in a test, and a live one sees Proton agree |
 | Forcing TLS 1.2                                        | TLS 1.3 only                                       | A TLS 1.2 server test        |
 | A proxy variable on the machine                        | Proxies are ignored                                | A proxy test                 |
-| A false DNS answer for Proton                          | DNS over TLS, and the key check above regardless   | False server test            |
+| A false DNS answer for Proton                          | DNS over HTTPS, and the key check above regardless | False server test            |
 | Someone posing as a public DNS service                 | Only its own authorities' roots are trusted for it | False server test, and live  |
 | A made-up answer of plain DNS, when chosen             | Number, name and kind must match; then the key     | Made-up answers test         |
 | Moving the app to a DNS server the network controls    | Only the person chooses; there is no fallback      | By design                    |

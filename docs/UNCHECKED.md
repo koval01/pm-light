@@ -147,7 +147,7 @@ people was drawn by WebView2 and passed by hand. What follows has not been looke
 
 - Prepared before any run: every webview has a data folder of the app's own, a mail and the editor come over a protocol
   instead of `NavigateToString` and its 2 MB, notifications carry a registered app id, the title bar follows the theme,
-  crash reports leave out the heap, and a webview that cannot start says so. None of it has run on Windows yet.
+  crash reports leave out the heap, and a webview that cannot start says so.
 - The old ways to put a library into a program are closed (`protection.rs`), and an input method that still works that
   way would stop working in the app: typing Japanese, Chinese or Korean on Windows has not been tried since.
 - The package for the Microsoft Store (`scripts/check-msix.ps1`) is installed and started only by CI, on Windows Server:

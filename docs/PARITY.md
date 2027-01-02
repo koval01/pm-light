@@ -17,17 +17,16 @@ and is not a mail client's part.
   links, and a click lists them by company with their addresses. The app has this list under More, unmarked.
 - "Filter by" from a mail: subject, sender, recipient, attachment, leading to a new filter.
 - Moving and labelling from a mail: a list with a search, and "always do this for mail from this sender".
-- Sending a read receipt when the sender asked for one.
 - Reporting phishing, from More.
-- Exporting, and showing the mail as HTML, from More.
-- Going to the newer or older mail from the reader.
+- Showing the mail as HTML, from More, which has its source and headers.
+- Going to the newer or older mail by a button in the reader: today the keys alone do it.
 
 ## Writing
 
-- Sending later from the arrow beside Send: tomorrow at 8, Monday at 8, or a time chosen.
-- Choosing the address it is sent from, with a way to the address settings.
-- A mail locked with a password for addresses outside Proton, with a hint, expiring after 28 days.
-- More: plain text, attaching the public key, asking for a read receipt, and how long the mail lives.
+- Monday at 8 among the times for sending later, beside tomorrow morning and a time chosen.
+- A way to the address settings from the choice of the address a letter is sent from.
+- More: plain text for the one letter, which today follows the account's setting or the mail answered, and attaching the
+  public key.
 
 ## Settings
 
@@ -45,6 +44,10 @@ and is not a mail client's part.
 
 ## Done
 
+- Sending a read receipt when the sender asked for one, and asking for one.
+- Saving a mail as an `.eml` file, from More.
+- Choosing the address a letter is sent from; sending it later; a password with a hint for addresses outside Proton; how
+  long it lives: for good, or up to four weeks.
 - Pictures from Gravatar for senders with no logo, off unless turned on after a warning, through Proton's image proxy.
 - A picture of the whole mail, its sender, subject and date over the body, copied to the clipboard to paste into a
   chat, or handed to the system's menu for sharing on macOS.

@@ -1,8 +1,9 @@
 # PM Light
 
 An unofficial desktop client for Proton Mail, called Proton Mail Light up to 0.2, all in Rust: the window is drawn by
-Slint, and a system webview shows only what is HTML. Author: Yaroslav Koval (GitHub `koval01`). Released only as an app,
-there is no browser release. The code is public at https://github.com/koval01/pm-light, and the app links there.
+Slint, HTML mail by Blitz, and a system webview shows only what else is HTML. Author: Yaroslav Koval (GitHub `koval01`).
+Released only as an app, there is no browser release. The code is public at https://github.com/koval01/pm-light, and the
+app links there.
 
 The product and the docs always say that the client is unofficial and is not affiliated with Proton AG.
 
@@ -140,14 +141,14 @@ broken code, a bug found becomes a test before its fix, and no test is deleted o
   process protection (`protection.rs`), panic containment (`guard.rs`), taking over from a version up to 0.5
   (`moving.rs`). Screens are in `app/ui`, preferences in
   `app/src/preferences.rs`.
-- `vendor`: patched `softbuffer` and `i-slint-backend-winit`, each with a `PATCHED.md`.
+- `vendor`: patched `softbuffer`, `i-slint-backend-winit`, `wry`, `blitz-dom` and `blitz-paint`, each with a `PATCHED.md`.
 
 ## Systems
 
-macOS and Windows are the targets, and Windows is supported in full. On Windows that means Windows 10 22H2 (build
-19045, the last release of Windows 10) and Windows 11: nothing older is supported, so their APIs, and the WebView2
-Runtime that comes with them, may be relied on. Linux is wanted, and may lag. The maintainer has run it on Windows 11,
-which works; Windows 10 is checked only by `scripts/platforms.sh` and CI.
+macOS and Windows are the targets, and Windows is supported in full. On Windows that means Windows 10 22H2 (build 19045,
+the last release of Windows 10) and Windows 11: nothing older is supported, so their APIs, and the WebView2 Runtime that
+comes with them, may be relied on. Linux is wanted, and may lag. The maintainer has run it on Windows 11, and on Windows
+10 22H2, and it works on both; `scripts/platforms.sh` and CI check it too.
 
 ## Only Rust
 
@@ -229,7 +230,8 @@ changes at once. `security.yml` runs cargo-deny, gitleaks, zizmor and, on pull r
   meant to be seen is written with `UPDATE_SCREENS=1 cargo test -p pm-light --test screens`, and the new
   pictures are looked at before they are committed. A failure leaves the picture and its difference in
   `target/screens/`. A new screen or mode gets a picture there.
-- Mail and previews are drawn by WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.
+- Mail is drawn by Blitz on every system, unless the person chose the system's engine. That one also draws the editor and
+  previews of PDFs, videos, sounds and SVGs: WebKit on macOS, WebView2 on Windows and WebKitGTK on Linux.
 - Do not name a cause until it is confirmed.
 
 ## Attacks
@@ -295,7 +297,7 @@ lesson.
 
 - Rust: edition 2024, the version is pinned in `rust-toolchain.toml`. The release profile matters: performance and
   memory come first, and every change to it needs a measurement.
-- Interface text in en, ru and de: new keys go into `say.slint` and every language file.
+- Interface text in seven languages: new keys go into `say.slint` and every language file.
 - Strict flat design: no gradients or decorative shadows on buttons. The gradient logo stays. It is a plain envelope,
   blue and never Proton's purple, and it comes from `scripts/logo.sh`.
 - In Rust logic, third-party file names, links and HTML are hostile input.
