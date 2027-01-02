@@ -223,6 +223,8 @@ def count_on_the_icon(app):
         system.shot(app.out / f"count-{count}.png")
     app.ask("unread 0")
     expect(soon(lambda: system.badge(app.out) == plain, 10), "the count stays on the icon after the mail was read")
+    if MAC:
+        app.stop()
 
 
 def window_ways(app):
