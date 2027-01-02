@@ -2,8 +2,8 @@ import sys
 
 B = {
     "none": [],
-    "save-forgets": [("core/src/service/sending.rs", "        state.draft_id = Some(id.clone());\n", "")],
-    "send-forgets": [("core/src/service/sending.rs", "        state.draft_id = mail.draft_id;\n", "")],
+    "core-save-forgets": [("core/src/service/sending.rs", "        state.draft_id = Some(id.clone());\n", "")],
+    "core-send-forgets": [("core/src/service/sending.rs", "        state.draft_id = mail.draft_id;\n", "")],
     "close-deaf": [
         (
             "app/src/composer/leaving.rs",
@@ -26,6 +26,13 @@ B = {
         )
     ],
     "over-unheeded": [("app/src/composer/saving.rs", ".filter(|draft| !draft.over)", ".filter(|_| true)")],
+    "core-wrong-code": [("core/src/service/sending.rs", "SAVED_TOO_LATE: i64 = 15034", "SAVED_TOO_LATE: i64 = 15033")],
+    "core-codes-mixed": [("core/src/service/sending.rs", "if code == its_code", "if [15034, 11114, 2500].contains(&code) && its_code > 0")],
+    "went-whatever": [("app/src/composer/saving.rs", "!draft.tries.is_empty() && draft.tries.iter().all(same)", "{ let _ = same; true }")],
+    "went-empty": [("app/src/composer/saving.rs", "!draft.tries.is_empty() && ", "")],
+    "went-options": [("app/src/composer/saving.rs", "chosen.is_none_or(|chosen| chosen == options)", "chosen.is_none_or(|_| *options == *options)")],
+    "went-any": [("app/src/composer/saving.rs", ".iter().all(same)", ".iter().any(same)")],
+    "files-lost": [("app/src/composer/saving.rs", "&existing).await?", "&existing).await.unwrap_or_default()")],
     "words-lost": [
         ("app/src/composer/editor.rs", "const ask = (kind) => { tellLast(); post", "const ask = (kind) => { post")
     ],

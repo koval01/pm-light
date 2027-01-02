@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        how: [none, save-forgets, send-forgets, close-deaf, close-early, discard-early, over-unheeded, words-lost]
+        how: [none, core-save-forgets, core-send-forgets, core-wrong-code, core-codes-mixed, close-deaf, close-early, discard-early, over-unheeded, words-lost, went-whatever, went-empty, went-options, went-any, files-lost]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,14 +22,14 @@ jobs:
       - run: python3 trial/break.py ${{ matrix.how }}
       - if: matrix.how == 'none'
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - if: endsWith(matrix.how, '-forgets') || matrix.how == 'none'
+      - if: startsWith(matrix.how, 'core-') || matrix.how == 'none'
         run: |
           cargo test --locked -p pm-light-core service::sending
-      - if: ${{ !endsWith(matrix.how, '-forgets') }}
+      - if: ${{ !startsWith(matrix.how, 'core-') }}
         run: |
           cargo test --locked -p pm-light composer
       - if: matrix.how == 'none'
-        run: cargo test --locked -p pm-light --test structure --test journal_privacy --test interface --test network_paths --test english_only
+        run: cargo test --locked -p pm-light --test structure --test journal_privacy --test interface --test network_paths --test english_only --test words --test toasts
   page:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
