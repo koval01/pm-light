@@ -210,6 +210,6 @@ async fn a_client_that_waits_is_let_go() {
         let began = Instant::now();
         let ended = timeout(HANDSHAKE * 2, door.serving).await;
         assert!(ended.is_ok(), "{opening:?} kept the door");
-        assert!(began.elapsed() >= HANDSHAKE - Duration::from_secs(1), "{opening:?}: after {:?}", began.elapsed());
+        assert!(began.elapsed() + Duration::from_secs(1) >= HANDSHAKE, "{opening:?}: after {:?}", began.elapsed());
     }
 }

@@ -32,11 +32,11 @@ pub(super) fn credentials(name: &str, password: &str) -> String {
 pub(super) async fn handle<S, F>(
     stream: impl Wire + Send + 'static,
     known: &str,
-    connect: impl Fn(String, u16) -> F,
+    connect: impl Fn(String, u16) -> F + Send + Sync,
 ) -> Result<()>
 where
-    S: Wire,
-    F: Future<Output = Result<Onward<S>>>,
+    S: Wire + Send,
+    F: Future<Output = Result<Onward<S>>> + Send,
 {
     let way = Mutex::new(None);
     let service = service_fn(|request| answer(request, known, &connect, &way));
@@ -63,11 +63,13 @@ fn not_http() -> Error {
 async fn answer<B, S, F>(
     mut request: Request<B>,
     known: &str,
-    connect: &impl Fn(String, u16) -> F,
+    connect: &(impl Fn(String, u16) -> F + Sync),
     way: &Mutex<Option<(OnUpgrade, Onward<S>)>>,
 ) -> std::result::Result<Response<String>, Infallible>
 where
-    F: Future<Output = Result<Onward<S>>>,
+    B: Send,
+    S: Send,
+    F: Future<Output = Result<Onward<S>>> + Send,
 {
     let (host, port) = match let_in(&request, known) {
         Ok(place) => place,
