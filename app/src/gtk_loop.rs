@@ -33,7 +33,7 @@ pub fn start() -> bool {
 }
 
 pub fn on_x11() -> bool {
-    use gtk::glib::object::Cast as _;
+    use gtk::glib::object::ObjectExt as _;
     gtk::is_initialized() && gtk::gdk::Display::default().is_some_and(|display| display.is::<gdkx11::X11Display>())
 }
 
