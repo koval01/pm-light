@@ -10,9 +10,10 @@ Every call and rule was checked against source code, not memory. Sources:
 Status words: **matches** — as in the source; **fixed** — the check found a difference and the code now follows the
 source; **assumption** — the sources disagree or say nothing, and the decision is described.
 
-Confirmed on a real account: sign-in with `x-pm-appversion: Other`, session restore, folders, decrypting
-mail and attachments, sending to an external address, password-protected mail. Everything else is checked against
-source only; see [What only the live server can confirm](#what-only-the-live-server-can-confirm).
+Confirmed on a real account: sign-in with `x-pm-appversion: Other`, session restore, folders, decrypting mail and
+attachments, sending to an external address, password-protected mail, a letter from an account to itself, and renewing
+the tokens of a session. Everything else is checked against source only; see [What only the live server can
+confirm](#what-only-the-live-server-can-confirm).
 
 ## Sign-in and session
 
@@ -42,7 +43,7 @@ source only; see [What only the live server can confirm](#what-only-the-live-ser
 
 | What                                                                                 | Source | Status                                                             |
 | ------------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------ |
-| `WebUrl` opened as a full page, with `locale` and `theme` added                      | Web    | matches; page and captcha frame load, no real challenge solved yet |
+| `WebUrl` opened as a full page, with `locale` and `theme` added                      | Web    | matches; passed by hand on Windows 10                              |
 | The page's result: `HUMAN_VERIFICATION_SUCCESS` with `token` and `type`, and `CLOSE` | Web    | matches                                                            |
 | A captcha on the full page is redeemed with `POST` of `submitExternalCaptcha`        | Web    | matches: the retry sends the challenge's own token                 |
 | Other methods hand back a token, which the retry sends with its `type`               | Web    | matches                                                            |
@@ -56,7 +57,7 @@ the check itself.
 
 Proton's page reports to `window.parent`, which at the top of a webview is the page itself. A small script listens for
 that and turns the result into a navigation that Rust stops and reads. On WebView2 (Windows) the page takes
-`chrome.webview` for a host and posts nothing, so this needs its own answer before a Windows release.
+`chrome.webview` for a host and posts nothing, so there the script hides that object from the page first.
 
 ## Reachability
 
@@ -288,9 +289,9 @@ loads images through its proxy.
 
 ## Where requests go
 
-Rust (`reqwest`) sends requests directly to `https://mail-api.proton.me`, as Proton's apps and Bridge do. The page has
-no network: the app's CSP leaves it only IPC. So browser CORS rules do not apply to the app, the `User-Agent` reaches
-the server, and response headers are fully visible, including `x-pm-tracker-provider`.
+Rust (`reqwest`) sends requests directly to `https://mail-api.proton.me`, as Proton's apps and Bridge do. No web page is
+between the app and Proton, so browser CORS rules do not apply, the `User-Agent` reaches the server, and response headers
+are fully visible, including `x-pm-tracker-provider`.
 
 TLS accepts only the keys in Proton's `TrustedAPIPins` for proton.me (`core/src/tls.rs`), on top of the usual chain
 check. The live key matched the "current" pin. Redirects are refused: Proton's API does not use them.
@@ -307,10 +308,11 @@ addresses and `tauri://localhost`, but not from public domains, `null`, extensio
 
 ## Showing mail
 
-Mail is shown in a child webview of its own, with scripts off and a policy of `default-src 'none'`
-(`app/src/mail_view.rs`). There are two independent layers of protection: cleaning in Rust (`ammonia`, then
-`lol_html`, with `cssparser` for CSS) and that policy. After cleaning, a message holds no
-remote addresses: image `src` moves to `data-held-src`, and CSS `url()` is removed.
+Mail is drawn by Blitz inside the app, which runs no script and loads nothing (`core/src/page.rs`), or, when the person
+chooses the system's engine, in a child webview of its own, with scripts off and a policy of `default-src 'none'`
+(`app/src/mail_view.rs`). Before either it is cleaned in Rust (`ammonia`, then `lol_html`, with `cssparser` for CSS),
+and each layer is meant to hold alone. After cleaning, a message holds no remote addresses: image `src` moves to
+`data-held-src`, and CSS `url()` is removed.
 
 Limits: 4 MB of HTML, 60,000 tags, nesting depth 512, CSS depth 32. A message past them is shown as plain text and
 reported as oversized.
@@ -319,8 +321,9 @@ reported as oversized.
 
 Nothing here touches the protocol, but it decides what Proton's data looks like on the device.
 
-- No mail is written to disk. Preferences are in the webview's local storage.
-- The session is in the system Keychain. Keys are never stored: they come from the server after sign-in.
+- Read mail and folder lists are kept on disk for the next start, each file sealed on its own, unless the person turns
+  that off ([SECURITY.md](SECURITY.md), "Mail at rest"). Preferences are in `preferences.json`, in the app's own folder.
+- The session is in the system Keychain. The account's keys are never stored: they come from the server after sign-in.
 - With an app password, the session is an envelope `{salt, nonce, sealed}`: Argon2id (64 MiB, 3 passes) and
   XChaCha20-Poly1305. Without the password the envelope is useless, and without a session Proton gives nothing.
 
@@ -335,10 +338,9 @@ crates.
 
 1. Signing in again with a human verification token: the server accepted it and answered 8002, and a full sign-in has
    not gone through.
-2. The embedded verification page with a real challenge.
-3. Sending inside Proton, including `Signature: 1`.
-4. Token refresh without a cookie.
-5. Old mail and old keys of a real account.
+2. The embedded verification page with a real challenge, beyond the one passed by hand on Windows 10.
+3. Sending to someone else inside Proton: a letter from an account to itself arrived as written.
+4. Old mail and old keys of a real account.
 
 ## Left out on purpose
 
