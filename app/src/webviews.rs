@@ -134,35 +134,20 @@ impl Held {
 }
 
 /// GTK lays the page out again, whenever it chooses, at the size of its own window, which keeps the size the page was
-/// made at. So each time it does, the page is given the size of its place once more.
+/// made at, and gives a hidden page none. So each time, and as it is shown, the page is given its place's size again.
 #[cfg(target_os = "linux")]
 fn hold_to_its_place(view: &wry::WebView) -> std::rc::Rc<std::cell::Cell<Option<(i32, i32)>>> {
-    use gtk::prelude::{ObjectExt as _, WidgetExt as _};
+    use gtk::prelude::{Cast as _, WidgetExt as _};
     use wry::WebViewExtUnix as _;
     let wanted = std::rc::Rc::new(std::cell::Cell::new(None));
-    let page = view.webview();
-    let way = std::env::var("PML_HOLD").unwrap_or_default();
-    page.connect_size_allocate(|page, got| {
-        log::info!("trial: GTK lays the page out at {} by {}, visible {}, mapped {}", got.width(), got.height(), page.is_visible(), page.is_mapped());
-    });
-    page.connect_map(|page| log::info!("trial: the page is mapped at {} by {}", page.allocated_width(), page.allocated_height()));
-    if way == "mapped" {
-        let want = wanted.clone();
-        page.connect_map(move |page| {
-            if let Some((width, height)) = want.get() {
-                page.size_allocate(&gtk::Allocation::new(0, 0, width, height));
-                log::info!("trial: mapped, and laid out at {} by {}", page.allocated_width(), page.allocated_height());
-            }
-        });
-    }
+    let (page, want) = (view.webview().upcast::<gtk::Widget>(), wanted.clone());
+    let hold = move |page: &gtk::Widget| {
+        let Some((width, height)) = want.get() else { return };
+        page.size_allocate(&gtk::Allocation::new(0, 0, width, height));
+    };
+    page.connect_map(hold.clone());
     if let Some(window) = page.toplevel() {
-        let (page, want) = (page.downgrade(), wanted.clone());
-        window.connect_size_allocate(move |_, got| {
-            log::info!("trial: GTK lays the window out at {} by {}", got.width(), got.height());
-            if let (Some(page), Some((width, height))) = (page.upgrade(), want.get()) {
-                page.size_allocate(&gtk::Allocation::new(0, 0, width, height));
-            }
-        });
+        window.connect_size_allocate(gtk::glib::clone!(@weak page => move |_, _| hold(&page)));
     }
     wanted
 }
@@ -268,15 +253,7 @@ pub fn place_at(held: &Held, rect: Rect) {
         let size: LogicalSize<i32> = rect.size.to_logical(1.0);
         let wanted = (size.width.max(1), size.height.max(1));
         held.wanted.set(Some(wanted));
-        let page = held.view.webview();
-        if std::env::var("PML_HOLD").is_ok_and(|way| way == "request") {
-            page.set_size_request(wanted.0, wanted.1);
-        }
-        page.size_allocate(&gtk::Allocation::new(0, 0, wanted.0, wanted.1));
-        log::info!(
-            "trial: the page placed at {wanted:?} has {} by {}, visible {}, mapped {}",
-            page.allocated_width(), page.allocated_height(), page.is_visible(), page.is_mapped()
-        );
+        held.view.webview().size_allocate(&gtk::Allocation::new(0, 0, wanted.0, wanted.1));
     }
 }
 
@@ -333,10 +310,10 @@ pub fn failure(error: &wry::Error) -> String {
     }
 }
 
-/// One page at a time, served by a protocol of the webview's own instead of `with_html`: WebView2
-/// takes 2 MB at most that way, and a mail with its pictures inside is often more. Every system goes
-/// the same way, so that what Windows does is what macOS shows every day. The protocol answers the
-/// page's one address and nothing else, and a webview using it must be incognito: see above.
+/// One page at a time, served by a protocol of the webview's own instead of `with_html`: WebView2 takes 2 MB at most
+/// that way, and a mail with its pictures inside is often more. Every system goes the same way, so that what Windows
+/// does is what macOS shows every day. The protocol answers the page's one address and nothing else, and a webview using
+/// it must be incognito: see above.
 pub struct OnePage {
     protocol: &'static str,
     served: Mutex<Option<(String, Arc<Vec<u8>>)>>,
@@ -351,12 +328,12 @@ impl OnePage {
         self.protocol
     }
 
-    /// Wry writes a protocol of the app's own as an http address on Windows.
+    /// Wry makes it an http address on Windows, where WebView2 may turn any host's but `localhost` into https.
     fn origin(&self) -> String {
         if cfg!(target_os = "windows") {
-            format!("http://{}.page", self.protocol)
+            format!("http://{}.localhost", self.protocol)
         } else {
-            format!("{}://page", self.protocol)
+            format!("{}://localhost", self.protocol)
         }
     }
 
@@ -373,16 +350,16 @@ impl OnePage {
         address
     }
 
-    /// For the navigation handler: only the exact address. A relative link in a mail would resolve
-    /// inside the protocol, so a prefix would not do.
+    /// For the navigation handler: only the exact address, for a relative link in a mail resolves inside the protocol.
     pub fn is_own(&self, url: &str) -> bool {
         self.served.lock().as_ref().is_some_and(|(address, _)| address == url)
     }
 
     /// Any page this protocol served, the one now or an earlier one. A webview can still report an earlier page after
-    /// a newer one was handed over, when two mails open one right after the other: that is no link to send out.
+    /// a newer one was handed over, when two mails open in a row, or ask for one over https: no link to send out.
     pub fn is_ours(&self, url: &str) -> bool {
-        url.strip_prefix(&self.origin()).is_some_and(|rest| rest.starts_with('/'))
+        let secure = self.origin().replacen("http:", "https:", 1);
+        [self.origin(), secure].iter().any(|own| url.strip_prefix(own).is_some_and(|rest| rest.starts_with('/')))
     }
 
     /// By path: on Windows wry turns the address into an http one and back, and only the path stays.

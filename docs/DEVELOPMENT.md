@@ -417,6 +417,10 @@ screen, and it never touches the real Keychain entries.
   until `modal::after_show`. It also puts the window on screen after the first frame, which tears a sheet off its parent.
 - **Editing keys in Slint fields.** Slint knows Copy and Paste by their letter, so they die on a Cyrillic layout. The macOS
   menu bar takes them and `menu::edit` hands them on, and `shortcuts.rs` does the same on Windows.
+- **A webview fits only into a window of X11.** On a Wayland desktop winit took Wayland and `wry` refused the window, so
+  nothing but a mail drawn by Blitz was shown; the Flatpak, which has no Wayland socket, hid it. `gtk_loop::start` lets
+  GTK open X11 first, and `backend::pick` sends the window after it. GTK and the window on different displays end the app
+  inside `wry`.
 - **`rfd` without a parent.** On macOS the alert then comes from another process, and the main thread waits behind it.
 - **WebKit reduced to drawing.** `keep_to_drawing` must set its switches on a configuration before the webview exists:
   changed on a live page they do nothing or leave it blank. Drawing stays on WebKit's GPU path. Turning that off saved
@@ -513,6 +517,13 @@ screen, and it never touches the real Keychain entries.
 - **WebView2 and `with_html`.** `NavigateToString` takes 2 MB at most. Pages that can grow (a mail, the editor) come from
   `webviews::OnePage`, a protocol of the webview's own, on every system. Such a webview must be incognito: on Linux a
   shared context registers a protocol once, and a second webview would be refused.
+- **The host of a page of our own.** On Windows wry makes such a page an http address. On Windows Server 2022 WebView2
+  asked for `http://mailpage.page/1` over https, and the app took that for a link and opened it in Edge. The host is
+  `localhost`, which browsers leave on http, and the page's https address is no link either.
+- **What goes at the exit.** On macOS the menu's Quit never comes back to `main`: what the `thread_local!`s hold is
+  dropped as the thread ends, in an order the app does not choose. A `Drop` that reads another of them then panics, and
+  a panic starts the app again. wry's own does, for a webview. So every webview goes before, in `exiting`
+  (`shortcuts.rs`), which every way out passes.
 - **A webview's data folder.** Every webview is made through `webviews::page` or `webviews::proton`. Without a folder,
   WebView2 writes beside the program, which fails under Program Files.
 - **Memory that is free and still counted.** A figure far above what the program holds is the allocator's, not a leak.
