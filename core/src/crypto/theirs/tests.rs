@@ -276,3 +276,21 @@ fn a_flood_of_keys_is_refused_before_its_lists_are_read() {
         with(answer(&[], true), "Address", json!({ "Keys": rows(&[(GOOD, "x"); 101], 0), "SignedKeyList": null }));
     assert!(signed_lists(serde_json::from_value(flood).unwrap(), Purpose::Encrypting).is_err());
 }
+
+/// An honest account must not be accused over a key that only this app cannot read, nor a false key hide behind one.
+#[test]
+fn a_key_that_cannot_be_read_leaves_no_verdict_unless_another_is_false() {
+    let agree = |keys: &[(u32, &str)], name: &str| {
+        let given = with(group(&[(GOOD, ALICE), (1, RSA)]), "Keys", json!(rows(keys, 0)));
+        let given = with(answer(&[], true), name, given);
+        let lists = signed_lists(serde_json::from_value(given).unwrap(), Purpose::Encrypting).ok()?;
+        lists.last().map(|signed| signed.agrees)
+    };
+    for name in ["Address", "CatchAll"] {
+        assert_eq!(agree(&[(GOOD, ALICE), (1, "not a key")], name), None, "{name}");
+        assert_eq!(agree(&[(GOOD, "not a key")], name), None, "{name}");
+        assert_eq!(agree(&[(GOOD, OTHER), (1, "not a key")], name), Some(false), "{name}: a false key beside it");
+        assert_eq!(agree(&[(GOOD, ALICE)], name), Some(false), "{name}: one key is not there at all");
+        assert_eq!(agree(&[(GOOD, ALICE), (1, RSA), (1, "x")], name), Some(true), "{name}: one the list may not have");
+    }
+}

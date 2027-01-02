@@ -162,7 +162,7 @@ fn after_a_refusal_both_proofs_come_from_the_newer_tree() {
         let (status, body) = match path {
             KEYS => alices(|_| ()),
             LISTED | NEXT => {
-                *known.get().unwrap().tree.try_lock().unwrap() = Some(kept(8, now_seconds()));
+                *known.get().unwrap().tree.blocking_lock() = Some(kept(8, now_seconds()));
                 refusal(422, 2001)
             }
             _ if NEWER.contains(&path) => proof(true),
