@@ -427,7 +427,8 @@ fn a_file_taken_out_of_a_saved_draft_leaves_the_server_too() {
     post.send(&state, SendOptions::default()).unwrap();
     let (_, files) = post.sent().in_the_clear("bob@example.org");
     assert_eq!(files.into_keys().collect::<Vec<_>>(), ["keep.txt"], "what was taken out must not be in the letter");
-    // Saving alone does the same.
+    // Saving alone does the same, once the letter is taken back and a draft again.
+    post.proton.lock().sent = None;
     post.save(&ComposeState { existing: Vec::new(), ..state }).unwrap();
     assert!(post.names_on_server().is_empty());
 }
@@ -570,7 +571,8 @@ fn a_draft_opened_again_carries_its_picture_once() {
         .unwrap();
     // Sending taken back: Proton gives the letter as a draft, and the reader puts the picture in its text.
     let (files, armored) = {
-        let proton = post.proton.lock();
+        let mut proton = post.proton.lock();
+        proton.sent = None;
         let files: Vec<Value> = proton.files.iter().map(|(id, file)| file.as_json(id)).collect();
         (files, proton.draft["Message"]["Body"].clone())
     };
