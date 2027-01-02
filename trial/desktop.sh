@@ -80,4 +80,15 @@ inside 'systemctl --user stop app; systemd-run --user --unit=appx -E WAYLAND_DIS
 drive shot "$seen/8-through-xwayland.png"
 inside 'xlsclients -l' | tee "$seen/window-x.txt" || true
 inside 'systemctl --user is-active appx; systemctl --user is-active xdg-desktop-portal; coredumpctl list --no-pager 2>/dev/null | tail -5' | tee "$seen/after.txt" || true
+inside 'systemctl --user stop appx; cat > pm-light-debug; chmod +x pm-light-debug' < "$here/../program/pm-light"
+inside 'cat > engines.sh' < "$here/engines.sh"
+for display in wayland xwayland; do
+    inside "bash engines.sh $display start $([ $display = xwayland ] && echo WAYLAND_DISPLAY=)"
+    drive shot "$seen/e-$display-0-mailbox.png"
+    for word in "mail 0" no-mail "mail 1" no-mail text; do
+        inside "bash engines.sh $display ask '$word'"
+        drive shot "$seen/e-$display-${word// /-}.png"
+    done
+    inside "bash engines.sh $display end" > "$seen/journal-$display.txt"
+done
 say "done"
