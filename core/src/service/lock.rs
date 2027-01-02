@@ -6,8 +6,8 @@ use super::{
 };
 use std::sync::atomic::{AtomicU64, Ordering};
 
-/// Counts the app passwords set and taken away, on all accounts together.
-static CHANGES: AtomicU64 = AtomicU64::new(0);
+/// The number of the next app password set or taken away, on all accounts together. Zero is no change at all.
+static CHANGES: AtomicU64 = AtomicU64::new(1);
 
 /// While set, whatever is saved is sealed under this key. Gone from memory whenever the app locks.
 ///
@@ -23,7 +23,7 @@ pub struct LockState {
 impl Service {
     /// The lock the person chose just now, on this account. Called with `saving` held, as `follow_lock` looks.
     fn change_lock(&self, key: Option<vault::VaultKey>, salt: Vec<u8>) -> LockState {
-        let change = CHANGES.fetch_add(1, Ordering::SeqCst) + 1;
+        let change = CHANGES.fetch_add(1, Ordering::SeqCst);
         let lock = LockState { key, salt, change };
         self.rest.newest_lock(change);
         *self.lock.lock() = lock.clone();
