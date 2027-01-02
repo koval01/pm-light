@@ -30,7 +30,7 @@ fn opened(app: &App) -> Option<PrintPageWindow> {
     if let Some(window) = OPEN.with_borrow(|open| open.as_ref().map(ComponentHandle::clone_strong)) {
         return Some(window);
     }
-    let window = PrintPageWindow::new().ok()?;
+    let window = modal::over(app.window(), PrintPageWindow::new).ok()?;
     look::dress(&window.global::<crate::Theme>());
     window.on_dismissed(go_away);
     window.on_moved(super::place_page);
