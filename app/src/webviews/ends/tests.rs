@@ -116,3 +116,35 @@ fn every_webview_gets_a_number_of_its_own() {
     assert!(is_alive(second), "one webview going takes no other with it");
     gone(second);
 }
+
+/// Goes when its thread does, and lets go of a webview there, as the mail's does when the app quits on macOS.
+struct Late {
+    number: u64,
+    /// Whether the list of webviews had gone before it.
+    told: std::sync::mpsc::Sender<bool>,
+}
+
+impl Drop for Late {
+    fn drop(&mut self) {
+        let list_gone = LIVE.try_with(|_| ()).is_err();
+        gone(self.number);
+        let _ = self.told.send(list_gone);
+    }
+}
+
+thread_local! {
+    static KEPT: RefCell<Option<Late>> = const { RefCell::new(None) };
+}
+
+#[test]
+fn a_webview_may_go_after_the_list_of_them() {
+    let (told, heard) = std::sync::mpsc::channel();
+    let ended = std::thread::spawn(move || {
+        let number = number();
+        // Kept before the list is first used: a thread lets go of what came last first.
+        KEPT.set(Some(Late { number, told }));
+        alive(number);
+    });
+    ended.join().unwrap();
+    assert_eq!(heard.recv(), Ok(true), "the list went after the webview, so this showed nothing");
+}

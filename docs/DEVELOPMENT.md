@@ -513,6 +513,12 @@ screen, and it never touches the real Keychain entries.
 - **WebView2 and `with_html`.** `NavigateToString` takes 2 MB at most. Pages that can grow (a mail, the editor) come from
   `webviews::OnePage`, a protocol of the webview's own, on every system. Such a webview must be incognito: on Linux a
   shared context registers a protocol once, and a second webview would be refused.
+- **The host of a page of our own.** On Windows wry makes such a page an http address. On Windows Server 2022 WebView2
+  asked for `http://mailpage.page/1` over https, and the app took that for a link and opened it in Edge. The host is
+  `localhost`, which browsers leave on http, and the page's https address is no link either.
+- **What goes at the exit.** On macOS quitting ends the window's thread, and what its `thread_local!`s hold is dropped
+  then, in an order the app does not choose. A `Drop` that reads another of them with `with` panics, and a panic starts
+  the app again: it reads with `try_with` (`webviews/ends.rs`).
 - **A webview's data folder.** Every webview is made through `webviews::page` or `webviews::proton`. Without a folder,
   WebView2 writes beside the program, which fails under Program Files.
 - **Memory that is free and still counted.** A figure far above what the program holds is the allocator's, not a leak.

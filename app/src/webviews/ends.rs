@@ -113,8 +113,9 @@ pub fn alive(number: u64) {
     LIVE.with_borrow_mut(|live| live.push(number));
 }
 
+/// Quitting on macOS, a webview may go after this list: both are let go as the thread ends, in no order of the app's.
 pub fn gone(number: u64) {
-    LIVE.with_borrow_mut(|live| live.retain(|other| *other != number));
+    let _ = LIVE.try_with(|live| live.borrow_mut().retain(|other| *other != number));
 }
 
 fn is_alive(number: u64) -> bool {
