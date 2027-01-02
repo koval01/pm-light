@@ -70,16 +70,16 @@ pub fn run_if_asked(app: &App) {
 #[cfg(target_os = "linux")]
 fn a_refused_call() -> Option<()> {
     use gtk::{gdk, prelude::*};
-    let ours = gdk::Display::default()?.downcast::<gdkx11::X11Display>().ok()?;
+    let ours = gdk::Display::default()?;
     let other = gdk::Display::open(&ours.name())?;
     let attributes = gdk::WindowAttr { window_type: gdk::WindowType::Temp, width: 1, height: 1, ..Default::default() };
     let window = gdk::Window::new(Some(&other.default_screen().root_window()?), &attributes);
     other.sync();
     let number = window.downcast_ref::<gdkx11::X11Window>()?.xid();
-    let seen = gdkx11::X11Window::foreign_new_for_display(&ours, number);
+    let seen = gdkx11::X11Window::foreign_new_for_display(ours.downcast_ref()?, number);
     window.destroy();
     other.sync();
-    seen.raise();
+    seen.upcast_ref::<gdk::Window>().raise();
     ours.sync();
     other.close();
     Some(())
