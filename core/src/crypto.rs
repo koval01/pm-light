@@ -3,6 +3,7 @@
 
 #[cfg(feature = "proofs")]
 pub mod certified;
+pub(crate) mod session_key;
 pub(crate) mod signature;
 pub mod theirs;
 pub(crate) mod vrf;
@@ -12,11 +13,11 @@ use parking_lot::RwLock;
 #[cfg(feature = "proofs")]
 use proton_crypto_account::proton_crypto::crypto::{Verifier, VerifierSync};
 use proton_crypto_account::{
-    keys::{AddressKeys, LockedKey, UnlockedAddressKey, UnlockedUserKey, UserKeys},
+    keys::{AddressKeys, KeyId, LockedKey, UnlockedAddressKey, UnlockedUserKey, UserKeys},
     proton_crypto::{
         crypto::{
             AccessKeyInfo, DataEncoding, Decryptor, DecryptorSync, Encryptor, EncryptorSync, PGPMessage,
-            PGPProviderSync, SessionKeyAlgorithm, Signer, SignerSync, UnixTimestamp, VerificationError, VerifiedData,
+            PGPProviderSync, SessionKeyAlgorithm, Signer, SignerSync, UnixTimestamp, VerifiedData,
         },
         new_pgp_provider, new_srp_provider,
         srp::SRPProvider,
@@ -24,6 +25,7 @@ use proton_crypto_account::{
     salts::{KeySecret, Salt, Salts},
 };
 use serde::Deserialize;
+pub use session_key::RawSessionKey;
 pub use signature::SignatureStatus;
 use signature::status_of;
 use std::{
@@ -33,18 +35,10 @@ use std::{
 
 /// A sender's clock may run ahead of ours, and that must not make a good signature look forged.
 const CLOCK_SKEW_SECONDS: u64 = 24 * 3600;
-const AES256: &str = "aes256";
-const AES128: &str = "aes128";
 
 pub struct Decrypted {
     pub data: Vec<u8>,
     pub signature: SignatureStatus,
-}
-
-#[derive(Clone)]
-pub struct RawSessionKey {
-    pub key: Vec<u8>,
-    pub algorithm: &'static str,
 }
 
 pub struct BodyMaterial {
@@ -133,17 +127,6 @@ fn seconds_now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
-const fn algorithm_name(algorithm: SessionKeyAlgorithm) -> &'static str {
-    match algorithm {
-        SessionKeyAlgorithm::Aes128 => AES128,
-        _ => AES256,
-    }
-}
-
-fn algorithm_of(name: &str) -> SessionKeyAlgorithm {
-    if name == AES128 { SessionKeyAlgorithm::Aes128 } else { SessionKeyAlgorithm::Aes256 }
-}
-
 struct AddressKeyring<P: PGPProviderSync> {
     id: String,
     keys: Vec<UnlockedAddressKey<P>>,
@@ -151,12 +134,14 @@ struct AddressKeyring<P: PGPProviderSync> {
 
 struct Keyring<P: PGPProviderSync> {
     users: Vec<UnlockedUserKey<P>>,
+    /// The account's first key, which may be one that did not open.
+    primary_user: Option<KeyId>,
     addresses: Vec<AddressKeyring<P>>,
 }
 
 impl<P: PGPProviderSync> Default for Keyring<P> {
     fn default() -> Self {
-        Self { users: Vec::new(), addresses: Vec::new() }
+        Self { users: Vec::new(), primary_user: None, addresses: Vec::new() }
     }
 }
 
@@ -189,15 +174,6 @@ struct Engine<P: PGPProviderSync, S: SRPProvider> {
 }
 
 impl<P: PGPProviderSync, S: SRPProvider> Engine<P, S> {
-    fn import_session_key(&self, raw: &RawSessionKey) -> Result<P::SessionKey> {
-        self.pgp.session_key_import(&raw.key, algorithm_of(raw.algorithm)).map_err(Error::crypto)
-    }
-
-    fn export_session_key(&self, key: &P::SessionKey) -> Result<RawSessionKey> {
-        let (bytes, algorithm) = self.pgp.session_key_export(key).map_err(Error::crypto)?;
-        Ok(RawSessionKey { key: bytes.as_ref().to_vec(), algorithm: algorithm_name(algorithm) })
-    }
-
     fn generate_session_key(&self) -> Result<P::SessionKey> {
         self.pgp.session_key_generate(SessionKeyAlgorithm::Aes256).map_err(Error::crypto)
     }
@@ -224,18 +200,25 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
             keys.sort_by_key(|k| !k.primary);
             keys
         };
-        let users = UserKeys::new(active(user_keys)).unlock(&self.pgp, &secret).unlocked_keys;
+        let user_keys = active(user_keys);
+        let primary_user = user_keys.first().map(|key| key.id.clone());
+        let opened = UserKeys::new(user_keys).unlock(&self.pgp, &secret);
+        let (users, mut unopened) = (opened.unlocked_keys, opened.failed.len());
         if users.is_empty() {
             return Err(Error::other("Could not unlock any user key: wrong mailbox password?"));
         }
         let addresses = addresses
             .into_iter()
-            .map(|address| AddressKeyring {
-                keys: AddressKeys::new(active(address.keys)).unlock(&self.pgp, &users, Some(&secret)).unlocked_keys,
-                id: address.id,
+            .map(|address| {
+                let opened = AddressKeys::new(active(address.keys)).unlock(&self.pgp, &users, Some(&secret));
+                unopened += opened.failed.len();
+                AddressKeyring { id: address.id, keys: opened.unlocked_keys }
             })
             .collect();
-        *self.keyring.write() = Keyring { users, addresses };
+        if unopened > 0 {
+            log::warn!("{unopened} keys of the account did not open: what is encrypted to them cannot be read");
+        }
+        *self.keyring.write() = Keyring { users, primary_user, addresses };
         Ok(())
     }
 
@@ -246,10 +229,10 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
     #[expect(clippy::significant_drop_tightening, reason = "the keys are borrowed from the guard until the end")]
     fn key_fingerprints(&self) -> Vec<KeyFingerprint> {
         let keyring = self.keyring.read();
-        let users = keyring.users.iter().enumerate().map(|(index, key)| KeyFingerprint {
+        let users = keyring.users.iter().map(|key| KeyFingerprint {
             address_id: None,
             fingerprint: key.private_key.key_fingerprint().to_string(),
-            primary: index == 0,
+            primary: keyring.primary_user.as_ref() == Some(&key.id),
         });
         let addresses = keyring.addresses.iter().flat_map(|address| {
             address.keys.iter().map(|key| KeyFingerprint {
@@ -300,14 +283,8 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
     }
 
     fn file_signature(&self, data: &[u8], signature: &str, sender_keys: &[String]) -> SignatureStatus {
-        match signature::detached(&self.pgp, data, signature.as_bytes(), sender_keys) {
-            (Ok(()), true) => SignatureStatus::Valid,
-            // No key of the sender's, or a key that is not theirs: a forwarded file may still carry the signature of
-            // whoever made it.
-            (_, false) | (Err(VerificationError::NoVerifier(_)), true) => SignatureStatus::Unknown,
-            // There is a signature, and one that cannot be read is no better than one that does not fit.
-            (Err(_), true) => SignatureStatus::Invalid,
-        }
+        let (checked, senders_known) = signature::detached(&self.pgp, data, signature.as_bytes(), sender_keys);
+        signature::status_of_file(&checked, senders_known)
     }
 
     fn mime_signature(&self, data: &[u8], signature: &[u8], sender_keys: &[String]) -> SignatureStatus {
@@ -324,7 +301,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
             .decrypt_session_key(key_packets)
             .map_err(Error::crypto)?;
         drop(keyring);
-        self.export_session_key(&key)
+        RawSessionKey::export(&self.pgp, &key)
     }
 
     /// Signing is mandatory: for recipients outside Proton the server opens the body to deliver
@@ -349,7 +326,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
         Ok(BodyMaterial {
             armored,
             data_packet: message.as_data_packet().to_vec(),
-            session_key: self.export_session_key(&session_key)?,
+            session_key: RawSessionKey::export(&self.pgp, &session_key)?,
         })
     }
 
@@ -372,7 +349,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
             .sign_detached(data, DataEncoding::Bytes)
             .map_err(Error::crypto)?;
         Ok(AttachmentMaterial {
-            session_key: self.export_session_key(&session_key)?,
+            session_key: RawSessionKey::export(&self.pgp, &session_key)?,
             data_packet: message.as_data_packet().to_vec(),
             key_packets: message.as_key_packets().to_vec(),
             signature,
@@ -380,7 +357,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
     }
 
     fn wrap_for_key(&self, session_key: &RawSessionKey, armored_public_key: &str) -> Result<Vec<u8>> {
-        let key = self.import_session_key(session_key)?;
+        let key = session_key.import(&self.pgp)?;
         let recipient = self.pgp.public_key_import(armored_public_key, DataEncoding::Armor).map_err(Error::crypto)?;
         let packets = self
             .pgp
@@ -392,7 +369,7 @@ impl<P: PGPProviderSync, S: SRPProvider + 'static> Crypto for Engine<P, S> {
     }
 
     fn wrap_for_password(&self, session_key: &RawSessionKey, password: &str) -> Result<Vec<u8>> {
-        let key = self.import_session_key(session_key)?;
+        let key = session_key.import(&self.pgp)?;
         let packets =
             self.pgp.new_encryptor().with_passphrase(password).encrypt_session_key(&key).map_err(Error::crypto)?;
         Ok(packets)
