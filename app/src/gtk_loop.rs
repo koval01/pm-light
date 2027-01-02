@@ -14,7 +14,7 @@ thread_local! {
 }
 
 /// The displays GTK may open, in this order. The library of the webviews puts one only into a window of X11, which
-/// Wayland's desktops offer as XWayland: without it there is no editor and no check by Proton. Where there is no X11
+/// Wayland's desktops offer as `XWayland`: without it there is no editor and no check by Proton. Where there is no X11
 /// the app runs on Wayland all the same, and mail is read.
 const DISPLAYS: &str = "x11,*";
 

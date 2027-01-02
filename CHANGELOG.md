@@ -44,6 +44,7 @@ A fixed vulnerability is always listed, with its advisory.
   The window goes through XWayland now, as the Flatpak's always did.
 - On Linux, a mail drawn by the system's engine could stay small in the corner of its place, and the app could end as it
   opened another window after such a mail.
+- On a Mac, Escape closes a question in every language. Before, it did so in English only.
 - Through Tor, a slow circuit to Proton no longer interrupts Proton's check that a person is signing in: only the slow
   connections are made anew.
 - After one failed request for a sender's keys, their signatures stayed unchecked until the app was started again. Now
