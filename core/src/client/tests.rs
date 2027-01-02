@@ -1,4 +1,4 @@
-use super::*;
+use super::{answers::retry_delay, *};
 use crate::error::Link;
 use crate::test_server::{script, serve};
 use serde_json::json;
@@ -10,7 +10,7 @@ const FINE: &str = r#"{"Code":1000}"#;
 
 /// A client holding a session, and a record of what it reported about it.
 pub(super) fn holding_a_session(base: &str) -> (Arc<Client>, Arc<Mutex<Vec<String>>>) {
-    let client = Arc::new(Client::new(base).unwrap());
+    let client = Client::new(base).unwrap();
     client.set_session(Some(Session {
         uid: "uid".into(),
         access_token: "access".into(),
@@ -119,9 +119,7 @@ async fn signing_out_during_the_second_look_is_not_read_as_a_refusal() {
         let client = client.clone();
         async move { get(&client).await }
     });
-    while server.seen.lock().len() < 2 {
-        tokio::time::sleep(Duration::from_millis(5)).await;
-    }
+    server.asked(2).await;
     tokio::time::sleep(REFUSAL_RECHECK / 4).await;
     client.set_leaving(true);
     assert!(matches!(request.await.unwrap(), Err(Error::Cancelled)));
@@ -365,7 +363,7 @@ fn serialises_for_the_interface() {
     assert_eq!(value["message"], "Bad");
 }
 
-fn signed_in_at(base: &str) -> Client {
+fn signed_in_at(base: &str) -> Arc<Client> {
     let client = Client::new(base).unwrap();
     client.set_session(Some(Session {
         uid: "uid".into(),

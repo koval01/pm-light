@@ -13,6 +13,8 @@ A fixed vulnerability is always listed, with its advisory.
   [RUSTSEC-2026-0752](https://rustsec.org/advisories/RUSTSEC-2026-0752), in `zbus`).
 - The library that cleans a mail's HTML, `ammonia`, is updated to 4.2.9, which fixes RUSTSEC-2026-0756. The app was not
   open to it: it does not use the part that failed.
+- An answer from Proton about one account, late enough to come after signing in to another, can no longer replace or end
+  the new session, nor can a request of the first be made again in the second.
 - A file whose signature is found not to fit it is left out when a mail is forwarded, and the letter says that a file
   could not be added. Before, it went on under your own good signature. A file whose signature cannot be checked goes on
   as before.
@@ -43,6 +45,9 @@ A fixed vulnerability is always listed, with its advisory.
   the next message asks again.
 - On Linux without the library of the tray icon (`libayatana-appindicator`) the app ended at its start. It now runs
   without the icon, and closing the window then quits the app instead of hiding it where nothing brings it back.
+- A request given up while it renews the session no longer loses the new tokens, which could have led to being signed
+  out. A sender's logo is waited for only briefly, and so could do that.
+- An access token that runs out while Proton asks the app to wait is renewed, instead of the request failing.
 - On Windows printing showed nothing after the app's own window of choices: the web engine's print panel opened in a page
   that was out of sight. The page now has a window, with the panel and its preview in it.
 - A button with a picture did nothing when it was clicked while its hint was up: the click only closed the hint. On

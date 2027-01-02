@@ -243,7 +243,7 @@ impl Service {
         store: Arc<dyn SessionStore>,
         on_sign_out: Box<dyn Fn(Ending) + Send + Sync>,
     ) -> Arc<Self> {
-        let client = Arc::new(Client::undecided(base));
+        let client = Client::undecided(base);
         let service = Arc::new_cyclic(|me| Self {
             me: me.clone(),
             client,
