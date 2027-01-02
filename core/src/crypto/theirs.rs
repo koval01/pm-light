@@ -87,8 +87,9 @@ pub fn their_keys(mut answer: AllKeys, purpose: Purpose) -> Result<Theirs> {
 }
 
 /// The lists that stand behind someone's keys. An address without keys has to be proven to have none, and so has its
-/// domain: a key beside neither list is only as good as the server's word. An error when a key that cannot be read here
-/// leaves open whether the keys are those of the list.
+/// domain: a key beside neither list is only as good as the server's word.
+///
+/// An error when a key that cannot be read here leaves open whether the keys are those of the list.
 pub fn signed_lists(mut answer: AllKeys, purpose: Purpose) -> Result<Vec<Signed>> {
     let pgp = new_pgp_provider();
     let of_address = answer.address_keys.keys.len();
