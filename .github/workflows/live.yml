@@ -4,6 +4,9 @@
 # photographed at each (app/src/screen_tour.rs, scripts/photograph-tour.sh). It sends nothing and saves nothing; the
 # mail it opened is marked unread again where it was.
 #
+# With `letter` ticked it does one other thing instead: it sends one letter from that account to itself, and asks
+# Proton for it again (core/examples/live_sent.rs).
+#
 # The session is CI's own. A first job renews its tokens once and hands the new ones back to GitHub
 # (core/examples/renew_session.rs), so that it never runs out between runs; the jobs after it never refresh them, or
 # the three systems would each rotate them under the others.
@@ -16,6 +19,11 @@ name: Live account
 
 on:
   workflow_dispatch:
+    inputs:
+      letter:
+        description: Only send one letter, from the test account to itself, and ask Proton for it again
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -60,8 +68,31 @@ jobs:
           gh secret set LIVE_SESSION --env live-account --repo "$REPOSITORY" < "$renewed"
           echo "the renewed session is in GitHub, for the jobs that follow"
 
+  letter:
+    name: A letter that went already
+    if: inputs.letter
+    needs: renew
+    environment: live-account
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+      # Built with no secret in reach: a build script of any crate could read the environment.
+      - name: Build
+        run: cargo build --locked -p pm-light-core --example live_sent
+      - name: Send it, and ask for it again
+        env:
+          LIVE_SESSION: ${{ secrets.LIVE_SESSION }}
+        run: target/debug/examples/live_sent
+
   live:
     name: Account on ${{ matrix.os }}
+    if: ${{ !inputs.letter }}
     needs: renew
     environment: live-account
     strategy:

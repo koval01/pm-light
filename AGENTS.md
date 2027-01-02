@@ -256,9 +256,13 @@ The maintainer allowed checks through the app's session. They live in `app/examp
 - `live_send`: sends mail, the recipient comes from `LIVE_SEND_TO`. Mail may be sent only to the address the maintainer
   named, and nowhere else.
 
-Neither refreshes tokens (`forbid_token_refresh`) or changes the session, so a running app stays signed in. macOS asks
-for Keychain access, and the maintainer confirms it. The address, tokens and mail content stay out of the repository and
-the output.
+What Proton's server does is checked in full on the real one, within its terms: few requests, each of a kind its own
+clients make, and mail only from the test account to itself. `core/examples/live_sent.rs` does so for a letter that went
+already, and runs only in `live.yml`, with CI's own session.
+
+None of them refreshes tokens (`forbid_token_refresh`) or changes the session, so a running app stays signed
+in. macOS asks for Keychain access, and the maintainer confirms it. The address, tokens and mail content stay out of the
+repository and the output.
 
 ## Known pitfalls
 

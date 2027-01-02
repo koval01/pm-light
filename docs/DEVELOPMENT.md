@@ -278,6 +278,10 @@ every mail of the inbox, every folder, the search, a new letter, a reply and a f
 smallest window, maximised and full screen, the looks and palettes, the reader below the list, compact rows, zoom, and
 Russian and German. The app and `scripts/photograph-tour.sh` take turns through a file, so no picture is taken early.
 
+Started with `letter` ticked, that workflow does one thing instead: `core/examples/live_sent.rs` sends one letter from
+the test account to itself and asks Proton to save it, take a file for it, send it and delete it once more. The answers'
+codes are what `service/sending.rs` tells a letter that went already by, and no source names all of them alike.
+
 `live_tidy` keeps that account fit for the check: a Sieve filter sends to spam all mail not from Proton, and
 `--import` fills the inbox with made-up letters through Proton's import call (`core/src/import.rs`), so the check
 always has mail to open: a thread, a reply, a long letter, attachments, an inline picture, Cyrillic, remote images.
