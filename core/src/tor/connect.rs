@@ -128,12 +128,12 @@ fn knows<B>(request: &Request<B>, known: &str) -> bool {
     right
 }
 
-/// For the fuzzer: a whole connection, with a password known and no Tor behind it.
+/// For the fuzzer: a whole connection, with no Tor behind it. It is let in by what a request has to carry, `p:word` as
+/// it is sent, so that the fuzzer can find it. The app's own doors have random ones.
 #[cfg(feature = "fuzzing")]
 pub(super) async fn read_for_fuzzing(stream: tokio::io::DuplexStream) {
-    let known = credentials("p", "word");
     let nowhere = |_, _| std::future::ready(Err::<Onward, _>(Error::other("no Tor here")));
-    let _ = tokio::time::timeout(std::time::Duration::from_secs(1), handle(stream, &known, nowhere)).await;
+    let _ = tokio::time::timeout(std::time::Duration::from_secs(1), handle(stream, "cDp3b3Jk", nowhere)).await;
 }
 
 #[cfg(test)]
