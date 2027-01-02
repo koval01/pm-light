@@ -23,7 +23,7 @@ import { CoverQuestion, Covering } from "cover_question.slint";
 import { Categories, CategoryTab, CategoryTabs } from "categories.slint";
 import { PreviewWindow } from "preview.slint";
 import { Notices } from "notice.slint";
-import { PrintWindow } from "print.slint";
+import { PrintPageWindow, PrintWindow } from "print.slint";
 import "fonts/InterVariable.ttf";
 
 export struct FolderRow {
@@ -150,7 +150,7 @@ export struct ContactHint {
 
 // With the `proofs` feature alone there is anything in it (build.rs).
 export * from "@proofs/data.slint";
-export { Auth, Categories, Covering, MenuLine, MenuWindow, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
+export { Auth, Categories, Covering, MenuLine, MenuWindow, DnsWindow, JournalWindow, CodeLine, CodePiece, DayCell, MomentWindow, NameWindow, PreviewWindow, PrintPageWindow, PrintWindow, Theme, ContactRow, CommandRow, ContactsWindow, PaletteWindow, Say, Settings, SettingsRow, SettingsSection, TabRow, Words }
 
 // What the menu bar says. The menu is the system's, so its words travel through Rust.
 export global Menus {

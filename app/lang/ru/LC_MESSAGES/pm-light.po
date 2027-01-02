@@ -3162,6 +3162,10 @@ msgctxt "Say"
 msgid "Start each message on a new sheet"
 msgstr "Каждое письмо с нового листа"
 
+msgctxt "PrintPageWindow"
+msgid "Preparing to print…"
+msgstr "Подготовка к печати…"
+
 msgctxt "Say"
 msgid "Save ink"
 msgstr "Экономия чернил"
