@@ -71,6 +71,14 @@ def name():
 
 def prepare():
     dark(on=False)
+    # On GitHub's Intel Macs with macOS 26 the Dock did not show a program started after it, and no sheet opened.
+    subprocess.run(["killall", "Dock"], check=False)
+    time.sleep(5)
+
+
+def end_copies(program):
+    """The app starts itself again after a panic: that copy would turn the next one away."""
+    subprocess.run(["pkill", "-9", "-f", str(program)], check=False)
 
 
 def tidy():

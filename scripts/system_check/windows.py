@@ -63,6 +63,11 @@ foreach ($rule in @('Edge', 'HideFirstRunExperience'), @('Windows\OOBE', 'Disabl
         time.sleep(4)
 
 
+def end_copies(program):
+    """The app starts itself again after a panic: that copy would turn the next one away."""
+    powershell(f"Stop-Process -Name '{pathlib.Path(program).stem}' -Force -ErrorAction SilentlyContinue")
+
+
 def tidy():
     key("escape")
     time.sleep(0.5)
@@ -231,6 +236,13 @@ if ($arrow) { $r = $arrow.Current.BoundingRectangle; "$([int]($r.X + $r.Width / 
         shot(pathlib.Path(out) / "tray-opened.png")
         at = powershell(FIND + look)
     if not at:
+        named = powershell(
+            FIND
+            + """$root.FindAll('Children', $all) | ForEach-Object { 'top: ' + $_.Current.Name + ' | ' + $_.Current.ClassName }
+'NotifyIconOverflowWindow', 'TopLevelWindowForOverflowXamlIsland' | ForEach-Object { Within $_ } |
+  ForEach-Object { $_.Current.Name + ' | ' + $_.Current.ClassName + ' | ' + $_.Current.BoundingRectangle }"""
+        )
+        print(f"under the arrow: {named}", flush=True)
         return False
     move(*map(int, at.split()))
     time.sleep(0.3)

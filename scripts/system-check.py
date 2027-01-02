@@ -132,6 +132,7 @@ class Program:
             self.process.kill()
         if self.process:
             self.process.wait(10)
+        system.end_copies(self.path)
 
 
 def soon(held, patience=3):
