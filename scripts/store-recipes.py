@@ -139,6 +139,7 @@ Installers:
 Publisher: Yaroslav Koval
 PublisherUrl: https://github.com/koval01
 PublisherSupportUrl: {REPOSITORY}/issues
+PrivacyUrl: https://pm.koval-dev.org/privacy/
 PackageName: PM Light
 PackageUrl: {REPOSITORY}
 License: AGPL-3.0-only

@@ -428,6 +428,7 @@ All are fixed unless listed under [Known limits](#known-limits).
 | Low      | The proof of a completed human verification went with every request made during the sign-in, all to Proton | Only with the sign-in's own requests |
 | Low      | A page that is not JSON, answered with status 200, counted as success for a change | An error |
 | Medium   | On Windows, two mails opened in a row could send the mail view's earlier page to Edge, unasked         | The view's own pages never go out as links              |
+| Low      | On Windows Server 2022 WebView2 asked for the mail view's page over https, and the app opened that address, which holds only the page's number, in Edge | The page's host is `localhost`, which stays on http, and its https address is no link either |
 | Medium   | A file taken out of a letter after a save stayed in the draft at Proton, which the letter was then sent from | What the draft holds and the letter does not is deleted before sending, and a refused deletion stops it |
 | Medium   | A letter to someone at Proton with no usable key went out as ordinary mail, and nothing said so        | It is not sent, unless that person turned encryption off |
 | Medium   | The app password could be guessed without limit                                                        | A pause and persistent freezes                          |
