@@ -1,0 +1,102 @@
+# The app on each version of macOS and Windows GitHub has, driven by the system's own pointer and keys through what it
+# shares with the system: menus, windows, the count on its icon, the tray, a second start, links, notifications,
+# dialogs, printing, both engines and the dark look (scripts/system-check.py). A made-up mailbox: no account, and
+# nothing sent. Windows 11 is the one for ARM, where the program for Intel runs as it does for people there.
+# Not here, for GitHub has none: Windows 10, macOS 13 and 14, a fingerprint reader, a printer with paper.
+#
+# Started by hand, before a release, and once a week. Each system's pictures and report are kept as its artifact.
+name: Systems
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 3"
+  # Only while this check is being written: gone before it is merged.
+  push:
+    branches: [systems-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: systems-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest of each kind: what it builds has to run on the newer ones too.
+        os: [macos-15, macos-15-intel, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+      # The words of the check are in a debug build alone (app/src/system_check.rs).
+      - name: Build
+        run: cargo build --locked -p pm-light
+      - name: The check's own tests
+        run: cargo test --locked -p pm-light --bin pm-light system_check
+      - name: Sign for macOS
+        if: runner.os == 'macOS'
+        run: scripts/sign-local.sh target/debug/pm-light
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: program-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 3
+          path: |
+            target/debug/pm-light
+            target/debug/pm-light.exe
+
+  check:
+    name: ${{ matrix.os }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, program: macos-15 }
+          - { os: macos-26, program: macos-15 }
+          - { os: macos-15-intel, program: macos-15-intel }
+          - { os: macos-26-intel, program: macos-15-intel }
+          - { os: windows-2022, program: windows-2022 }
+          - { os: windows-2025, program: windows-2022 }
+          - { os: windows-11-arm, program: windows-2022 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: program-${{ matrix.program }}
+          path: program
+      - name: Drive it on macOS
+        if: runner.os == 'macOS'
+        run: |
+          chmod +x program/pm-light
+          python3 -I scripts/system-check.py program/pm-light seen
+      - name: Drive it on Windows
+        if: runner.os == 'Windows'
+        run: python -I scripts/system-check.py program/pm-light.exe seen
+      - name: The report on the run's page
+        if: always()
+        shell: bash
+        run: if [ -f seen/report.md ]; then cat seen/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: seen-${{ matrix.os }}
+          path: seen
