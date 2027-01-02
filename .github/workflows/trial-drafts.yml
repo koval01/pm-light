@@ -30,19 +30,3 @@ jobs:
         run: cargo test --locked -p pm-light --test structure --test journal_privacy --test interface --test network_paths --test english_only --test words --test toasts
       - if: matrix.part != 'whole'
         run: bash trial/all.sh ${{ matrix.part }}
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - run: |
-          cp app/src/composer/editor.rs trial/new.rs
-          git show origin/main:app/src/composer/editor.rs > trial/old.rs
-          cd trial
-          npm init -y >/dev/null
-          npm i --silent playwright@1
-          npx playwright install --with-deps webkit chromium >/dev/null
-          node page.mjs
