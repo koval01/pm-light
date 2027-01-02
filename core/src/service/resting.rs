@@ -181,9 +181,14 @@ impl Service {
         true
     }
 
+    /// The lock of `open`, unless this account has taken a newer one already. With it goes which change `open` took
+    /// last, which its lock no longer tells once the app was opened again: a former one handed on late is refused here
+    /// as it is there.
     pub(crate) fn share_lock_of(&self, open: &Self) {
         let shared = open.lock.lock().clone();
-        *self.lock.lock() = shared;
+        if self.rest.newest_lock(open.rest.lock_change.load(Ordering::SeqCst)) {
+            *self.lock.lock() = shared;
+        }
     }
 }
 

@@ -57,14 +57,50 @@ fn an_account_being_added_takes_the_password_set_meanwhile() {
     let computer = Computer::default();
     let accounts = computer.start();
     sign_in_as(&accounts.open(), "a@proton.me");
-    let changed = accounts.open();
-    let lock = runtime().block_on(changed.set_app_password("1234")).unwrap();
-    // As if the password had come after the new account took the one before it, which was none.
+    let before = accounts.open();
     let fresh = accounts.add().unwrap();
-    fresh.follow_lock(&LockState::default());
-    accounts.share_lock(&changed, &lock);
+    assert!(fresh.lock_key().is_none());
+    // Set elsewhere, so that the new account hears of it by what is handed on alone.
+    let elsewhere = Computer::default().start();
+    sign_in_as(&elsewhere.open(), "c@proton.me");
+    let lock = runtime().block_on(elsewhere.open().set_app_password("1234")).unwrap();
+    accounts.share_lock(&before, &lock);
     sign_in_as(&fresh, "b@proton.me");
     assert!(is_sealed(&computer, &open_slot(&accounts)));
+}
+
+/// The password is taken away and a new one set, and the first of the two is handed on only once an account was added.
+/// Opening the app again in between forgets which change brought the lock.
+#[test]
+fn an_account_added_since_takes_no_former_change() {
+    for opened_again in [false, true] {
+        let accounts = Computer::default().start();
+        sign_in_as(&accounts.open(), "a@proton.me");
+        set_password(&accounts);
+        let open = accounts.open();
+        let none = runtime().block_on(open.remove_app_password("1234")).unwrap();
+        runtime().block_on(open.set_app_password("5678")).unwrap();
+        assert!(!opened_again || all_open_with(&accounts, "5678"));
+        let fresh = accounts.add().unwrap();
+        accounts.share_lock(&open, &none);
+        assert!(fresh.lock_key().is_some(), "opened again: {opened_again}");
+        assert!(fresh.lock_key() == open.lock_key());
+    }
+}
+
+/// An account that heard of the new password first does not take the former one back from another.
+#[test]
+fn a_newer_password_is_kept_beside_an_account_with_the_former() {
+    let computer = Computer::default();
+    let accounts = two(&computer);
+    let former = accounts.open();
+    runtime().block_on(former.set_app_password("1234")).unwrap();
+    accounts.switch_to(FIRST).unwrap();
+    let newer = accounts.open();
+    runtime().block_on(newer.set_app_password("5678")).unwrap();
+    let key = newer.lock_key();
+    assert!(newer.rest_beside(&former), "what is kept of it no longer opens");
+    assert!(newer.lock_key() == key);
 }
 
 /// What is taken up for the others comes late, after the app locked: no tokens and no key may stay with it.

@@ -6,8 +6,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-fn album(count: usize) -> String {
-    (0..count).fold(String::new(), |mut html, at| {
+fn album(pictures: impl IntoIterator<Item = usize>) -> String {
+    pictures.into_iter().fold(String::new(), |mut html, at| {
         let _ = write!(html, r#"<img src="https://example.com/p/{at:07}">"#);
         html
     })
@@ -15,11 +15,11 @@ fn album(count: usize) -> String {
 
 #[test]
 fn each_picture_is_listed_once_in_the_order_it_comes() {
-    let html = format!("{}{}", album(3), album(2));
-    let urls: Vec<String> = protect(&html).protection.images.into_iter().map(|image| image.url).collect();
+    let urls: Vec<String> =
+        protect(&album([2, 0, 1, 2, 0])).protection.images.into_iter().map(|image| image.url).collect();
     assert_eq!(
         urls,
-        ["https://example.com/p/0000000", "https://example.com/p/0000001", "https://example.com/p/0000002"]
+        ["https://example.com/p/0000002", "https://example.com/p/0000000", "https://example.com/p/0000001"]
     );
 }
 
@@ -27,7 +27,7 @@ fn each_picture_is_listed_once_in_the_order_it_comes() {
 #[test]
 #[ignore = "hostile input: run by scripts/attacks.sh in a container"]
 fn as_many_pictures_as_a_mail_may_have_take_no_time() {
-    let html = album(MAX_TAGS);
+    let html = album(0..MAX_TAGS);
     let start = Instant::now();
     assert_eq!(protect(&html).protection.images.len(), MAX_TAGS);
     println!("html: {MAX_TAGS} pictures in {} ms", start.elapsed().as_millis());
