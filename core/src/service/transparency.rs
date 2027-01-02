@@ -4,7 +4,7 @@
 
 use super::{Deserialize, Error, Result, Service, encoded, now_seconds, on_worker};
 use crate::{
-    crypto::theirs::{Purpose, Signed, signed_lists},
+    crypto::theirs::{Signed, signed_lists},
     transparency::{Epoch, Fault, Needed, Proof, Root, Verdict, logs::Logs, name, needed},
 };
 
@@ -50,7 +50,7 @@ impl Service {
     /// an error when it could not be found out, which speaks neither for the keys nor against them.
     pub async fn standing_of(&self, email: &str) -> Result<Option<Verdict>> {
         let Some(answer) = self.named_keys(email).await? else { return Ok(None) };
-        let lists = on_worker(move || signed_lists(answer, Purpose::Encrypting)).await?;
+        let lists = on_worker(move || signed_lists(answer)).await?;
         let mut standing = Verdict::Unproven;
         for signed in &lists {
             match self.hold(signed, email).await {

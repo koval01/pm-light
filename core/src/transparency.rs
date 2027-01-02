@@ -16,6 +16,7 @@ pub use tree::{Claim, Proof};
 
 use crate::crypto::theirs::Signed;
 use logs::Logs;
+use proton_crypto_account::keys::SignedKeyList;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
@@ -89,7 +90,10 @@ pub fn needed(signed: &Signed) -> Result<Needed<'_>, Fault> {
     if !signed.agrees {
         return Err(Fault::Keys);
     }
-    let Some(list) = &signed.list else { return Ok(Needed::Nothing) };
+    signed.list.as_ref().map_or(Ok(Needed::Nothing), needed_of)
+}
+
+fn needed_of(list: &SignedKeyList) -> Result<Needed<'_>, Fault> {
     let revision = number(Some(list.revision)).and_then(|id| u32::try_from(id).ok()).ok_or(Fault::List)?;
     let next = revision.checked_add(1).ok_or(Fault::List)?;
     let (data, token) = (list.data.as_deref(), list.obsolescence_token.as_deref());
@@ -208,7 +212,7 @@ pub fn read_for_fuzzing(bytes: &[u8]) {
         tree::read_for_fuzzing(&proof);
     }
     if let Ok(list) = serde_json::from_slice(bytes) {
-        let _ = needed(&Signed { agrees: true, list: Some(list), ..Signed::default() });
+        let _ = needed_of(&list);
     }
     if let Ok(text) = std::str::from_utf8(bytes) {
         let _ = (name::of_address(text), name::of_domain(text));

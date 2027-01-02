@@ -34,7 +34,7 @@ fuzz_target!(|input: (bool, bool, u16, &[u8])| {
     let at_proton = keys.proton_mx;
     let purpose = if sending { Purpose::Encrypting } else { Purpose::Verifying };
     if let Ok(again) = serde_json::from_slice::<AllKeys>(&answer)
-        && let Ok(lists) = signed_lists(again, purpose)
+        && let Ok(lists) = signed_lists(again)
     {
         assert!(matches!(lists.len(), 1 | 2), "the address, and its domain at most");
         assert!(lists.iter().filter(|signed| signed.counts).count() <= 1, "one list stands behind the keys used");

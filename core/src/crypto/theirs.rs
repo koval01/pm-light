@@ -90,7 +90,7 @@ pub fn their_keys(mut answer: AllKeys, purpose: Purpose) -> Result<Theirs> {
 /// domain: a key beside neither list is only as good as the server's word.
 ///
 /// An error when a key that cannot be read here leaves open whether the keys are those of the list.
-pub fn signed_lists(mut answer: AllKeys, purpose: Purpose) -> Result<Vec<Signed>> {
+pub fn signed_lists(mut answer: AllKeys) -> Result<Vec<Signed>> {
     let pgp = new_pgp_provider();
     let of_address = answer.address_keys.keys.len();
     let of_domain = answer.catch_all_keys.as_ref().map_or(0, |group| group.keys.len());
@@ -101,7 +101,8 @@ pub fn signed_lists(mut answer: AllKeys, purpose: Purpose) -> Result<Vec<Signed>
     let no_keys = keys.address.keys.is_empty();
     let prints: Vec<_> = keys.address.keys.iter().map(print_and_flags).collect();
 
-    let chosen = keys.into_inbox_keys(purpose == Purpose::Verifying);
+    // The same list stands behind the keys for a letter and for a signature, whichever of its keys are taken.
+    let chosen = keys.into_inbox_keys(false);
     let from_address = chosen.is_internal_with_disabled_e2ee
         || chosen.public_keys.first().is_some_and(|key| prints.contains(&print_and_flags(key)));
     let mut lists = vec![Signed { counts: from_address, ..address }];

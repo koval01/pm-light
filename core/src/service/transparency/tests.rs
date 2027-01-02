@@ -94,14 +94,20 @@ fn a_domain_is_asked_about_by_its_own_name() {
 
 #[test]
 fn nothing_is_asked_where_the_answer_is_known() {
-    let recent = alices(|address| {
+    let recent = |address: &mut Value| {
         address["SignedKeyList"]["MinEpochID"] = Value::Null;
         address["SignedKeyList"]["ExpectedMinEpochID"] = json!(9);
-    });
+    };
+    // An account under an address elsewhere, its keys not for mail: its list is not what a letter would rest on.
+    let mut elsewhere = their_keys::answer(&[(7, ALICE)], false);
+    recent(&mut elsewhere["Address"]);
     let false_keys = alices(|address| address["SignedKeyList"]["Data"] = json!("[]"));
-    for (answer, expected) in
-        [(recent, Some(Verdict::Recent)), (false_keys, Some(Verdict::Failed(Fault::Keys))), (refusal(422, 33103), None)]
-    {
+    for (answer, expected) in [
+        (alices(recent), Some(Verdict::Recent)),
+        ((200, elsewhere), Some(Verdict::Unproven)),
+        (false_keys, Some(Verdict::Failed(Fault::Keys))),
+        (refusal(422, 33103), None),
+    ] {
         let (found, asked) = standing(&proton(vec![(KEYS, answer)]));
         assert_eq!((found.unwrap(), asked), (expected, vec![KEYS.to_string()]));
     }
@@ -196,9 +202,9 @@ fn a_tree_is_kept_for_two_hours() {
     let now = now_seconds();
     assert!(still_kept(kept(7, now), 0));
     assert!(still_kept(kept(7, now), 7));
-    assert!(still_kept(kept(7, now - KEPT + 60), 0));
     assert!(!still_kept(kept(7, now), 8), "it is older than what it has to show");
-    assert!(!still_kept(kept(7, now - KEPT), 0));
+    assert!(still_kept(kept(7, now - 7_100), 0));
+    assert!(!still_kept(kept(7, now - 7_200), 0));
     assert!(!still_kept(kept(7, now + KEPT + 60), 0), "the clock was set back");
 }
 

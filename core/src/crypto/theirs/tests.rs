@@ -228,8 +228,8 @@ fn an_address_given_up_has_a_list_without_keys() {
 }
 
 /// Of each list behind the keys: whether it is a domain's, whether it counts, and whether the keys are its own.
-fn lists(answer: &Value, purpose: Purpose) -> Vec<(bool, bool, bool)> {
-    let lists = signed_lists(serde_json::from_value(answer.clone()).unwrap(), purpose).unwrap();
+fn lists(answer: &Value) -> Vec<(bool, bool, bool)> {
+    let lists = signed_lists(serde_json::from_value(answer.clone()).unwrap()).unwrap();
     lists.iter().map(|signed| (signed.of_domain, signed.counts, signed.agrees)).collect()
 }
 
@@ -240,21 +240,16 @@ fn the_list_beside_the_keys_in_use_is_the_one_that_counts() {
     let nobody = answer(&[], true);
     let old = with(nobody.clone(), "Unverified", json!({ "Keys": rows(&[(GOOD, OTHER)], 0) }));
     let barred = answer(&[(BARRED, ALICE)], false);
-    for purpose in BOTH {
-        assert_eq!(lists(&alice, purpose), [(false, true, true)]);
-        assert_eq!(lists(&with(alice.clone(), "CatchAll", domain.clone()), purpose), [(false, true, true)]);
-        let of_domain = with(nobody.clone(), "CatchAll", domain.clone());
-        assert_eq!(lists(&of_domain, purpose), [(false, false, true), (true, true, true)]);
-        for none_counts in [&nobody, &old] {
-            assert_eq!(lists(none_counts, purpose), [(false, false, true), (true, false, true)]);
-        }
-        assert_eq!(lists(&barred, purpose), [(false, false, true)], "its domain was not said to have none");
-        assert_eq!(
-            lists(&with(barred.clone(), "CatchAll", domain.clone()), purpose),
-            [(false, false, true), (true, true, true)]
-        );
+    assert_eq!(lists(&alice), [(false, true, true)]);
+    assert_eq!(lists(&with(alice, "CatchAll", domain.clone())), [(false, true, true)]);
+    let of_domain = with(nobody.clone(), "CatchAll", domain.clone());
+    assert_eq!(lists(&of_domain), [(false, false, true), (true, true, true)]);
+    for none_counts in [&nobody, &old] {
+        assert_eq!(lists(none_counts), [(false, false, true), (true, false, true)]);
     }
-    assert_eq!(lists(&answer(&[(BARRED, ALICE)], true), Purpose::Encrypting), [(false, true, true)], "turned off");
+    assert_eq!(lists(&barred), [(false, false, true)], "its domain was not said to have none");
+    assert_eq!(lists(&with(barred, "CatchAll", domain)), [(false, false, true), (true, true, true)]);
+    assert_eq!(lists(&answer(&[(BARRED, ALICE)], true)), [(false, true, true)], "turned off");
 }
 
 #[test]
@@ -263,7 +258,7 @@ fn keys_beside_a_list_that_does_not_name_them_do_not_agree() {
         let mut alice = answer(&[(GOOD, ALICE)], true);
         alice["Address"]["Keys"] = json!(rows(keys, 0));
         alice["Address"]["SignedKeyList"]["Data"] = data;
-        lists(&alice, Purpose::Encrypting)[0].2
+        lists(&alice)[0].2
     };
     assert!(!with_data(&[(GOOD, OTHER)], answer(&[(GOOD, ALICE)], true)["Address"]["SignedKeyList"]["Data"].clone()));
     assert!(!with_data(&[], json!("[]")), "a list of no one");
@@ -274,7 +269,7 @@ fn keys_beside_a_list_that_does_not_name_them_do_not_agree() {
 fn a_flood_of_keys_is_refused_before_its_lists_are_read() {
     let flood =
         with(answer(&[], true), "Address", json!({ "Keys": rows(&[(GOOD, "x"); 101], 0), "SignedKeyList": null }));
-    assert!(signed_lists(serde_json::from_value(flood).unwrap(), Purpose::Encrypting).is_err());
+    assert!(signed_lists(serde_json::from_value(flood).unwrap()).is_err());
 }
 
 /// An honest account must not be accused over a key that only this app cannot read, nor a false key hide behind one.
@@ -283,7 +278,7 @@ fn a_key_that_cannot_be_read_leaves_no_verdict_unless_another_is_false() {
     let agree = |keys: &[(u32, &str)], name: &str| {
         let given = with(group(&[(GOOD, ALICE), (1, RSA)]), "Keys", json!(rows(keys, 0)));
         let given = with(answer(&[], true), name, given);
-        let lists = signed_lists(serde_json::from_value(given).unwrap(), Purpose::Encrypting).ok()?;
+        let lists = signed_lists(serde_json::from_value(given).unwrap()).ok()?;
         lists.last().map(|signed| signed.agrees)
     };
     for name in ["Address", "CatchAll"] {
