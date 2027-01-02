@@ -21,6 +21,8 @@ A fixed vulnerability is always listed, with its advisory.
 
 ### Changed
 
+- On Windows a window laid over the main one, such as a letter being written, belongs to it from the start and has no
+  button of its own in the taskbar.
 - The keys of people at Proton are asked for in the way of Proton's web client now, so an address served by the key of
   its whole domain is known too. Only Proton is asked: the server of the person's domain does not learn of it.
 

@@ -81,19 +81,11 @@ pub const fn prepare(_app: &App) {}
 mod windows {
     use super::IDENTIFIER;
     use windows_registry::CURRENT_USER;
-    use windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 
     const NAME: &str = "PM Light";
 
-    fn wide(text: &str) -> Vec<u16> {
-        text.encode_utf16().chain(std::iter::once(0)).collect()
-    }
-
     pub fn register() {
-        let id = wide(IDENTIFIER);
-        // Safety: the string is terminated and outlives the call, which copies it.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        if unsafe { SetCurrentProcessExplicitAppUserModelID(id.as_ptr()) } < 0 {
+        if winsafe::SetCurrentProcessExplicitAppUserModelID(IDENTIFIER).is_err() {
             log::warn!("the app id was not taken");
         }
         let named = CURRENT_USER

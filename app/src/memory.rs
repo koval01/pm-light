@@ -115,6 +115,7 @@ const fn megabytes(bytes: u64) -> u64 {
 }
 
 #[cfg(target_os = "macos")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: memory and names of processes by C calls")]
 mod system {
     use libc::{RUSAGE_INFO_V0, proc_listallpids, proc_name, proc_pid_rusage, rusage_info_v0};
     use std::{mem::MaybeUninit, process};
@@ -218,16 +219,14 @@ fn counted(own: u32, processes: &[(u32, u32, String)], is_webview: impl Fn(&str)
 }
 
 #[cfg(target_os = "windows")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: memory of processes by C calls")]
 mod system {
     use std::{mem::size_of, process};
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
-    use windows_sys::Win32::{
-        Foundation::CloseHandle,
-        System::{
-            ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS, PROCESS_MEMORY_COUNTERS_EX2},
-            Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION},
-        },
+    use windows_sys::Win32::System::ProcessStatus::{
+        K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS, PROCESS_MEMORY_COUNTERS_EX2,
     };
+    use winsafe::{HPROCESS, co};
 
     const WEBVIEW: &str = "msedgewebview2.exe";
 
@@ -244,20 +243,12 @@ mod system {
     /// The private working set, which is what Task Manager calls Memory.
     pub(super) fn private_working_set(pid: u32) -> Option<u64> {
         let size = u32::try_from(size_of::<PROCESS_MEMORY_COUNTERS_EX2>()).ok()?;
-        // Safety: takes a right and a number; the handle is closed below.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let process = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
-        if process.is_null() {
-            return None;
-        }
+        let process = HPROCESS::OpenProcess(co::PROCESS::QUERY_LIMITED_INFORMATION, false, pid).ok()?;
         let mut counters = PROCESS_MEMORY_COUNTERS_EX2 { cb: size, ..Default::default() };
         let buffer = (&raw mut counters).cast::<PROCESS_MEMORY_COUNTERS>();
-        // Safety: the buffer is as large as `size`, which the call is told and does not exceed.
+        // Safety: the handle is open until `process` goes, and the buffer as large as `size`, which the call is told.
         // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        let read = unsafe { K32GetProcessMemoryInfo(process, buffer, size) } != 0;
-        // Safety: the handle came from `OpenProcess` above and is closed once.
-        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
-        unsafe { CloseHandle(process) };
+        let read = unsafe { K32GetProcessMemoryInfo(process.ptr(), buffer, size) } != 0;
         if read { u64::try_from(counters.PrivateWorkingSetSize).ok() } else { None }
     }
 

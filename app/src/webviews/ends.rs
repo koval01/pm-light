@@ -167,6 +167,7 @@ pub const fn before<'a>(
 
 /// Once a webview exists, on Windows: WebView2's `ProcessFailed`, on the window's thread that made it.
 #[cfg(target_os = "windows")]
+#[expect(unsafe_code, reason = "a debt, counted in tests/structure.rs: WebView2's crate marks every call unsafe")]
 pub fn after(view: &wry::WebView, keeper: &'static Keeper, number: u64) {
     use webview2_com::{Microsoft::Web::WebView2::Win32::COREWEBVIEW2_PROCESS_FAILED_KIND, ProcessFailedEventHandler};
     use wry::WebViewExtWindows as _;

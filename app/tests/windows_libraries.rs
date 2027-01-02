@@ -21,7 +21,7 @@ fn the_build_keeps_windows_libraries_to_the_system() {
         assert!(flags.contains(flag), "{flag} is gone from {flags}");
     }
     let protection = text("src/protection.rs");
-    assert!(protection.contains("SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)"));
+    assert!(protection.contains("SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH::SYSTEM32)"));
 }
 
 /// Reads the program's header as Windows does: the load configuration's `DependentLoadFlags`, and the libraries it

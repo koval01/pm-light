@@ -160,7 +160,8 @@ jobs:
             $shot.Save((Join-Path $PWD "$out/$name.png"))
           }
           # An engine the environment names must not take the place of the system's: this one is not there, so the
-          # picture fails if the program listens to it (app/src/protection.rs).
+          # picture fails if the program listens to it. The program starts again without the variable, and the copy
+          # started here quits (app/src/protection.rs).
           $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = "C:\no-engine-here"
           $app = Start-Process -FilePath "$out/pm-light.exe" -ArgumentList "--check-picture=$picture", "--check-window" `
             -RedirectStandardOutput "$out/started.log" -RedirectStandardError "$out/started.err.log" -PassThru
@@ -170,10 +171,13 @@ jobs:
           Start-Sleep -Seconds 5; Shot "window-3-full-screen"
           Start-Sleep -Seconds 5; Shot "window-4-back"
           Start-Sleep -Seconds 3
-          if ($app.HasExited) {
+          $ran = @(Get-Process pm-light -ErrorAction SilentlyContinue)
+          if (-not $app.HasExited -or $ran.Count -ne 1) {
             Get-Content "$out/started.log", "$out/started.err.log" -ErrorAction SilentlyContinue
-            throw "The app quit by itself with code $($app.ExitCode)"
+            $ran | Stop-Process
+            throw "One copy was to start again and quit: it quit $($app.HasExited), and $($ran.Count) run"
           }
+          $app = $ran[0]
           Shot "started"
           $points = (Get-ProcessMitigation -Id $app.Id).ExtensionPoint.DisableExtensionPoints
           Stop-Process -Id $app.Id

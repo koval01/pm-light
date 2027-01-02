@@ -769,7 +769,7 @@ pub fn open_info(mode: i32) {
             InfoGroup { kind, items: ModelRc::from(Rc::new(VecModel::from(items))) }
         })
         .collect();
-    let Ok(window) = InfoWindow::new() else { return };
+    let Ok(window) = modal::over(app.window(), InfoWindow::new) else { return };
     crate::look::dress(&window.global::<crate::Theme>());
     window.set_mode(mode);
     window.set_subject(message.meta.subject.as_str().into());
