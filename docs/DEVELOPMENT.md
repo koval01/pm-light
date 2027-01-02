@@ -417,6 +417,14 @@ screen, and it never touches the real Keychain entries.
   until `modal::after_show`. It also puts the window on screen after the first frame, which tears a sheet off its parent.
 - **Editing keys in Slint fields.** Slint knows Copy and Paste by their letter, so they die on a Cyrillic layout. The macOS
   menu bar takes them and `menu::edit` hands them on, and `shortcuts.rs` does the same on Windows.
+- **A webview fits only into a window of X11.** On a Wayland desktop winit took Wayland and `wry` refused the window, so
+  nothing but a mail drawn by Blitz was shown; the Flatpak, which has no Wayland socket, hid it. `gtk_loop::start` lets
+  GTK open X11 first, and `backend::pick` sends the window after it. GTK and the window on different displays end the app
+  inside `wry`.
+- **An X11 error of somebody else.** winit's handler hears every error of X11 in the program and keeps the last one for
+  its own next call, which then fails: under XWayland without a graphics card, Mesa's `GLXBadWindow` on GTK's connection
+  ended the app as it opened the next window. `gtk_loop::leave_errors_of_others` leaves winit only those of its own
+  connection, by the hook winit has for it. `--check-window` makes such an error before it opens the menu.
 - **Escape in a question on macOS.** The system gives the key to a button called "Cancel" alone, so in every other
   language nothing but the pointer said no. `rfd` cannot set it: `actions/question/escape.rs` finds the button once the
   question is up, by the system's queue, since the toolkit's timers stand still meanwhile.
@@ -492,6 +500,8 @@ screen, and it never touches the real Keychain entries.
   link check (`gtk_window_resize` did nothing) and holds it there whenever GTK lays the page out again, which a size given once
   did not survive; `app/tests/structure.rs` keeps every `set_bounds` there. The mail's
   page is also not made ahead of time until its pane has room (`mail_view::warm_up`).
+  GTK gives a hidden widget no size at all: a page placed before it was shown stayed 200 by 200 in its corner, so it is
+  given its size once more as it is shown.
 - **A minimised window brought back.** Slint's `show` leaves a minimised window minimised, and on X11 never brought
   one back. Its copy of the minimised state lags behind the system's, since winit's X11 side reports no minimising by
   the window manager, so `set_minimized(false)` can change nothing and reach no one: the long run found the window
