@@ -106,6 +106,23 @@ def end_copies(program):
     subprocess.run(["pkill", "-9", "-f", str(program)], check=False)
 
 
+def stands_at(pid, file):
+    """Where the app's threads stand, for a step in which it does not answer, and whether the system's own question comes."""
+    subprocess.run(["sample", str(pid), "2", "-file", str(file)], capture_output=True, timeout=60, check=False)
+    began = time.monotonic()
+    script('tell application "System Events" to display dialog "TEST" giving up after 1')
+    print(f"a question of the system's own took {time.monotonic() - began:.0f} s", flush=True)
+
+
+def refuse():
+    """macOS 26 asks over the print panel whether the app may look for devices on the network."""
+    script(
+        'tell application "System Events" to tell process "UserNotificationCenter" to click '
+        '(first button of window 1 whose name starts with "Don")'
+    )
+    time.sleep(1)
+
+
 def tidy():
     key("escape")
     time.sleep(0.5)

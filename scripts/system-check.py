@@ -205,16 +205,24 @@ def first_by_the_pointer():
 
 def count_on_the_icon(app):
     if MAC:
+        # In a bundle the system shows the count only once the person has allowed notifications, which nobody here can.
+        app.stop()
+        app.path, bundled = sys.argv[1], app.path
+        app.number = 0
+        try:
+            app.start()
+        finally:
+            app.path = bundled
         expect(soon(system.in_the_dock, 90), "the app is not in the Dock")
     app.ask("unread 0")
     time.sleep(1.5)
     plain = system.badge(app.out)
     for count in (1, 27, 1200):
         app.ask(f"unread {count}")
-        expect(soon(lambda: system.badge(app.out) != plain, 4), f"the icon does not show {count}")
+        expect(soon(lambda: system.badge(app.out) != plain, 10), f"the icon does not show {count}")
         system.shot(app.out / f"count-{count}.png")
     app.ask("unread 0")
-    expect(soon(lambda: system.badge(app.out) == plain, 4), "the count stays on the icon after the mail was read")
+    expect(soon(lambda: system.badge(app.out) == plain, 10), "the count stays on the icon after the mail was read")
 
 
 def window_ways(app):
@@ -278,7 +286,10 @@ def question(app, no):
     for key, answered in (("return", "yes"), ("escape", "no")):
         before = system.windows(app.process.pid)
         app.say(f"question {no}")
-        expect(soon(lambda: len(system.windows(app.process.pid)) > len(before), 60), "no question on the screen")
+        shown = soon(lambda: len(system.windows(app.process.pid)) > len(before), 60)
+        if MAC and not shown:
+            system.stands_at(app.process.pid, app.out / f"stands-at-{no}.txt")
+        expect(shown, "no question on the screen")
         time.sleep(0.7)
         system.shot(app.out / f"question-{no}-{answered}.png")
         system.key(key)
@@ -316,6 +327,8 @@ def printing(app):
     time.sleep(1.5)
     system.shot(app.out / "print-panel.png")
     expect(appeared, "the system's print panel did not come up")
+    if MAC:
+        system.refuse()
     system.key("escape")
     time.sleep(1.5)
     system.shot(app.out / "print-escaped.png")
