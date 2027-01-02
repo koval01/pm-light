@@ -109,7 +109,9 @@ fn slot_of(request: &UNNotificationRequest) -> Option<String> {
 
 pub fn show(title: &str, body: &str, slot: Option<&str>) {
     let answered = RcBlock::new(|error: *mut NSError| {
-        if !error.is_null() {
+        if error.is_null() {
+            log::debug!("the system took a notification");
+        } else {
             log::warn!("could not show a notification");
         }
     });

@@ -22,10 +22,9 @@ pub fn show(_app: &App, notification: Notification, whose: Option<Whose>) {
 
 /// Off the window's thread: on some systems this waits for the notification to be delivered.
 fn show_only(notification: Notification) {
-    tokio::task::spawn_blocking(move || {
-        if notification.show().is_err() {
-            log::warn!("could not show a notification");
-        }
+    tokio::task::spawn_blocking(move || match notification.show() {
+        Ok(_) => log::debug!("the system took a notification"),
+        Err(_) => log::warn!("could not show a notification"),
     });
 }
 
@@ -56,6 +55,7 @@ fn wait(app: &slint::Weak<App>, notification: &Notification, whose: Whose) {
         log::warn!("could not show a notification");
         return;
     };
+    log::debug!("the system took a notification");
     let _ = shown.wait_for_response(|response: &notify_rust::NotificationResponse| {
         if response.is_default_action() {
             log::info!("a notification was pressed");
