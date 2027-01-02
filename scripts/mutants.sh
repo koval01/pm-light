@@ -118,8 +118,10 @@ run "test -x /cargo/bin/cargo-mutants || cargo install --locked --quiet cargo-mu
     chown -R $(id -u):$(id -g) /cargo /work"
 
 files="${FILES[*]/#/--file }"
+# Five minutes for a change: one that waits after every answer fails 87 tests, which takes them two and a half. One that
+# runs out of time still fails the run.
 run "cd /work/src && CARGO_NET_OFFLINE=true cargo mutants -p pm-light-core --features proofs $files ${limits[*]:-} --in-place \
-    --no-shuffle --timeout 120 --output /out -- --lib" --network none --cap-drop ALL --security-opt no-new-privileges \
+    --no-shuffle --timeout 300 --output /out -- --lib" --network none --cap-drop ALL --security-opt no-new-privileges \
     --user "$(id -u):$(id -g)" ||
     status=$?
 
