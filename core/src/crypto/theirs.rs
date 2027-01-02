@@ -102,7 +102,7 @@ pub fn signed_lists(mut answer: AllKeys, purpose: Purpose) -> Result<Vec<Signed>
         || chosen.public_keys.first().is_some_and(|key| prints.contains(&print_and_flags(key)));
     let mut lists = vec![Signed { counts: from_address, ..address }];
     if !from_address && (no_keys || domain.is_some()) {
-        let domain = domain.unwrap_or(Signed { agrees: true, ..Signed::default() });
+        let domain = domain.unwrap_or_else(|| Signed { agrees: true, ..Signed::default() });
         lists.push(Signed { of_domain: true, counts: chosen.address_type == AddressType::CatchAll, ..domain });
     }
     Ok(lists)

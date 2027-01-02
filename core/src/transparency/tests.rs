@@ -89,7 +89,7 @@ fn hexadecimal_is_read_digit_by_digit() {
 }
 
 /// A signed list with these parts changed.
-fn listed(changes: Value) -> Signed {
+fn listed(changes: &Value) -> Signed {
     let mut list = json!({
         "MinEpochID": 5, "MaxEpochID": 9, "ExpectedMinEpochID": null, "Data": "the list",
         "ObsolescenceToken": null, "Signature": "a signature", "Revision": 3,
@@ -108,12 +108,12 @@ fn in_words(signed: &Signed) -> String {
 #[test]
 fn a_signed_list_has_to_be_in_the_tree_as_the_newest() {
     assert_eq!(
-        in_words(&listed(json!({}))),
+        in_words(&listed(&json!({}))),
         "Place { revision: 3, next: 4, claim: Listed { list: \"the list\", since: 5 }, then: Proven }"
     );
     let given_up = json!({"Data": null, "Signature": null, "ObsolescenceToken": "00ff"});
     assert_eq!(
-        in_words(&listed(given_up)),
+        in_words(&listed(&given_up)),
         "Place { revision: 3, next: 4, claim: GivenUp { token: \"00ff\", since: 5 }, then: Unproven }"
     );
     assert_eq!(in_words(&Signed { agrees: true, ..Signed::default() }), "Nothing");
@@ -123,9 +123,9 @@ fn a_signed_list_has_to_be_in_the_tree_as_the_newest() {
 fn a_list_newer_than_the_trees_is_called_so() {
     for none in [Value::Null, json!(0)] {
         let promised = json!({"MinEpochID": none, "ExpectedMinEpochID": 10});
-        assert_eq!(in_words(&listed(promised)), "Later(Recent)");
+        assert_eq!(in_words(&listed(&promised)), "Later(Recent)");
         let given_up = json!({"MinEpochID": none, "ExpectedMinEpochID": 10, "Data": null, "ObsolescenceToken": "00"});
-        assert_eq!(in_words(&listed(given_up)), "Later(Unproven)");
+        assert_eq!(in_words(&listed(&given_up)), "Later(Unproven)");
     }
 }
 
@@ -142,13 +142,13 @@ fn a_list_that_is_not_whole_is_refused() {
         json!({"MinEpochID": null, "ExpectedMinEpochID": 0}),
         json!({"MinEpochID": null, "ExpectedMinEpochID": 10, "Data": null}),
     ] {
-        assert_eq!(in_words(&listed(changes.clone())), "List", "{changes}");
+        assert_eq!(in_words(&listed(&changes)), "List", "{changes}");
     }
 }
 
 #[test]
 fn keys_that_are_not_the_signed_ones_are_refused_before_anything_else() {
-    let other = Signed { agrees: false, ..listed(json!({"Revision": 0})) };
+    let other = Signed { agrees: false, ..listed(&json!({"Revision": 0})) };
     assert_eq!(in_words(&other), "Keys");
     assert_eq!(in_words(&Signed::default()), "Keys");
 }
@@ -160,7 +160,7 @@ fn no_proof() -> Proof {
 
 #[test]
 fn nothing_is_proven_without_a_proof() {
-    let signed = listed(json!({}));
+    let signed = listed(&json!({}));
     for needed in [needed(&signed).unwrap(), Needed::Nothing] {
         assert_eq!(needed.prove(&root(), "alice@example.org", &no_proof(), Some(&no_proof())), Err(Fault::Place));
     }
