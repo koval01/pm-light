@@ -63,7 +63,7 @@ impl Service {
         Ok(Some(standing))
     }
 
-    async fn hold(&self, signed: &Signed, email: &str) -> Result<Verdict, Halt> {
+    async fn hold(&self, signed: &Signed, email: &str) -> std::result::Result<Verdict, Halt> {
         let needed = needed(signed)?;
         let (revision, next) = match needed {
             Needed::Later(verdict) => return Ok(verdict),
@@ -104,7 +104,7 @@ impl Service {
     }
 
     /// The newest tree, other than the one Proton just called too old.
-    async fn tree(&self, too_old: Option<u32>) -> Result<Tree, Halt> {
+    async fn tree(&self, too_old: Option<u32>) -> std::result::Result<Tree, Halt> {
         let now = now_seconds();
         let mut kept = self.tree.lock().await;
         if let Some(tree) = *kept
@@ -119,7 +119,7 @@ impl Service {
         Ok(tree)
     }
 
-    async fn newest_tree(&self, now: u64, logs: &Logs) -> Result<Tree, Halt> {
+    async fn newest_tree(&self, now: u64, logs: &Logs) -> std::result::Result<Tree, Halt> {
         #[derive(Deserialize)]
         #[serde(rename_all = "PascalCase")]
         struct Reply {
