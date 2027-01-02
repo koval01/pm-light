@@ -3159,7 +3159,7 @@ msgctxt "Say"
 msgid "Start each message on a new sheet"
 msgstr "Commencer chaque message sur une nouvelle feuille"
 
-msgctxt "Say"
+msgctxt "PrintPageWindow"
 msgid "Preparing to print…"
 msgstr "Préparation de l’impression…"
 

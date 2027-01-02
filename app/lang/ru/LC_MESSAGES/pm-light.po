@@ -3162,7 +3162,7 @@ msgctxt "Say"
 msgid "Start each message on a new sheet"
 msgstr "Каждое письмо с нового листа"
 
-msgctxt "Say"
+msgctxt "PrintPageWindow"
 msgid "Preparing to print…"
 msgstr "Подготовка к печати…"
 
