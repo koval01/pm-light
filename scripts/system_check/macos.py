@@ -165,11 +165,19 @@ def shot(path):
 
 
 def picture(out):
-    """The screen below the menu bar, whose clock changes, and above the Dock."""
+    """The screen below the menu bar, whose clock changes, and above the Dock. Big enough for the window of a big screen,
+    which does not stand in the corner."""
     path = pathlib.Path(out) / "compared.png"
     path.unlink(missing_ok=True)
-    subprocess.run(["screencapture", "-x", "-R", "0,40,800,560", str(path)], timeout=60, check=False)
+    subprocess.run(["screencapture", "-x", "-R", f"0,40,{min(1230, graphics.CGDisplayPixelsWide(graphics.CGMainDisplayID()))},560", str(path)], timeout=60, check=False)
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+
+def in_the_dock():
+    return script(
+        'tell application "System Events" to tell process "Dock" to exists '
+        '(first UI element of list 1 whose name is "PM Light" or name is "pm-light")'
+    ) == "true"
 
 
 def badge(out):

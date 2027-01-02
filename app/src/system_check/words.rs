@@ -22,7 +22,7 @@ pub fn run(app: &App, asked: &str) -> bool {
         "unread" => tray::show_unread(app, more.parse().unwrap_or(0)),
         "choose" => choose(app),
         "question" => {
-            let yes = actions::confirmed("TEST BUILD", "A question of the system check.", "Yes", "No");
+            let yes = actions::confirmed("TEST BUILD", "A question of the system check.", "Yes", more);
             ANSWERED.set(if yes { "yes" } else { "no" });
         }
         "file" => {

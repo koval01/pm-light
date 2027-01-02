@@ -43,13 +43,39 @@ def name():
 
 def prepare():
     user32.SetProcessDPIAware()
-    # Server 2022 greets with windows of its own, over the app's.
-    powershell("Get-Process SystemProperties*, ServerManager -ErrorAction SilentlyContinue | Stop-Process -Force")
+    # Server 2022 greets with windows of its own over the app's, Edge with its first start, and Windows 11 with its
+    # questions on privacy, over the whole screen.
+    powershell(
+        r"""Get-Process SystemProperties*, ServerManager -ErrorAction SilentlyContinue | Stop-Process -Force
+foreach ($rule in @('Edge', 'HideFirstRunExperience'), @('Windows\OOBE', 'DisablePrivacyExperience')) {
+  $key = "HKLM:\SOFTWARE\Policies\Microsoft\$($rule[0])"
+  New-Item $key -Force | Out-Null
+  Set-ItemProperty $key $rule[1] 1 -Type DWord
+}"""
+    )
+    move(500, 400)
+    over = under_the_pointer()
+    if over.startswith("Windows.UI.Core.CoreWindow"):
+        print(f"over the whole screen: {over}", powershell(f"(Get-Process -Id {over.split()[-1]}).Name"), flush=True)
+        powershell(f"Stop-Process -Id {over.split()[-1]} -Force")
+        time.sleep(3)
+        print(f"and after it was ended: {under_the_pointer()}", flush=True)
 
 
 def tidy():
     key("escape")
     time.sleep(0.5)
+    # Who started it is told, should it have been the app.
+    edge = powershell(
+        """$all = Get-CimInstance Win32_Process
+$all | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -notmatch '--type=' } | ForEach-Object {
+  $by = $_.ParentProcessId
+  "$(($all | Where-Object ProcessId -eq $by).Name) started $($_.CommandLine)"
+}
+Stop-Process -Name msedge -Force -ErrorAction SilentlyContinue"""
+    )
+    if edge:
+        print(f"Edge was open: {edge}", flush=True)
 
 
 def move(x, y):
@@ -191,6 +217,8 @@ if ($arrow) { $r = $arrow.Current.BoundingRectangle; "$([int]($r.X + $r.Width / 
     if not at:
         where = powershell(FIND + arrow)
         if not where:
+            named = powershell(FIND + "Within 'Shell_TrayWnd' | ForEach-Object { $_.Current.Name + ' | ' + $_.Current.ClassName }")
+            print(f"the taskbar holds: {named}", flush=True)
             return False
         move(*map(int, where.split()))
         click()
@@ -232,8 +260,9 @@ $r = [IntPtr]::Zero
 
 
 def login_item():
+    """GitHub's user is an administrator, for whom it goes to the whole computer's list instead of the person's."""
     return bool(
         powershell(
-            r"(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').PSObject.Properties | Where-Object { $_.Value -like '*pm-light*' } | ForEach-Object { $_.Name }"
+            r"""'HKCU:', 'HKLM:' | ForEach-Object { (Get-ItemProperty "$_\Software\Microsoft\Windows\CurrentVersion\Run").PSObject.Properties } | Where-Object { $_.Value -like '*pm-light*' } | ForEach-Object { $_.Name }"""
         )
     )

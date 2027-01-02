@@ -152,6 +152,8 @@ def place(state, name):
 def comes_to_front(app, how):
     app.until(how, lambda state: state["visible"] == "true" and state["minimised"] == "false")
     expect(soon(lambda: system.in_front(app.process.pid)), f"{how}: another window stayed in front")
+    # A window still flying out of the Dock takes no click.
+    time.sleep(1)
 
 
 # The steps. Each gets the app in its mailbox, and leaves it so.
@@ -180,10 +182,15 @@ def menu_choice(app, how, wanted):
     time.sleep(0.4)
     how()
     app.answer()
-    app.until(f"choice {wanted}", lambda state: state["chosen"] == str(wanted))
+    soon(lambda: app.ask("state")["chosen"] == str(wanted))
+    chosen = app.ask("state")["chosen"]
+    expect(chosen == str(wanted), f"line {chosen} was chosen instead of {wanted}")
 
 
 def second_by_keys():
+    # Off the menu: it opens under the pointer, and macOS 15 takes its first line for the one pointed at.
+    system.move_by(-40, -40)
+    time.sleep(0.2)
     for name in ("down", "down", "return"):
         system.key(name)
         time.sleep(0.15)
@@ -196,6 +203,8 @@ def first_by_the_pointer():
 
 
 def count_on_the_icon(app):
+    if MAC:
+        expect(soon(system.in_the_dock, 30), "the app is not in the Dock")
     app.ask("unread 0")
     time.sleep(1.5)
     plain = system.badge(app.out)
@@ -264,19 +273,21 @@ def notification(app):
     expect(app.journal().count("could not show a notification") == errors, "the system refused the notification")
 
 
-def question(app):
+def question(app, no):
     for key, answered in (("return", "yes"), ("escape", "no")):
         before = system.windows(app.process.pid)
-        app.say("question")
-        expect(soon(lambda: len(system.windows(app.process.pid)) > len(before), 5), "no question on the screen")
+        app.say(f"question {no}")
+        expect(soon(lambda: len(system.windows(app.process.pid)) > len(before), 15), "no question on the screen")
         time.sleep(0.7)
-        system.shot(app.out / f"question-{answered}.png")
+        system.shot(app.out / f"question-{no}-{answered}.png")
         system.key(key)
         expect(app.answer()["answered"] == answered, f"{key} did not answer {answered}")
 
 
 def file_dialog(app):
+    before = len(system.windows(app.process.pid))
     app.say("file")
+    soon(lambda: len(system.windows(app.process.pid)) > before, 15)
     time.sleep(3)
     system.shot(app.out / "file-dialog.png")
     system.key("escape")
@@ -287,7 +298,7 @@ def own_windows(app):
     for word in ("journal", "dns", "text", "moment"):
         before = len(system.windows(app.process.pid))
         app.ask(word)
-        expect(soon(lambda: len(system.windows(app.process.pid)) > before), f"no window for {word}")
+        expect(soon(lambda: len(system.windows(app.process.pid)) > before, 10), f"no window for {word}")
         time.sleep(0.8)
         system.shot(app.out / f"window-{word}.png")
         app.ask("shut")
@@ -349,7 +360,10 @@ def dark_look(app):
     was = app.ask("state")["dark"]
     try:
         system.dark(was != "true")
-        app.until("the system's other look", lambda state: state["dark"] != was, 8)
+        if not soon(lambda: app.ask("state")["dark"] != was, 8):
+            system.dark(was != "true")
+            again = soon(lambda: app.ask("state")["dark"] != was, 4)
+            raise Failed(f"the system's other look: not in 8 s, {'but' if again else 'nor'} when told again")
         time.sleep(1)
         system.shot(app.out / "other-look.png")
     finally:
@@ -392,7 +406,8 @@ STEPS = [
     ("A mailto: link reaches the running app", link_arrives, ()),
     ("The tray's icon brings the window back", icon_in_the_tray, ()),
     ("A notification is taken by the system", notification, ()),
-    ("A question is answered with the keys", question, ()),
+    ("A question is answered with the keys", question, ("Cancel",)),
+    ("A question in German is answered with the keys", question, ("Abbrechen",)),
     ("The dialog for files opens and is left", file_dialog, ()),
     ("The app's own windows open and close", own_windows, ()),
     ("A mail drawn by the system's engine shows and scrolls", mail_in, (0,)),
