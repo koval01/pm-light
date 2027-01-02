@@ -123,6 +123,9 @@ fn a_page_that_cannot_be_made_again_is_given_up() {
 fn webview2_goes_by_the_door_as_an_http_proxy() {
     let arguments = webrtc::arguments("127.0.0.1:4321".parse().unwrap());
     assert!(arguments.split(' ').any(|argument| argument == "--proxy-server=http://127.0.0.1:4321"), "{arguments}");
-    assert_eq!(arguments.matches("webrtc-ip-handling-policy=disable_non_proxied_udp").count(), 2, "{arguments}");
+    for switch in ["--force-webrtc-ip-handling-policy", "--webrtc-ip-handling-policy"] {
+        let whole = format!("{switch}=disable_non_proxied_udp");
+        assert_eq!(arguments.split(' ').filter(|argument| *argument == whole).count(), 1, "{switch}: {arguments}");
+    }
     assert_eq!(arguments.split(' ').count(), 4, "{arguments}");
 }
