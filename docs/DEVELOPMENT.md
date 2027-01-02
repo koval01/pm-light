@@ -305,6 +305,23 @@ them. In every check, this one, the account check and its tour, the core refuses
 refuses what would wait on a person or leave the window (`checks.rs`): nothing of the account changes, whatever is
 clicked.
 
+## The systems check
+
+`.github/workflows/systems.yml` drives the app on macOS 15 and 26, Apple Silicon and Intel, on Windows Server 2022 and
+2025, and on Windows 11 for ARM, by hand, weekly and before a release. `scripts/system-check.py` moves the system's own
+pointer and presses its keys, and looks at what the system shows: menus, windows, the count on the icon, the tray, a
+second start, a `mailto:` link, notifications, dialogs, printing, both engines that draw a mail, the dark look, and
+starting with the system. What differs between the two systems is in `scripts/system_check/`.
+
+- The app is a debug build started with `--check-systems=<folder>` (`app/src/system_check.rs`): a made-up mailbox that
+  says TEST BUILD, no account, and nothing sent. The two talk through files in that folder. A release has none of it.
+- The places the pointer goes to are written in `system_check.rs`, and a test clicks on each of them: a button that
+  moves fails it, before the check presses beside it.
+- Each step is judged by itself, and the run fails when one did. The report is on the run's page, the pictures are in
+  its artifacts: look at them, a step knows only what it asked for.
+- It takes the pointer and changes the system's settings, so it refuses to run anywhere but on GitHub's machines.
+- GitHub has no Windows 10, no macOS 13 or 14, no fingerprint reader and no printer with paper.
+
 ## Test builds
 
 A build pointed at a local server opens a real window, and someone may try to sign in to it. It must say `TEST BUILD` on
