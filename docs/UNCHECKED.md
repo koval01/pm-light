@@ -197,7 +197,8 @@ program on Windows, WebKitGTK's web process on Linux, WebKit's web content proce
   let go at the exit asks for a list that is gone by then (`webviews/ends.rs`).
 - On Windows Server 2022 the system's engine asks for the mail's page over https. The app takes that for a link and
   opens `https://mailpage.page/1` in the browser.
-- On macOS, Escape does not answer a question whose button is not called "Cancel", so in no language but English.
+- On macOS, Escape answers a question in English and not in German, where the button is not called "Cancel". The other
+  languages were not tried.
 - GitHub's Intel Mac with macOS 26 cannot be judged: the system's service for icons does not answer there, and the app
   waits for it in every dialog. Whether it is so on a person's Mac is not known.
 
