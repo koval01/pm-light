@@ -460,7 +460,7 @@ def main():
             said = "ok"
         except Failed as why:
             said = f"FAILED: {why}"
-        except Exception:  # noqa: BLE001: a step that breaks must not hide what comes after it
+        except Exception:  # noqa: BLE001 - a step that breaks must not hide what comes after it
             said = f"FAILED: {traceback.format_exc(limit=-2)}"
         if said != "ok":
             failed += 1

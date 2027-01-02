@@ -11,9 +11,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * 3"
-  # Only while this check is being written: gone before it is merged.
-  push:
-    branches: [systems-check]
 
 permissions:
   contents: read

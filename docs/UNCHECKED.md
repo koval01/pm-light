@@ -154,15 +154,15 @@ people was drawn by WebView2 and passed by hand. What follows has not been looke
   its picture in the taskbar and the Start menu, a notification under its name, and a real start with the system have
   not been seen. Nor has the copy the Store itself signs.
 - A `mailto:` link starts a second program on Windows and Linux. `single_instance.rs` hands it to the first one over a
-  local socket, which was seen working on macOS only. Windows does not yet know that the app takes `mailto:`: an
-  installer has to register it.
+  local socket, which the systems check saw on macOS and Windows, not on Linux. Windows does not yet know that the app
+  takes `mailto:`: an installer has to register it.
 - The Linux packages put PM Light in the menu and offer it for `mailto:` links. CI installs them on clean containers
   and starts the app; no desktop has shown the menu entry, its icon, or a link from a browser reaching it yet.
-- Notifications have not been seen. The start without a console window and the tray's icon were.
+- Notifications have not been seen on the screen: the systems check saw only that Windows took one. The start without a
+  console window and the tray's icon were.
 - The unread mail on Windows (`tray/unread.rs`): the count on the taskbar's icon was seen in CI's live check on Windows
-  Server 2025, the same as the inbox's. Its digits were drawn anew after that, in the app's font, and the new ones have
-  been seen only as a picture. The dot on the tray's icon has not been seen: there Windows keeps the icon under the
-  tray's arrow.
+  Server 2025, the same as the inbox's, and since then with its new digits by the systems check on Windows Server 2022
+  and 2025 and on Windows 11. The dot on the tray's icon has not been looked at.
 - A panel over an open mail (the account panel, the tour) shows a picture of the mail's page on macOS, taken by
   WebKit. Windows and Linux have no picture yet: there the page is hidden while the panel is open.
 - The memory figure in the footer adds the program's private working set to its WebView2 processes', as Task Manager
@@ -188,6 +188,18 @@ program on Windows, WebKitGTK's web process on Linux, WebKit's web content proce
 - Linux: seen under a virtual screen (`scripts/platforms.sh`), the picture check: the web process ended, reported as
   crashed (0), and the picture drawn again. Not yet seen: the mail, the editor, a preview and Proton's check after
   `WebKitWebProcess` was ended, and WebKitGTK's own reason for running out of memory.
+
+## Found by the systems check, not corrected
+
+`.github/workflows/systems.yml` stays red until these are gone:
+
+- On macOS, quitting after the system's engine drew a mail ends in a panic, and the app starts again by itself: a page
+  let go at the exit asks for a list that is gone by then (`webviews/ends.rs`).
+- On Windows Server 2022 the system's engine asks for the mail's page over https. The app takes that for a link and
+  opens `https://mailpage.page/1` in the browser.
+- On macOS, Escape does not answer a question whose button is not called "Cancel", so in no language but English.
+- GitHub's Intel Mac with macOS 26 cannot be judged: the system's service for icons does not answer there, and the app
+  waits for it in every dialog. Whether it is so on a person's Mac is not known.
 
 ## Notifications on macOS
 
