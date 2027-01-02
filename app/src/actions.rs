@@ -1,6 +1,9 @@
 //! What a person can do to the open message. Each goes through the same core calls as the app in
 //! `main`, so the rules, such as what may move where, are not written twice.
 
+#[cfg(target_os = "macos")]
+mod escape;
+
 use crate::{App, Auth, composer, preview, reader, tray, view};
 use parking_lot::Mutex;
 use pm_light_core::{
@@ -98,6 +101,8 @@ fn asked(level: MessageLevel, title: &str, text: &str, yes: &str, no: &str) -> b
     // program stops behind an alert that may not even be in front.
     if let Some(window) = &window {
         dialog = dialog.set_parent(&window.window().window_handle());
+        #[cfg(target_os = "macos")]
+        escape::answers_with(no);
     }
     let answer = dialog
         .set_level(level)
