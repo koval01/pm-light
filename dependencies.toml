@@ -18,6 +18,7 @@ repositories = [
 "jiff-static@1.1.1" = "released with jiff 1.1.1, which uses it at the same version"
 "rand@0.10.5" = "a panic, or in release a silent overflow, in WeightedIndex; a panic in index::sample_weighted"
 "tokio@1.54.2" = "panics in the runtime when a waker or a panic payload panics"
+"winsafe@0.1.0" = "functions of WString and HFILEMAPVIEW that looked safe and could read past their memory, none of them called here; SetDefaultDllDirectories, which takes a block of our own unsafe away"
 "zbus@6.12.0" = "RUSTSEC-2026-0740 and 0752: one message takes up to 3 GiB or cuts the program off from D-Bus; a deadlock in a service"
 "zbus_macros@6.12.0" = "released with zbus 6.12.0, which uses it at the same version"
 "zbus_utils@6.3.0" = "released with zbus 6.12.0, which needs it"

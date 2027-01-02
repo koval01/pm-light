@@ -245,9 +245,10 @@ What this client defends against, how, and what it does not. It records the find
   account, which holds nothing of worth.
 - **The process.** Core dumps are off. On Windows a crash report leaves the heap out, and libraries are not loaded
   from a network share or a low-integrity folder, with the system's own preferred. The old ways by which Windows puts
-  another program's library into this one (extension points) are closed, and the variables by which WebView2 takes
-  another engine or more arguments (`WEBVIEW2_*`) are taken away before a window exists; CI names an engine that is not
-  there and requires the picture still. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`), and
+  another program's library into this one (extension points) are closed, and where a variable by which WebView2 takes
+  another engine or more arguments (`WEBVIEW2_*`) is set, the program starts again without it and this copy quits; where
+  that start fails, none runs. CI names an engine that is not there and requires the picture still. On macOS a release build refuses debuggers (`PT_DENY_ATTACH`: the
+  signature alone let one in where System Integrity Protection is off), and
   every build signed by `scripts/sign-local.sh` has the hardened runtime and library validation with no entitlement, certificate or not: macOS
   loads no library the environment names into it. CI starts the app with such a library and fails if it gets in. On Linux the
   process stays dumpable, so another program of the same account may read its memory where the system allows
@@ -357,7 +358,9 @@ Beside them, on every push and on a timetable, all in CI:
   marked where it stands, `// nosemgrep: <rule>` under the reason: the arguments and the program's own path are read
   in `program.rs` alone, `TMPDIR` only once it is found private, and `scripts/connections.py` asks only RIPEstat and
   Onionoo, over HTTPS, which its self-test proves. Every `unsafe` block was read against its `// Safety:` comment:
-  three comments said more than was true and were corrected with the code, and each carries the mark below it. A
+  three comments said more than was true and were corrected with the code, and each carries the mark below it. That
+  reading was not enough for the maintainer, as it cannot rule undefined behaviour out: the blocks go, and known crates
+  make the calls (`docs/DEVELOPMENT.md`, rule 7). 43 of 57 are left in the app, and the compiler refuses a new one. A
   marked finding still comes in Semgrep's SARIF, flagged as suppressed, and GitHub opened an alert for it anyway: the
   workflow leaves those out before the upload and says how many. Every rule still runs, so a block added later is an
   alert until someone reads it and marks it.
