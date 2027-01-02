@@ -55,6 +55,9 @@ pub enum Error {
     Cancelled,
     #[error("the session has ended")]
     SessionEnded,
+    /// Not a failure of the letter: an earlier try, or another device, sent it, and the answer may never have come.
+    #[error("this message was sent already")]
+    AlreadySent,
     #[error("Proton refuses this move")]
     CannotMove,
     #[error("too many messages to print at once")]
@@ -117,6 +120,7 @@ impl Error {
             Self::TooManyAttempts { .. } => "tooManyAttempts",
             Self::Cancelled => "cancelled",
             Self::SessionEnded => "sessionEnded",
+            Self::AlreadySent => "alreadySent",
             Self::CannotMove => "cannotMove",
             Self::TooManyToPrint { .. } => "tooManyToPrint",
             #[cfg(feature = "proofs")]

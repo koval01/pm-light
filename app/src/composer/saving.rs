@@ -1,11 +1,11 @@
 //! The letter at Proton: saved as a draft, sent or thrown away, one at a time (`SAVING`).
 
 use super::{
-    DRAFT, Draft, FAILED_SEND, OPEN, SAVING, STATUS_FAILED, STATUS_IDLE, STATUS_SAVED, STATUS_SAVING, files, leaving,
-    set_status, show_files,
+    DRAFT, Draft, FAILED_SEND, FAILED_WENT, OPEN, SAVING, STATUS_FAILED, STATUS_IDLE, STATUS_SAVED, STATUS_SAVING,
+    files, leaving, set_status, show_files,
 };
 use pm_light_core::{
-    Service,
+    Error, Result, Service,
     compose::{ComposeState, SendOptions},
 };
 use std::{sync::Arc, time::Instant};
@@ -32,7 +32,7 @@ pub(super) async fn save(service: Arc<Service>) {
 
 /// Saves until nothing written is left unsaved, and says whether that worked. The lock in hand says that no save is
 /// under way, whose failure would come too late to be heard.
-pub(super) async fn keep(service: &Service, _held: &MutexGuard<'_, ()>) -> bool {
+pub(super) async fn keep(service: &Arc<Service>, _held: &MutexGuard<'_, ()>) -> bool {
     while writing(|draft| draft.changed) == Some(true) {
         if !store(service).await {
             return false;
@@ -41,14 +41,20 @@ pub(super) async fn keep(service: &Service, _held: &MutexGuard<'_, ()>) -> bool 
     true
 }
 
-async fn store(service: &Service) -> bool {
+async fn store(service: &Arc<Service>) -> bool {
     let taken = writing(|draft| {
         draft.changed = false;
         draft.state.clone()
     });
     let Some(mut snapshot) = taken else { return true };
     set_status(STATUS_SAVING);
-    let result = service.save_draft(&mut snapshot).await;
+    let mut result = service.save_draft(&mut snapshot).await;
+    if matches!(result, Err(Error::AlreadySent)) {
+        match went_before(service, None).await {
+            Ok(over) => return over,
+            Err(error) => result = Err(error),
+        }
+    }
     let status = writing(|draft| match result {
         Ok(saved) => {
             files::settle_saved(&mut draft.state, &snapshot.files, saved);
@@ -67,6 +73,52 @@ async fn store(service: &Service) -> bool {
     status != Some(STATUS_FAILED)
 }
 
+/// Proton says the letter went already: with a try whose answer never came, or from another device. Says whether it is
+/// over. The very letter that was tried is. Anything else the window holds did not go, so it stays there as a new draft,
+/// as Proton's web client does it, and the person is told.
+async fn went_before(service: &Arc<Service>, chosen: Option<&SendOptions>) -> Result<bool> {
+    let looked = writing(|draft| {
+        let same = |(letter, options): &(ComposeState, SendOptions)| {
+            *letter == draft.state && chosen.is_none_or(|chosen| chosen == options)
+        };
+        let scheduled = draft.tries.last().is_some_and(|(_, options)| options.deliver_at.is_some());
+        let went = !draft.tries.is_empty() && draft.tries.iter().all(same);
+        (draft.state.draft_id.clone(), went.then_some(scheduled), draft.state.existing.clone())
+    });
+    let Some((id, went, existing)) = looked else { return Ok(true) };
+    if let Some(scheduled) = went {
+        let _ = end(|_| ());
+        leaving::for_good(service, id, if scheduled { crate::toasts::SCHEDULED } else { crate::toasts::SENT });
+        return Ok(true);
+    }
+    // The files saved with the letter went with it, and the new draft needs its own.
+    let files = match id {
+        Some(id) if !existing.is_empty() => files::brought_back(service, &id, &existing).await?,
+        _ => Vec::new(),
+    };
+    let _ = writing(|draft| {
+        let still_in = files.into_iter().zip(&existing).filter(|(_, was)| draft.state.existing.contains(was));
+        let files: Vec<_> = still_in.map(|(file, _)| file).collect();
+        draft.state.files.splice(0..0, files);
+        draft.state.existing.clear();
+        draft.state.draft_id = None;
+        draft.tries.clear();
+        draft.changed = true;
+    });
+    let _ = slint::invoke_from_event_loop(|| {
+        show_files();
+        OPEN.with_borrow(|open| {
+            if let Some(open) = open {
+                open.window.set_sending(false);
+                open.window.set_status(STATUS_IDLE);
+                open.window.set_failed(FAILED_WENT);
+                open.autosave.restart();
+            }
+        });
+    });
+    Ok(false)
+}
+
 /// Sends the letter as it stood when the person asked.
 pub(super) async fn send(service: Arc<Service>, mut state: ComposeState, chosen: SendOptions) {
     // Waits for a running save: its draft and its files are the ones to send.
@@ -82,7 +134,7 @@ pub(super) async fn send(service: Arc<Service>, mut state: ComposeState, chosen:
     let settings = service.mail_settings().await.ok();
     let delay = settings.as_ref().map_or(0, |settings| settings.delay_send_seconds);
     let scheduled = chosen.deliver_at.is_some();
-    let started = Instant::now();
+    let (started, asked) = (Instant::now(), chosen.clone());
     let options = SendOptions {
         auto_save_contacts: settings.as_ref().map(|settings| settings.auto_save_contacts),
         delay_seconds: Some(delay),
@@ -101,21 +153,33 @@ pub(super) async fn send(service: Arc<Service>, mut state: ComposeState, chosen:
             let notice = if scheduled { crate::toasts::SCHEDULED } else { crate::toasts::SENT };
             leaving::for_good(&service, Some(id), notice);
         }
+        Err(Error::AlreadySent) => {
+            if let Err(error) = went_before(&service, Some(&asked)).await {
+                say_not_sent(&error);
+            }
+        }
         Err(error) => {
-            log::warn!("a message was not sent: {}", error.kind());
             // The next try sends this same draft: another would stay behind, and Proton refuses to send one twice, but
             // not two of the same words.
-            let _ = writing(|draft| draft.state.draft_id = state.draft_id);
-            let _ = slint::invoke_from_event_loop(|| {
-                OPEN.with_borrow(|open| {
-                    if let Some(open) = open {
-                        open.window.set_sending(false);
-                        open.window.set_failed(FAILED_SEND);
-                    }
-                });
+            let _ = writing(|draft| {
+                draft.state.draft_id.clone_from(&state.draft_id);
+                draft.tries.push((state, asked));
             });
+            say_not_sent(&error);
         }
     }
+}
+
+fn say_not_sent(error: &Error) {
+    log::warn!("a message was not sent: {}", error.kind());
+    let _ = slint::invoke_from_event_loop(|| {
+        OPEN.with_borrow(|open| {
+            if let Some(open) = open {
+                open.window.set_sending(false);
+                open.window.set_failed(FAILED_SEND);
+            }
+        });
+    });
 }
 
 /// Throws the letter away. A save under way is waited for: the draft it makes goes too.

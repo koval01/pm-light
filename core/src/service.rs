@@ -24,6 +24,8 @@ mod settings;
 mod sign_in;
 mod view;
 
+pub use lock::LockState;
+
 use crate::mail_store::{self, MailStore, StoreKey};
 use crate::{
     client::{Client, Ending, Session, SessionChange},
@@ -202,13 +204,6 @@ pub struct Service {
     categories: RwLock<crate::categories::Categories>,
     /// What of them did not arrive, to be asked again.
     categories_missed: Mutex<categories::Missed>,
-}
-
-/// While set, whatever is saved is sealed under this key. Gone from memory whenever the app locks.
-#[derive(Default)]
-struct LockState {
-    key: Option<vault::VaultKey>,
-    salt: Vec<u8>,
 }
 
 /// Felt on every wrong app password, on top of what Argon2 costs.

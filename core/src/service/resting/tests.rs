@@ -67,6 +67,22 @@ fn new_tokens_of_a_resting_account_stay_sealed() {
     assert_eq!(service.read_saved().unwrap().session.access_token, "newer");
 }
 
+/// The system's store may refuse for a moment, which looks as if nothing were kept.
+#[test]
+fn a_resting_account_whose_store_does_not_answer_keeps_the_lock_it_is_sealed_with() {
+    let (beside, store) = account("a@proton.me");
+    runtime().block_on(beside.set_app_password("1234")).unwrap();
+    beside.rest();
+    let (open, _) = account("b@proton.me");
+    let lock = runtime().block_on(open.set_app_password("5678")).unwrap();
+    let kept = store.load().unwrap();
+    store.clear();
+    assert!(!beside.follow_lock(&lock));
+    store.save(&kept);
+    beside.client.set_session(Some(renewed("a@proton.me")));
+    assert_eq!(beside.read_saved().unwrap().session.access_token, "newer");
+}
+
 #[test]
 fn a_locked_resting_account_keeps_no_new_tokens() {
     let (service, store) = account("a@proton.me");
@@ -98,8 +114,8 @@ fn one_password_opens_what_is_kept_for_every_account() {
     let (open, _) = account("a@proton.me");
     let (beside, store) = account("b@proton.me");
     beside.rest();
-    runtime.block_on(open.set_app_password("1234")).unwrap();
-    assert!(beside.follow_lock_of(&open));
+    let lock = runtime.block_on(open.set_app_password("1234")).unwrap();
+    assert!(beside.follow_lock(&lock));
     assert!(!store.load().unwrap().contains("refresh of"), "a resting account was left unsealed");
 
     let started = Service::new(NOWHERE, store.clone(), Box::new(|_| {})).unwrap();
@@ -107,8 +123,8 @@ fn one_password_opens_what_is_kept_for_every_account() {
     // Opened, and only the network is missing.
     assert!(matches!(runtime.block_on(started.unlock_app("1234")), Err(Error::Network(_))));
 
-    runtime.block_on(open.remove_app_password("1234")).unwrap();
-    assert!(beside.follow_lock_of(&open));
+    let none = runtime.block_on(open.remove_app_password("1234")).unwrap();
+    assert!(beside.follow_lock(&none));
     assert!(store.load().unwrap().contains("refresh of b@proton.me"));
 }
 
@@ -117,11 +133,11 @@ fn what_another_password_sealed_is_left_as_it_is() {
     let runtime = runtime();
     let (open, _) = account("a@proton.me");
     let (other, store) = account("b@proton.me");
-    runtime.block_on(open.set_app_password("1234")).unwrap();
+    let lock = runtime.block_on(open.set_app_password("1234")).unwrap();
     runtime.block_on(other.set_app_password("5678")).unwrap();
     let kept = store.load();
     let started = Service::new(NOWHERE, store.clone(), Box::new(|_| {})).unwrap();
-    assert!(!started.rest_beside(&open) && !started.follow_lock_of(&open));
+    assert!(!started.rest_beside(&open) && !started.follow_lock(&lock));
     assert!(started.lock_key().is_none() && !started.is_resting());
     assert_eq!(store.load(), kept);
 }
@@ -237,7 +253,7 @@ fn an_account_left_for_another_while_it_opens_rests() {
 fn an_app_locked_while_it_opens_stays_locked() {
     let (service, _server) = started_while(|service| assert!(service.lock_now()));
     let key = Zeroizing::new([1; crate::vault::KEY_BYTES]);
-    *service.lock.lock() = LockState { key: Some(key), salt: vec![1; 16] };
+    *service.lock.lock() = LockState { key: Some(key), salt: vec![1; 16], change: 0 };
     service.write_saved(service.read_saved().unwrap());
     assert_eq!(runtime().block_on(service.reopen()), AuthStep::Locked);
     assert!(service.crypto.key_fingerprints().is_empty() && service.key_secret.lock().is_none());

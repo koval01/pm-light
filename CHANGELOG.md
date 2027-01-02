@@ -18,6 +18,10 @@ A fixed vulnerability is always listed, with its advisory.
 - A file whose signature is found not to fit it is left out when a mail is forwarded, and the letter says that a file
   could not be added. Before, it went on under your own good signature. A file whose signature cannot be checked goes on
   as before.
+- A small mail made for it could take gigabytes of memory when it was opened, by one long text in its styles repeated for
+  every element. Such text now has a limit. A mail with tens of thousands of pictures no longer takes long to open.
+- Changing accounts at the very moment the app password was set could leave the accounts' saved sessions without it. Every
+  account now takes the password that was set, and the app locking at that moment locks them all.
 - The buffer that holds the key of a letter or a file while it is sent is wiped from memory after use. For a person
   outside Proton the key also goes into the request to Proton as text, which is not wiped.
 - Through Tor, a connection that was still being made when new circuits were asked for stayed on the old one. It is made
@@ -44,6 +48,8 @@ A fixed vulnerability is always listed, with its advisory.
 - A letter no longer loses its last words when it is sent, saved or closed by its keys right after typing.
 - A letter that could not be sent or saved at the first try no longer leaves another draft behind with every try, and a
   second try can no longer send it twice: it stays one draft, which Proton sends once.
+- A letter that was sent while Proton's answer got lost is known as sent at the next try, instead of failing every time.
+  If it was changed since, or sent from another device, what is in the window stays as a new draft, and the app says so.
 - Closing a letter that could not be saved no longer throws it away. Its window stays open and says that it is not saved.
   While a letter is being sent, its window stays until that is over.
 - A letter thrown away while it was being saved for the first time no longer stays among the drafts.

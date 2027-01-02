@@ -9,6 +9,7 @@ use pm_light_core::{
     PROTON_API, Result, Service,
     accounts::{Accounts, Order},
     client::Way,
+    service::LockState,
 };
 use slint::{ComponentHandle, Weak};
 use std::sync::{Arc, OnceLock};
@@ -101,9 +102,10 @@ pub fn opened(app: Weak<App>) {
     });
 }
 
-/// The app password changed on the account on screen, and holds for all.
-pub async fn share_lock() {
-    let _ = tokio::task::spawn_blocking(|| ACCOUNTS.get().map(Accounts::share_lock)).await;
+/// The app password changed on `changed`, which left `lock`, and holds for all.
+pub async fn share_lock(changed: Arc<Service>, lock: LockState) {
+    let share = move || ACCOUNTS.get().map(|accounts| accounts.share_lock(&changed, &lock));
+    let _ = tokio::task::spawn_blocking(share).await;
 }
 
 /// After the choice whether mail is kept on disk: it holds for every account.

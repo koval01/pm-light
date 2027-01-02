@@ -408,6 +408,10 @@ msgid "Saving…"
 msgstr "保存中…"
 
 msgctxt "ComposeWindow"
+msgid "Already sent. This is a new draft."
+msgstr "送信済みです。これは新しい下書きです。"
+
+msgctxt "ComposeWindow"
 msgid "Could not save"
 msgstr "保存できませんでした"
 
