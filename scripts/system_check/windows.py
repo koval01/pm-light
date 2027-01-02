@@ -260,9 +260,10 @@ def click_each(came):
         move(x, y)
         time.sleep(0.2)
         click()
-        time.sleep(0.8)
-        if came():
-            return True
+        for _ in range(4):
+            time.sleep(0.6)
+            if came():
+                return True
     return False
 
 
