@@ -93,10 +93,15 @@ where
             biased;
             told = cut.changed() => {
                 told.map_err(|_| Error::Network("Tor is gone".to_string()))?;
-                log::info!("Tor: circuits given up while a stream was built over them: it is built again");
             }
-            built = build(deadline.saturating_duration_since(Instant::now())) => return built,
+            built = build(deadline.saturating_duration_since(Instant::now())) => {
+                // The cut may come as the building ends, after it was last asked about.
+                if !cut.has_changed().unwrap_or(false) {
+                    return built;
+                }
+            }
         }
+        log::info!("Tor: circuits given up while a stream was built over them: it is built again");
     }
 }
 
