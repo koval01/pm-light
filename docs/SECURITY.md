@@ -188,11 +188,12 @@ What this client defends against, how, and what it does not. It records the find
   - Under Tor, no name is looked up on this machine: every connection goes into Tor by name, and the resolver the
     HTTP clients carry refuses whatever reaches it. Quad9 goes into Tor by its built-in address.
   - If Tor cannot start, the app stays offline and says so. There is no fallback to a direct connection.
-  - The door to Tor is a SOCKS5 server on the loopback interface, with a random password for each start. Proton,
-    Quad9 and the verification page have circuits of their own, as Tor's `IsolateSOCKSAuth` keeps them, and each may
-    reach only its own hosts: Proton's names on port 443, Quad9's addresses.
+  - The door to Tor is a SOCKS5 server on the loopback interface, with a random password for each start. Proton and
+    Quad9 have circuits of their own, as Tor's `IsolateSOCKSAuth` keeps them, and each may reach only its own hosts:
+    Proton's names on port 443, Quad9's addresses.
   - The verification page has a door of its own, an HTTP proxy that knows `CONNECT` alone (`tor/connect.rs`, read by
-    `hyper`), since WebView2 gives a SOCKS5 proxy no password. Each opening of the page has a new random name and
+    `hyper`), since WebView2 gives a SOCKS5 proxy no password. Its circuits are its own too, by a Tor client kept apart
+    for it (`tor/circuits.rs`), and it reaches Proton's names on port 443 alone. Each opening of the page has a new random name and
     password, and without them nothing is let in. The webview gets them through wry (`vendor/wry/PATCHED.md`), never as
     an argument of a program, which others could read. The door belongs to the page (`tor/page_door.rs`): when the page
     goes, or could not be made, the door closes, and every connection that came in by it ends. macOS before 14 gives a
