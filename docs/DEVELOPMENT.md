@@ -354,6 +354,9 @@ screen, and it never touches the real Keychain entries.
   remedy, held more in the same measurement: 785 MB against 521. A `WebContext` with a folder,
   kept after the last page, keeps WebKitGTK's network process alive (one without a folder does not): on Linux none is
   kept, and the picture check's `engine_left=0` holds it to that.
+- **WebView2's print panel.** It is drawn inside the page that asks for it: in a webview out of sight it is out of sight
+  too, and nothing fails. The page gets a window of its own (`print_view/window.rs`). With the page's scripts off nothing
+  tells when the panel closes, so the person closes the window.
 - **A hint over a button.** While a Slint `PopupWindow` is up, a click outside it goes to nothing below, whatever its
   `close-policy`: the button under the pointer is not pressed. A hint is a `Tooltip`, which lets the pointer through
   (`app/tests/hints.rs`).

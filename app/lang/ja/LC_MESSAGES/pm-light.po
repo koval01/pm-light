@@ -3159,6 +3159,10 @@ msgctxt "Say"
 msgid "Start each message on a new sheet"
 msgstr "メールごとに新しい用紙で開始"
 
+msgctxt "PrintPageWindow"
+msgid "Preparing to print…"
+msgstr "印刷の準備中…"
+
 msgctxt "Say"
 msgid "Save ink"
 msgstr "インクを節約"

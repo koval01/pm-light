@@ -18,7 +18,6 @@ A fixed vulnerability is always listed, with its advisory.
   as before.
 - The buffer that holds the key of a letter or a file while it is sent is wiped from memory after use. For a person
   outside Proton the key also goes into the request to Proton as text, which is not wiped.
-
 - Through Tor, a connection that was still being made when new circuits were asked for stayed on the old one. It is made
   again over the new one now.
 - The way through Tor for Proton's check that a person is signing in now closes with the page, along with every
@@ -44,6 +43,8 @@ A fixed vulnerability is always listed, with its advisory.
   the next message asks again.
 - On Linux without the library of the tray icon (`libayatana-appindicator`) the app ended at its start. It now runs
   without the icon, and closing the window then quits the app instead of hiding it where nothing brings it back.
+- On Windows printing showed nothing after the app's own window of choices: the web engine's print panel opened in a page
+  that was out of sight. The page now has a window, with the panel and its preview in it.
 - A button with a picture did nothing when it was clicked while its hint was up: the click only closed the hint. On
   Windows the "…" menu opened after several clicks because of it. The hint now stands by the pointer.
 - On Windows the count of unread mail on the taskbar came late, and stayed after the mail was read.
