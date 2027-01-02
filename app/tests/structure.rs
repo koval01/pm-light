@@ -32,7 +32,7 @@ const STILL_LONG: &[(&str, usize)] = &[
     ("app/src/settings/app_pages.rs", 492),
     ("app/src/settings.rs", 487),
     ("core/src/service/view.rs", 480),
-    ("core/src/tor.rs", 477),
+    ("core/src/tor.rs", 456),
     ("core/src/view.rs", 475),
     ("app/src/mail_view.rs", 468),
     ("app/src/actions.rs", 472),

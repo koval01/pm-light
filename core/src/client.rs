@@ -207,7 +207,7 @@ impl Client {
             Way::Direct(_) => crate::tor::Connections::fixed(http_client_with(&base, tls, None, &dns)?),
             Way::Tor { tor, .. } => {
                 let (proxy, at, quad9) = (tor.proxy_for_proton(), base.clone(), dns.clone());
-                crate::tor::Connections::following(tor, move || {
+                crate::tor::Connections::following(tor.cuts_to_proton(), move || {
                     http_client_with(&at, tls.clone(), Some(&proxy), &quad9)
                 })?
             }

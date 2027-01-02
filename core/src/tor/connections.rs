@@ -4,7 +4,6 @@
 //! request into one of them and fail. So each request first asks whether streams were cut since this client was
 //! made, and a client with fresh connections is made when they were.
 
-use super::Tor;
 use crate::error::Result;
 use parking_lot::Mutex;
 use tokio::sync::watch;
@@ -27,9 +26,12 @@ impl Connections {
         Self { build: Box::new(move || Ok(kept.clone())), current: Mutex::new((0, client)), cuts: None }
     }
 
-    /// Connections through Tor, made again by `build` after each cut.
-    pub fn following(tor: &Tor, build: impl Fn() -> Result<reqwest::Client> + Send + Sync + 'static) -> Result<Self> {
-        let cuts = tor.cut_signal();
+    /// Connections through Tor, made again by `build` each time `cuts` has counted the circuits they ran over as
+    /// given up.
+    pub fn following(
+        cuts: watch::Receiver<u64>,
+        build: impl Fn() -> Result<reqwest::Client> + Send + Sync + 'static,
+    ) -> Result<Self> {
         let seen = *cuts.borrow();
         let client = build()?;
         Ok(Self { build: Box::new(build), current: Mutex::new((seen, client)), cuts: Some(cuts) })

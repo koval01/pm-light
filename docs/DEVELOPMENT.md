@@ -317,6 +317,10 @@ screen, and it never touches the real Keychain entries.
 
 ## Known pitfalls
 
+- **A server's task and its connections.** Aborting the task that accepts connections leaves those it spawned running:
+  the door for Proton's page closed, and what had come in by it went on over Tor. The connections belong to a `JoinSet`
+  of that task (`tor/socks.rs`), and end with it. An `accept` that fails must wait before the next try, or a system out
+  of files turns the loop into a busy one.
 - **A new identifier.** Changed alone, it leaves every person signed out, with their mail and settings under a name
   nothing reads. `moving.rs` takes all of it over at the first start: every secret is read before the first change,
   none is deleted before its copy was read back, and the former folder of data goes last, as it is what says that
@@ -333,6 +337,11 @@ screen, and it never touches the real Keychain entries.
   remedy, held more in the same measurement: 785 MB against 521. A `WebContext` with a folder,
   kept after the last page, keeps WebKitGTK's network process alive (one without a folder does not): on Linux none is
   kept, and the picture check's `engine_left=0` holds it to that.
+- **A hint over a button.** While a Slint `PopupWindow` is up, a click outside it goes to nothing below, whatever its
+  `close-policy`: the button under the pointer is not pressed. A hint is a `Tooltip`, which lets the pointer through
+  (`app/tests/hints.rs`).
+- **The taskbar's picture on Windows.** The taskbar reads a window's big picture anew only when something else of the
+  window changes, its title or its small picture. Both pictures are set together (`tray/unread.rs`).
 - **Verification page.** Proton's `frame-ancestors` forbids an iframe, and that is respected. The page runs at the top of
   a native child webview (`verify.rs`) and reports only by navigating to `pm-light-verify://`. Navigation
   checks also see frames on macOS.

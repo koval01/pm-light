@@ -191,15 +191,22 @@ What this client defends against, how, and what it does not. It records the find
   - The door to Tor is a SOCKS5 server on the loopback interface, with a random password for each start. Proton,
     Quad9 and the verification page have circuits of their own, as Tor's `IsolateSOCKSAuth` keeps them, and each may
     reach only its own hosts: Proton's names on port 443, Quad9's addresses. The page's door has no password, since a
-    webview cannot give one, and is open only while the page is.
+    webview cannot give one: while the page is open, another program on this machine can reach Proton's own hosts
+    through it, and nothing else. It belongs to the page (`tor/page_door.rs`): when the page goes, or could not be
+    made, the door closes, and every connection that came in by it ends.
+  - A door takes 128 connections at once, and waits a second when the system has none to give, so that another
+    program cannot use up the app's files or a processor through it.
   - The client for Proton hands names to the door as names (`socks5h`), never as addresses it looked up itself. A
     test reads what the app's own HTTP client sends to a SOCKS server and fails if a name is resolved first.
   - New circuits cut every stream open through the door, and the HTTP clients let their kept-alive connections go:
-    nothing goes on over a circuit the person asked to leave. A live test fails without the cut.
+    nothing goes on over a circuit the person asked to leave. A live test fails without the cut. A stream that was
+    still being built over the old circuits is dropped and built over the new ones, and the window never shows a
+    circuit that was given up (`tor/circuits.rs`).
   - Circuits follow Tor's own rule: new connections take new circuits after ten minutes, and nothing is rotated
     faster, which would only add relays to be chosen from. A circuit to Proton that stays slow is replaced: when the
     middle of the last five answers is over five seconds, Quad9 is asked over its own circuit, and if it answers
-    within three, the circuit is to blame. Nothing is asked outside Tor to tell the two apart.
+    within three, the circuit is to blame. Only Proton's connections get new circuits then: the verification page's
+    go on. Nothing is asked outside Tor to tell the two apart.
   - Hostile input at the door (thousands of random and cut-short openings, names that are not text, a client that
     sends a byte and waits) is turned away in bounded time, in the attack run.
   - The verification page has WebRTC turned off, which could send UDP past any proxy.
