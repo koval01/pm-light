@@ -318,11 +318,11 @@ async fn live_tor_new_circuits_cut_the_connections_kept_alive() {
 /// middle relay at 65.108.72.156 was shown as `??` while the database knew it.
 #[test]
 fn a_relay_without_a_country_in_the_directory_is_placed_by_its_address() {
-    let known = |address: &str| super::country_by_address(address.parse().ok());
+    let known = |address: &str| super::hops::country_by_address(address.parse().ok());
     assert_eq!(known("65.108.72.156"), Some("FI".to_string()));
     assert_eq!(known("178.162.221.111"), Some("DE".to_string()));
     assert_eq!(known("127.0.0.1"), None);
-    assert_eq!(super::country_by_address(None), None);
+    assert_eq!(super::hops::country_by_address(None), None);
 }
 
 /// What a SOCKS server is asked for by the app's own HTTP client, read off the wire: the kind of address, and the

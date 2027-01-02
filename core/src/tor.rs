@@ -11,12 +11,19 @@
 //! What Tor keeps on disk, the guards above all, stays between starts: choosing new guards each time is what would
 //! make a person easier to follow.
 
+mod circuits;
 mod connections;
+mod hops;
+mod page_door;
 pub mod slow;
 mod socks;
 
 pub use connections::Connections;
+pub use hops::Hop;
+pub use page_door::PageDoor;
 
+use circuits::{Circuits, uncut};
+use hops::hops_of;
 use socks::{Entry, Purpose};
 
 /// For the fuzzer (fuzz/): what a program on this machine sends to the door, read as the door reads it, with or
@@ -48,18 +55,15 @@ mod tests;
 use crate::error::{Error, Result};
 use arti_client::{HasKind, TorClient, TorClientConfig, config::CfgPath};
 use futures::StreamExt;
-use parking_lot::{Mutex, RwLock};
+use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use std::{
     net::SocketAddr,
     path::Path,
-    sync::Arc,
+    sync::{Arc, Once},
     time::{Duration, Instant},
 };
-use tor_geoip::HasCountryCode;
-use tor_linkspec::HasAddrs;
-use tor_proto::client::stream::ClientStreamCtrl;
-use tor_rtcompat::PreferredRuntime;
+use tokio::sync::watch;
 
 /// Proton's onion site, as its own web client names it (`packages/shared/lib/constants.ts`).
 pub const ONION_HOST: &str = "protonmailrmez3lotccipshtkleegetolb73fuirgj7r4o4vfu7ozyd.onion";
@@ -114,59 +118,48 @@ pub struct TorStatus {
     pub hops: Vec<Hop>,
 }
 
-/// One relay of a circuit, as Tor Browser shows it: its country and its address.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
-pub struct Hop {
-    pub country: String,
-    pub address: String,
-}
-
 type StatusListener = Box<dyn Fn(&TorStatus) + Send + Sync>;
 
-/// One Tor client for each purpose: they share the guards and the directory, and never a circuit.
-struct Clients {
-    proton: Arc<TorClient<PreferredRuntime>>,
-    quad9: Arc<TorClient<PreferredRuntime>>,
-    page: Arc<TorClient<PreferredRuntime>>,
-}
-
-impl Clients {
-    fn from(base: &Arc<TorClient<PreferredRuntime>>) -> Self {
-        Self { proton: base.isolated_client(), quad9: base.isolated_client(), page: base.isolated_client() }
-    }
-
-    fn of(&self, purpose: Purpose) -> Arc<TorClient<PreferredRuntime>> {
-        match purpose {
-            Purpose::Proton => self.proton.clone(),
-            Purpose::Quad9 => self.quad9.clone(),
-            Purpose::Page => self.page.clone(),
-        }
-    }
-}
-
 pub struct Tor {
-    base: Arc<TorClient<PreferredRuntime>>,
-    clients: RwLock<Clients>,
+    circuits: Circuits,
     status: Mutex<TorStatus>,
     listener: Mutex<Option<StatusListener>>,
     /// The door for the app's own clients, which ask with a name and password for each purpose.
     door: SocketAddr,
     proton_secret: (String, String),
     quad9_secret: (String, String),
-    /// A door without a password, for a webview, which cannot give one. Open only while one needs it.
-    page_door: Mutex<Option<(SocketAddr, tokio::task::JoinHandle<()>)>>,
-    /// Counts the times every open stream was cut, so that a connection kept alive cannot carry on over a circuit
-    /// that was given up.
-    cuts: tokio::sync::watch::Sender<u64>,
     /// How quickly Proton answers through Tor, for building new circuits when the one to Proton is slow.
     slow: Mutex<slow::Watch>,
+}
+
+/// Tor takes the program's own cryptography, and the first one named stays: a second start changes nothing.
+fn name_the_cryptography() {
+    static NAMED: Once = Once::new();
+    NAMED.call_once(|| {
+        if crate::tls::provider().as_ref().clone().install_default().is_err() {
+            log::warn!("Tor: another cryptography was named before the app's own, and Tor uses that one");
+        }
+    });
 }
 
 impl Tor {
     /// Starts Tor in the background and opens the door to it. Requests that come before Tor is ready wait for it.
     pub async fn start(folder: &Path) -> Result<Arc<Self>> {
-        // Tor takes the program's own cryptography, and the first one named stays: a second start changes nothing.
-        let _ = crate::tls::provider().as_ref().clone().install_default();
+        let (door, accepting) = socks::listen().await?;
+        let tor = Arc::new(Self::made(folder, arti_client::BootstrapBehavior::OnDemand, door)?);
+        let entry = Entry::Passwords(vec![
+            (tor.proton_secret.0.clone(), tor.proton_secret.1.clone(), Purpose::Proton),
+            (tor.quad9_secret.0.clone(), tor.quad9_secret.1.clone(), Purpose::Quad9),
+        ]);
+        tokio::spawn(socks::serve(accepting, Arc::downgrade(&tor), entry));
+        tokio::spawn(Self::follow_the_start(Arc::downgrade(&tor)));
+        log::info!("Tor starting");
+        Ok(tor)
+    }
+
+    /// Tor as it stands before it starts: nothing has gone to the network.
+    fn made(folder: &Path, behaviour: arti_client::BootstrapBehavior, door: SocketAddr) -> Result<Self> {
+        name_the_cryptography();
         let mut builder = TorClientConfig::builder();
         builder
             .storage()
@@ -175,36 +168,23 @@ impl Tor {
         let config = builder.build().map_err(|error| Error::other(format!("Tor's settings: {error}")))?;
         let client = TorClient::builder()
             .config(config)
-            .bootstrap_behavior(arti_client::BootstrapBehavior::OnDemand)
+            .bootstrap_behavior(behaviour)
             .create_unbootstrapped()
             .map_err(|error| Error::other(format!("Tor could not start: {}", error.kind())))?;
-        let (proton_secret, quad9_secret) = ((random_word(), random_word()), (random_word(), random_word()));
-        let (door, accepting) = socks::listen().await?;
-        let entry = Entry::Passwords(vec![
-            (proton_secret.0.clone(), proton_secret.1.clone(), Purpose::Proton),
-            (quad9_secret.0.clone(), quad9_secret.1.clone(), Purpose::Quad9),
-        ]);
-        let tor = Arc::new(Self {
-            clients: RwLock::new(Clients::from(&client)),
-            base: client,
+        Ok(Self {
+            circuits: Circuits::new(client),
             status: Mutex::new(TorStatus::default()),
             listener: Mutex::new(None),
             door,
-            proton_secret,
-            quad9_secret,
-            page_door: Mutex::new(None),
-            cuts: tokio::sync::watch::Sender::new(0),
+            proton_secret: (random_word(), random_word()),
+            quad9_secret: (random_word(), random_word()),
             slow: Mutex::new(slow::Watch::default()),
-        });
-        tokio::spawn(socks::serve(accepting, Arc::downgrade(&tor), entry));
-        tokio::spawn(Self::follow_the_start(Arc::downgrade(&tor)));
-        log::info!("Tor starting");
-        Ok(tor)
+        })
     }
 
     async fn follow_the_start(tor: std::sync::Weak<Self>) {
         let Some(strong) = tor.upgrade() else { return };
-        let client = strong.base.clone();
+        let client = strong.circuits.base().clone();
         drop(strong);
         let mut events = client.bootstrap_events();
         let started = Instant::now();
@@ -286,25 +266,10 @@ impl Tor {
         proxy_url(Names::None, &self.quad9_secret, self.door)
     }
 
-    /// A door for a webview, which cannot give a password. It lets through Proton's hosts only, and closes when
-    /// the page does.
-    pub fn open_page_door(self: &Arc<Self>) -> Result<SocketAddr> {
-        if let Some((address, _)) = self.page_door.lock().as_ref() {
-            return Ok(*address);
-        }
-        let (address, accepting) = socks::listen_now()?;
-        let serving = tokio::spawn(socks::serve(accepting, Arc::downgrade(self), Entry::Open(Purpose::Page)));
-        *self.page_door.lock() = Some((address, serving));
-        log::info!("a door for a page opened");
-        Ok(address)
-    }
-
-    pub fn close_page_door(&self) {
-        let door = self.page_door.lock().take();
-        if let Some((_, serving)) = door {
-            serving.abort();
-            log::info!("the door for a page closed");
-        }
+    /// A door for a webview, which cannot give a password. It lets through Proton's hosts only, and closes when what
+    /// is given here is dropped.
+    pub fn open_page_door(self: &Arc<Self>) -> Result<PageDoor> {
+        PageDoor::open(Arc::downgrade(self))
     }
 
     /// New circuits for everything from now on, as Tor Browser's New Identity: the old ones are no longer used.
@@ -312,31 +277,53 @@ impl Tor {
     /// Every stream open now is cut as well. An HTTP client keeps its connections alive and would otherwise go on
     /// sending over the old circuit for as long as it is busy, which is what the person asked to leave.
     pub fn new_circuits(&self) {
-        *self.clients.write() = Clients::from(&self.base);
-        self.cuts.send_modify(|cuts| *cuts = cuts.wrapping_add(1));
-        self.slow.lock().renewed();
+        let mut slow = self.slow.lock();
+        for purpose in [Purpose::Proton, Purpose::Quad9, Purpose::Page] {
+            self.circuits.give_up(purpose);
+        }
+        slow.renewed();
+        drop(slow);
+        self.forget_the_way();
+        log::info!("Tor: new circuits from now on, the open streams cut");
+    }
+
+    /// The circuit shown in the window is given up: until Proton is reached again, there is none to show.
+    fn forget_the_way(&self) {
         self.update(|status| {
             status.circuit.clear();
             status.hops.clear();
         });
-        log::info!("Tor: new circuits from now on, the open streams cut");
     }
 
-    /// Proton answered through Tor in `took`. True when the answers have been slow, and it is time to see whether the
-    /// circuit is to blame.
-    pub fn heard_back(&self, took: Duration) -> bool {
-        self.slow.lock().heard(took, Instant::now())
+    /// Proton answered through Tor in `took`. When the answers have been slow, it is time to see whether the circuit
+    /// is to blame, and the count given here says which circuits `judge` is then asked about.
+    pub fn heard_back(&self, took: Duration) -> Option<u64> {
+        // Read first: circuits renewed from here on make the count an old one, and `judge` leaves them alone.
+        let asked = self.circuits.given_up(Purpose::Proton);
+        self.slow.lock().heard(took, Instant::now()).then_some(asked)
     }
 
-    /// Quad9 was asked over its own circuit to tell a slow circuit from a slow network: new circuits for the first.
-    pub fn judge(&self, quad9: Option<Duration>) {
-        let middle = self.slow.lock().middle().as_millis();
-        if slow::network_works(quad9) {
+    /// Quad9 was asked over its own circuit to tell a slow circuit from a slow network. For the first, Proton gets new
+    /// circuits, and only Proton: nothing was wrong with Quad9's, and a person may be in the middle of Proton's check
+    /// on the page's. `asked` is what `heard_back` gave: circuits renewed since then are not the slow ones.
+    pub fn judge(&self, asked: u64, quad9: Option<Duration>) {
+        let mut slow = self.slow.lock();
+        let middle = slow.middle().as_millis();
+        let renewed = self.circuits.given_up(Purpose::Proton) != asked;
+        let to_blame = !renewed && slow::network_works(quad9);
+        if to_blame {
+            self.circuits.give_up(Purpose::Proton);
+            slow.renewed();
+        }
+        drop(slow);
+        if to_blame {
+            self.forget_the_way();
             log::info!(
-                "Tor: Proton answered in {middle} ms in the middle while Quad9 answered in {} ms over its own circuit: new circuits",
+                "Tor: Proton answered in {middle} ms in the middle while Quad9 answered in {} ms over its own circuit: new circuits to Proton",
                 quad9.map_or(0, |took| took.as_millis())
             );
-            self.new_circuits();
+        } else if renewed {
+            log::info!("Tor: the slow circuit to Proton was given up already");
         } else {
             log::info!(
                 "Tor: Proton answered in {middle} ms in the middle, and Quad9 was slow too: the network is slow, not the circuit"
@@ -344,18 +331,38 @@ impl Tor {
         }
     }
 
-    /// Tells a stream when it must end because its circuit was given up.
-    pub(crate) fn cut_signal(&self) -> tokio::sync::watch::Receiver<u64> {
-        self.cuts.subscribe()
+    /// Counts the times the circuits to Proton were given up.
+    #[must_use]
+    pub fn cuts_to_proton(&self) -> watch::Receiver<u64> {
+        self.circuits.follow(Purpose::Proton)
     }
 
-    /// A stream through Tor to an allowed host, and the countries of its circuit noted.
-    async fn connect(&self, purpose: Purpose, host: &str, port: u16) -> Result<arti_client::DataStream> {
-        let client = self.clients.read().of(purpose);
+    /// The same for Quad9.
+    #[must_use]
+    pub fn cuts_to_quad9(&self) -> watch::Receiver<u64> {
+        self.circuits.follow(Purpose::Quad9)
+    }
+
+    /// A stream through Tor to an allowed host, and the countries of its circuit noted. With it comes what tells that
+    /// its circuit was given up, from before the circuit was chosen: no moment between the two goes unseen.
+    async fn connect(
+        &self,
+        purpose: Purpose,
+        host: &str,
+        port: u16,
+    ) -> Result<(arti_client::DataStream, watch::Receiver<u64>)> {
+        let mut cut = self.circuits.follow(purpose);
         let started = Instant::now();
-        let stream = patiently(CONNECT_TIMEOUT, NOT_READY_PAUSE, || client.connect((host, port))).await?;
+        let (client, stream) = uncut(CONNECT_TIMEOUT, &mut cut, |left| {
+            let client = self.circuits.client(purpose);
+            async move {
+                let stream = patiently(left, NOT_READY_PAUSE, || client.connect((host, port))).await?;
+                Ok((client, stream))
+            }
+        })
+        .await?;
         let hops = hops_of(&client, &stream);
-        let countries: Vec<String> = hops.iter().map(|hop| hop.country.clone()).collect();
+        let countries: Vec<&str> = hops.iter().map(|hop| hop.country.as_str()).collect();
         log::info!(
             "Tor: a stream to {} in {} ms over {}",
             host_for_the_journal(host),
@@ -364,18 +371,20 @@ impl Tor {
         );
         // What the window shows is the way to Proton: Quad9's and the page's circuits are their own.
         if purpose == Purpose::Proton {
-            self.update(|status| {
-                status.circuit = countries;
-                status.hops = hops;
-            });
+            self.reached_over(hops, &cut);
         }
-        Ok(stream)
+        Ok((stream, cut))
     }
-}
 
-impl Drop for Tor {
-    fn drop(&mut self) {
-        self.close_page_door();
+    /// Proton was reached over `hops`. A circuit given up in the meantime is not shown: `new_circuits` counts first
+    /// and clears after, so either the count is seen here or the clearing comes later.
+    fn reached_over(&self, hops: Vec<Hop>, cut: &watch::Receiver<u64>) {
+        self.update(|status| {
+            if !cut.has_changed().unwrap_or(true) {
+                status.circuit = hops.iter().map(|hop| hop.country.clone()).collect();
+                status.hops = hops;
+            }
+        });
     }
 }
 
@@ -409,36 +418,6 @@ where
         }
         tokio::time::sleep(pause).await;
     }
-}
-
-/// The relays a stream goes over, as far as this side of the circuit knows them: an onion site's own hops are its.
-fn hops_of(client: &TorClient<PreferredRuntime>, stream: &arti_client::DataStream) -> Vec<Hop> {
-    let Some(tunnel) = stream.client_stream_ctrl().and_then(|ctrl| ctrl.tunnel()) else { return Vec::new() };
-    let directory = client.dirmgr().ok().and_then(|provider| provider.netdir(tor_netdir::Timeliness::Timely).ok());
-    let mut hops = Vec::new();
-    for path in tunnel.all_paths() {
-        for hop in path.hops() {
-            // A hop with no relay behind it is the onion service's side of the rendezvous.
-            let Some(relay) = hop.as_chan_target() else { continue };
-            let ip = relay.addrs().next().map(|address| address.ip());
-            let country = directory
-                .as_ref()
-                .and_then(|directory| directory.by_ids(relay))
-                .and_then(|relay| relay.country_code())
-                .map(|code| code.as_ref().to_string())
-                .or_else(|| country_by_address(ip))
-                .unwrap_or_else(|| "??".to_string());
-            let address = ip.map_or_else(String::new, |ip| ip.to_string());
-            hops.push(Hop { country, address });
-        }
-    }
-    hops
-}
-
-/// A relay's country by its address, in the database Tor carries: for a relay the directory gives none for.
-fn country_by_address(ip: Option<std::net::IpAddr>) -> Option<String> {
-    let ip = ip?;
-    tor_geoip::GeoipDb::new_embedded().lookup_country_code(ip).map(|code| code.as_ref().to_string())
 }
 
 /// Proton's hosts by their name, and anything else not at all.

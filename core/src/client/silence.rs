@@ -19,15 +19,16 @@ const QUAD9_PATIENCE: Duration = Duration::from_secs(8);
 const PROTON: &str = "Proton";
 
 /// Proton answered in `took`. Through Tor, slow answers lead to asking Quad9, over its own circuit, whether the network
-/// works: if it does, the circuit to Proton is the slow part, and new circuits are built.
+/// works: if it does, the circuit to Proton is the slow part, and it gets new circuits.
 pub fn heard_back(transport: &Transport, took: Duration) {
-    let Some(tor) = transport.tor.as_ref().filter(|tor| tor.heard_back(took)) else { return };
+    let Some(tor) = transport.tor.as_ref() else { return };
+    let Some(asked) = tor.heard_back(took) else { return };
     let (tor, quad9) = (tor.clone(), transport.dns.clone());
     tokio::spawn(async move {
         let started = Instant::now();
         let answered = tokio::time::timeout(QUAD9_PATIENCE, quad9.ping()).await;
         let quad9_took = matches!(answered, Ok(Ok(()))).then(|| started.elapsed());
-        tor.judge(quad9_took);
+        tor.judge(asked, quad9_took);
     });
 }
 
