@@ -6,6 +6,8 @@ Every call and rule was checked against source code, not memory. Sources:
 - **SRP**: [go-srp](https://github.com/ProtonMail/go-srp).
 - **Web**: [WebClients/applications/mail](https://github.com/ProtonMail/WebClients/tree/main/applications/mail), the
   official web client, and its OpenPGP library `pmcrypto`: the reference for the protocol and for behaviour.
+- **Apps**: [clients/project/mail/rust](https://github.com/ProtonMail/clients/tree/main/project/mail/rust), the core of
+  Proton's mail apps for phones.
 
 Status words: **matches** — as in the source; **fixed** — the check found a difference and the code now follows the
 source; **assumption** — the sources disagree or say nothing, and the decision is described.
